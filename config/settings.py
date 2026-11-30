@@ -39,6 +39,12 @@ DEBUG = False
 
 ALLOWED_HOSTS = get_allowed_hosts()
 
+# Railway's temporary HTTPS edge can forward requests to Django as HTTP. Its
+# browser Origin must still pass CSRF checks for the lab's analysis POST.
+CSRF_TRUSTED_ORIGINS = [
+    "https://omnilab-production-e9116a77.up.railway.app",
+]
+
 # One origin owns every canonical, social preview, sitemap, robots, and
 # prepared-demo URL. A host change requires only this setting and its matching
 # OMNILAB_ALLOWED_HOSTS entry.
