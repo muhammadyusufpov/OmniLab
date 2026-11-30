@@ -7,6 +7,7 @@ import { normalizeReactionEffect, normalizePrecipitateColor, parseSavedReactionR
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
 import { moveLiquid, pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
+import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
@@ -201,7 +202,16 @@ export function setupCanvasDrag() {
             return;
         let cx = config.vesselCenterX();
         let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
-        const currentCy = state.tripodActive ? cy - 40 : cy;
+        if (state.burnerActive) {
+            const buttonY = cy - 40 + 110 + 48;
+            if (Math.hypot(mouseX - cx, mouseY - buttonY) <= 12) {
+                config.updateLabState({ burnerActive: false });
+                syncAccessoryButtons();
+                drawVesselAndFluid();
+                return;
+            }
+        }
+        const currentCy = state.burnerActive ? cy - 40 : cy;
         let clickRadius = state.currentVessel === 'flask' ? 110 : (state.currentVessel === 'beaker' ? 90 : 40);
         if (Math.abs(mouseX - cx) < clickRadius && mouseY > currentCy - 100 && mouseY < currentCy + 110) {
             config.updateLabState({
@@ -318,7 +328,6 @@ export function resetLaboratory() {
         selectedChemicals: [],
         apparatusSelected: false,
         burnerActive: false,
-        tripodActive: false,
         clampActive: false,
         watchGlassActive: false,
         targetLiquidVol: 0,
@@ -350,7 +359,7 @@ export function resetLaboratory() {
         card.classList.remove('selected');
         card.setAttribute('aria-pressed', 'false');
     });
-    for (const id of ['tool-tripod', 'tool-clamp', 'tool-watch-glass']) {
+    for (const id of ['tool-clamp', 'tool-watch-glass']) {
         const button = document.getElementById(id);
         button?.classList.remove('selected');
         button?.setAttribute('aria-pressed', 'false');
