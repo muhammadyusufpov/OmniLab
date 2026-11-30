@@ -224,12 +224,12 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
     
     if (type === 'burner') {
         const status = document.getElementById('apparatus-status');
-        if (!state.apparatusSelected || state.watchGlassActive || state.filterProgress > 0) {
-            if (status) status.textContent = 'Choose a vessel. Remove the cover and filter paper before lighting the burner.';
+        if (state.watchGlassActive || state.filterProgress > 0) {
+            if (status) status.textContent = 'Remove the cover and filter paper before lighting the burner.';
             return;
         }
         const isActive = !state.burnerActive;
-        config.updateLabState({ burnerActive: isActive });
+        config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
         if (status) status.textContent = isActive
             ? 'Burner lit. Temperature and boiling are not calculated; reaction results use selected chemicals only.'
             : 'Burner off. No heat outcome is inferred.';
@@ -240,18 +240,15 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             burnerCard.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         }
     } else {
-        const canUseTripod = type === 'beaker' || type === 'flask';
         const canUseClamp = type === 'tube' || type === 'cylinder';
         config.updateLabState({
             currentVessel: type,
             apparatusSelected: true,
-            tripodActive: canUseTripod && state.tripodActive,
             clampActive: canUseClamp && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
             burnerActive: state.burnerActive
         });
         for (const [id, active] of Object.entries({
-            'tool-tripod': canUseTripod && state.tripodActive,
             'tool-clamp': canUseClamp && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,
             'opt-burner': state.burnerActive

@@ -11,7 +11,6 @@ function announce(message: string): void {
 export function syncAccessoryButtons(): void {
     const state = config.getLabState();
     const selected: Record<string, boolean> = {
-        'tool-tripod': state.tripodActive,
         'tool-clamp': state.clampActive,
         'tool-watch-glass': state.watchGlassActive,
         'opt-burner': state.burnerActive
@@ -24,7 +23,7 @@ export function syncAccessoryButtons(): void {
     }
 }
 
-function toggleAccessory(type: 'tripod' | 'clamp' | 'watch-glass'): void {
+function toggleAccessory(type: 'clamp' | 'watch-glass'): void {
     const state = config.getLabState();
     if (!state.apparatusSelected) {
         announce('Choose a vessel first, then add compatible equipment.');
@@ -34,14 +33,7 @@ function toggleAccessory(type: 'tripod' | 'clamp' | 'watch-glass'): void {
         announce('Reset the setup before changing equipment after filtration.');
         return;
     }
-    if (type === 'tripod') {
-        if (state.currentVessel !== 'beaker' && state.currentVessel !== 'flask') {
-            announce('A tripod and gauze support a beaker or flask here. Choose one first.');
-            return;
-        }
-        config.updateLabState({ tripodActive: !state.tripodActive });
-        announce(state.tripodActive ? 'Tripod removed.' : 'Tripod and wire gauze support the vessel. Add a burner only if needed.');
-    } else if (type === 'clamp') {
+    if (type === 'clamp') {
         if (state.currentVessel !== 'tube' && state.currentVessel !== 'cylinder') {
             announce('The clamp stand holds a test tube or graduated cylinder here.');
             return;
@@ -144,7 +136,6 @@ function filter(): void {
 
 export function bindApparatusTools(): void {
     const actions: Record<string, () => void> = {
-        'tool-tripod': () => toggleAccessory('tripod'),
         'tool-clamp': () => toggleAccessory('clamp'),
         'tool-watch-glass': () => toggleAccessory('watch-glass'),
         'tool-pipette': usePipette,
@@ -188,36 +179,6 @@ export function updateApparatus(now: number, elapsed: number): void {
 
 export function drawApparatus(ctx: CanvasRenderingContext2D, cx: number, cy: number, state: config.LabState): void {
     const metal = state.theme === 'dark' ? '#a9bac8' : '#66798a';
-    if (state.tripodActive) {
-        ctx.save();
-        ctx.strokeStyle = metal;
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx - 87, cy + 114);
-        ctx.lineTo(cx - 112, cy + 215);
-        ctx.moveTo(cx + 87, cy + 114);
-        ctx.lineTo(cx + 112, cy + 215);
-        ctx.moveTo(cx - 15, cy + 116);
-        ctx.lineTo(cx + 13, cy + 214);
-        ctx.stroke();
-        ctx.strokeStyle = '#87959d';
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(cx - 103, cy + 112);
-        ctx.lineTo(cx + 103, cy + 112);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(80,99,110,.55)';
-        ctx.lineWidth = 1;
-        for (let offset = -90; offset <= 90; offset += 12) {
-            ctx.beginPath();
-            ctx.moveTo(cx + offset, cy + 108);
-            ctx.lineTo(cx + offset + 7, cy + 116);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
     if (state.clampActive) {
         ctx.save();
         const x = cx + 94;

@@ -78,7 +78,7 @@ export function drawVesselAndFluid() {
         config.ctx.lineWidth = 5;
         config.ctx.lineCap = 'round';
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
-        if (updatedState.tripodActive) {
+        if (updatedState.burnerActive) {
             baseLevel -= 40;
         }
         let liquidTopY = baseLevel - updatedState.currentLiquidVol;
@@ -89,14 +89,14 @@ export function drawVesselAndFluid() {
         config.ctx.stroke();
         config.ctx.restore();
     }
-    if (updatedState.tripodActive) {
+    if (updatedState.burnerActive) {
         cy = cy - 40;
     }
     if (updatedState.burnerActive) {
-        const burnerY = cy + 172;
+        const burnerY = cy + 110;
         config.ctx.save();
         let wobble = Math.sin(updatedState.waveTime * 1.8) * 2.5;
-        let flameHeight = 48 + Math.sin(updatedState.waveTime * 3.6) * 3;
+        let flameHeight = 65 + Math.sin(updatedState.waveTime * 3.6) * 4 + Math.random() * 4;
         config.ctx.globalCompositeOperation = 'screen';
         config.ctx.beginPath();
         config.ctx.moveTo(cx - 16, burnerY);
