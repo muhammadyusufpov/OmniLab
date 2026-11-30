@@ -325,7 +325,6 @@ let state = {
     isBubbling: false,
     precipitateColor: null,
     burnerActive: false,
-    tripodActive: false,
     clampActive: false,
     watchGlassActive: false,
     pipetteAmount: 0,
