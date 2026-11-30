@@ -87,21 +87,28 @@ test('panel resize holds the vessel while full close centers it', () => {
     assert.equal(config.vesselCenterX(), 500);
 });
 
-test('a burner needs vessel support and the cover blocks it', () => {
+test('a burner works without tripod and stays lit when tripod is removed', () => {
     resetLaboratory();
     selectVessel('beaker');
     selectVessel('burner');
-    assert.equal(config.getLabState().burnerActive, false);
+    assert.equal(config.getLabState().burnerActive, true);
+    assert.equal(config.getLabState().tripodActive, false);
+    selectVessel('tube');
+    assert.equal(config.getLabState().burnerActive, true);
+    assert.ok(selected.has('burner'));
+    selectVessel('beaker');
+    tools[0].click();
+    tools[0].click();
+    assert.equal(config.getLabState().burnerActive, true);
+    assert.equal(config.getLabState().tripodActive, false);
+    selectVessel('burner');
     tools[2].click();
     assert.equal(config.getLabState().watchGlassActive, true);
-    tools[0].click();
     selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, false);
     tools[2].click();
     selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, true);
-    assert.equal(config.getLabState().tripodActive, true);
-    assert.ok(selected.has('tripod'));
     resetLaboratory();
     assert.equal(config.getLabState().tripodActive, false);
     assert.equal(config.getLabState().burnerActive, false);
@@ -123,7 +130,6 @@ test('adding the watch glass stops a moving stir rod', () => {
 test('filter paper cannot be used with a lit burner', () => {
     resetLaboratory();
     selectVessel('beaker');
-    tools[0].click();
     selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, true);
     config.updateLabState({ currentLiquidVol: 40, targetLiquidVol: 40, precipitateColor: '#f5f3ea' });
