@@ -11,8 +11,11 @@ DJANGO_SECRET_KEY_ENVIRONMENT_VARIABLE = "OMNILAB_DJANGO_SECRET_KEY"
 LOCAL_DEVELOPMENT_SECRET_KEY = (
     "omnilab-local-development-only-do-not-use-this-key-in-production"
 )
+
 DEFAULT_ALLOWED_HOSTS = (
     "omnilab-bk8q.onrender.com",
+    "muhammadyusufpov.pythonanywhere.com",
+    "omnilab-production-e9116a77.up.railway.app",
     "127.0.0.1",
     "localhost",
 )
