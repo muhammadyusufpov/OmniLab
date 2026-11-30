@@ -46,7 +46,6 @@ export interface LabState {
     isBubbling: boolean;
     precipitateColor: '#5ba7d1' | '#f2c94c' | '#f5f3ea' | null;
     burnerActive: boolean;
-    tripodActive: boolean;
     clampActive: boolean;
     watchGlassActive: boolean;
     pipetteAmount: number;
@@ -430,7 +429,6 @@ let state: LabState = {
     isBubbling: false,
     precipitateColor: null,
     burnerActive: false,
-    tripodActive: false,
     clampActive: false,
     watchGlassActive: false,
     pipetteAmount: 0,
