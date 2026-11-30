@@ -39,8 +39,8 @@ function toggleAccessory(type: 'tripod' | 'clamp' | 'watch-glass'): void {
             announce('A tripod and gauze support a beaker or flask here. Choose one first.');
             return;
         }
-        config.updateLabState({ tripodActive: !state.tripodActive, burnerActive: state.tripodActive ? false : state.burnerActive });
-        announce(state.tripodActive ? 'Tripod removed. The burner is off.' : 'Tripod and wire gauze support the vessel. Add a burner only if needed.');
+        config.updateLabState({ tripodActive: !state.tripodActive });
+        announce(state.tripodActive ? 'Tripod removed.' : 'Tripod and wire gauze support the vessel. Add a burner only if needed.');
     } else if (type === 'clamp') {
         if (state.currentVessel !== 'tube' && state.currentVessel !== 'cylinder') {
             announce('The clamp stand holds a test tube or graduated cylinder here.');

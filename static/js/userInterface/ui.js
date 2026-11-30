@@ -176,16 +176,16 @@ export function selectVessel(type) {
     const state = config.getLabState();
     if (type === 'burner') {
         const status = document.getElementById('apparatus-status');
-        if (!state.apparatusSelected || !state.tripodActive || state.watchGlassActive || state.filterProgress > 0) {
+        if (!state.apparatusSelected || state.watchGlassActive || state.filterProgress > 0) {
             if (status)
-                status.textContent = 'Choose a beaker or flask with tripod and gauze. Remove the cover and filter paper before lighting the burner.';
+                status.textContent = 'Choose a vessel. Remove the cover and filter paper before lighting the burner.';
             return;
         }
         const isActive = !state.burnerActive;
         config.updateLabState({ burnerActive: isActive });
         if (status)
             status.textContent = isActive
-                ? 'Burner lit below the gauze. Temperature and boiling are not calculated; reaction results use selected chemicals only.'
+                ? 'Burner lit. Temperature and boiling are not calculated; reaction results use selected chemicals only.'
                 : 'Burner off. No heat outcome is inferred.';
         const burnerCard = document.getElementById('opt-burner');
         if (burnerCard) {
@@ -202,13 +202,13 @@ export function selectVessel(type) {
             tripodActive: canUseTripod && state.tripodActive,
             clampActive: canUseClamp && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
-            burnerActive: canUseTripod && state.tripodActive && state.burnerActive
+            burnerActive: state.burnerActive
         });
         for (const [id, active] of Object.entries({
             'tool-tripod': canUseTripod && state.tripodActive,
             'tool-clamp': canUseClamp && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,
-            'opt-burner': canUseTripod && state.tripodActive && state.burnerActive
+            'opt-burner': state.burnerActive
         })) {
             const button = document.getElementById(id);
             if (active)
