@@ -252,6 +252,17 @@ class DeploymentConfigurationTests(SimpleTestCase):
             get_allowed_hosts({}),
         )
 
+    def test_django_uses_explicit_hosts_and_rejects_an_unrelated_host(self):
+        self.assertTrue(set(get_allowed_hosts()).issubset(settings.ALLOWED_HOSTS))
+        self.assertNotIn("*", settings.ALLOWED_HOSTS)
+        for hostname in ("omnilab-bk8q.onrender.com", "localhost", "127.0.0.1"):
+            with self.subTest(hostname=hostname):
+                response = self.client.get("/health/", HTTP_HOST=hostname)
+                self.assertEqual(response.status_code, 200)
+
+        response = self.client.get("/health/", HTTP_HOST="unrelated.example.com")
+        self.assertEqual(response.status_code, 400)
+
     def test_noindex_switch_is_explicit_and_host_neutral(self):
         self.assertTrue(
             is_search_indexing_disabled({"OMNILAB_NOINDEX": " true "})
