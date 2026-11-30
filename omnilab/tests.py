@@ -5025,6 +5025,33 @@ class ReactionCsrfProtectionTests(TestCase):
             "2Na(s) + Cl2(g) -> 2NaCl(s)",
         )
 
+    def test_railway_https_origin_works_behind_http_proxy(self):
+        host = "omnilab-production-e9116a77.up.railway.app"
+        origin = f"https://{host}"
+        page = self.client.get("/first-experiment/", HTTP_HOST=host)
+        self.assertEqual(page.status_code, 200)
+        token = page.cookies["csrftoken"].value
+
+        response = self.client.post(
+            "/ai_insights/",
+            {"query": "Na + Cl2"},
+            HTTP_HOST=host,
+            HTTP_ORIGIN=origin,
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "success")
+
+        forged = self.client.post(
+            "/ai_insights/",
+            {"query": "Na + Cl2"},
+            HTTP_HOST=host,
+            HTTP_ORIGIN="https://example.net",
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(forged.status_code, 403)
+
     def test_demo_page_sets_token_for_the_same_browser_client(self):
         token = self.get_token("/demo/sodium-chlorine/")
 
