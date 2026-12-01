@@ -215,8 +215,8 @@ class DeploymentConfigurationTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         discovery = json.loads(result.stdout)
         self.assertEqual(discovery["origin"], configured_origin)
-        self.assertEqual(len(discovery["canonicals"]), 51)
-        self.assertEqual(len(set(discovery["canonicals"])), 51)
+        self.assertEqual(len(discovery["canonicals"]), 52)
+        self.assertEqual(len(set(discovery["canonicals"])), 52)
         for url in (
             discovery["canonicals"]
             + discovery["demo_urls"]
@@ -230,7 +230,7 @@ class DeploymentConfigurationTests(SimpleTestCase):
         )
         self.assertEqual(
             discovery["sitemap"].count(f"<loc>{configured_origin}/"),
-            51,
+        52,
         )
         self.assertTrue(discovery["noindex"])
 
@@ -334,7 +334,7 @@ class SearchIndexControlTests(SimpleTestCase):
             for node in root.findall("sitemap:url/sitemap:loc", namespace)
         ]
 
-        self.assertEqual(len(public_paths), 51)
+        self.assertEqual(len(public_paths), 52)
         for path in public_paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -811,8 +811,8 @@ class GuideLibraryPageTests(TestCase):
             self.response,
             "39 questions · One connected library",
         )
-        self.assertEqual(len(self.guides), 39)
-        self.assertEqual(self.html.count('class="guide-index-link"'), 39)
+        self.assertEqual(len(self.guides), 40)
+        self.assertEqual(self.html.count('class="guide-index-link"'), 40)
 
         guide_hrefs = re.findall(
             r'<a class="guide-index-link" href="([^"]+)">',
@@ -822,7 +822,7 @@ class GuideLibraryPageTests(TestCase):
             reverse(guide["route_name"]) for guide in self.guides
         ]
         self.assertEqual(guide_hrefs, expected_hrefs)
-        self.assertEqual(len(set(guide_hrefs)), 39)
+        self.assertEqual(len(set(guide_hrefs)), 40)
 
         for group in GUIDE_LIBRARY_GROUPS:
             with self.subTest(group=group["label"]):
@@ -1137,8 +1137,8 @@ class GuideLibraryPageTests(TestCase):
         self.assertEqual(schema["url"], PUBLIC_CANONICAL_URLS["guides"])
         item_list = schema["mainEntity"]
         self.assertEqual(item_list["@type"], "ItemList")
-        self.assertEqual(item_list["numberOfItems"], 39)
-        self.assertEqual(len(item_list["itemListElement"]), 39)
+        self.assertEqual(item_list["numberOfItems"], 40)
+        self.assertEqual(len(item_list["itemListElement"]), 40)
 
         for position, (guide, item) in enumerate(
             zip(self.guides, item_list["itemListElement"]),
@@ -1988,7 +1988,7 @@ class SearchDiscoveryTests(TestCase):
         )
         metadata = []
 
-        self.assertEqual(len(paths), 51)
+        self.assertEqual(len(paths), 52)
         for path in paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -2017,8 +2017,8 @@ class SearchDiscoveryTests(TestCase):
 
         titles = [title for title, _description in metadata]
         descriptions = [description for _title, description in metadata]
-        self.assertEqual(len(set(titles)), 51)
-        self.assertEqual(len(set(descriptions)), 51)
+        self.assertEqual(len(set(titles)), 52)
+        self.assertEqual(len(set(descriptions)), 52)
         self.assertNotIn("12 guides", " ".join(descriptions))
 
     def test_public_pages_use_production_canonical_urls(self):
