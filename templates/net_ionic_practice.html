@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ page_description }}">
+    <title>{{ page_title }}</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="OmniLab">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ social_preview_url }}">
+    <meta property="og:image:alt" content="{{ social_preview_alt }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page_title }}">
+    <meta name="twitter:description" content="{{ page_description }}">
+    <meta name="twitter:image" content="{{ social_preview_url }}">
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include "partials/product_analytics.html" %}
+    <script type="application/ld+json">{{ page_schema_json|safe }}</script>
+</head>
+<body class="guide-page">
+    <header class="guide-site-header">
+        <a class="guide-brand" href="{% url 'index' %}">OmniLab</a>
+        <span class="guide-site-label">Study tool</span>
+    </header>
+    <main>
+        <article class="reaction-lab-shell practice-shell">
+            <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'guide_library' %}">Chemistry guides</a>
+                <span aria-hidden="true">/</span>
+                <span>Net ionic equations</span>
+            </nav>
+            <section class="reaction-lab-hero" aria-labelledby="practice-heading">
+                <div class="reaction-lab-hero-copy">
+                    <p class="guide-context">Six questions · Worked answers · Matching reactions</p>
+                    <h1 id="practice-heading">Net ionic equation practice problems with worked answers</h1>
+                    <p class="reaction-lab-lede">Write what changes in solution. Reveal each answer to check the complete ionic equation, the spectator ions, and the net result.</p>
+                    <a class="guide-primary" href="#practice-questions">Start the problems <span aria-hidden="true">→</span></a>
+                    <p class="guide-cta-note">No account or payment is required in the current release.</p>
+                </div>
+                <figure class="guide-preview reaction-lab-preview">
+                    <div class="guide-preview-frame">
+                        <img src="{% static 'images/guide-result-current.png' %}" alt="OmniLab showing a supported chemical pair, its equation, and safety guidance">
+                        <span class="guide-preview-label">Actual OmniLab result</span>
+                    </div>
+                    <figcaption>Use a supported pair to compare your equation with an educational prediction.</figcaption>
+                </figure>
+            </section>
+            <section class="practice-method" aria-labelledby="method-heading">
+                <p class="guide-section-label">Method</p>
+                <h2 id="method-heading">Four checks before you cancel ions</h2>
+                <p>First, write a balanced molecular equation with state symbols. Separate soluble, strong electrolytes marked aqueous into ions. Keep solids, liquids, gases, and weak acids together. Then cancel each ion that appears unchanged on both sides.</p>
+                <p>Check atoms and total charge in the final equation. A spectator ion still exists in solution; cancellation only removes it from the description of the change. The same ion must have the same formula, charge, and state on both sides before you cancel it.</p>
+                <p>Try each prompt before opening its answer. These six examples cover two precipitates, a hydroxide solid, neutralization, gas formation, and proton transfer. OmniLab supports each named pair, but its result does not prove a physical sample's identity.</p>
+            </section>
+            <section class="practice-list" id="practice-questions" aria-labelledby="questions-heading">
+                <div class="practice-list-intro">
+                    <p class="guide-section-label">Work the equations</p>
+                    <h2 id="questions-heading">Six net ionic problems</h2>
+                    <p>Compare your balanced equation and charge before you open each answer.</p>
+                </div>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">01</span><span class="practice-type">White precipitate</span></div>
+                    <h3>What changes when silver nitrate meets sodium chloride?</h3>
+                    <p>Both reactants are aqueous. Write the product states, then remove unchanged ions.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)</p>
+                        <p>The complete ionic equation is Ag⁺ + NO₃⁻ + Na⁺ + Cl⁻ → AgCl(s) + Na⁺ + NO₃⁻. All free ions are aqueous. Na⁺ and NO₃⁻ remain unchanged, so they are spectators.</p>
+                        <p>The net ionic equation is Ag⁺(aq) + Cl⁻(aq) → AgCl(s). One positive and one negative charge give a neutral solid. Do not split solid AgCl into ions.</p>
+                        <a href="{% url 'guide_silver_nitrate_sodium_chloride' %}">Read the silver chloride guide →</a>
+                    </div></details>
+                </article>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">02</span><span class="practice-type">Yellow precipitate</span></div>
+                    <h3>What is the net change for silver nitrate and potassium iodide?</h3>
+                    <p>Write the molecular equation, then identify the ions left in solution.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">AgNO₃(aq) + KI(aq) → AgI(s) + KNO₃(aq)</p>
+                        <p>The complete ionic equation is Ag⁺ + NO₃⁻ + K⁺ + I⁻ → AgI(s) + K⁺ + NO₃⁻. All free ions are aqueous. Potassium and nitrate cancel because they stay dissolved and unchanged.</p>
+                        <p>The net ionic equation is Ag⁺(aq) + I⁻(aq) → AgI(s). The product is a solid. The model's yellow cue is an expected observation, not a verified sample test.</p>
+                        <a href="{% url 'guide_silver_nitrate_potassium_iodide' %}">Read the silver iodide guide →</a>
+                    </div></details>
+                </article>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">03</span><span class="practice-type">Coefficient check</span></div>
+                    <h3>Why are two hydroxide ions needed for copper(II) sulfate?</h3>
+                    <p>Mix aqueous copper(II) sulfate and potassium hydroxide. Balance potassium before canceling it.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">CuSO₄(aq) + 2KOH(aq) → Cu(OH)₂(s) + K₂SO₄(aq)</p>
+                        <p>The complete ionic equation is Cu²⁺ + SO₄²⁻ + 2K⁺ + 2OH⁻ → Cu(OH)₂(s) + 2K⁺ + SO₄²⁻. All free ions are aqueous. Cancel 2K⁺ and SO₄²⁻ on both sides.</p>
+                        <p>The net ionic equation is Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(s). The left charge is zero: +2 plus two −1 charges. The right side is also neutral.</p>
+                        <a href="{% url 'guide_copper_sulfate_potassium_hydroxide' %}">Read the copper hydroxide guide →</a>
+                    </div></details>
+                </article>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">04</span><span class="practice-type">Carbonate solid</span></div>
+                    <h3>Which ions form a solid from barium chloride and sodium carbonate?</h3>
+                    <p>Use aqueous reactants. Balance sodium chloride before writing the complete ionic equation.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">BaCl₂(aq) + Na₂CO₃(aq) → BaCO₃(s) + 2NaCl(aq)</p>
+                        <p>The complete ionic equation is Ba²⁺ + 2Cl⁻ + 2Na⁺ + CO₃²⁻ → BaCO₃(s) + 2Na⁺ + 2Cl⁻. All free ions are aqueous. Sodium and chloride appear unchanged on each side.</p>
+                        <p>The net ionic equation is Ba²⁺(aq) + CO₃²⁻(aq) → BaCO₃(s). Each side has zero total charge. Keep carbonate together as a polyatomic ion.</p>
+                        <a href="{% url 'guide_barium_chloride_sodium_carbonate' %}">Read the barium carbonate guide →</a>
+                    </div></details>
+                </article>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">05</span><span class="practice-type">Water formation</span></div>
+                    <h3>What remains after hydrochloric acid meets sodium hydroxide?</h3>
+                    <p>Assume both are aqueous strong electrolytes. Decide which species make water.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)</p>
+                        <p>The complete ionic equation is H⁺ + Cl⁻ + Na⁺ + OH⁻ → Na⁺ + Cl⁻ + H₂O(l). All free ions are aqueous. Sodium and chloride are spectators. Water stays molecular because it is a liquid, not a dissolved strong electrolyte.</p>
+                        <p>The net ionic equation is H⁺(aq) + OH⁻(aq) → H₂O(l). Its charges add to zero. This equation does not calculate the final pH; amounts and concentration matter.</p>
+                        <a href="{% url 'guide_hydrochloric_acid_sodium_hydroxide' %}">Read the neutralization guide →</a>
+                    </div></details>
+                </article>
+                <article class="practice-card">
+                    <div class="practice-card-head"><span class="practice-number">06</span><span class="practice-type">Gas formation</span></div>
+                    <h3>What is the net change for sodium carbonate and hydrochloric acid?</h3>
+                    <p>Balance the molecular equation. Keep water and carbon dioxide together.</p>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer">
+                        <p class="practice-equation">Na₂CO₃(aq) + 2HCl(aq) → 2NaCl(aq) + H₂O(l) + CO₂(g)</p>
+                        <p>The complete ionic equation is 2Na⁺ + CO₃²⁻ + 2H⁺ + 2Cl⁻ → 2Na⁺ + 2Cl⁻ + H₂O(l) + CO₂(g). All free ions are aqueous. Cancel 2Na⁺ and 2Cl⁻.</p>
+                        <p>The net ionic equation is CO₃²⁻(aq) + 2H⁺(aq) → H₂O(l) + CO₂(g). The left charge is zero. Bubbles are an expected cue, not proof that an unknown gas is carbon dioxide.</p>
+                        <a href="{% url 'guide_sodium_carbonate_hydrochloric_acid' %}">Read the carbonate and acid guide →</a>
+                    </div></details>
+                </article>
+            </section>
+            <section class="practice-method" aria-labelledby="check-heading">
+                <p class="guide-section-label">Self-check</p>
+                <h2 id="check-heading">Why do answers sometimes look different?</h2>
+                <p>Some equations show only the net change; others list every dissolved ion. Both can be useful when each is labeled. Always start with the molecular equation and state symbols. They tell you what may separate and what must stay whole.</p>
+                <p>Do not cancel a solid, liquid, or gas because its elements also appear elsewhere. Cancel only identical aqueous ions present on both sides. If all ions cancel for an aqueous mixture, that molecular equation does not describe a net ionic change under the stated conditions.</p>
+                <p>For these examples, compare the net equation with your course's solubility rules. A result in the virtual lab is a simplified educational prediction. It does not measure solubility, temperature, concentration, or actual reaction completion.</p>
+            </section>
+            <section class="reaction-lab-boundary" aria-labelledby="boundary-heading">
+                <div><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">Study the equation before any physical experiment.</h2></div>
+                <div>
+                    <p>These answers and OmniLab results are educational predictions, not verified simulations. They cannot identify an unknown substance or replace trained supervision.</p>
+                    <p>Use your course materials and laboratory safety rules for real work. Never use a virtual result as permission to combine chemicals.</p>
+                </div>
+            </section>
+            <section class="reaction-lab-final" aria-labelledby="next-heading">
+                <p class="guide-section-label">Next step</p>
+                <h2 id="next-heading">Compare one answer with the virtual lab.</h2>
+                <p>The prepared silver nitrate and sodium chloride pair opens with chemicals selected. You choose when to analyze its educational prediction.</p>
+                <div class="reaction-lab-final-links">
+                    <a class="guide-primary" href="{% url 'demo_silver_nitrate_sodium_chloride' %}?source=guide_net_ionic_practice">Open a prepared reaction <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'guide_library' %}">Browse the chemistry guides <span aria-hidden="true">→</span></a>
+                    <a href="https://openstax.org/books/chemistry/pages/4-1-writing-and-balancing-chemical-equations">Review the ionic equation method at OpenStax <span aria-hidden="true">→</span></a>
+                </div>
+            </section>
+        </article>
+    </main>
+    {% include "partials/site_footer.html" %}
+</body>
+</html>
