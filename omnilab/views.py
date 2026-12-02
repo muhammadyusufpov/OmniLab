@@ -79,6 +79,9 @@ PUBLIC_CANONICAL_URLS = {
     "acid_base_practice": (
         f"{PRODUCTION_BASE_URL}/guides/acid-base-reaction-practice-problems/"
     ),
+    "net_ionic_practice": (
+        f"{PRODUCTION_BASE_URL}/guides/net-ionic-equation-practice-problems/"
+    ),
     "reaction_types_practice": (
         f"{PRODUCTION_BASE_URL}/guides/types-of-chemical-reactions-practice/"
     ),
@@ -4864,6 +4867,14 @@ GUIDE_LIBRARY_GROUPS[0]["guides"].append({
     "canonical_key": "acid_base_practice",
 })
 
+GUIDE_LIBRARY_GROUPS[0]["guides"].append({
+    "number": "40",
+    "title": "Net ionic equation practice problems",
+    "summary": "Work six equations, cancel spectator ions, and check matching lab examples.",
+    "route_name": "net_ionic_practice",
+    "canonical_key": "net_ionic_practice",
+})
+
 GUIDE_LIBRARY_GROUPS[2]["guides"].append({
     "number": "38",
     "title": "Observation of a chemical reaction",
@@ -5710,6 +5721,32 @@ def acid_base_practice(request):
     }
     return render(request, "acid_base_practice.html", {
         "page_title": "Acid-base reaction practice problems: 6 worked answers | OmniLab",
+        "page_description": description,
+        "canonical_url": canonical_url,
+        "social_preview_url": SOCIAL_PREVIEW_URL,
+        "social_preview_alt": SOCIAL_PREVIEW_ALT,
+        "page_schema_json": json.dumps(page_schema),
+    })
+
+
+def net_ionic_practice(request):
+    canonical_url = PUBLIC_CANONICAL_URLS["net_ionic_practice"]
+    description = (
+        "Try six net ionic equation practice problems with worked answers. "
+        "Identify spectator ions, check charge, and compare supported reactions."
+    )
+    page_schema = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": "Net ionic equation practice problems with worked answers",
+        "description": description,
+        "url": canonical_url,
+        "learningResourceType": "Practice problems",
+        "isPartOf": {"@type": "WebSite", "name": "OmniLab",
+                     "url": PUBLIC_CANONICAL_URLS["index"]},
+    }
+    return render(request, "net_ionic_practice.html", {
+        "page_title": "Net ionic equation practice problems: 6 answers | OmniLab",
         "page_description": description,
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,
