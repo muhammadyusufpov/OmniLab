@@ -3,12 +3,51 @@ import json
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from types import SimpleNamespace
+
+from allauth.core.exceptions import ImmediateHttpResponse
+from .oauth import OmniLabSocialAccountAdapter
 
 from .models import SavedExperiment
 
 
 @override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
 class AccountFlowTests(TestCase):
+    def test_oauth_buttons_wait_for_provider_configuration(self):
+        response = self.client.get(reverse('sign_in'))
+        self.assertContains(response, 'action="/accounts/github/login/"')
+        self.assertContains(response, 'action="/accounts/google/login/"')
+        self.assertContains(response, 'GitHub sign-in is not configured yet')
+        self.assertContains(response, 'Google sign-in is not configured yet')
+
+    @override_settings(SOCIALACCOUNT_PROVIDERS={
+        'github': {'SCOPE': ['user:email'], 'APP': {'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}},
+        'google': {'SCOPE': ['email', 'profile'], 'OAUTH_PKCE_ENABLED': True,
+                   'APP': {'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}},
+    })
+    def test_configured_oauth_buttons_start_provider_flow(self):
+        response = self.client.get(reverse('sign_in'))
+        self.assertNotContains(response, 'sign-in is not configured yet')
+        for provider, destination in [('github', 'github.com'), ('google', 'accounts.google.com')]:
+            response = self.client.post(reverse(f'{provider}_login'))
+            self.assertEqual(response.status_code, 302)
+            self.assertIn(destination, response['Location'])
+
+    def test_social_signup_requires_verified_new_email(self):
+        adapter = OmniLabSocialAccountAdapter()
+        user = SimpleNamespace(email='', username='')
+        login = SimpleNamespace(is_existing=False, user=user, email_addresses=[
+            SimpleNamespace(email='student@example.com', verified=False),
+        ])
+        with self.assertRaises(ImmediateHttpResponse):
+            adapter.pre_social_login(None, login)
+        login.email_addresses[0].verified = True
+        adapter.pre_social_login(None, login)
+        self.assertEqual(user.username, 'student@example.com')
+        get_user_model().objects.create_user(username='student@example.com', email='student@example.com')
+        with self.assertRaises(ImmediateHttpResponse):
+            adapter.pre_social_login(None, login)
+
     def test_guest_can_use_lab_but_dashboard_requires_login(self):
         self.assertEqual(self.client.get(reverse("chemistry_lab")).status_code, 200)
         response = self.client.get(reverse("dashboard"))
