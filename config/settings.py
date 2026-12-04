@@ -107,6 +107,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.github',
+    'allauth.socialaccount.providers.google',
     "omnilab",
 ]
 
@@ -119,10 +124,39 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+# OAuth client secrets stay in Render environment settings, never in the repo.
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*']
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_ADAPTER = 'omnilab.oauth.OmniLabAccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'omnilab.oauth.OmniLabSocialAccountAdapter'
+SOCIALACCOUNT_LOGIN_ON_GET = False
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_STORE_TOKENS = False
+LOGIN_REDIRECT_URL = '/dashboard/'
+SOCIALACCOUNT_PROVIDERS = {
+    'github': {'SCOPE': ['user:email']},
+    'google': {'SCOPE': ['email', 'profile'], 'OAUTH_PKCE_ENABLED': True},
+}
+for _provider, _prefix in [('github', 'GITHUB'), ('google', 'GOOGLE')]:
+    _client_id = os.getenv(f'OMNILAB_{_prefix}_CLIENT_ID', '')
+    _client_secret = os.getenv(f'OMNILAB_{_prefix}_CLIENT_SECRET', '')
+    if _client_id and _client_secret:
+        SOCIALACCOUNT_PROVIDERS[_provider]['APP'] = {
+            'client_id': _client_id, 'secret': _client_secret, 'key': '',
+        }
 
 TEMPLATES = [
     {
