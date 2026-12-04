@@ -23,6 +23,8 @@ def _auth_page(request, mode, error=None, email=""):
     return render(request, "account/auth.html", {
         "mode": mode, "error": error, "email": email,
         "available": _available(),
+        "oauth_github_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['github'].get('APP')),
+        "oauth_google_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['google'].get('APP')),
     }, status=503 if not _available() else 200)
 
 
@@ -48,7 +50,7 @@ def sign_up(request):
         except ValidationError as exc:
             return _auth_page(request, "signup", " ".join(exc.messages), email)
         user = User.objects.create_user(username=email, email=email, password=password)
-        login(request, user)
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         return redirect("dashboard")
     return _auth_page(request, "signup")
 
