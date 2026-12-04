@@ -39,6 +39,10 @@
             <a href="{% url 'faq' %}">FAQ</a>
             <a href="{% url 'contact' %}">Contact</a>
         </nav>
+        <nav class="landing-account-nav" aria-label="Account">
+            {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+            {% else %}<a href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
+        </nav>
     </header>
 
     <main>
@@ -47,8 +51,7 @@
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
                 <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your browser. Start with chemistry today.</p>
-                <a class="landing-primary" href="{% url 'chemistry_lab' %}">Explore the chemistry lab <span aria-hidden="true">↗</span></a>
-                <p class="landing-access">Free in the current public release · No account needed</p>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% url 'chemistry_lab' %}">Start for free <span aria-hidden="true">↗</span></a><a class="landing-secondary" href="#products">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
