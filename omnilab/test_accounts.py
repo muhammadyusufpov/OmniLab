@@ -1,0 +1,106 @@
+import json
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from types import SimpleNamespace
+
+from allauth.core.exceptions import ImmediateHttpResponse
+from .oauth import OmniLabSocialAccountAdapter
+
+from .models import SavedExperiment
+
+
+@override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
+class AccountFlowTests(TestCase):
+    def test_oauth_buttons_wait_for_provider_configuration(self):
+        response = self.client.get(reverse('sign_in'))
+        self.assertContains(response, 'action="/accounts/github/login/"')
+        self.assertContains(response, 'action="/accounts/google/login/"')
+        self.assertContains(response, 'GitHub sign-in is not configured yet')
+        self.assertContains(response, 'Google sign-in is not configured yet')
+
+    @override_settings(SOCIALACCOUNT_PROVIDERS={
+        'github': {'SCOPE': ['user:email'], 'APP': {'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}},
+        'google': {'SCOPE': ['email', 'profile'], 'OAUTH_PKCE_ENABLED': True,
+                   'APP': {'client_id': 'test-id', 'secret': 'test-secret', 'key': ''}},
+    })
+    def test_configured_oauth_buttons_start_provider_flow(self):
+        response = self.client.get(reverse('sign_in'))
+        self.assertNotContains(response, 'sign-in is not configured yet')
+        for provider, destination in [('github', 'github.com'), ('google', 'accounts.google.com')]:
+            response = self.client.post(reverse(f'{provider}_login'))
+            self.assertEqual(response.status_code, 302)
+            self.assertIn(destination, response['Location'])
+
+    def test_social_signup_requires_verified_new_email(self):
+        adapter = OmniLabSocialAccountAdapter()
+        user = SimpleNamespace(email='', username='')
+        login = SimpleNamespace(is_existing=False, user=user, email_addresses=[
+            SimpleNamespace(email='student@example.com', verified=False),
+        ])
+        with self.assertRaises(ImmediateHttpResponse):
+            adapter.pre_social_login(None, login)
+        login.email_addresses[0].verified = True
+        adapter.pre_social_login(None, login)
+        self.assertEqual(user.username, 'student@example.com')
+        get_user_model().objects.create_user(username='student@example.com', email='student@example.com')
+        with self.assertRaises(ImmediateHttpResponse):
+            adapter.pre_social_login(None, login)
+
+    def test_guest_can_use_lab_but_dashboard_requires_login(self):
+        self.assertEqual(self.client.get(reverse("chemistry_lab")).status_code, 200)
+        response = self.client.get(reverse("dashboard"))
+        self.assertRedirects(response, "/sign-in/?next=/dashboard/")
+        home = self.client.get(reverse("index")).content.decode()
+        self.assertIn("Start for free", home)
+        self.assertIn("Learn more", home)
+        self.assertIn("Get Started", home)
+
+    def test_signup_login_and_saved_chemical_set(self):
+        response = self.client.post(reverse("sign_up"), {
+            "email": "student@example.com", "password": "Good-password-2026",
+        })
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertContains(self.client.get(reverse("dashboard")), "No saved chemical sets yet")
+        response = self.client.post(
+            reverse("save_chemicals"),
+            data=json.dumps({"chemicals": ["Na", "Cl2"]}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        experiment = SavedExperiment.objects.get()
+        self.assertEqual(experiment.chemicals, ["Na", "Cl2"])
+        self.assertContains(self.client.get(reverse("dashboard")), "Na + Cl2")
+        self.assertContains(self.client.get(reverse("open_saved_chemicals", kwargs={"pk": experiment.pk})), "savedChemicals")
+        self.client.post(reverse("sign_out"))
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 302)
+        self.assertRedirects(self.client.post(reverse("sign_in"), {
+            "email": "student@example.com", "password": "Good-password-2026",
+        }), reverse("dashboard"))
+
+    def test_saved_sets_are_private_and_delete_requires_post(self):
+        first = get_user_model().objects.create_user(username="first@example.com", password="Good-password-2026")
+        second = get_user_model().objects.create_user(username="second@example.com", password="Good-password-2026")
+        experiment = SavedExperiment.objects.create(owner=first, title="Na", chemicals=["Na"])
+        self.client.force_login(second)
+        self.assertEqual(self.client.get(reverse("open_saved_chemicals", kwargs={"pk": experiment.pk})).status_code, 404)
+        self.assertEqual(self.client.post(reverse("delete_saved_chemicals", kwargs={"pk": experiment.pk})).status_code, 404)
+        self.assertEqual(self.client.get(reverse("delete_saved_chemicals", kwargs={"pk": experiment.pk})).status_code, 405)
+        self.assertEqual(SavedExperiment.objects.count(), 1)
+
+    def test_invalid_selection_and_duplicate_email_are_rejected(self):
+        user = get_user_model().objects.create_user(username="student@example.com", password="Good-password-2026")
+        self.client.force_login(user)
+        for chemicals in ([], ["Unknown"], ["Na", "Na"]):
+            response = self.client.post(reverse("save_chemicals"), data=json.dumps({"chemicals": chemicals}), content_type="application/json")
+            self.assertEqual(response.status_code, 400)
+        self.client.post(reverse("sign_out"))
+        response = self.client.post(reverse("sign_up"), {"email": "Student@example.com", "password": "Good-password-2026"})
+        self.assertContains(response, "already in use")
+
+    @override_settings(OMNILAB_ACCOUNTS_ENABLED=False)
+    def test_signup_is_disabled_without_durable_database(self):
+        response = self.client.get(reverse("sign_up"))
+        self.assertEqual(response.status_code, 503)
+        self.assertContains(response, "temporarily unavailable", status_code=503)

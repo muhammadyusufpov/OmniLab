@@ -3839,3 +3839,4 @@ body {
     .observation-vessel::before { height: 220px; }
     .observation-guide-next { margin-bottom: 64px; }
 }
+.lab-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;font-size:12px}.lab-account-actions a,.lab-account-actions button{border:1px solid #9ab6a2;border-radius:8px;padding:8px 12px;color:#275c3a;background:transparent;font-weight:700;text-decoration:none;cursor:pointer}.lab-account-actions button{background:#e7f2ea}.lab-account-actions span{color:#4f7458}.lab-account-actions button:disabled{opacity:.6;cursor:wait}

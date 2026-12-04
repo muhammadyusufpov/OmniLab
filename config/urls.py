@@ -20,6 +20,7 @@ from omnilab import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/', include('allauth.urls')),
     path('', include("omnilab.urls")),
     path('', views.index, name="index"),
 ]

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse, unquote
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -106,6 +107,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.github',
+    'allauth.socialaccount.providers.google',
     "omnilab",
 ]
 
@@ -118,10 +124,39 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+# OAuth client secrets stay in Render environment settings, never in the repo.
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*']
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_ADAPTER = 'omnilab.oauth.OmniLabAccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'omnilab.oauth.OmniLabSocialAccountAdapter'
+SOCIALACCOUNT_LOGIN_ON_GET = False
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_STORE_TOKENS = False
+LOGIN_REDIRECT_URL = '/dashboard/'
+SOCIALACCOUNT_PROVIDERS = {
+    'github': {'SCOPE': ['user:email']},
+    'google': {'SCOPE': ['email', 'profile'], 'OAUTH_PKCE_ENABLED': True},
+}
+for _provider, _prefix in [('github', 'GITHUB'), ('google', 'GOOGLE')]:
+    _client_id = os.getenv(f'OMNILAB_{_prefix}_CLIENT_ID', '')
+    _client_secret = os.getenv(f'OMNILAB_{_prefix}_CLIENT_SECRET', '')
+    if _client_id and _client_secret:
+        SOCIALACCOUNT_PROVIDERS[_provider]['APP'] = {
+            'client_id': _client_id, 'secret': _client_secret, 'key': '',
+        }
 
 TEMPLATES = [
     {
@@ -154,13 +189,33 @@ DATABASES = {
     }
 }
 
+# A managed PostgreSQL URL can be supplied for durable customer accounts.
+# Keep SQLite for local development and existing deployments without accounts.
+_database_url = os.getenv("DATABASE_URL", "")
+if _database_url:
+    _parsed_database_url = urlparse(_database_url)
+    if _parsed_database_url.scheme not in ("postgres", "postgresql"):
+        raise ImproperlyConfigured("DATABASE_URL must be a PostgreSQL URL")
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(_parsed_database_url.path.lstrip("/")),
+        "USER": unquote(_parsed_database_url.username or ""),
+        "PASSWORD": unquote(_parsed_database_url.password or ""),
+        "HOST": _parsed_database_url.hostname or "",
+        "PORT": _parsed_database_url.port or 5432,
+        "OPTIONS": {"sslmode": "require"},
+        "CONN_MAX_AGE": 0,
+    }
+
+OMNILAB_ACCOUNTS_ENABLED = bool(_database_url) or not IS_PRODUCTION_ENVIRONMENT
+
 # Keep anonymous reaction-analysis counters in a small SQLite database beside
 # the application database. Gunicorn workers share this file, so one network
 # receives one limit across the whole service rather than one limit per worker.
 OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH = Path(
     os.getenv(
         "OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH",
-        DATABASES["default"]["NAME"].with_name(
+        Path(os.getenv("OMNILAB_DATABASE_PATH", BASE_DIR / "db.sqlite3")).with_name(
             "reaction-rate-limits.sqlite3"
         ),
     )

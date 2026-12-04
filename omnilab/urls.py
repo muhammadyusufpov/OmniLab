@@ -3,12 +3,20 @@ from django.views.generic import TemplateView
 
 from . import views
 from . import groq_chat
+from . import accounts
 
 INDEXNOW_KEY = (
     "a94d996aed18be0932540221541260e95651607e49a7bbc46deecc9dbe788b35"
 )
 
 urlpatterns = [
+    path('sign-up/', accounts.sign_up, name='sign_up'),
+    path('sign-in/', accounts.sign_in, name='sign_in'),
+    path('sign-out/', accounts.sign_out, name='sign_out'),
+    path('dashboard/', accounts.dashboard, name='dashboard'),
+    path('api/saved-work/', accounts.save_chemicals, name='save_chemicals'),
+    path('saved-work/<int:pk>/open/', accounts.open_saved_chemicals, name='open_saved_chemicals'),
+    path('saved-work/<int:pk>/delete/', accounts.delete_saved_chemicals, name='delete_saved_chemicals'),
     path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
     path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),

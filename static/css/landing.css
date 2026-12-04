@@ -7,12 +7,20 @@
 .landing-nav { display: flex; gap: 36px; align-items: center; }
 .landing-nav a { color: #454c47; font-size: 14px; font-weight: 600; }
 .landing-nav a:hover { color: #17683e; }
+.landing-account-nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
+.landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
+.landing-account-nav .landing-account-primary { padding: 11px 15px; border-radius: 9px; background: #1e2420; color: white; }
+.landing-account-nav .landing-account-primary:hover { background: #35473a; }
 .landing-page a:focus-visible { outline: 3px solid #2b8b57; outline-offset: 4px; border-radius: 4px; }
 .landing-hero { max-width: 1240px; margin: 0 auto; min-height: 620px; padding: 78px 32px 88px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 64px; align-items: center; }
 .landing-eyebrow { margin: 0 0 20px; color: #3f7e59; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .landing-hero h1 { max-width: 610px; margin: 0; color: #1c201d; font-size: clamp(48px, 5.1vw, 76px); font-weight: 800; letter-spacing: -.075em; line-height: 1.06; text-wrap: balance; }
 .landing-hero h1 span { color: #3c8761; }
 .landing-intro { max-width: 450px; margin: 28px 0 30px; color: #4d5850; font-size: 17px; line-height: 1.62; }
+.landing-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.landing-secondary { min-height: 54px; display: inline-flex; align-items: center; padding: 13px 20px; border: 1px solid #cdd8ce; border-radius: 12px; color: #28462f; font-size: 15px; font-weight: 700; }
+.landing-secondary:hover { background: #edf3ee; color: #28462f; }
 .landing-primary { width: fit-content; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 26px; padding: 13px 20px; border-radius: 12px; background: #1e2420; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 10px 24px rgba(16,35,22,.14); transition: transform .18s ease-out, background .18s ease-out; }
 .landing-primary:hover { color: #fff; background: #35473a; transform: translateY(-2px); }
 .landing-primary:active { transform: translateY(0); }
@@ -72,5 +80,10 @@ a.landing-product:hover { color: #202821; border-color: #9ac6a3; box-shadow: 0 1
 @media (max-width: 800px) { .landing-hero { gap: 35px; grid-template-columns: 1fr; padding-top: 52px; } .landing-hero-visual { max-width: 650px; transform: none; } }
 @media (max-width: 800px) { .landing-how-inner { grid-template-columns: 1fr; gap: 40px; } .landing-how-links { grid-column: 1; } }
 @media (max-width: 600px) { .landing-header { padding: 20px 22px; flex-wrap: wrap; } .landing-nav { width: 100%; gap: 22px; overflow-x: auto; white-space: nowrap; } .landing-nav a { font-size: 12px; } .landing-hero { min-height: 0; padding: 56px 22px 74px; } .landing-hero h1 { font-size: clamp(42px, 11vw, 54px); } .landing-intro { font-size: 15px; margin: 22px 0 28px; } .landing-products { padding: 62px 22px 72px; } .landing-section-head { display: block; } .landing-section-head > p { margin-top: 14px; } .landing-product-grid { grid-template-columns: 1fr; } .landing-product { min-height: 300px; } .landing-how { padding: 72px 22px 80px; } .landing-how-steps li { grid-template-columns: 32px minmax(0, 1fr); gap: 14px; } .landing-how-links { display: grid; gap: 4px; } }
+@media (max-width: 1050px) { .landing-header { flex-wrap: wrap; } .landing-nav { order: 3; width: 100%; } }
+@media (max-width: 600px) { .landing-account-nav { margin-left: auto; gap: 12px; } .landing-account-nav a, .landing-account-nav button { font-size: 11px; } .landing-account-nav .landing-account-primary { padding: 9px 11px; } }
 @media (max-width: 560px) { .landing-page .site-footer { padding-right: 16px; padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { .landing-primary { transition: none; } }
+
+/* Match the square account controls in the founder's auth reference. */
+.landing-account-nav .landing-account-primary,.landing-hero-actions .landing-primary,.landing-hero-actions .landing-secondary{border-radius:0}

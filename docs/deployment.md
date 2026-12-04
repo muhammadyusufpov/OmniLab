@@ -41,6 +41,7 @@ The remaining deployment variables are optional:
 |---|---|---|
 | `OMNILAB_DEPLOY_DIR` | `.deploy` | Parent for the virtual environment and persistent runtime files. |
 | `OMNILAB_DATABASE_PATH` | `.deploy/data/db.sqlite3` | SQLite database path. Mount or back up its parent directory. |
+| `DATABASE_URL` | unset | Durable PostgreSQL database for accounts and saved chemical sets. Required to enable accounts in production. |
 | `OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH` | Beside `OMNILAB_DATABASE_PATH` | Shared SQLite counter for reaction limits across Gunicorn workers. |
 | `OMNILAB_STATIC_ROOT` | `.deploy/staticfiles` | WhiteNoise collection target. |
 | `OMNILAB_PUBLIC_ORIGIN` | `https://omnilab-bk8q.onrender.com` | HTTPS origin for every absolute public discovery URL. |
@@ -53,6 +54,13 @@ The remaining deployment variables are optional:
 The Contact form also needs the `OMNILAB_EMAIL_*` and `OMNILAB_CONTACT_*`
 variables listed in `.env.example`. The lab and guide pages still start without
 SMTP, but Contact delivery will fail until those values are valid.
+
+Before enabling accounts on Render, create a Supabase PostgreSQL database and
+set its connection URL as `DATABASE_URL` on the OmniLab web service. Use the
+TLS-enabled URL and keep it in Render's secret environment settings. Run
+`python manage.py migrate` against that database before opening signup.
+Without `DATABASE_URL`, production signup and sign-in return a clear unavailable
+state; the public lab stays open.
 
 ## Proxy and health check
 
