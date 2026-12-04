@@ -63,6 +63,7 @@
             Run your first experiment
             <span aria-hidden="true">&rarr;</span>
         </a>
+        {% if user.is_authenticated and not reaction_demo and not first_experiment %}<div class="lab-account-actions"><a href="{% url 'dashboard' %}">Dashboard</a><button type="button" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button><span id="save-chemicals-status" role="status" aria-live="polite"></span></div>{% endif %}
         {% endif %}
     </header>
 
@@ -255,5 +256,6 @@
         window.supportedReactionPairs = {{ supported_reaction_pairs_json|safe }};
     </script>
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
+    {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
