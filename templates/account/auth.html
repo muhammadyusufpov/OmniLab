@@ -1,4 +1,5 @@
 {% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{% if mode == 'signup' %}Create account{% else %}Sign in{% endif %} | OmniLab</title><link rel="icon" href="{% static 'favicon.png' %}"><link rel="stylesheet" href="{% static 'css/account.css' %}">{% include "partials/product_analytics.html" %}</head>
 <body class="auth-page"><main class="auth-main"><section class="auth-card" aria-labelledby="auth-title"><div class="auth-mark" aria-hidden="true">◈</div><h1 id="auth-title">{% if mode == 'signup' %}Start exploring{% else %}Keep exploring{% endif %}</h1>
 {% if not available %}<p class="auth-error" role="alert">Accounts are temporarily unavailable. The public chemistry lab is open.</p><a class="auth-submit" href="{% url 'chemistry_lab' %}">Open chemistry lab</a>{% else %}
 {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
