@@ -84,3 +84,6 @@ a.landing-product:hover { color: #202821; border-color: #9ac6a3; box-shadow: 0 1
 @media (max-width: 600px) { .landing-account-nav { margin-left: auto; gap: 12px; } .landing-account-nav a, .landing-account-nav button { font-size: 11px; } .landing-account-nav .landing-account-primary { padding: 9px 11px; } }
 @media (max-width: 560px) { .landing-page .site-footer { padding-right: 16px; padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { .landing-primary { transition: none; } }
+
+/* Match the square account controls in the founder's auth reference. */
+.landing-account-nav .landing-account-primary,.landing-hero-actions .landing-primary,.landing-hero-actions .landing-secondary{border-radius:0}
