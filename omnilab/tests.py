@@ -1440,7 +1440,8 @@ class ContactFormTests(TestCase):
             logs.output,
             [
                 "ERROR:omnilab.contact:"
-                "contact_email_delivery_failed stage=email_send "
+                "contact_email_delivery_failed outcome=failed source=feedback "
+                "stage=email_send "
                 "category=connection exception_class=OSError"
             ],
         )
@@ -1534,6 +1535,67 @@ class ContactFormTests(TestCase):
             html=False,
         )
         send.assert_called_once_with(fail_silently=False)
+
+    @patch("omnilab.views.EmailMessage.send", return_value=1)
+    def test_success_records_one_safe_outcome(self, send):
+        with self.assertLogs("omnilab.contact", level="INFO") as logs:
+            response = self.client.post(
+                "/contact/",
+                {
+                    "name": "Amina Student",
+                    "email": "amina@example.edu",
+                    "message": "Private message text",
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            logs.output,
+            [
+                "INFO:omnilab.contact:"
+                "contact_email_delivery_succeeded outcome=accepted "
+                "source=contact stage=delivery_count "
+                "category=none exception_class=none"
+            ],
+        )
+        self.assertNotIn("amina@example.edu", logs.output[0])
+        self.assertNotIn("Private message text", logs.output[0])
+        send.assert_called_once_with(fail_silently=False)
+
+    @patch("omnilab.views.contact_rate_limit", return_value=None)
+    @patch("omnilab.views.EmailMessage.send")
+    def test_failed_attempt_then_retry_has_one_outcome_each(
+        self, send, rate_limit
+    ):
+        send.side_effect = [TimeoutError("Private SMTP detail"), 1]
+        data = {
+            "name": "Amina Student",
+            "email": "amina@example.edu",
+            "message": "Private message text",
+        }
+
+        with self.assertLogs("omnilab.contact", level="INFO") as logs:
+            first = self.client.post("/contact/", data)
+            second = self.client.post("/contact/", data)
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 302)
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(len(logs.output), 2)
+        self.assertIn(
+            "outcome=failed source=contact stage=email_send "
+            "category=timeout exception_class=TimeoutError",
+            logs.output[0],
+        )
+        self.assertIn(
+            "outcome=accepted source=contact stage=delivery_count "
+            "category=none exception_class=none",
+            logs.output[1],
+        )
+        self.assertNotIn("amina@example.edu", " ".join(logs.output))
+        self.assertNotIn("Private message text", " ".join(logs.output))
+        self.assertNotIn("Private SMTP detail", " ".join(logs.output))
+        self.assertEqual(rate_limit.call_count, 2)
 
     def test_feedback_events_have_no_custom_properties(self):
         source = "\n".join(

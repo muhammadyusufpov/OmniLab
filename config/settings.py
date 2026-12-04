@@ -80,6 +80,22 @@ SILENCED_SYSTEM_CHECKS = (
     else []
 )
 
+# Keep both accepted and failed Contact send outcomes in provider logs.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "contact_console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "omnilab.contact": {
+            "handlers": ["contact_console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
+
 
 # Application definition
 

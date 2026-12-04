@@ -5983,7 +5983,9 @@ def contact(request):
         if exception_class not in SAFE_MAIL_EXCEPTION_NAMES:
             exception_class = "OtherError"
         contact_logger.error(
-            "contact_email_delivery_failed stage=%s category=%s exception_class=%s",
+            "contact_email_delivery_failed outcome=failed source=%s "
+            "stage=%s category=%s exception_class=%s",
+            "feedback" if is_feedback else "contact",
             failure_stage,
             get_contact_email_failure_category(error),
             exception_class,
@@ -6009,6 +6011,11 @@ def contact(request):
             },
         )
 
+    contact_logger.info(
+        "contact_email_delivery_succeeded outcome=accepted source=%s "
+        "stage=delivery_count category=none exception_class=none",
+        "feedback" if is_feedback else "contact",
+    )
     if is_feedback:
         return redirect(
             f"/contact/?sent=1&source={REACTION_FEEDBACK_SOURCE}"
