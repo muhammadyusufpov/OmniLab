@@ -30,3 +30,5 @@
 .auth-legal a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:620px){.auth-page::before,.auth-page::after{width:24vw;opacity:.4}.auth-card h1{font-size:30px}.auth-legal{margin-top:45px}}
 .auth-oauth button img{width:18px;height:18px;flex:none}
+.auth-oauth form,.auth-oauth button{width:100%}
+.auth-oauth button:not(:disabled){cursor:pointer}
