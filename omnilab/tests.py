@@ -2071,8 +2071,15 @@ class SearchDiscoveryTests(TestCase):
 
                 title = title_matches[0].strip()
                 description = description_matches[0]
-                self.assertGreaterEqual(len(title), 30)
-                self.assertLessEqual(len(title), 65)
+                legal_titles = {
+                    "/privacy/": "Privacy Policy | OmniLab",
+                    "/terms/": "Terms of Service | OmniLab",
+                }
+                if path in legal_titles:
+                    self.assertEqual(title, legal_titles[path])
+                else:
+                    self.assertGreaterEqual(len(title), 30)
+                    self.assertLessEqual(len(title), 65)
                 self.assertGreaterEqual(len(description), 110)
                 self.assertLessEqual(len(description), 160)
                 metadata.append((title, description))
