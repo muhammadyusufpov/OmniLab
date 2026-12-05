@@ -704,7 +704,12 @@ body {
     outline-offset: 3px;
 }
 
-.analysis-collapse span { font-size: 19px; line-height: 1; }
+.analysis-collapse .ui-horizontal-arrow, .analysis-reopen .ui-horizontal-arrow {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex: none;
+}
 
 .analysis-reopen {
     position: absolute;
@@ -722,7 +727,6 @@ body {
 }
 
 .analysis-reopen[hidden] { display: none; }
-.analysis-reopen-icon { font-size: 20px; line-height: 1; }
 
 .lab-workspace.is-analysis-collapsed #canvas-zone {
     flex: 0 0 100%;
