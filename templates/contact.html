@@ -173,7 +173,7 @@
 
                 <div class="contact-submit-row">
                     <p>By submitting, you agree that OmniLab can use these details to respond. See <a href="{% url 'privacy' %}">Privacy</a>.</p>
-                    <button type="submit">{% if is_feedback %}Send feedback{% else %}Submit{% endif %} <span aria-hidden="true">↗</span></button>
+                    <button type="submit">{% if is_feedback %}Send feedback{% else %}Submit{% endif %} {% include "partials/icon_arrow_up_right.html" %}</button>
                 </div>
             </form>
         </section>
