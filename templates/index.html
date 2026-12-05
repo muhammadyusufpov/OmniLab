@@ -124,8 +124,8 @@
                 </div>
             </div>
 
-            <button type="button" class="analysis-reopen" id="btn-show-analysis" aria-controls="reaction-analysis" aria-expanded="false" hidden>
-                {% include 'partials/icon_horizontal_arrow.html' with direction='left' %} Show analysis
+            <button type="button" class="analysis-reopen" id="btn-show-analysis" aria-controls="reaction-analysis" aria-expanded="false" aria-label="Show reaction analysis" title="Show analysis" hidden>
+                {% include 'partials/icon_analysis_panel.html' with action='open' %}
             </button>
 
             <div class="col-lg-4 ai-sidebar" id="reaction-analysis">
@@ -137,7 +137,7 @@
                         <p class="analysis-header-note">Your setup, reaction analysis, and AI chat</p>
                     </div>
                     <button type="button" class="analysis-collapse" id="btn-hide-analysis" aria-controls="reaction-analysis" aria-expanded="true" aria-label="Hide reaction analysis and expand lab" title="Expand lab">
-                        {% include 'partials/icon_horizontal_arrow.html' with direction='right' %}
+                        {% include 'partials/icon_analysis_panel.html' with action='close' %}
                     </button>
                 </div>
                 

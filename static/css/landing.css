@@ -1,7 +1,7 @@
 .landing-page { margin: 0; height: auto; min-height: 100vh; overflow-x: clip; overflow-y: visible; background: #f7f8f7; color: #202321; font-family: 'Plus Jakarta Sans', sans-serif; }
 .landing-page *, .landing-page *::before, .landing-page *::after { box-sizing: border-box; }
 .landing-page a { text-decoration: none; }
-.landing-header { position: sticky; top: 0; z-index: 50; width: 100%; margin: 0 auto; padding: 18px max(32px, calc((100vw - 1176px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(32, 52, 37, .1); background: rgba(247, 248, 247, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.landing-header { position: sticky; top: 0; z-index: 50; width: 100%; margin: 0 auto; padding: 18px max(32px, calc((100vw - 1176px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #f7f8f7; }
 .landing-brand { color: #181b19; font-weight: 800; font-size: 25px; letter-spacing: -.07em; }
 .landing-brand-dot { color: #387f5b; }
 .landing-nav { display: flex; gap: 12px; align-items: center; }
