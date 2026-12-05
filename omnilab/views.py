@@ -5367,7 +5367,7 @@ def homepage_context(reaction_demo=None, first_experiment=None):
     context = {
         "canonical_url": PUBLIC_CANONICAL_URLS["chemistry_lab"],
         "social_url": PUBLIC_CANONICAL_URLS["chemistry_lab"],
-        "page_title": "Virtual chemistry lab for students | OmniLab",
+        "page_title": "Virtual chemistry lab | OmniLab",
         "social_title": "OmniLab - Test chemical reactions in a virtual lab",
         "page_description": (
             "Explore predicted reactions in a virtual lab built for chemistry "
@@ -5619,7 +5619,7 @@ def guide_library(request):
         "guide_library.html",
         {
             "page_title": (
-                "Free chemistry reaction guides for students | OmniLab"
+                "Chemistry reaction guides | OmniLab"
             ),
             "page_description": description,
             "canonical_url": canonical_url,
