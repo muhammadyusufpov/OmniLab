@@ -1333,9 +1333,9 @@ body {
 .faq-intro h1 {
     max-width: 12ch;
     margin: 0;
-    font-size: clamp(48px, 6vw, 72px);
-    line-height: 0.98;
-    letter-spacing: -3px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -1567,9 +1567,9 @@ body {
 .pricing-copy h1 {
     max-width: 13ch;
     margin: 0;
-    font-size: clamp(42px, 5vw, 68px);
-    line-height: 1.02;
-    letter-spacing: -2.5px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -1797,9 +1797,9 @@ body {
 .info-hero h1 {
     max-width: 13ch;
     margin: 0;
-    font-size: clamp(48px, 7vw, 84px);
-    line-height: 0.98;
-    letter-spacing: -3.6px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -1926,9 +1926,9 @@ body {
 .contact-intro h1 {
     max-width: 10ch;
     margin: 0;
-    font-size: clamp(50px, 6vw, 76px);
-    line-height: 0.98;
-    letter-spacing: -3.2px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -2011,7 +2011,7 @@ body {
 .contact-step {
     margin: 0;
     color: var(--muted-text);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -2296,9 +2296,9 @@ body {
 .guide-hero h1 {
     max-width: 13ch;
     margin: 0;
-    font-size: clamp(44px, 5.4vw, 72px);
-    line-height: 0.99;
-    letter-spacing: -3px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -2327,7 +2327,7 @@ body {
 
 .guide-opening-summary dt {
     color: var(--muted-text);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: .04em;
     line-height: 1.5;
@@ -2391,7 +2391,7 @@ body {
 .guide-cta-note {
     margin: 10px 0 0;
     color: var(--muted-text);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -2422,7 +2422,7 @@ body {
     border-radius: 7px;
     background: rgba(30, 30, 30, 0.92);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -2450,9 +2450,9 @@ body {
 .guide-index-hero h1 {
     max-width: 14ch;
     margin: 0;
-    font-size: clamp(44px, 5.4vw, 72px);
-    line-height: 0.99;
-    letter-spacing: -3px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -2963,14 +2963,14 @@ body {
 
 .reaction-lab-shell { width: min(1180px, calc(100% - 48px)); margin: 28px auto 0; }
 .reaction-lab-hero { margin-top: 44px; display: grid; grid-template-columns: minmax(0, .92fr) minmax(420px, 1.08fr); align-items: center; gap: 72px; }
-.reaction-lab-hero h1 { max-width: 12ch; margin: 0; font-size: clamp(48px, 6vw, 80px); line-height: .96; letter-spacing: -3.5px; text-wrap: balance; }
+.reaction-lab-hero h1 { max-width: 12ch; margin: 0; font-size: clamp(38px, 5vw, 64px); line-height: 1.1; letter-spacing: -0.04em; text-wrap: balance; }
 .reaction-lab-lede { max-width: 56ch; margin: 28px 0 30px; color: var(--muted-text); font-size: 18px; line-height: 1.68; text-wrap: pretty; }
 .reaction-lab-preview { transform: rotate(.7deg); }
 .reaction-lab-output { margin-top: 96px; padding: 34px 36px; display: grid; grid-template-columns: minmax(220px, .68fr) minmax(0, 1.32fr); gap: 64px; border: 2px solid var(--border-color); border-radius: 14px; background: var(--panel-bg); box-shadow: var(--shadow); }
 .reaction-lab-output h2, .reaction-lab-section-intro h2, .reaction-lab-reading-copy h2, .reaction-lab-boundary h2, .reaction-lab-final h2 { margin: 0; font-size: clamp(32px, 4vw, 50px); line-height: 1.04; letter-spacing: -1.9px; text-wrap: balance; }
 .reaction-lab-output-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 .reaction-lab-output-grid > div { padding: 18px 0 22px; border-top: 1px solid rgba(30, 30, 30, .22); }
-.reaction-lab-output-grid span, .reaction-pair-type { color: var(--muted-text); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.reaction-lab-output-grid span, .reaction-pair-type { color: var(--muted-text); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .reaction-lab-output-grid h3 { margin: 9px 0 8px; font-size: 17px; }
 .reaction-lab-output-grid p, .reaction-lab-section-intro > p:last-child, .reaction-lab-how-list p, .reaction-pair-grid article > p:last-child, .reaction-lab-reading-copy p, .reaction-lab-fit-grid p, .reaction-lab-boundary p, .reaction-lab-final > p { margin: 0; color: var(--muted-text); font-size: 15px; line-height: 1.68; text-wrap: pretty; }
 .reaction-lab-how, .reaction-lab-pairs, .reaction-lab-fit, .reaction-lab-faq { margin-top: 112px; display: grid; grid-template-columns: minmax(240px, .7fr) minmax(0, 1.3fr); align-items: start; gap: 80px; }
@@ -3061,9 +3061,9 @@ body {
 .observation-guide-hero h1 {
     max-width: 14ch;
     margin: 0;
-    font-size: clamp(44px, 5.4vw, 70px);
-    line-height: .99;
-    letter-spacing: -3px;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
 }
 
@@ -3105,7 +3105,7 @@ body {
 .observation-guide-setup-card > span,
 .observation-guide-setup-card small {
     color: var(--muted-text);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -3358,7 +3358,7 @@ body {
     display: block;
     margin-bottom: 10px;
     color: var(--bg-main);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     opacity: .68;
 }
@@ -3729,7 +3729,7 @@ body {
     .guide-index-shell { width: min(100% - 32px, 1180px); }
     .pricing-site-header { padding: 20px 0; }
     .pricing-shell { margin-top: 8px; }
-    .pricing-copy h1 { font-size: 42px; letter-spacing: -1.7px; }
+    .pricing-copy h1 { font-size: 38px; letter-spacing: -0.04em; }
     .pricing-lede { margin: 20px 0 24px; font-size: 16px; }
     .pricing-offer { padding: 20px; }
     .pricing-open-source { margin: 56px 0 40px; }
@@ -3738,11 +3738,11 @@ body {
     .site-footer-credit { margin-left: auto; }
     .site-footer--floating { width: auto; margin: 16px; }
     .info-shell { margin-top: 24px; margin-bottom: 64px; }
-    .info-hero h1 { font-size: 48px; letter-spacing: -2.2px; }
+    .info-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
     .info-lede { font-size: 16px; }
     .info-layout { margin-top: 56px; }
     .contact-shell { margin-top: 24px; margin-bottom: 64px; gap: 40px; }
-    .contact-intro h1 { font-size: 48px; letter-spacing: -2.2px; }
+    .contact-intro h1 { font-size: 40px; letter-spacing: -0.04em; }
     .contact-lede { margin-bottom: 28px; font-size: 16px; }
     .contact-form-card { padding: 22px; }
     .contact-form-heading {
@@ -3760,7 +3760,7 @@ body {
     .guide-library-count { font-size: 48px; letter-spacing: -3px; }
     .guide-index-shell { margin-top: 20px; }
     .guide-index-hero { margin-top: 36px; gap: 40px; }
-    .guide-index-hero h1 { font-size: 46px; letter-spacing: -2px; }
+    .guide-index-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
     .guide-index-hero-copy > p:not(.guide-context, .guide-cta-note) {
         margin: 22px 0 26px;
         font-size: 16px;
@@ -3788,7 +3788,7 @@ body {
     }
     .guide-index-boundary h2 { font-size: 30px; }
     .faq-shell { padding: 64px 0 56px; gap: 40px; }
-    .faq-intro h1 { font-size: 46px; letter-spacing: -2px; }
+    .faq-intro h1 { font-size: 40px; letter-spacing: -0.04em; }
     .faq-primary { width: 100%; }
     .faq-item summary { min-height: 68px; padding-right: 44px; font-size: 16px; }
     .faq-item p { padding-right: 32px; font-size: 15px; }
@@ -3799,7 +3799,7 @@ body {
     .guide-site-header { padding: 20px 0; }
     .guide-shell { margin-top: 12px; }
     .guide-hero { margin-top: 32px; gap: 40px; }
-    .guide-hero h1 { font-size: 43px; letter-spacing: -1.9px; }
+    .guide-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
     .guide-answer { margin: 22px 0 24px; font-size: 16px; }
     .guide-opening-summary { margin-top: -4px; }
     .guide-opening-summary > div { grid-template-columns: 1fr; gap: 5px; }
@@ -3811,7 +3811,7 @@ body {
     .guide-steps li { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
     .guide-boundary { padding: 24px 20px; }
     .reaction-lab-hero { margin-top: 32px; gap: 40px; }
-    .reaction-lab-hero h1 { font-size: 43px; letter-spacing: -1.9px; }
+    .reaction-lab-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
     .reaction-lab-lede { margin: 22px 0 24px; font-size: 16px; }
     .reaction-lab-output { margin-top: 64px; padding: 24px 20px; }
     .reaction-lab-output-grid, .reaction-pair-grid { grid-template-columns: 1fr; }
@@ -3821,7 +3821,7 @@ body {
     .reaction-lab-equation-card, .reaction-lab-boundary, .reaction-lab-final { padding: 24px 20px; }
     .reaction-lab-fit-grid article { grid-template-columns: 1fr; gap: 12px; }
     .observation-guide-hero { margin-top: 32px; gap: 40px; }
-    .observation-guide-hero h1 { font-size: 41px; letter-spacing: -1.8px; }
+    .observation-guide-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
     .observation-guide-preview-frame,
     .observation-guide-preview-frame img { height: 330px; min-height: 330px; }
     .observation-guide-setup-card { right: 12px; bottom: 12px; left: 12px; padding: 16px; }
