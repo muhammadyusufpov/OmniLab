@@ -4956,68 +4956,52 @@ CHEMICAL_REACTION_LAB_FAQS = [
 
 PRODUCT_FAQS = [
     {
-        "question": "How do I set up an experiment in OmniLab?",
+        "question": "What is OmniLab?",
         "answer": (
-            "Choose an Erlenmeyer flask, graduated test tube, or laboratory "
-            "beaker from Apparatus. Open Chemicals, search the available "
-            "inputs, and drag one or more into the vessel. Add the virtual "
-            "Bunsen burner if you want to model heating, then select Analyze "
-            "Chemical Reaction."
+            "OmniLab builds virtual labs for STEM learning. You can explore "
+            "ideas on your device before working with real materials."
         ),
     },
     {
-        "question": "Which chemicals and equipment can I use?",
+        "question": "Which labs can I use now?",
         "answer": (
-            "The current release supports 34 reaction pairs using the chemicals "
-            "listed in its searchable Chemicals menu. Equipment includes an "
-            "Erlenmeyer flask, graduated test tube, laboratory beaker, and "
-            "virtual Bunsen burner. The menus in the lab are the current source "
-            "of truth for supported inputs."
+            "The chemistry lab is available now. An electronics lab is planned, "
+            "but it is not available yet."
         ),
     },
     {
-        "question": "How accurate are the reaction results?",
+        "question": "Do I need an account to explore?",
         "answer": (
-            "OmniLab returns educational equations, explanations, visual "
-            "effects, and safety guidance for supported chemical pairs. "
-            "Results can be incomplete or wrong, so check important "
-            "information against trusted chemistry sources and follow your "
-            "instructor's guidance."
+            "No. You can open the chemistry lab without signing in. "
+            "An account is an option for people who want to use account features."
         ),
     },
     {
-        "question": "Can OmniLab replace a physical chemistry lab?",
+        "question": "Is OmniLab free?",
         "answer": (
-            "No. OmniLab is an educational prediction tool for exploring "
-            "setups before working with real materials. It doesn't reproduce "
-            "every real-world condition or replace trained supervision, "
-            "professional judgment, or the safety procedures of a physical "
-            "laboratory."
+            "The current release is free to use. Access and pricing may change "
+            "as OmniLab develops."
         ),
     },
     {
-        "question": "Do I need an account to start?",
+        "question": "Can OmniLab replace a real lab?",
         "answer": (
-            "No. The current public release opens directly in the lab and "
-            "doesn't require an account or payment. Future access or pricing "
-            "may change as the product develops."
+            "No. Current results are educational predictions, not verified "
+            "simulations. Use trusted references and instructor supervision "
+            "for real lab work."
         ),
     },
     {
         "question": "How can I contact and get help?",
         "answer": (
-            "Use the Contact page to ask a question, report something that "
-            "isn't working, or suggest an improvement. Submit only the details "
-            "needed to understand your request, and OmniLab will show whether "
-            "your message was sent."
+            "Use the Contact page to ask a question, report a problem, or "
+            "suggest an improvement. Check the status shown after you submit."
         ),
         "answer_before_link": "Use the ",
         "answer_link_text": "Contact page",
         "answer_after_link": (
-            " to ask a question, report something that isn't working, or "
-            "suggest an improvement. Submit only the details needed to "
-            "understand your request, and OmniLab will show whether your "
-            "message was sent."
+            " to ask a question, report a problem, or suggest an improvement. "
+            "Check the status shown after you submit."
         ),
         "link_url": "/contact/",
     },
