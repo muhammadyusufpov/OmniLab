@@ -2218,6 +2218,18 @@ body {
     opacity: 0.88;
 }
 
+.contact-submit-row button .ui-arrow-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    transition: transform 0.16s ease;
+}
+
+.contact-submit-row button:hover .ui-arrow-icon {
+    transform: translate(2px, -2px);
+}
+
 .contact-submit-row button:active {
     transform: translateY(1px);
 }
