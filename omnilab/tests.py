@@ -1176,7 +1176,7 @@ class GuideLibraryPageTests(TestCase):
             locations.count(PUBLIC_CANONICAL_URLS["guides"]),
             1,
         )
-        for path in ("/", "/faq/", "/guides/"):
+        for path in ("/faq/", "/guides/"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertContains(
@@ -1184,6 +1184,14 @@ class GuideLibraryPageTests(TestCase):
                     '<a href="/guides/">Guides</a>',
                     html=True,
                 )
+
+    def test_home_footer_hides_guides_and_lab_footer_links_to_sign_in(self):
+        home = self.client.get("/")
+        lab = self.client.get("/lab/")
+
+        self.assertNotContains(home, ">Guides</a>")
+        self.assertContains(lab, '<a href="/sign-in/">Guides</a>', html=True)
+        self.assertContains(lab, "Analyze Chemical Reaction")
 
 
 class HomepageGuideLibraryTests(TestCase):
