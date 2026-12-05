@@ -55,11 +55,11 @@ def health(request):
 
 PRODUCTION_BASE_URL = settings.OMNILAB_PUBLIC_ORIGIN
 SOCIAL_PREVIEW_URL = (
-    f"{PRODUCTION_BASE_URL}/static/images/omnilab-social-preview.png"
+    f"{PRODUCTION_BASE_URL}/static/images/omnilab-social-preview.png?v=20261202"
 )
 SOCIAL_PREVIEW_ALT = (
-    "OmniLab virtual chemistry lab showing sodium and chlorine selected, "
-    "a sodium chloride equation, reaction analysis, and safety guidance."
+    "OmniLab chemistry lab showing a prepared sodium and chlorine setup, "
+    "a beaker, and the current Reaction Analytics panel with an educational result."
 )
 PUBLIC_CANONICAL_URLS = {
     'barium_chloride_sodium_carbonate': f"{PRODUCTION_BASE_URL}/guides/barium-chloride-and-sodium-carbonate-reaction/",
