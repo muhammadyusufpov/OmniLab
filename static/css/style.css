@@ -2307,9 +2307,17 @@ body {
     outline-offset: 3px;
 }
 
-/* Keep Contact's established background and panel. Style only its general inquiry fields. */
+/* Keep Contact's dotted page background while removing the form panel. */
+.contact-page--general .contact-form-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
 .contact-page--general .contact-field-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .contact-page--general .contact-field label {
@@ -2326,9 +2334,15 @@ body {
     padding: 10px 14px;
     border: 1px solid #bfc0c9;
     border-radius: 4px;
-    background: var(--bg-main);
+    background: #fff;
+    color: #1e1e1e;
     font-size: 16px;
     min-height: 48px;
+}
+
+.contact-page--general .contact-field input[name="message"] {
+    height: 128px;
+    padding-bottom: 80px;
 }
 
 .contact-page--general .contact-submit-row {
@@ -3875,6 +3889,7 @@ body {
         gap: 8px;
     }
     .contact-field-row { grid-template-columns: 1fr; }
+    .contact-page--general .contact-field-row { grid-template-columns: 1fr; }
     .contact-submit-row { align-items: stretch; flex-direction: column; gap: 16px; }
     .contact-submit-row button { width: 100%; }
     .guide-library-shell { padding: 56px 0; gap: 40px; }
