@@ -704,7 +704,7 @@ body {
     outline-offset: 3px;
 }
 
-.analysis-collapse .ui-horizontal-arrow, .analysis-reopen .ui-horizontal-arrow {
+.analysis-collapse .ui-analysis-panel-icon, .analysis-reopen .ui-analysis-panel-icon {
     display: block;
     width: 19px;
     height: 19px;
@@ -716,13 +716,12 @@ body {
     top: 24px;
     right: 24px;
     z-index: 1021;
-    width: auto;
-    max-width: max-content;
+    width: 44px;
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 14px;
+    justify-content: center;
+    padding: 0;
     box-shadow: var(--shadow);
 }
 
