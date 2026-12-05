@@ -25,9 +25,9 @@
 .landing-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .landing-secondary { min-height: 54px; display: inline-flex; align-items: center; padding: 13px 20px; border: 1px solid #cdd8ce; border-radius: 12px; color: #28462f; font-size: 15px; font-weight: 700; transition: background .18s ease, border-color .18s ease, color .18s ease; }
 .landing-secondary:hover { background: #edf3ee; border-color: #7fa98a; color: #1b5331; }
-.landing-primary { width: fit-content; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 18px; padding: 13px 20px; border-radius: 12px; background: #1e2420; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 10px 24px rgba(16,35,22,.14); transition: background .18s ease-out, box-shadow .18s ease-out; }
-.landing-primary:hover { color: #fff; background: #35473a; box-shadow: 0 12px 28px rgba(16,35,22,.2); }
-.landing-primary:active { background: #17251b; box-shadow: 0 5px 12px rgba(16,35,22,.15); }
+.landing-primary { width: fit-content; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 18px; padding: 13px 20px; border-radius: 12px; background: #1e2420; color: #fff; font-size: 15px; font-weight: 700; transition: background .18s ease-out; }
+.landing-primary:hover { color: #fff; background: #35473a; }
+.landing-primary:active { background: #17251b; }
 .ui-arrow-icon { display: block; width: 19px; height: 19px; flex: none; }
 .landing-primary .ui-arrow-icon { transition: transform .18s ease-out; }
 .landing-primary:hover .ui-arrow-icon { transform: translate(2px,-2px); }
