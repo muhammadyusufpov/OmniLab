@@ -1395,6 +1395,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "not-an-email",
                 "message": "",
                 "source": "reaction_feedback",
@@ -1412,6 +1414,8 @@ class ContactFormTests(TestCase):
     def test_rate_limited_feedback_uses_rate_limited_event(self):
         data = {
             "name": "Amina Student",
+            "first_name": "Amina",
+            "last_name": "Student",
             "email": "amina@example.edu",
             "message": "I was comparing this result with my notes.",
             "source": "reaction_feedback",
@@ -1436,6 +1440,8 @@ class ContactFormTests(TestCase):
                 "/contact/",
                 {
                     "name": "Amina Student",
+                    "first_name": "Amina",
+                    "last_name": "Student",
                     "email": "amina@example.edu",
                     "message": "I was comparing this result with my notes.",
                     "source": "reaction_feedback",
@@ -1474,6 +1480,8 @@ class ContactFormTests(TestCase):
                 "/contact/",
                 {
                     "name": "Amina Student",
+                    "first_name": "Amina",
+                    "last_name": "Student",
                     "email": "amina@example.edu",
                     "message": "Private message text",
                 },
@@ -1503,6 +1511,8 @@ class ContactFormTests(TestCase):
                     "/contact/",
                     {
                         "name": "Amina Student",
+                        "first_name": "Amina",
+                        "last_name": "Student",
                         "email": "amina@example.edu",
                         "message": "Private message text",
                     },
@@ -1524,6 +1534,8 @@ class ContactFormTests(TestCase):
                 "/contact/",
                 {
                     "name": "Amina Student",
+                    "first_name": "Amina",
+                    "last_name": "Student",
                     "email": "amina@example.edu",
                     "message": "I was comparing this result with my notes.",
                     "source": "reaction_feedback",
@@ -1555,6 +1567,8 @@ class ContactFormTests(TestCase):
                 "/contact/",
                 {
                     "name": "Amina Student",
+                    "first_name": "Amina",
+                    "last_name": "Student",
                     "email": "amina@example.edu",
                     "message": "Private message text",
                 },
@@ -1582,6 +1596,8 @@ class ContactFormTests(TestCase):
         send.side_effect = [TimeoutError("Private SMTP detail"), 1]
         data = {
             "name": "Amina Student",
+            "first_name": "Amina",
+            "last_name": "Student",
             "email": "amina@example.edu",
             "message": "Private message text",
         }
@@ -1703,6 +1719,22 @@ class ContactFormTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Enter your last name.")
+
+    @patch("omnilab.views.EmailMessage.send")
+    def test_contact_rejects_old_single_name_field(self, send):
+        response = self.client.post(
+            "/contact/",
+            {
+                "name": "Amina Student",
+                "email": "amina@example.edu",
+                "message": "Hello",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter your first name.")
+        self.assertContains(response, "Enter your last name.")
+        send.assert_not_called()
         self.assertEqual(len(mail.outbox), 0)
 
     def test_subject_is_optional_and_uses_neutral_email_subject(self):
@@ -1710,6 +1742,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "subject": "",
                 "message": "I have a question about the lab.",
@@ -1727,6 +1761,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "subject": "Tampered subject",
                 "message": (
@@ -1761,6 +1797,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": (
                     "What were you trying to predict?\n\n"
@@ -1787,6 +1825,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": "Question",
                 "session_interest": "on",
@@ -1801,6 +1841,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": "Question",
                 "source": "guide_reaction",
@@ -1877,6 +1919,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "subject": "Question",
                 "message": "I have a question about the lab.",
@@ -1901,6 +1945,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": "Automated submission",
                 "website": "https://example.com",
@@ -1914,6 +1960,8 @@ class ContactFormTests(TestCase):
     def test_contact_rate_limit_blocks_second_valid_submission(self):
         data = {
             "name": "Amina Student",
+            "first_name": "Amina",
+            "last_name": "Student",
             "email": "amina@example.edu",
             "message": "I have a question about the lab.",
         }
@@ -1937,6 +1985,8 @@ class ContactFormTests(TestCase):
             "/contact/",
             {
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": "Question",
             },
@@ -1951,6 +2001,8 @@ class ContactFormTests(TestCase):
             {
                 "csrfmiddlewaretoken": token,
                 "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "message": "Question",
             },
