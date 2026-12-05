@@ -45,7 +45,7 @@
                     <p class="guide-answer">{{ guide.direct_answer }}</p>
                     <a class="guide-primary" href="{% url 'sodium_chlorine_demo' %}?source={{ guide.visit_source }}">
                         Try Sodium + Chlorine
-                        <span aria-hidden="true">→</span>
+                        {% include "partials/icon_arrow_right.html" %}
                     </a>
                     <p class="guide-cta-note">No account or payment required in the current public release.</p>
                 </div>
