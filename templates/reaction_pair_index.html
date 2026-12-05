@@ -36,7 +36,7 @@
                 <p class="guide-context">34 supported pairs · 34 study paths</p>
                 <h1 id="pair-index-heading">Find your reaction pair.</h1>
                 <p>Choose the two chemicals in your question. Each pair leads to a guide with its predicted result.</p>
-                <a class="guide-primary" href="{% url 'chemistry_lab' %}#lab-workspace">Open the virtual lab <span aria-hidden="true">&rarr;</span></a>
+                <a class="guide-primary" href="{% url 'chemistry_lab' %}#lab-workspace">Open the virtual lab {% include "partials/icon_arrow_right.html" %}</a>
                 <p class="guide-cta-note">No account or payment required in the current public release.</p>
             </div>
             <figure class="guide-index-preview">
@@ -59,7 +59,7 @@
                     <a href="{{ pair.guide_url }}" aria-label="{{ pair.names }}: {{ pair.guide_title }}">
                         <span class="reaction-pair-number" aria-hidden="true">{{ pair.number|stringformat:"02d" }}</span>
                         <span class="reaction-pair-copy"><strong>{{ pair.names }}</strong><span>{{ pair.formula }}</span></span>
-                        <span class="reaction-pair-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="reaction-pair-arrow" aria-hidden="true">{% include "partials/icon_arrow_right.html" %}</span>
                     </a>
                 </li>
                 {% endfor %}

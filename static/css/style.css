@@ -1435,6 +1435,71 @@ body {
     outline-offset: 4px;
 }
 
+/* Match the remaining guide and FAQ controls to the Lucide arrows used elsewhere. */
+.guide-page .ui-arrow-right,
+.faq-page .ui-arrow-right,
+.reaction-lab-page .ui-arrow-right {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    vertical-align: middle;
+}
+
+.guide-primary .ui-arrow-right,
+.faq-primary .ui-arrow-right {
+    transition: transform 0.16s ease;
+}
+
+.guide-primary:hover .ui-arrow-right,
+.faq-primary:hover .ui-arrow-right,
+.guide-related-links a:hover .ui-arrow-right,
+.reaction-pair-link:hover .ui-arrow-right {
+    transform: translateX(3px);
+}
+
+.guide-related-links a .ui-arrow-right,
+.reaction-pair-link .ui-arrow-right {
+    margin-left: 6px;
+    transition: transform 0.16s ease;
+}
+
+.guide-index-link-arrow .ui-arrow-right {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.faq-item summary::after {
+    display: none;
+}
+
+.faq-item summary .ui-chevron-down {
+    position: absolute;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.faq-item summary:hover .ui-chevron-down {
+    background: var(--panel-bg);
+}
+
+.faq-item[open] summary .ui-chevron-down {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-page .ui-arrow-right,
+    .faq-page .ui-arrow-right,
+    .reaction-lab-page .ui-arrow-right,
+    .faq-item summary .ui-chevron-down { transition: none; }
+}
+
 .faq-item p {
     max-width: 60ch;
     margin: -4px 0 24px;

@@ -45,7 +45,7 @@
                     <p class="reaction-lab-lede">{{ guide.direct_answer }}</p>
                     <a class="guide-primary" href="{% url 'sodium_chlorine_demo' %}?source={{ visit_source }}">
                         Try Sodium + Chlorine
-                        <span aria-hidden="true">→</span>
+                        {% include "partials/icon_arrow_right.html" %}
                     </a>
                     <p class="guide-cta-note">Open a prepared example, then request the prediction when you are ready.</p>
                 </div>
@@ -93,7 +93,7 @@
                 </div>
                 <div class="reaction-pair-grid">
                     {% for example in guide.reaction_examples %}
-                    <article><p class="reaction-pair-type">{{ example.type }}</p><h3>{{ example.title }}</h3><p class="reaction-pair-equation">{{ example.equation }}</p><p>{{ example.explanation }}</p><a class="reaction-pair-link" href="{% url example.demo_route_name %}?source=guide_virtual_lab">Try this pair <span aria-hidden="true">→</span></a></article>
+                    <article><p class="reaction-pair-type">{{ example.type }}</p><h3>{{ example.title }}</h3><p class="reaction-pair-equation">{{ example.equation }}</p><p>{{ example.explanation }}</p><a class="reaction-pair-link" href="{% url example.demo_route_name %}?source=guide_virtual_lab">Try this pair {% include "partials/icon_arrow_right.html" %}</a></article>
                     {% endfor %}
                 </div>
             </section>
@@ -162,8 +162,8 @@
                 <h2 id="final-heading">Turn a reaction question into a result you can inspect.</h2>
                 <p>Start with the full catalog, or use the prepared Sodium and Chlorine journey if you want one known setup ready to analyze.</p>
                 <div class="reaction-lab-final-links">
-                    <a href="{% url 'chemistry_lab' %}#lab-workspace">Open the full reaction lab <span aria-hidden="true">→</span></a>
-                    <a href="{% url 'chemical_reaction_predictor' %}">How to check a predicted product <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'chemistry_lab' %}#lab-workspace">Open the full reaction lab {% include "partials/icon_arrow_right.html" %}</a>
+                    <a href="{% url 'chemical_reaction_predictor' %}">How to check a predicted product {% include "partials/icon_arrow_right.html" %}</a>
                 </div>
             </section>
 
