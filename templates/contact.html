@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Contact OmniLab about a question, idea, partnership, or proposal. Use this form to reach us and share the details we need to respond.">
-    <title>Contact OmniLab | Questions and partnerships</title>
+    <title>{% if is_feedback %}Feedback{% else %}Contact{% endif %} | OmniLab</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
