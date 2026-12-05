@@ -2080,12 +2080,15 @@ class SearchDiscoveryTests(TestCase):
 
                 title = title_matches[0].strip()
                 description = description_matches[0]
-                legal_titles = {
+                short_titles = {
                     "/privacy/": "Privacy Policy | OmniLab",
                     "/terms/": "Terms of Service | OmniLab",
+                    "/pricing/": "Pricing | OmniLab",
+                    "/contact/": "Contact | OmniLab",
+                    "/faq/": "FAQ | OmniLab",
                 }
-                if path in legal_titles:
-                    self.assertEqual(title, legal_titles[path])
+                if path in short_titles:
+                    self.assertEqual(title, short_titles[path])
                 else:
                     self.assertGreaterEqual(len(title), 30)
                     self.assertLessEqual(len(title), 65)
@@ -4166,7 +4169,7 @@ class ShareableReactionDemoTests(TestCase):
 
         self.assertContains(
             response,
-            "<title>Virtual chemistry lab for students | OmniLab</title>",
+            "<title>Virtual chemistry lab | OmniLab</title>",
             html=True,
         )
         self.assertContains(response, "Test chemical reactions in a virtual lab")
