@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Reach OmniLab with questions, ideas, partnership proposals, or other matters. Send a message through the form or use the email address on the page.">
+    <meta name="description" content="Contact OmniLab about a question, idea, partnership, or proposal. Use this form to reach us and share the details we need to respond.">
     <title>Contact OmniLab | Questions and partnerships</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
@@ -13,6 +13,8 @@
     {% include "partials/product_analytics.html" %}
     {% if is_feedback %}
         <script type="module" src="{% static 'js/root/feedback.js' %}"></script>
+    {% else %}
+        <script src="{% static 'js/contact-validation.js' %}" defer></script>
     {% endif %}
 </head>
 <body
@@ -31,9 +33,9 @@
                 <h1 id="contact-heading">What were you trying to do?</h1>
                 <p class="contact-lede">Answer two short questions. Add your name and email so OmniLab can respond.</p>
             {% else %}
-                <p class="pricing-context">Contact OmniLab</p>
-                <h1 id="contact-heading">Let's talk.</h1>
-                <p class="contact-lede">Have a question, an idea, or a proposal? Send us a message.</p>
+                <p class="pricing-context">Contact</p>
+                <h1 id="contact-heading">Get in touch with OmniLab.</h1>
+                <p class="contact-lede">Send us a question, an idea, or a proposal. We would like to hear from you.</p>
             {% endif %}
 
             {% if is_feedback %}
@@ -44,9 +46,6 @@
                         <p>OmniLab adds only the two questions below. Your chemicals and reaction result aren't included.</p>
                     </div>
                 </div>
-            {% endif %}
-            {% if not is_feedback %}
-                <p class="contact-direct-email">Prefer email? <a href="mailto:muhammadyusuf.yusupov201@gmail.com">muhammadyusuf.yusupov201@gmail.com</a></p>
             {% endif %}
         </section>
 
@@ -86,7 +85,7 @@
 
                 <div class="contact-field-row">
                     <div class="contact-field">
-                        <label for="id_name">Name</label>
+                        <label for="id_name">Name{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>
                         <input
                             id="id_name"
                             name="name"
@@ -95,15 +94,14 @@
                             autocomplete="name"
                             value="{{ form.name.value|default_if_none:'' }}"
                             required
-                            {% if form.name.errors %}aria-invalid="true" aria-describedby="name-error"{% endif %}
+                            aria-describedby="name-error"
+                            {% if form.name.errors %}aria-invalid="true"{% endif %}
                         >
-                        {% if form.name.errors %}
-                            <span class="contact-field-error" id="name-error">{{ form.name.errors.0 }}</span>
-                        {% endif %}
+                        <span class="contact-field-error" id="name-error" aria-live="polite">{{ form.name.errors.0 }}</span>
                     </div>
 
                     <div class="contact-field">
-                        <label for="id_email">Email</label>
+                        <label for="id_email">Email{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>
                         <input
                             id="id_email"
                             name="email"
@@ -112,27 +110,21 @@
                             autocomplete="email"
                             value="{{ form.email.value|default_if_none:'' }}"
                             required
-                            {% if form.email.errors %}aria-invalid="true" aria-describedby="email-error"{% endif %}
+                            aria-describedby="email-error"
+                            {% if form.email.errors %}aria-invalid="true"{% endif %}
                         >
-                        {% if form.email.errors %}
-                            <span class="contact-field-error" id="email-error">{{ form.email.errors.0 }}</span>
-                        {% endif %}
+                        <span class="contact-field-error" id="email-error" aria-live="polite">{{ form.email.errors.0 }}</span>
                     </div>
                 </div>
 
                 <div class="contact-field">
-                    <label for="id_message">Message</label>
-                    <textarea
-                        id="id_message"
-                        name="message"
-                        rows="7"
-                        maxlength="4000"
-                        required
-                        {% if form.message.errors %}aria-invalid="true" aria-describedby="message-error"{% endif %}
-                    >{{ form.message.value|default_if_none:'' }}</textarea>
-                    {% if form.message.errors %}
-                        <span class="contact-field-error" id="message-error">{{ form.message.errors.0 }}</span>
+                    <label for="id_message">Message{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>
+                    {% if is_feedback %}
+                        <textarea id="id_message" name="message" rows="7" maxlength="4000" required aria-describedby="message-error" {% if form.message.errors %}aria-invalid="true"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
+                    {% else %}
+                        <input id="id_message" name="message" type="text" maxlength="4000" value="{{ form.message.value|default_if_none:'' }}" required aria-describedby="message-error" {% if form.message.errors %}aria-invalid="true"{% endif %}>
                     {% endif %}
+                    <span class="contact-field-error" id="message-error" aria-live="polite">{{ form.message.errors.0 }}</span>
                 </div>
 
                 {% if is_feedback %}
@@ -154,8 +146,7 @@
                 {% endif %}
 
                 <div class="contact-submit-row">
-                    <p>By submitting, you agree that OmniLab can use these details to respond. See <a href="{% url 'privacy' %}">Privacy</a>.</p>
-                    <button type="submit">{% if is_feedback %}Send feedback{% else %}Send message{% endif %} {% include "partials/icon_arrow_up_right.html" %}</button>
+                    <button type="submit">{% if is_feedback %}Send feedback {% include "partials/icon_arrow_up_right.html" %}{% else %}Submit{% endif %}</button>
                 </div>
             </form>
         </section>
