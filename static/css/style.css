@@ -2308,6 +2308,145 @@ body {
     outline-offset: 3px;
 }
 
+/* The general contact page uses a quiet two-column layout. Feedback keeps its own layout. */
+.contact-page--general {
+    background: var(--bg-main);
+}
+
+.contact-page--general .contact-shell {
+    width: min(1240px, calc(100% - 48px));
+    margin: 28px auto 88px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid rgba(30, 30, 30, 0.13);
+    background: var(--bg-main);
+}
+
+.contact-page--general .contact-intro {
+    position: static;
+    min-height: 620px;
+    box-sizing: border-box;
+    padding: clamp(40px, 5.5vw, 78px);
+    background: #f1f0fa;
+}
+
+.contact-page--general .contact-intro h1 {
+    max-width: 11ch;
+    font-size: clamp(44px, 4.5vw, 64px);
+}
+
+.contact-page--general .contact-lede {
+    max-width: 33ch;
+    margin: 28px 0 0;
+    color: #303044;
+    font-size: clamp(18px, 1.8vw, 22px);
+    line-height: 1.6;
+}
+
+.contact-page--general .contact-direct-email {
+    margin-top: 50px;
+    color: #45455c;
+    font-size: 14px;
+}
+
+.contact-page--general .contact-form-card {
+    padding: clamp(40px, 5vw, 72px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.contact-page--general .contact-form-heading {
+    margin-bottom: 34px;
+}
+
+.contact-page--general .contact-form-heading h2 {
+    font-size: clamp(26px, 2.5vw, 34px);
+    letter-spacing: -0.035em;
+}
+
+.contact-page--general .contact-form,
+.contact-page--general .contact-field-row {
+    gap: 22px;
+}
+
+.contact-page--general .contact-field-row {
+    grid-template-columns: 1fr;
+}
+
+.contact-page--general .contact-field label {
+    font-size: 14px;
+}
+
+.contact-page--general .contact-field input,
+.contact-page--general .contact-field textarea {
+    padding: 14px 16px;
+    border: 1px solid #bfc0c9;
+    border-radius: 3px;
+    background: var(--bg-main);
+    font-size: 16px;
+}
+
+.contact-page--general .contact-field input {
+    min-height: 52px;
+}
+
+.contact-page--general .contact-field textarea {
+    min-height: 184px;
+}
+
+.contact-page--general .contact-submit-row {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+    gap: 18px;
+}
+
+.contact-page--general .contact-submit-row p {
+    max-width: none;
+    font-size: 12px;
+}
+
+.contact-page--general .contact-submit-row button {
+    min-width: 186px;
+    border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+    .contact-page--general .contact-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-page--general .contact-intro {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .contact-page--general .contact-shell {
+        width: min(100% - 32px, 1240px);
+        margin-top: 16px;
+        margin-bottom: 64px;
+    }
+
+    .contact-page--general .contact-intro,
+    .contact-page--general .contact-form-card {
+        padding: 28px 24px;
+    }
+
+    .contact-page--general .contact-intro h1 {
+        font-size: 44px;
+    }
+
+    .contact-page--general .contact-direct-email {
+        margin-top: 28px;
+    }
+
+    .contact-page--general .contact-form-heading {
+        margin-bottom: 26px;
+    }
+}
+
 .guide-page {
     min-height: 100vh;
     height: auto;
