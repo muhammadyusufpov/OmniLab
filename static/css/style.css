@@ -704,7 +704,12 @@ body {
     outline-offset: 3px;
 }
 
-.analysis-collapse span { font-size: 19px; line-height: 1; }
+.analysis-collapse .ui-horizontal-arrow, .analysis-reopen .ui-horizontal-arrow {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex: none;
+}
 
 .analysis-reopen {
     position: absolute;
@@ -722,7 +727,6 @@ body {
 }
 
 .analysis-reopen[hidden] { display: none; }
-.analysis-reopen-icon { font-size: 20px; line-height: 1; }
 
 .lab-workspace.is-analysis-collapsed #canvas-zone {
     flex: 0 0 100%;
@@ -2216,6 +2220,18 @@ body {
 
 .contact-submit-row button:hover {
     opacity: 0.88;
+}
+
+.contact-submit-row button .ui-arrow-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    transition: transform 0.16s ease;
+}
+
+.contact-submit-row button:hover .ui-arrow-icon {
+    transform: translate(2px, -2px);
 }
 
 .contact-submit-row button:active {
