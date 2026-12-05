@@ -10,6 +10,7 @@
 .landing-account-nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 .landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
 .landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
+.landing-account-nav .landing-account-sign-in { padding: 10px 15px; border: 1px solid #1e2420; border-radius: 0; }
 .landing-account-nav .landing-account-primary { padding: 11px 15px; border-radius: 9px; background: #1e2420; color: white; }
 .landing-account-nav .landing-account-primary:hover { background: #35473a; }
 .landing-page a:focus-visible { outline: 3px solid #2b8b57; outline-offset: 4px; border-radius: 4px; }
@@ -81,7 +82,7 @@ a.landing-product:hover { color: #202821; border-color: #9ac6a3; box-shadow: 0 1
 @media (max-width: 800px) { .landing-how-inner { grid-template-columns: 1fr; gap: 40px; } .landing-how-links { grid-column: 1; } }
 @media (max-width: 600px) { .landing-header { padding: 20px 22px; flex-wrap: wrap; } .landing-nav { width: 100%; gap: 22px; overflow-x: auto; white-space: nowrap; } .landing-nav a { font-size: 12px; } .landing-hero { min-height: 0; padding: 56px 22px 74px; } .landing-hero h1 { font-size: clamp(42px, 11vw, 54px); } .landing-intro { font-size: 15px; margin: 22px 0 28px; } .landing-products { padding: 62px 22px 72px; } .landing-section-head { display: block; } .landing-section-head > p { margin-top: 14px; } .landing-product-grid { grid-template-columns: 1fr; } .landing-product { min-height: 300px; } .landing-how { padding: 72px 22px 80px; } .landing-how-steps li { grid-template-columns: 32px minmax(0, 1fr); gap: 14px; } .landing-how-links { display: grid; gap: 4px; } }
 @media (max-width: 1050px) { .landing-header { flex-wrap: wrap; } .landing-nav { order: 3; width: 100%; } }
-@media (max-width: 600px) { .landing-account-nav { margin-left: auto; gap: 12px; } .landing-account-nav a, .landing-account-nav button { font-size: 11px; } .landing-account-nav .landing-account-primary { padding: 9px 11px; } }
+@media (max-width: 600px) { .landing-account-nav { margin-left: auto; gap: 12px; } .landing-account-nav a, .landing-account-nav button { font-size: 11px; } .landing-account-nav .landing-account-sign-in { padding: 8px 10px; } .landing-account-nav .landing-account-primary { padding: 9px 11px; } }
 @media (max-width: 560px) { .landing-page .site-footer { padding-right: 16px; padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { .landing-primary { transition: none; } }
 

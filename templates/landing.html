@@ -41,7 +41,7 @@
         </nav>
         <nav class="landing-account-nav" aria-label="Account">
             {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
-            {% else %}<a href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
+            {% else %}<a class="landing-account-sign-in" href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
         </nav>
     </header>
 
