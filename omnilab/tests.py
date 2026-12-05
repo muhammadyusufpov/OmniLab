@@ -598,7 +598,10 @@ class FaqPageTests(TestCase):
 
     def test_faq_content_is_visible_on_dedicated_page(self):
         self.assertEqual(self.response.status_code, 200)
-        self.assertEqual(len(PRODUCT_FAQS), 6)
+        self.assertEqual(len(PRODUCT_FAQS), 14)
+        self.assertContains(self.response, "Know what the virtual lab can tell you")
+        self.assertContains(self.response, "Open the virtual lab")
+        self.assertNotContains(self.response, "Questions about OmniLab")
 
         for faq in PRODUCT_FAQS:
             self.assertContains(self.response, faq["question"])
