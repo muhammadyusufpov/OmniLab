@@ -4,7 +4,7 @@
         <h2 id="{{ related_heading_id }}">{{ related_heading }}</h2>
         {% if related_intro %}<p>{{ related_intro }}</p>{% endif %}
         {% if show_virtual_lab_link %}
-        <a href="{% url 'chemical_reaction_virtual_lab' %}">See how the full virtual lab works <span aria-hidden="true">→</span></a>
+        <a href="{% url 'chemical_reaction_virtual_lab' %}">See how the full virtual lab works {% include "partials/icon_arrow_right.html" %}</a>
         {% endif %}
     </div>
     {% if related_aria_label %}<nav class="guide-related-links" aria-label="{{ related_aria_label }}">{% else %}<div class="guide-related-links">{% endif %}
@@ -14,7 +14,7 @@
                 <strong>{{ related_guide.title }}</strong>
                 <small>{{ related_guide.reason }}</small>
             </span>
-            <span aria-hidden="true">→</span>
+            {% include "partials/icon_arrow_right.html" %}
         </a>
         {% endfor %}
     {% if related_aria_label %}</nav>{% else %}</div>{% endif %}
