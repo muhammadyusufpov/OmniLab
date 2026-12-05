@@ -32,3 +32,15 @@
 .auth-oauth button img{width:18px;height:18px;flex:none}
 .auth-oauth form,.auth-oauth button{width:100%}
 .auth-oauth button:not(:disabled){cursor:pointer}
+.auth-oauth button:not(:disabled):hover{background:#f2f5f2;border-color:#8ca994}
+.auth-password-toggle:hover{color:#17683e;background:#f2f5f2}
+.auth-switch a:hover,.auth-legal a:hover{color:#17683e;text-decoration:underline;text-underline-offset:3px}
+.dashboard-primary:hover{background:#356146;color:#fff}
+.dashboard-top a:hover,.section-heading>a:hover,.saved-empty a:hover,.saved-actions a:hover,.sidebar-account button:hover{color:#17683e;text-decoration:underline;text-underline-offset:3px}
+.feature-card,.guide-links a,.dashboard-primary{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
+.feature-card:hover,.guide-links a:hover{background:#fbfdfb;box-shadow:0 8px 20px rgba(24,57,33,.07)}
+.dashboard-page .ui-arrow-icon{display:inline-block;width:16px;height:16px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-primary .ui-arrow-icon{width:18px;height:18px}
+.feature-card b,.guide-links a,.saved-actions a,.saved-empty a,.section-heading>a{display:inline-flex;align-items:center;gap:5px}
+.guide-links a .ui-arrow-icon{margin-left:auto;color:#397b4c}
+@media(prefers-reduced-motion:reduce){.dashboard-page *, .auth-page *{transition:none!important}}
