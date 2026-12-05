@@ -50,8 +50,8 @@
             <div class="landing-hero-copy">
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
-                <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your browser. Start with chemistry today.</p>
-                <div class="landing-hero-actions"><a class="landing-primary" href="{% url 'chemistry_lab' %}">Start for free <span aria-hidden="true">↗</span></a><a class="landing-secondary" href="#products">Learn more</a></div>
+                <p class="landing-intro">OmniLab makes subject-specific labs you can explore on your device.</p>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% url 'chemistry_lab' %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#products">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
@@ -72,7 +72,7 @@
                 <a class="landing-product landing-product--chemistry" href="{% url 'chemistry_lab' %}">
                     <span class="landing-product-top"><span class="landing-subject">01 / CHEMISTRY</span><span class="landing-status landing-status--live">Available now</span></span>
                     <span class="landing-product-art landing-product-art--chemistry" aria-hidden="true"><span class="landing-flask"></span><span class="landing-flask-neck"></span><span class="landing-bubble landing-bubble-one"></span><span class="landing-bubble landing-bubble-two"></span></span>
-                    <span class="landing-product-bottom"><strong>Chemistry lab</strong><span>Mix supported chemicals and study predicted results.</span><span class="landing-product-arrow" aria-hidden="true">↗</span></span>
+                    <span class="landing-product-bottom"><strong>Chemistry lab</strong><span>Mix supported chemicals and study predicted results.</span><span class="landing-product-arrow">{% include 'partials/icon_arrow_up_right.html' %}</span></span>
                 </a>
                 <div class="landing-product landing-product--soon" aria-label="Electronics lab, coming soon">
                     <span class="landing-product-top"><span class="landing-subject">02 / ELECTRONICS</span><span class="landing-status landing-status--soon">Coming soon</span></span>
@@ -96,9 +96,9 @@
                     <li><span>03</span><div><h3>Read the prediction</h3><p>Analyze the pair, then use its guide to study the reaction.</p></div></li>
                 </ol>
                 <div class="landing-how-links">
-                    <a href="{% url 'first_experiment' %}">Follow your first experiment <span aria-hidden="true">↗</span></a>
-                    <a href="{% url 'guide_library' %}">Browse chemistry guides <span aria-hidden="true">↗</span></a>
-                    <a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs <span aria-hidden="true">↗</span></a>
+                    <a href="{% url 'first_experiment' %}">Follow your first experiment {% include 'partials/icon_arrow_up_right.html' %}</a>
+                    <a href="{% url 'guide_library' %}">Browse chemistry guides {% include 'partials/icon_arrow_up_right.html' %}</a>
+                    <a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs {% include 'partials/icon_arrow_up_right.html' %}</a>
                 </div>
             </div>
         </section>
