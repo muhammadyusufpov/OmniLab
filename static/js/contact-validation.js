@@ -2,9 +2,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('.contact-page--general .contact-form');
     if (!form) return;
 
-    const fields = ['name', 'email', 'message'].map((name) => form.elements.namedItem(name));
+    const fields = ['first_name', 'last_name', 'email', 'message'].map((name) => form.elements.namedItem(name));
     const messages = {
-        name: 'Please complete this required field.',
+        first_name: 'Please complete this required field.',
+        last_name: 'Please complete this required field.',
         email: 'Please complete this required field.',
         message: 'Please complete this required field.',
     };
