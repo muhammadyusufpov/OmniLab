@@ -43,7 +43,7 @@ class ContactForm(forms.Form):
                 self.add_error("last_name", "Enter your last name.")
             if data.get("first_name") and data.get("last_name"):
                 data["name"] = f"{data['first_name']} {data['last_name']}"
-        elif not data.get("name"):
+        else:
             self.add_error("first_name", "Enter your first name.")
             self.add_error("last_name", "Enter your last name.")
         return data
