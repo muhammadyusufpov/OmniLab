@@ -26,9 +26,11 @@
 .auth-oauth button{height:47px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #cbd0cb;border-radius:0;background:#fff;color:#363b37;font-size:13px}
 .auth-oauth button svg{width:18px;height:18px;flex:none}
 .auth-oauth button:disabled{cursor:not-allowed;opacity:.72}
-.auth-legal{margin:65px auto 0;max-width:380px;text-align:center;color:#858b86;font-size:11px;line-height:1.7}
+.auth-main:has(.auth-legal){position:relative;padding-bottom:100px}
+.auth-legal{position:absolute;bottom:28px;left:20px;right:20px;margin:0 auto;max-width:455px;text-align:center;color:#858b86;font-size:12px;line-height:1.5}
 .auth-legal a{text-decoration:underline;text-underline-offset:2px}
-@media(max-width:620px){.auth-page::before,.auth-page::after{width:24vw;opacity:.4}.auth-card h1{font-size:30px}.auth-legal{margin-top:45px}}
+@media(max-width:620px), (max-height:700px){.auth-main:has(.auth-legal){padding-bottom:40px}.auth-legal{position:static;margin:48px auto 0}}
+@media(max-width:620px){.auth-page::before,.auth-page::after{width:24vw;opacity:.4}.auth-card h1{font-size:30px}}
 .auth-oauth button img{width:18px;height:18px;flex:none}
 .auth-oauth form,.auth-oauth button{width:100%}
 .auth-oauth button:not(:disabled){cursor:pointer}
