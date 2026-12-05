@@ -44,7 +44,7 @@
                 <p>Choose a guide for the question in front of you. Each one connects a supported reaction, formula, bond, or visible observation to the chemistry behind it.</p>
                 <a class="guide-primary" href="{% url 'chemistry_lab' %}#lab-workspace">
                     Open the virtual lab
-                    <span aria-hidden="true">&rarr;</span>
+                    {% include "partials/icon_arrow_right.html" %}
                 </a>
                 <p class="guide-cta-note">No account or payment required in the current public release.</p>
             </div>
@@ -82,7 +82,7 @@
                                 <strong>{{ guide.title }}</strong>
                                 <span>{{ guide.summary }}</span>
                             </span>
-                            <span class="guide-index-link-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="guide-index-link-arrow" aria-hidden="true">{% include "partials/icon_arrow_right.html" %}</span>
                         </a>
                         {% endfor %}
                     </nav>
