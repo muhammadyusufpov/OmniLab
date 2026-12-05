@@ -26,14 +26,14 @@
             <p>Set up a reaction in minutes, then treat the result as a prediction to check and learn from.</p>
             <a class="faq-primary" href="{% url 'chemistry_lab' %}">
                 Open the virtual lab
-                <span aria-hidden="true">&rarr;</span>
+                {% include "partials/icon_arrow_right.html" %}
             </a>
         </div>
 
         <section class="faq-list" aria-labelledby="faq-title">
             {% for faq in faqs %}
             <details class="faq-item"{% if forloop.first %} open{% endif %}>
-                <summary>{{ faq.question }}</summary>
+                <summary>{{ faq.question }}{% include "partials/icon_chevron_down.html" %}</summary>
                 <p>
                     {% if faq.link_url %}
                     {{ faq.answer_before_link }}<a class="faq-answer-link" href="{{ faq.link_url }}">{{ faq.answer_link_text }}</a>{{ faq.answer_after_link }}
