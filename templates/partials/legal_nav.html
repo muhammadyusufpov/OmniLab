@@ -1,0 +1,5 @@
+<header class="landing-header">
+<a class="landing-brand" href="{% url 'index' %}" aria-label="OmniLab home">OmniLab<span class="landing-brand-dot" aria-hidden="true">.</span></a>
+<nav class="landing-nav" aria-label="Main navigation"><a href="{% url 'index' %}#products">Products</a><a href="{% url 'pricing' %}">Pricing</a><a href="{% url 'faq' %}">FAQ</a><a href="{% url 'contact' %}">Contact</a></nav>
+<nav class="landing-account-nav" aria-label="Account">{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>{% else %}<a class="landing-account-sign-in" href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}</nav>
+</header>
