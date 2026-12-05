@@ -4970,6 +4970,30 @@ PRODUCT_FAQS = [
         ),
     },
     {
+        "question": "Who is OmniLab for?",
+        "answer": (
+            "OmniLab is for STEM learners. Chemistry students can use the first "
+            "available lab to explore supported reactions and study the results. "
+            "Teachers can review it, but classroom tools are not available yet."
+        ),
+    },
+    {
+        "question": "What can I do in the chemistry lab?",
+        "answer": (
+            "Choose chemicals and apparatus, set up a supported reaction, and "
+            "read an educational prediction. Guides explain supported examples. "
+            "The lab does not model every chemical pair or physical effect."
+        ),
+    },
+    {
+        "question": "Will OmniLab have desktop or mobile apps?",
+        "answer": (
+            "OmniLab is currently a website that you can open on your device. "
+            "Separate desktop and mobile apps are not available. No release "
+            "dates for other app formats have been announced."
+        ),
+    },
+    {
         "question": "Do I need an account to explore?",
         "answer": (
             "No. You can open the chemistry lab without signing in. "
@@ -4977,10 +5001,49 @@ PRODUCT_FAQS = [
         ),
     },
     {
+        "question": "Can I save my lab work?",
+        "answer": (
+            "The chemistry lab keeps its current setup in your browser. "
+            "Account pages also offer saved chemical sets. Check that account "
+            "storage works before relying on it across devices."
+        ),
+    },
+    {
         "question": "Is OmniLab free?",
         "answer": (
             "The current release is free to use. Access and pricing may change "
             "as OmniLab develops."
+        ),
+    },
+    {
+        "question": "Is OmniLab open source?",
+        "answer": (
+            "Yes. The current OmniLab code is available under the MIT license. "
+            "You can review the source and license in its public GitHub repository."
+        ),
+    },
+    {
+        "question": "Can a school use OmniLab?",
+        "answer": (
+            "A school can review the current public chemistry lab and guides. "
+            "OmniLab does not yet offer classroom management, institution "
+            "accounts, or a verified substitute for supervised lab work."
+        ),
+    },
+    {
+        "question": "How developed is OmniLab today?",
+        "answer": (
+            "OmniLab has a usable chemistry lab and learning guides. "
+            "Electronics is planned. We have not published measured learning "
+            "outcomes."
+        ),
+    },
+    {
+        "question": "What can investors or accelerators review?",
+        "answer": (
+            "You can explore the public chemistry lab, read the guides, and "
+            "review the open source code. Use the Contact page to ask about "
+            "OmniLab's current plans."
         ),
     },
     {
