@@ -624,10 +624,8 @@ class FaqPageTests(TestCase):
                 "<p>"
                 "Use the "
                 '<a class="faq-answer-link" href="/contact/">Contact page</a>'
-                " to ask a question, report something that isn't working, or "
-                "suggest an improvement. Submit only the details needed to "
-                "understand your request, and OmniLab will show whether your "
-                "message was sent."
+                " to ask a question, report a problem, or suggest an improvement. "
+                "Check the status shown after you submit."
                 "</p>"
             ),
             html=True,
@@ -680,14 +678,15 @@ class FaqPageTests(TestCase):
             html=True,
         )
 
-    def test_supported_inputs_faq_states_thirty_four_reaction_pairs(self):
-        supported_inputs_faq = next(
+    def test_available_labs_faq_states_current_and_planned_products(self):
+        available_labs_faq = next(
             faq
             for faq in PRODUCT_FAQS
-            if faq["question"] == "Which chemicals and equipment can I use?"
+            if faq["question"] == "Which labs can I use now?"
         )
-        self.assertIn("supports 34 reaction pairs", supported_inputs_faq["answer"])
-        self.assertContains(self.response, supported_inputs_faq["answer"])
+        self.assertIn("chemistry lab is available now", available_labs_faq["answer"])
+        self.assertIn("not available yet", available_labs_faq["answer"])
+        self.assertContains(self.response, available_labs_faq["answer"])
 
         html = self.response.content.decode()
         schema_match = re.search(
@@ -697,14 +696,14 @@ class FaqPageTests(TestCase):
         )
         self.assertIsNotNone(schema_match)
         schema = json.loads(schema_match.group(1))
-        supported_inputs_entity = next(
+        available_labs_entity = next(
             entity
             for entity in schema["mainEntity"]
-            if entity["name"] == supported_inputs_faq["question"]
+            if entity["name"] == available_labs_faq["question"]
         )
         self.assertEqual(
-            supported_inputs_entity["acceptedAnswer"]["text"],
-            supported_inputs_faq["answer"],
+            available_labs_entity["acceptedAnswer"]["text"],
+            available_labs_faq["answer"],
         )
 
     def test_mobile_faq_action_stays_inside_its_content_column(self):
