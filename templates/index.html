@@ -247,7 +247,7 @@
 
     </main>
 
-    {% include "partials/site_footer.html" %}
+    {% include "partials/site_footer.html" with footer_guides_login=True %}
 
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";

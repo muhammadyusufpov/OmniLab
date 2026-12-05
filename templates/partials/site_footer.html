@@ -1,7 +1,7 @@
 <footer class="site-footer{% if floating_footer %} site-footer--floating{% endif %}" aria-label="Site footer">
     <a class="site-footer-brand" href="{% url 'index' %}">OmniLab</a>
     <nav class="site-footer-nav" aria-label="Footer navigation">
-        <a href="{% url 'guide_library' %}">Guides</a>
+        {% if not hide_footer_guides %}<a href="{% if footer_guides_login %}{% url 'sign_in' %}{% else %}{% url 'guide_library' %}{% endif %}">Guides</a>{% endif %}
         <a href="{% url 'pricing' %}">Pricing</a>
         <a href="{% url 'contact' %}">Contact</a>
         <a href="{% url 'faq' %}">FAQ</a>
