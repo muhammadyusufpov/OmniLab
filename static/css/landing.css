@@ -4,15 +4,15 @@
 .landing-header { position: sticky; top: 0; z-index: 50; width: 100%; margin: 0 auto; padding: 18px max(32px, calc((100vw - 1176px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(32, 52, 37, .1); background: rgba(247, 248, 247, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .landing-brand { color: #181b19; font-weight: 800; font-size: 25px; letter-spacing: -.07em; }
 .landing-brand-dot { color: #387f5b; }
-.landing-nav { display: flex; gap: 36px; align-items: center; }
-.landing-nav a { color: #454c47; font-size: 14px; font-weight: 600; transition: color .18s ease; }
-.landing-nav a:hover { color: #17683e; }
+.landing-nav { display: flex; gap: 12px; align-items: center; }
+.landing-nav a { padding: 11px 12px; border-radius: 2px; color: #454c47; font-size: 14px; font-weight: 600; transition: background-color .16s ease, color .16s ease; }
+.landing-nav a:hover, .landing-nav a:focus-visible { background: #eceeed; color: #202321; }
 .landing-account-nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 .landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
 .landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
-.landing-account-nav button:hover, .landing-account-nav > a:not(.landing-account-primary):hover { color: #17683e; }
-.landing-account-nav .landing-account-sign-in { padding: 10px 15px; border: 1px solid #1e2420; border-radius: 0; }
-.landing-account-nav .landing-account-sign-in:hover { background: #e7ede8; border-color: #17683e; }
+.landing-account-nav button:hover, .landing-account-nav > a:not(.landing-account-primary):not(.landing-account-sign-in):hover { color: #17683e; }
+.landing-account-nav .landing-account-sign-in { padding: 10px 15px; border: 1px solid #1e2420; border-radius: 0; transition: background-color .16s ease, color .16s ease; }
+.landing-account-nav .landing-account-sign-in:hover, .landing-account-nav .landing-account-sign-in:focus-visible { background: #1e2420; color: #fff; }
 .landing-account-nav .landing-account-primary { padding: 11px 15px; border-radius: 9px; background: #1e2420; color: white; }
 .landing-account-nav .landing-account-primary:hover { background: #35473a; }
 .landing-account-nav .landing-account-primary:active { background: #17251b; }
