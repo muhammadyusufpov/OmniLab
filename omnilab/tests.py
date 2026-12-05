@@ -1243,13 +1243,16 @@ class ContactFormTests(TestCase):
         response = self.client.get("/contact/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "<h1 id=\"contact-heading\">What can we help with?</h1>", html=True)
+        self.assertContains(response, "<h1 id=\"contact-heading\">Let's talk.</h1>", html=True)
         self.assertContains(response, '<form class="contact-form" method="post"', html=False)
         self.assertContains(response, '<label for="id_name">Name</label>', html=True)
         self.assertContains(response, '<label for="id_email">Email</label>', html=True)
-        self.assertContains(response, "Subject <span>(optional)</span>", html=True)
         self.assertContains(response, '<label for="id_message">Message</label>', html=True)
-        self.assertContains(response, '<button type="submit">Submit', html=False)
+        self.assertContains(response, '<button type="submit">Send message', html=False)
+        self.assertNotContains(response, '<label for="id_subject">', html=False)
+        self.assertNotContains(response, 'name="company"', html=False)
+        self.assertNotContains(response, "managed support mailbox")
+        self.assertNotContains(response, "report something that isn't working")
         self.assertNotContains(
             response,
             'href="mailto:omnilab-bk8q@mail.tin.computer">Contact</a>',
@@ -1305,7 +1308,7 @@ class ContactFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<h1 id="contact-heading">What can we help with?</h1>',
+            '<h1 id="contact-heading">Let\'s talk.</h1>',
             html=True,
         )
         self.assertNotContains(response, 'name="session_interest"', html=False)
