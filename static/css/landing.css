@@ -11,7 +11,7 @@
 .landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
 .landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
 .landing-account-nav button:hover, .landing-account-nav > a:not(.landing-account-primary):not(.landing-account-sign-in):hover { color: #17683e; }
-.landing-account-nav .landing-account-sign-in { padding: 10px 15px; border: 1px solid #1e2420; border-radius: 0; transition: background-color .16s ease, color .16s ease; }
+.landing-account-nav .landing-account-sign-in { padding: 10px 15px; border: 1px solid #1e2420; border-radius: 5px; transition: background-color .16s ease, color .16s ease; }
 .landing-account-nav .landing-account-sign-in:hover, .landing-account-nav .landing-account-sign-in:focus-visible { background: #1e2420; color: #fff; }
 .landing-account-nav .landing-account-primary { padding: 11px 15px; border-radius: 9px; background: #1e2420; color: white; }
 .landing-account-nav .landing-account-primary:hover { background: #35473a; }
@@ -95,4 +95,4 @@ a.landing-product:hover { color: #202821; border-color: #9ac6a3; box-shadow: 0 1
 @media (prefers-reduced-motion: reduce) { .landing-page *, .landing-page *::before, .landing-page *::after { transition: none !important; scroll-behavior: auto !important; } }
 
 /* Match the square account controls in the founder's auth reference. */
-.landing-account-nav .landing-account-primary,.landing-hero-actions .landing-primary,.landing-hero-actions .landing-secondary{border-radius:0}
+.landing-account-nav .landing-account-primary,.landing-hero-actions .landing-primary,.landing-hero-actions .landing-secondary{border-radius:5px}
