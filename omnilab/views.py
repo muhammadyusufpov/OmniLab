@@ -4963,6 +4963,14 @@ PRODUCT_FAQS = [
         ),
     },
     {
+        "question": "What does OmniLab mean?",
+        "answer": (
+            "Omni suggests a range of subjects, and Lab stands for the spaces "
+            "where you explore them. The name reflects OmniLab's aim to build "
+            "virtual labs for STEM learning."
+        ),
+    },
+    {
         "question": "Which labs can I use now?",
         "answer": (
             "The chemistry lab is available now. An electronics lab is planned, "
@@ -4994,18 +5002,10 @@ PRODUCT_FAQS = [
         ),
     },
     {
-        "question": "Do I need an account to explore?",
+        "question": "Which features can I use without an account?",
         "answer": (
-            "No. You can open the chemistry lab without signing in. "
-            "An account is an option for people who want to use account features."
-        ),
-    },
-    {
-        "question": "Can I save my lab work?",
-        "answer": (
-            "The chemistry lab keeps its current setup in your browser. "
-            "Account pages also offer saved chemical sets. Check that account "
-            "storage works before relying on it across devices."
+            "You can use the chemistry lab and read the guides without an account. "
+            "Sign in to access your dashboard and account features."
         ),
     },
     {
@@ -5036,14 +5036,6 @@ PRODUCT_FAQS = [
             "OmniLab has a usable chemistry lab and learning guides. "
             "Electronics is planned. We have not published measured learning "
             "outcomes."
-        ),
-    },
-    {
-        "question": "What can investors or accelerators review?",
-        "answer": (
-            "You can explore the public chemistry lab, read the guides, and "
-            "review the open source code. Use the Contact page to ask about "
-            "OmniLab's current plans."
         ),
     },
     {
