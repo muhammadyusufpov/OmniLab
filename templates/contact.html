@@ -49,13 +49,13 @@
             {% endif %}
         </section>
 
-        <section class="contact-form-card" aria-labelledby="message-heading">
+        <section class="contact-form-card" {% if is_feedback %}aria-labelledby="message-heading"{% else %}aria-label="Contact form"{% endif %}>
+            {% if is_feedback %}
             <div class="contact-form-heading">
-                {% if is_feedback %}
-                    <p class="contact-step">01 / Message</p>
-                {% endif %}
-                <h2 id="message-heading">{% if is_feedback %}Share your feedback{% else %}Send us a message{% endif %}</h2>
+                <p class="contact-step">01 / Message</p>
+                <h2 id="message-heading">Share your feedback</h2>
             </div>
+            {% endif %}
 
             {% if sent %}
                 <div class="contact-alert contact-alert--success" role="status">
@@ -83,9 +83,10 @@
                 {{ form.website }}
                 {{ form.source }}
 
+                {% if is_feedback %}
                 <div class="contact-field-row">
                     <div class="contact-field">
-                        <label for="id_name">Name{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>
+                        <label for="id_name">Name</label>
                         <input
                             id="id_name"
                             name="name"
@@ -99,6 +100,21 @@
                         >
                         <span class="contact-field-error" id="name-error" aria-live="polite">{{ form.name.errors.0 }}</span>
                     </div>
+
+                {% else %}
+                <div class="contact-field-row">
+                    <div class="contact-field">
+                        <label for="id_first_name">First name<span aria-hidden="true">*</span></label>
+                        <input id="id_first_name" name="first_name" type="text" maxlength="50" autocomplete="given-name" value="{{ form.first_name.value|default_if_none:'' }}" required aria-describedby="first_name-error" {% if form.first_name.errors %}aria-invalid="true"{% endif %}>
+                        <span class="contact-field-error" id="first_name-error" aria-live="polite">{{ form.first_name.errors.0 }}</span>
+                    </div>
+                    <div class="contact-field">
+                        <label for="id_last_name">Last name<span aria-hidden="true">*</span></label>
+                        <input id="id_last_name" name="last_name" type="text" maxlength="50" autocomplete="family-name" value="{{ form.last_name.value|default_if_none:'' }}" required aria-describedby="last_name-error" {% if form.last_name.errors %}aria-invalid="true"{% endif %}>
+                        <span class="contact-field-error" id="last_name-error" aria-live="polite">{{ form.last_name.errors.0 }}</span>
+                    </div>
+                </div>
+                {% endif %}
 
                     <div class="contact-field">
                         <label for="id_email">Email{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>
@@ -115,7 +131,9 @@
                         >
                         <span class="contact-field-error" id="email-error" aria-live="polite">{{ form.email.errors.0 }}</span>
                     </div>
+                {% if is_feedback %}
                 </div>
+                {% endif %}
 
                 <div class="contact-field">
                     <label for="id_message">Message{% if not is_feedback %}<span aria-hidden="true">*</span>{% endif %}</label>

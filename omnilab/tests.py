@@ -1245,7 +1245,10 @@ class ContactFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<h1 id=\"contact-heading\">Get in touch with OmniLab.</h1>", html=True)
         self.assertContains(response, '<form class="contact-form" method="post"', html=False)
-        self.assertContains(response, '<label for="id_name">Name<span aria-hidden="true">*</span></label>', html=True)
+        self.assertContains(response, '<label for="id_first_name">First name<span aria-hidden="true">*</span></label>', html=True)
+        self.assertContains(response, '<label for="id_last_name">Last name<span aria-hidden="true">*</span></label>', html=True)
+        self.assertNotContains(response, "Send us a message")
+        self.assertNotContains(response, '<input id="id_name"', html=False)
         self.assertContains(response, '<label for="id_email">Email<span aria-hidden="true">*</span></label>', html=True)
         self.assertContains(response, '<label for="id_message">Message<span aria-hidden="true">*</span></label>', html=True)
         self.assertContains(response, '<button type="submit">Submit</button>', html=True)
@@ -1667,7 +1670,8 @@ class ContactFormTests(TestCase):
         response = self.client.post(
             "/contact/",
             {
-                "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "subject": "Reaction question",
                 "message": "Could you add another acid-base example?",
@@ -1690,6 +1694,16 @@ class ContactFormTests(TestCase):
         self.assertIn("Name: Amina Student", message.body)
         self.assertIn("Could you add another acid-base example?", message.body)
         self.assertNotIn("amina@example.edu", response["Location"])
+
+    def test_contact_requires_both_name_fields(self):
+        response = self.client.post(
+            "/contact/",
+            {"first_name": "Amina", "email": "amina@example.edu", "message": "Hello"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter your last name.")
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_subject_is_optional_and_uses_neutral_email_subject(self):
         response = self.client.post(
@@ -1801,7 +1815,8 @@ class ContactFormTests(TestCase):
         response = self.client.post(
             "/contact/",
             {
-                "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "not-an-email",
                 "subject": "Question",
                 "message": "",
@@ -1811,7 +1826,8 @@ class ContactFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Enter a valid email address.")
         self.assertContains(response, "Enter a message.")
-        self.assertContains(response, 'value="Amina Student"', html=False)
+        self.assertContains(response, 'value="Amina"', html=False)
+        self.assertContains(response, 'value="Student"', html=False)
         self.assertEqual(len(mail.outbox), 0)
 
     @patch("omnilab.views.EmailMessage.send", side_effect=OSError("SMTP detail"))
@@ -1819,7 +1835,8 @@ class ContactFormTests(TestCase):
         response = self.client.post(
             "/contact/",
             {
-                "name": "Amina Student",
+                "first_name": "Amina",
+                "last_name": "Student",
                 "email": "amina@example.edu",
                 "subject": "Question",
                 "message": "I have a question about the lab.",
@@ -1834,7 +1851,7 @@ class ContactFormTests(TestCase):
         self.assertNotContains(response, "SMTP detail")
         self.assertContains(
             response,
-            'value="Amina Student"',
+            'value="Amina"',
             html=False,
         )
         send.assert_called_once_with(fail_silently=False)

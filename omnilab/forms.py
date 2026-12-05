@@ -8,8 +8,11 @@ class ContactForm(forms.Form):
     name = forms.CharField(
         max_length=100,
         strip=True,
+        required=False,
         error_messages={"required": "Enter your name."},
     )
+    first_name = forms.CharField(max_length=50, strip=True, required=False)
+    last_name = forms.CharField(max_length=50, strip=True, required=False)
     email = forms.EmailField(
         max_length=254,
         error_messages={
@@ -27,6 +30,23 @@ class ContactForm(forms.Form):
     session_interest = forms.BooleanField(required=False)
     source = forms.CharField(required=False, widget=forms.HiddenInput)
     website = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    def clean(self):
+        data = super().clean()
+        if data.get("source") == REACTION_FEEDBACK_SOURCE:
+            if not data.get("name"):
+                self.add_error("name", "Enter your name.")
+        elif data.get("first_name") or data.get("last_name"):
+            if not data.get("first_name"):
+                self.add_error("first_name", "Enter your first name.")
+            if not data.get("last_name"):
+                self.add_error("last_name", "Enter your last name.")
+            if data.get("first_name") and data.get("last_name"):
+                data["name"] = f"{data['first_name']} {data['last_name']}"
+        elif not data.get("name"):
+            self.add_error("first_name", "Enter your first name.")
+            self.add_error("last_name", "Enter your last name.")
+        return data
 
     def clean_subject(self):
         subject = self.cleaned_data["subject"]
