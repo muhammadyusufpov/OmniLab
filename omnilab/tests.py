@@ -3783,7 +3783,7 @@ class StemLandingTests(TestCase):
 
         self.assertContains(response, "Virtual labs for STEM learning")
         self.assertContains(response, 'href="#products"')
-        self.assertContains(response, 'href="/lab/"', count=2)
+        self.assertContains(response, 'href="/lab/"', count=1)
         self.assertContains(response, "Electronics lab")
         self.assertContains(response, "Coming soon")
         self.assertNotContains(response, 'href="/electronics/"')

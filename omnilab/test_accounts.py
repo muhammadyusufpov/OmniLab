@@ -56,6 +56,7 @@ class AccountFlowTests(TestCase):
         self.assertIn("Start for free", home)
         self.assertIn("Learn more", home)
         self.assertIn("Get Started", home)
+        self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}"', home)
 
     def test_signed_in_lab_hides_guest_intro_and_keeps_save_controls(self):
         guest_lab = self.client.get(reverse("chemistry_lab"))
@@ -70,7 +71,8 @@ class AccountFlowTests(TestCase):
         self.assertNotContains(lab, "Run your first experiment")
         self.assertContains(lab, 'id="save-chemicals"')
         self.assertContains(lab, 'href="/dashboard/"')
-        self.assertContains(lab, '>Chat</button>')
+        self.assertContains(lab, '>Chatting</button>')
+        self.assertContains(self.client.get(reverse("index")), f'class="landing-primary" href="{reverse("chemistry_lab")}"')
 
     def test_signup_login_and_saved_chemical_set(self):
         response = self.client.post(reverse("sign_up"), {
