@@ -1343,7 +1343,7 @@ class ContactFormTests(TestCase):
         for marker in (
             "posthog.init(",
             "https://us.i.posthog.com",
-            "phc_qHnj5nPFZW9VcTqT82jtjsEHkQk6PTh8g65RrqUBSST7",
+            "phc_mcAQ3NKnggGB5dfh52382iu2GmXtFCBSA36GAwFACxx8",
         ):
             with self.subTest(marker=marker):
                 self.assertContains(production_response, marker, count=1)
@@ -3834,7 +3834,7 @@ class AnalyticsInstrumentationTests(TestCase):
         live_analytics_markers = (
             "posthog.init(",
             "https://us.i.posthog.com",
-            "phc_qHnj5nPFZW9VcTqT82jtjsEHkQk6PTh8g65RrqUBSST7",
+            "phc_mcAQ3NKnggGB5dfh52382iu2GmXtFCBSA36GAwFACxx8",
         )
 
         for hostname in ("testserver", "localhost"):
@@ -5703,8 +5703,11 @@ class PublicPageTrackingTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'capturePageView();', count=1)
                 self.assertContains(response, 'before_send: sanitizePayload', count=1)
+                self.assertContains(response, 'gtag/js?id=GTM-N2BZDWR5', count=1)
+                self.assertContains(response, "gtag('config', 'GTM-N2BZDWR5')", count=1)
                 preview = self.client.get(route, HTTP_HOST='localhost')
                 self.assertNotContains(preview, 'posthog.init(')
+                self.assertNotContains(preview, 'gtag/js?id=GTM-N2BZDWR5')
 
 
 class ReactionPairIndexTests(TestCase):
