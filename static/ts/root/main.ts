@@ -328,6 +328,9 @@ document.addEventListener("DOMContentLoaded", function(): void {
 
     hideAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(true));
     showAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(false));
+    document.getElementById('reaction-analysis')?.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'flex-basis') ui.resizeCanvas();
+    });
 
     if (workspace && analysisResize) {
         const sidebar = document.getElementById('reaction-analysis');

@@ -57,6 +57,21 @@ class AccountFlowTests(TestCase):
         self.assertIn("Learn more", home)
         self.assertIn("Get Started", home)
 
+    def test_signed_in_lab_hides_guest_intro_and_keeps_save_controls(self):
+        guest_lab = self.client.get(reverse("chemistry_lab"))
+        self.assertContains(guest_lab, "Run your first experiment")
+
+        user = get_user_model().objects.create_user(
+            username="student@example.com", password="Good-password-2026"
+        )
+        self.client.force_login(user)
+        lab = self.client.get(reverse("chemistry_lab"))
+        self.assertNotContains(lab, "<h1>Test chemical reactions in a virtual lab</h1>")
+        self.assertNotContains(lab, "Run your first experiment")
+        self.assertContains(lab, 'id="save-chemicals"')
+        self.assertContains(lab, 'href="/dashboard/"')
+        self.assertContains(lab, '>Chat</button>')
+
     def test_signup_login_and_saved_chemical_set(self):
         response = self.client.post(reverse("sign_up"), {
             "email": "student@example.com", "password": "Good-password-2026",

@@ -33,7 +33,7 @@
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
 <body class="home-page">
-    <header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
+    {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
         <p class="app-wordmark">OmniLab first experiment</p>
         <div class="first-experiment-progress" aria-label="Experiment progress">
@@ -63,15 +63,20 @@
             Run your first experiment
             <span aria-hidden="true">&rarr;</span>
         </a>
-        {% if user.is_authenticated and not reaction_demo and not first_experiment %}<div class="lab-account-actions"><a href="{% url 'dashboard' %}">Dashboard</a><button type="button" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button><span id="save-chemicals-status" role="status" aria-live="polite"></span></div>{% endif %}
         {% endif %}
-    </header>
+    </header>{% endif %}
 
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
         <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false">Chemicals</button>
         <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Apparatus</button>
         <div class="toolbar-divider"></div>
         <button class="toolbar-trigger-btn" id="trigger-theme">Theme</button>
+        {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+        <div class="toolbar-divider"></div>
+        <a class="toolbar-trigger-btn" href="{% url 'dashboard' %}">Dashboard</a>
+        <button type="button" class="toolbar-trigger-btn" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button>
+        <span id="save-chemicals-status" class="toolbar-status" role="status" aria-live="polite"></span>
+        {% endif %}
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals">
@@ -134,7 +139,7 @@
                     <div>
                         <p class="analysis-eyebrow">LAB WORKSPACE / 01</p>
                         <h2>Reaction Analytics</h2>
-                        <p class="analysis-header-note">Your setup, reaction analysis, and AI chat</p>
+                        <p class="analysis-header-note">Your setup, reaction analysis, and chat</p>
                     </div>
                     <button type="button" class="analysis-collapse" id="btn-hide-analysis" aria-controls="reaction-analysis" aria-expanded="true" aria-label="Hide reaction analysis and expand lab" title="Expand lab">
                         {% include 'partials/icon_analysis_panel.html' with action='close' %}
@@ -151,7 +156,7 @@
 
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
                     <button type="button" class="analysis-view-tab is-active" id="analysis-tab-result" role="tab" aria-selected="true" aria-controls="analysis-view-result">Reaction analysis</button>
-                    <button type="button" class="analysis-view-tab" id="analysis-tab-chat" role="tab" aria-selected="false" aria-controls="analysis-view-chat" tabindex="-1">AI chat</button>
+                    <button type="button" class="analysis-view-tab" id="analysis-tab-chat" role="tab" aria-selected="false" aria-controls="analysis-view-chat" tabindex="-1">Chat</button>
                 </div>
                 <div class="analysis-view-result" id="analysis-view-result" role="tabpanel" aria-labelledby="analysis-tab-result">
                 <div class="analysis-section-heading analysis-result-heading"><span>Reaction result</span><span class="analysis-result-mark" aria-hidden="true">01 / 01</span></div>
