@@ -1818,10 +1818,6 @@ body {
     gap: 16px;
 }
 
-.site-footer-credit {
-    margin-left: auto;
-}
-
 .site-footer a {
     display: inline-flex;
     align-items: center;
@@ -1837,10 +1833,6 @@ body {
 .site-footer a:focus-visible {
     outline: 3px solid #e3384f;
     outline-offset: 3px;
-}
-
-.site-footer--floating .site-footer-credit {
-    margin-left: 0;
 }
 
 .info-page {
@@ -3872,7 +3864,6 @@ body {
     .pricing-open-source { margin: 56px 0 40px; }
     .site-footer { align-items: flex-start; flex-wrap: wrap; gap: 14px 20px; }
     .site-footer-nav { width: 100%; flex-wrap: wrap; gap: 12px 16px; order: 2; }
-    .site-footer-credit { margin-left: auto; }
     .site-footer--floating { width: auto; margin: 16px; }
     .info-shell { margin-top: 24px; margin-bottom: 64px; }
     .info-hero h1 { font-size: 40px; letter-spacing: -0.04em; }
