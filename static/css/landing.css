@@ -36,8 +36,8 @@
 .landing-primary .ui-arrow-icon { transition: transform .18s ease-out; }
 .landing-primary:hover .ui-arrow-icon { transform: translate(2px,-2px); }
 .landing-access { margin: 14px 0 0; color: #727d74; font-size: 12px; }
-.landing-hero-visual { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #dae1db; border-radius: 19px; background: white; box-shadow: 0 24px 60px rgba(25,48,32,.11); transform: rotate(1deg); transition: transform .18s ease-out; }
-.landing-hero-visual:hover { transform: translateY(-8px) rotate(1deg); }
+.landing-hero-visual { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #dae1db; border-radius: 19px; background: white; box-shadow: 0 24px 60px rgba(25,48,32,.11); transition: transform .18s ease-out, box-shadow .18s ease-out; }
+.landing-hero-visual:hover { transform: translateY(-8px); box-shadow: 0 32px 70px rgba(25,48,32,.19); }
 .landing-preview-head { padding: 17px 20px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid #e9ede9; color: #46554a; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
 .landing-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ba86b; }
 .landing-hero-visual img { display: block; width: 100%; height: auto; }

@@ -177,7 +177,10 @@ body {
     font-size: 14px;
     min-height: 44px;
     transition: all 0.2s ease;
+    text-decoration: none;
 }
+
+.toolbar-status { color: var(--muted-text); font-size: 12px; }
 
 .toolbar-trigger-btn:hover, .toolbar-trigger-btn.active {
     background: var(--text-color);
@@ -619,7 +622,8 @@ body {
 
 @media (min-width: 992px) {
     .lab-workspace #canvas-zone { flex: 1 1 0; width: auto; max-width: none; min-width: 420px; }
-    .lab-workspace .ai-sidebar { flex: 0 0 var(--analysis-width, 30%); width: var(--analysis-width, 30%); max-width: 50%; }
+    .lab-workspace .ai-sidebar { flex: 0 0 var(--analysis-width, 30%); width: var(--analysis-width, 30%); max-width: 50%; transition: flex-basis .26s ease-in-out, width .26s ease-in-out, max-width .26s ease-in-out, padding .26s ease-in-out, opacity .2s ease-in-out; }
+    .lab-workspace.is-analysis-collapsed .ai-sidebar { flex-basis: 0; width: 0; max-width: 0; padding-left: 0; padding-right: 0; border-left: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 }
 
 .analysis-resize-handle {
@@ -680,8 +684,8 @@ body {
 
 .analysis-collapse,
 .analysis-reopen {
-    min-width: 44px;
-    min-height: 44px;
+    width: 38px;
+    height: 38px;
     border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
     border-radius: 10px;
     background: var(--bg-main);
@@ -706,8 +710,8 @@ body {
 
 .analysis-collapse .ui-analysis-panel-icon, .analysis-reopen .ui-analysis-panel-icon {
     display: block;
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
     flex: none;
 }
 
@@ -716,7 +720,7 @@ body {
     top: 24px;
     right: 24px;
     z-index: 1021;
-    width: 44px;
+    width: 38px;
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -727,13 +731,9 @@ body {
 
 .analysis-reopen[hidden] { display: none; }
 
-.lab-workspace.is-analysis-collapsed #canvas-zone {
-    flex: 0 0 100%;
-    width: 100%;
-    max-width: 100%;
+@media (max-width: 991.98px) {
+    .lab-workspace.is-analysis-collapsed .ai-sidebar { display: none; }
 }
-
-.lab-workspace.is-analysis-collapsed .ai-sidebar { display: none; }
 
 .analysis-setup {
     padding: 16px;
