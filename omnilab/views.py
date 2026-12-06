@@ -4965,9 +4965,9 @@ PRODUCT_FAQS = [
     {
         "question": "What does OmniLab mean?",
         "answer": (
-            "Omni suggests a range of subjects, and Lab stands for the spaces "
-            "where you explore them. The name reflects OmniLab's aim to build "
-            "virtual labs for STEM learning."
+            "Omni means 'all' or 'every,' and Lab is short for 'laboratory.' "
+            "Together, OmniLab means a lab for learning across STEM subjects. "
+            "Chemistry is the first lab available today."
         ),
     },
     {
