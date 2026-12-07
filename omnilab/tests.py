@@ -848,10 +848,10 @@ class GuideLibraryPageTests(TestCase):
             "The twenty-six guides are grouped by the job they help you do",
         )
 
-    def test_library_description_names_thirty_seven_free_no_account_guides(self):
+    def test_library_description_names_thirty_nine_free_guides(self):
         description = self.response.context["page_description"]
 
-        self.assertIn("39 free, no-account chemistry guides", description)
+        self.assertIn("39 free chemistry guides", description)
         self.assertLessEqual(len(description), 160)
         self.assertContains(
             self.response,
