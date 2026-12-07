@@ -3783,7 +3783,8 @@ class StemLandingTests(TestCase):
 
         self.assertContains(response, "Virtual labs for STEM learning")
         self.assertContains(response, 'href="/products/chemistry/"')
-        self.assertContains(response, "See the reasoning behind a reaction")
+        self.assertContains(response, "ABOUT OMNILAB")
+        self.assertContains(response, "Start with chemistry.")
         self.assertNotContains(response, "Electronics lab")
         self.assertNotContains(response, "Coming soon")
 
@@ -3794,6 +3795,8 @@ class StemLandingTests(TestCase):
         self.assertContains(response, "Explore chemistry by doing")
         self.assertContains(response, "34 supported reaction pairs")
         self.assertContains(response, "educational predictions")
+        self.assertContains(response, "chemistry-experiment.mp4")
+        self.assertContains(response, "chemistry-lab-setup.jpg")
         self.assertContains(response, 'href="/lab/"')
         self.assertNotContains(response, "Electronics")
 
