@@ -182,10 +182,25 @@
 .omnilab-current-image{margin:0;padding:12px 12px 0;border:1px solid #d9e1da;border-radius:19px;background:#f7f8f7;box-shadow:0 22px 56px rgba(25,48,32,.08)}
 .omnilab-current-image img{display:block;width:100%;border:1px solid #e7ebe7;border-radius:10px}
 .omnilab-current-image figcaption{padding:14px 6px;color:#6b756d;font-size:12px}
-.omnilab-end{padding:98px 32px 112px;border-top:1px solid #dce6dd;background:#e8f0e9;text-align:center}
-.omnilab-end>div{max-width:740px;margin:auto}
-.omnilab-end h2{margin-bottom:30px}
-.omnilab-end .landing-primary{margin:auto}
+.omnilab-end{position:relative;isolation:isolate;display:grid;place-items:center;min-height:680px;padding:130px 32px;border-top:1px solid #e5eae5;background:#fff;text-align:center;overflow:hidden}
+.omnilab-end::before{content:"";position:absolute;z-index:-1;inset:auto -12% -55% -12%;height:95%;background:radial-gradient(ellipse at 50% 50%,rgba(119,204,149,.35),rgba(172,225,189,.17) 43%,transparent 72%);filter:blur(26px)}
+.omnilab-end-copy{position:relative;z-index:1;max-width:940px;margin:auto}
+.omnilab-end h2{margin:0;font-size:clamp(44px,5.5vw,78px);letter-spacing:-.075em;line-height:1.05}
+.omnilab-end-copy p{margin:26px 0 34px;font-size:clamp(18px,2vw,25px);letter-spacing:-.035em}
+.omnilab-end .landing-primary{margin:auto;min-height:62px;padding:0 27px}
+.omnilab-stem-tiles{position:absolute;inset:0;pointer-events:none}
+.omnilab-stem-tiles span{position:absolute;display:grid;place-items:center;width:76px;height:76px;border:1px solid #dce4dc;background:rgba(255,255,255,.85);color:#183c29;font-size:25px;font-weight:800;letter-spacing:-.06em;box-shadow:0 12px 35px rgba(33,66,41,.035);animation:stemFloat 7s ease-in-out infinite alternate}
+.omnilab-stem-tiles span:nth-child(1){left:8%;top:11%}.omnilab-stem-tiles span:nth-child(2){left:30%;top:18%;animation-delay:-2s}.omnilab-stem-tiles span:nth-child(3){left:57%;top:10%;animation-delay:-4s}.omnilab-stem-tiles span:nth-child(4){right:8%;top:14%;font-size:17px}.omnilab-stem-tiles span:nth-child(5){left:19%;top:34%;animation-delay:-3s}.omnilab-stem-tiles span:nth-child(6){right:19%;top:36%;font-size:18px}.omnilab-stem-tiles span:nth-child(7){left:7%;top:53%;font-size:21px}.omnilab-stem-tiles span:nth-child(8){right:8%;top:54%}.omnilab-stem-tiles span:nth-child(9){left:18%;bottom:13%;font-size:21px}.omnilab-stem-tiles span:nth-child(10){left:37%;bottom:8%}.omnilab-stem-tiles span:nth-child(11){right:35%;bottom:11%;font-size:19px}.omnilab-stem-tiles span:nth-child(12){right:18%;bottom:15%}
+@keyframes stemFloat{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+@keyframes homeReveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.landing-page:not(.chemistry-product-page) .landing-hero-copy>*{animation:homeReveal .72s cubic-bezier(.2,.7,.2,1) both}
+.landing-page:not(.chemistry-product-page) .landing-hero-copy>*:nth-child(2){animation-delay:.1s}
+.landing-page:not(.chemistry-product-page) .landing-hero-copy>*:nth-child(3){animation-delay:.2s}
+.landing-page:not(.chemistry-product-page) .landing-hero-copy>*:nth-child(4){animation-delay:.3s}
+.landing-page:not(.chemistry-product-page) .landing-hero-visual{animation:homeReveal .85s .38s both}
+@media(prefers-reduced-motion:reduce){.omnilab-stem-tiles span,.landing-page:not(.chemistry-product-page) .landing-hero-copy>*,.landing-page:not(.chemistry-product-page) .landing-hero-visual{animation:none}}
+@media(max-width:800px){.omnilab-end{min-height:610px}.omnilab-stem-tiles span{width:58px;height:58px;font-size:19px;opacity:.68}.omnilab-stem-tiles span:nth-child(2),.omnilab-stem-tiles span:nth-child(3),.omnilab-stem-tiles span:nth-child(5),.omnilab-stem-tiles span:nth-child(6),.omnilab-stem-tiles span:nth-child(10),.omnilab-stem-tiles span:nth-child(11){display:none}}
+@media(max-width:600px){.omnilab-end{min-height:570px;padding:105px 20px}.omnilab-end-copy p{font-size:17px}.omnilab-end .landing-primary{width:100%;font-size:13px}.omnilab-stem-tiles span{width:44px;height:44px;font-size:15px}.omnilab-stem-tiles span:nth-child(7),.omnilab-stem-tiles span:nth-child(8){display:none}}
 
 /* Chemistry product media */
 .chemistry-product-demo{padding:108px 32px 100px;background:#eaf0eb}
