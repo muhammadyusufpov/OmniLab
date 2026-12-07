@@ -1,99 +1,3 @@
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-Bold.eot');
-    src: url('fonts/Ubuntu-Bold.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-Bold.woff2') format('woff2'),
-        url('fonts/Ubuntu-Bold.woff') format('woff'),
-        url('fonts/Ubuntu-Bold.ttf') format('truetype');
-    font-weight: bold;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-BoldItalic.eot');
-    src: url('fonts/Ubuntu-BoldItalic.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-BoldItalic.woff2') format('woff2'),
-        url('fonts/Ubuntu-BoldItalic.woff') format('woff'),
-        url('fonts/Ubuntu-BoldItalic.ttf') format('truetype');
-    font-weight: bold;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-Italic.eot');
-    src: url('fonts/Ubuntu-Italic.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-Italic.woff2') format('woff2'),
-        url('fonts/Ubuntu-Italic.woff') format('woff'),
-        url('fonts/Ubuntu-Italic.ttf') format('truetype');
-    font-weight: normal;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-LightItalic.eot');
-    src: url('fonts/Ubuntu-LightItalic.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-LightItalic.woff2') format('woff2'),
-        url('fonts/Ubuntu-LightItalic.woff') format('woff'),
-        url('fonts/Ubuntu-LightItalic.ttf') format('truetype');
-    font-weight: 300;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-MediumItalic.eot');
-    src: url('fonts/Ubuntu-MediumItalic.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-MediumItalic.woff2') format('woff2'),
-        url('fonts/Ubuntu-MediumItalic.woff') format('woff'),
-        url('fonts/Ubuntu-MediumItalic.ttf') format('truetype');
-    font-weight: 500;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-Medium.eot');
-    src: url('fonts/Ubuntu-Medium.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-Medium.woff2') format('woff2'),
-        url('fonts/Ubuntu-Medium.woff') format('woff'),
-        url('fonts/Ubuntu-Medium.ttf') format('truetype');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-Light.eot');
-    src: url('fonts/Ubuntu-Light.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-Light.woff2') format('woff2'),
-        url('fonts/Ubuntu-Light.woff') format('woff'),
-        url('fonts/Ubuntu-Light.ttf') format('truetype');
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Ubuntu';
-    src: url('fonts/Ubuntu-Regular.eot');
-    src: url('fonts/Ubuntu-Regular.eot?#iefix') format('embedded-opentype'),
-        url('fonts/Ubuntu-Regular.woff2') format('woff2'),
-        url('fonts/Ubuntu-Regular.woff') format('woff'),
-        url('fonts/Ubuntu-Regular.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
 :root {
     --bg-main: #ffffff;
     --bg-canvas: #fafafa;
@@ -1754,36 +1658,6 @@ body {
     color: var(--muted-text);
     font-size: 13px;
     line-height: 1.5;
-}
-
-.pricing-open-source {
-    margin: 80px 0 64px;
-    padding: 32px 0 0;
-    display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: 48px;
-    border-top: 1px solid rgba(30, 30, 30, 0.2);
-}
-
-.pricing-open-source h2 {
-    margin: 0;
-    font-size: clamp(28px, 3vw, 40px);
-    line-height: 1.1;
-    letter-spacing: -1.2px;
-}
-
-.pricing-open-source p {
-    max-width: 58ch;
-    margin: 0;
-    color: var(--muted-text);
-    font-size: 16px;
-    line-height: 1.65;
-}
-
-.pricing-source-link {
-    color: var(--text-color);
-    font-weight: 700;
-    text-underline-offset: 3px;
 }
 
 .site-footer {
@@ -3791,7 +3665,7 @@ body {
     .pricing-hero { grid-template-columns: 1fr; gap: 48px; }
     .pricing-copy h1 { max-width: 15ch; }
     .pricing-offer { max-width: none; }
-    .pricing-open-source { grid-template-columns: 1fr; gap: 16px; }
+
     .info-layout { grid-template-columns: 1fr; gap: 48px; }
     .info-summary { position: static; }
     .guide-library-shell { grid-template-columns: 1fr; gap: 48px; }
@@ -3861,7 +3735,7 @@ body {
     .pricing-copy h1 { font-size: 38px; letter-spacing: -0.04em; }
     .pricing-lede { margin: 20px 0 24px; font-size: 16px; }
     .pricing-offer { padding: 20px; }
-    .pricing-open-source { margin: 56px 0 40px; }
+
     .site-footer { align-items: flex-start; flex-wrap: wrap; gap: 14px 20px; }
     .site-footer-nav { width: 100%; flex-wrap: wrap; gap: 12px 16px; order: 2; }
     .site-footer--floating { width: auto; margin: 16px; }
