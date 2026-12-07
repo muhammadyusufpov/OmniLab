@@ -4,11 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Use OmniLab's current public virtual chemistry lab release for free, with no account required. The source code is available under the MIT License.">
+    <meta name="description" content="Explore OmniLab's free virtual chemistry lab. Mix compounds, use lab tools, and review predicted reactions without an account or payment.">
     <title>Pricing | OmniLab</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% include "partials/product_analytics.html" %}
 </head>
@@ -46,11 +47,6 @@
                 </div>
                 <figcaption>The interactive chemistry lab is available with no separate signup flow.</figcaption>
             </figure>
-        </section>
-
-        <section class="pricing-open-source" aria-labelledby="open-source-heading">
-            <h2 id="open-source-heading">Open source under MIT.</h2>
-            <p>OmniLab's source code is public and licensed for use, modification, and distribution under the MIT License. <a class="pricing-source-link" href="https://github.com/Yusupov-Muhammadyusuf/OmniLab">View the source on GitHub</a>.</p>
         </section>
     </main>
 
