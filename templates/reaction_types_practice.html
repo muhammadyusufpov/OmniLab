@@ -51,7 +51,7 @@
                         <img src="{% static 'images/guide-result-current.png' %}" alt="OmniLab chemistry result with selected reactants, equation, and safety guidance">
                         <span class="guide-preview-label">Actual OmniLab result</span>
                     </div>
-                    <figcaption>Open a linked guide to connect the equation with a supported lab prediction.</figcaption>
+                    <figcaption>Open a linked guide to connect the equation with a supported lab result.</figcaption>
                 </figure>
             </section>
 
@@ -86,12 +86,12 @@
 
                 <article class="practice-card"><div class="practice-card-head"><span class="practice-number">04</span></div>
                     <h3>Fe + 2HCl → FeCl₂ + H₂</h3><p>Is this a new pattern or the same pattern as question three?</p>
-                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Single displacement again.</strong> Iron replaces hydrogen in the acid. Changing the metal changes the products and conditions, but the element-plus-compound pattern stays the same.</p><p>Iron's observed rate depends on its surface and the solution. The equation alone cannot predict timing.</p><a href="{% url 'guide_iron_hydrochloric_acid' %}">Read the iron and acid guide →</a></div></details>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Single displacement again.</strong> Iron replaces hydrogen in the acid. Changing the metal changes the products and conditions, but the element-plus-compound pattern stays the same.</p><p>Iron's observed rate depends on its surface and the solution. The equation alone cannot show timing.</p><a href="{% url 'guide_iron_hydrochloric_acid' %}">Read the iron and acid guide →</a></div></details>
                 </article>
 
                 <article class="practice-card"><div class="practice-card-head"><span class="practice-number">05</span></div>
                     <h3>AgNO₃ + NaCl → AgCl + NaNO₃</h3><p>Which ions change partners, and what kind of reaction is this?</p>
-                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Double displacement.</strong> Silver pairs with chloride; sodium pairs with nitrate. In water, silver chloride forms a solid precipitate while sodium nitrate remains dissolved.</p><p>The precipitate is a predicted clue, not proof of an unknown sample.</p><a href="{% url 'guide_silver_nitrate_sodium_chloride' %}">Read the silver chloride guide →</a></div></details>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Double displacement.</strong> Silver pairs with chloride; sodium pairs with nitrate. In water, silver chloride forms a solid precipitate while sodium nitrate remains dissolved.</p><p>The precipitate is a shown clue, not proof of an unknown sample.</p><a href="{% url 'guide_silver_nitrate_sodium_chloride' %}">Read the silver chloride guide →</a></div></details>
                 </article>
 
                 <article class="practice-card"><div class="practice-card-head"><span class="practice-number">06</span></div>
@@ -106,19 +106,19 @@
 
                 <article class="practice-card"><div class="practice-card-head"><span class="practice-number">08</span></div>
                     <h3>2CO + O₂ → 2CO₂</h3><p>What changes from question seven, and which label still fits?</p>
-                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Combustion or oxidation.</strong> Carbon monoxide reacts with oxygen to form carbon dioxide. The reactant is already an oxide, so this is not the same starting material as burning elemental carbon. Some courses call this oxidation; explain the oxygen gain if you use that label.</p><p>Carbon monoxide is highly toxic. Never use a study prediction as a physical procedure.</p><a href="{% url 'guide_carbon_monoxide_oxygen' %}">Read the carbon monoxide guide →</a></div></details>
+                    <details><summary>Show the worked answer</summary><div class="practice-answer"><p><strong>Combustion or oxidation.</strong> Carbon monoxide reacts with oxygen to form carbon dioxide. The reactant is already an oxide, so this is not the same starting material as burning elemental carbon. Some courses call this oxidation; explain the oxygen gain if you use that label.</p><p>Carbon monoxide is highly toxic. Never use a study result as a physical procedure.</p><a href="{% url 'guide_carbon_monoxide_oxygen' %}">Read the carbon monoxide guide →</a></div></details>
                 </article>
             </section>
 
             <section class="reaction-lab-boundary" aria-labelledby="boundary-heading">
-                <div><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">A pattern is a clue, not a full prediction.</h2></div>
-                <div><p>These worked answers and OmniLab results are educational predictions. They are not verified simulations. Reactant amounts, temperature, concentration, and other conditions can change a real outcome.</p><p>Check your course materials and follow trained supervision. Do not use this page to plan or run a physical experiment.</p></div>
+                <div><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">A pattern is a clue, not a full result.</h2></div>
+                <div><p>These worked answers and OmniLab results are for learning. They are not verified simulations. Reactant amounts, temperature, concentration, and other conditions can change a real outcome.</p><p>Check your course materials and follow trained supervision. Do not use this page to plan or run a physical experiment.</p></div>
             </section>
 
             <section class="reaction-lab-final" aria-labelledby="next-heading">
                 <p class="guide-section-label">Next step</p><h2 id="next-heading">Check one reaction in the virtual lab.</h2>
                 <p>Open a supported sodium and chlorine setup, then compare its result with your classification answer.</p>
-                <div class="reaction-lab-final-links"><a class="guide-primary" href="{% url 'sodium_chlorine_demo' %}?source=guide_reaction_types">Open a prepared reaction {% include "partials/icon_arrow_right.html" %}</a><a href="{% url 'chemical_reaction_practice' %}">Try product prediction problems {% include "partials/icon_arrow_right.html" %}</a></div>
+                <div class="reaction-lab-final-links"><a class="guide-primary" href="{% url 'sodium_chlorine_demo' %}?source=guide_reaction_types">Open a prepared reaction {% include "partials/icon_arrow_right.html" %}</a><a href="{% url 'chemical_reaction_practice' %}">Try product result problems {% include "partials/icon_arrow_right.html" %}</a></div>
             </section>
         </article>
     </main>

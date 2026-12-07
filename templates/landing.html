@@ -39,12 +39,12 @@
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
                 <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your device.</p>
-                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#about-omnilab">Learn more</a></div>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}?next={% url 'chemistry_lab' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#about-omnilab">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
-                <img src="{% static 'images/stem-chemistry-preview.png' %}" alt="Erlenmeyer flask holding sodium and chlorine beside an educational reaction prediction">
-                <figcaption>Choose materials, use lab tools, and explore predicted reactions.</figcaption>
+                <img src="{% static 'media/chemistry-lab-empty.jpg' %}" alt="OmniLab Chemistry Lab before any vessel or chemical is selected">
+                <figcaption>Start with an empty lab. Choose what to explore.</figcaption>
             </figure>
         </section>
 
@@ -67,11 +67,16 @@
         </section>
         <section class="omnilab-current" aria-labelledby="omnilab-current-title">
             <div class="omnilab-current-inner">
-                <div class="omnilab-current-copy"><p class="landing-eyebrow">AVAILABLE NOW / CHEMISTRY LAB</p><h2 id="omnilab-current-title">Start with chemistry.</h2><p>Choose chemicals, use virtual equipment, and study educational reaction predictions in OmniLab's first lab.</p><a href="{% url 'chemistry_product' %}">Explore Chemistry Lab {% include 'partials/icon_arrow_up_right.html' %}</a></div>
-                <figure class="omnilab-current-image"><img loading="lazy" src="{% static 'media/chemistry-lab-result.webp' %}" alt="OmniLab Chemistry Lab showing a flask and an educational sodium and chlorine reaction result"><figcaption>An actual view of the Chemistry Lab.</figcaption></figure>
+                <div class="omnilab-current-copy"><p class="landing-eyebrow">AVAILABLE NOW / CHEMISTRY LAB</p><h2 id="omnilab-current-title">Start with chemistry.</h2><p>Choose chemicals, use virtual equipment, and study an educational reaction result in OmniLab's first lab.</p><a href="{% url 'chemistry_product' %}">Explore Chemistry Lab {% include 'partials/icon_arrow_up_right.html' %}</a></div>
+                <figure class="omnilab-current-image"><img loading="lazy" src="{% static 'media/chemistry-lab-analysis.jpg' %}" alt="OmniLab Chemistry Lab with an educational reaction result"><figcaption>An actual view of the Chemistry Lab.</figcaption></figure>
             </div>
         </section>
-        <section class="omnilab-end" aria-labelledby="omnilab-end-title"><div><p class="landing-eyebrow">BEGIN EXPLORING</p><h2 id="omnilab-end-title">Your first experiment starts here.</h2><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}">Start for free {% include 'partials/icon_arrow_up_right.html' %}</a></div></section>
+        <section class="omnilab-end" aria-labelledby="omnilab-end-title">
+            <div class="omnilab-stem-tiles" aria-hidden="true">
+                <span>H₂O</span><span>∑</span><span>⚛</span><span>DNA</span><span>π</span><span>NaCl</span><span>Fe</span><span>☄</span><span>pH</span><span>∫</span><span>CO₂</span><span>△</span>
+            </div>
+            <div class="omnilab-end-copy"><h2 id="omnilab-end-title">Start exploring with OmniLab.</h2><p>Choose a lab. Try an experiment. Learn from the result.</p><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}?next={% url 'chemistry_lab' %}{% endif %}">Explore the Chemistry Lab for free {% include 'partials/icon_arrow_up_right.html' %}</a></div>
+        </section>
     </main>
     {% include "partials/site_footer.html" with hide_footer_guides=True %}
 </body>

@@ -65,7 +65,7 @@
                     </a>
                     <p class="guide-cta-note">The exact supported pair opens in a beaker. Nothing runs until you select Analyze.</p>
                     {% if guide.show_result_jump %}
-                    <p class="guide-cta-note"><a href="#equation-heading">Read this pair's predicted result</a></p>
+                    <p class="guide-cta-note"><a href="#equation-heading">Read this pair's result</a></p>
                     {% endif %}
                 </div>
 
@@ -89,7 +89,7 @@
 
             <section class="observation-guide-result" aria-labelledby="equation-heading">
                 <div class="observation-guide-equation">
-                    <p class="guide-section-label">Supported prediction</p>
+                    <p class="guide-section-label">Supported result</p>
                     <h2 id="equation-heading">{{ guide.equation }}</h2>
                 </div>
                 <div class="observation-guide-explanation">
@@ -202,7 +202,7 @@
                         {% endfor %}
                     </ol>
                     <p>{{ guide.worked_answer.limit }}</p>
-                    <p class="observation-guide-worked-boundary">This is an educational prediction, not a verified simulation or a replacement for trained supervision.</p>
+                    <p class="observation-guide-worked-boundary">This is an educational result, not a verified simulation or a replacement for trained supervision.</p>
                     <a href="{{ guide.worked_answer.source_url }}" rel="noopener noreferrer">Check the chemistry in {{ guide.worked_answer.source_label }}</a>
                 </div>
             </section>
@@ -244,7 +244,7 @@
             </section>
             {% endif %}
 
-            {% include "partials/related_guides.html" with related_class="observation-guide-next" related_heading_id="next-heading" related_label="Keep exploring" related_heading="Connect this observation to another reaction" related_intro="These guides use the same pattern: predict the equation, identify the visible cue, then check what the virtual model leaves out." show_virtual_lab_link=True related_aria_label="Related observation guides" %}
+            {% include "partials/related_guides.html" with related_class="observation-guide-next" related_heading_id="next-heading" related_label="Keep exploring" related_heading="Connect this observation to another reaction" related_intro="These guides use the same pattern: show the equation, identify the visible cue, then check what the virtual model leaves out." show_virtual_lab_link=True related_aria_label="Related observation guides" %}
         </article>
     </main>
 

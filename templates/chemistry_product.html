@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore OmniLab's chemistry lab. Mix supported chemicals, use lab tools, and study educational reaction predictions.">
+    <meta name="description" content="Explore OmniLab's chemistry lab. Mix supported chemicals, use lab tools, and study educational reaction results.">
     <title>Chemistry Lab: Virtual Reactions | OmniLab</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
@@ -21,35 +21,35 @@
             <div class="chemistry-product-copy">
                 <p class="landing-eyebrow">OMNILAB / CHEMISTRY LAB</p>
                 <h1 id="chemistry-product-title">Explore chemistry by doing.</h1>
-                <p>Choose supported chemicals, use virtual lab tools, and study what a reaction may produce.</p>
+                <p>Choose supported chemicals, use virtual lab tools, and study the equation and explanation.</p>
                 <a class="landing-primary" href="{% url 'chemistry_lab' %}">Open chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
             </div>
-            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-result.webp' %}" alt="OmniLab chemistry lab showing a green flask and the predicted sodium and chlorine equation"><figcaption>The real Chemistry Lab workspace and its educational prediction.</figcaption></figure>
+            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-analysis.jpg' %}" alt="OmniLab Chemistry Lab with a beaker and reaction analysis"><figcaption>The real Chemistry Lab workspace and its educational result.</figcaption></figure>
         </section>
         <section class="chemistry-product-demo" aria-labelledby="chemistry-demo-title">
             <div class="chemistry-demo-heading"><div><p class="landing-eyebrow">SEE THE LAB IN ACTION</p><h2 id="chemistry-demo-title">A reaction, from setup to result.</h2></div><p>Watch a short recording made in OmniLab. It shows a vessel, two chemicals, and the reaction analysis.</p></div>
-            <div class="chemistry-demo-frame"><video controls playsinline preload="metadata" poster="{% static 'media/chemistry-lab-result.webp' %}" aria-label="Short recording of an experiment in OmniLab Chemistry Lab"><source src="{% static 'media/chemistry-experiment.mp4' %}" type="video/mp4">Your browser cannot play this video.</video></div>
-            <p class="chemistry-demo-note">This is a screen recording of the virtual lab. The result is an educational prediction.</p>
+            <div class="chemistry-demo-frame"><video controls playsinline preload="metadata" poster="{% static 'media/chemistry-lab-analysis.jpg' %}" aria-label="Short recording of an experiment in OmniLab Chemistry Lab"><source src="{% static 'media/chemistry-experiment.mp4' %}" type="video/mp4">Your browser cannot play this video.</video></div>
+            <p class="chemistry-demo-note">This is a screen recording of the virtual lab. The lab shows a simplified result for learning.</p>
         </section>
         <section class="chemistry-product-capabilities" aria-labelledby="capabilities-title">
             <div class="chemistry-product-section-head"><p class="landing-eyebrow">WHAT YOU CAN DO</p><h2 id="capabilities-title">From a pair to an explanation.</h2></div>
             <div class="chemistry-product-capability-grid">
                 <article><span>01</span><h3>Set up a reaction</h3><p>Search 38 substances and choose from 34 supported reaction pairs.</p></article>
                 <article><span>02</span><h3>Use lab tools</h3><p>Choose a vessel, pour chemicals, stir, or transfer visual portions between two beakers.</p></article>
-                <article><span>03</span><h3>Study the result</h3><p>Read the predicted equation, expected observation, safety notes, and linked guide.</p></article>
+                <article><span>03</span><h3>Study the result</h3><p>Read the equation, listed observation, safety notes, and linked guide.</p></article>
             </div>
         </section>
         <section class="chemistry-product-gallery" aria-labelledby="chemistry-gallery-title">
             <div class="chemistry-gallery-heading"><p class="landing-eyebrow">A CLOSER LOOK</p><h2 id="chemistry-gallery-title">See each part of the experiment.</h2></div>
             <div class="chemistry-gallery-grid">
-                <figure class="chemistry-gallery-card"><div class="chemistry-gallery-image"><img loading="lazy" src="{% static 'media/chemistry-lab-setup.jpg' %}" alt="OmniLab chemical picker with sodium selected and chlorine marked compatible"></div><figcaption><span>01 / SETUP</span><strong>Choose a supported pair.</strong><p>The chemical picker shows which options can work together.</p></figcaption></figure>
-                <figure class="chemistry-gallery-card"><div class="chemistry-gallery-image"><img loading="lazy" src="{% static 'media/chemistry-lab-result.webp' %}" alt="OmniLab virtual flask with green liquid beside the predicted sodium and chlorine equation"></div><figcaption><span>02 / ANALYSIS</span><strong>Study the prediction.</strong><p>Read the equation and its limits beside your virtual setup.</p></figcaption></figure>
+                <figure class="chemistry-gallery-card"><div class="chemistry-gallery-image"><img loading="lazy" src="{% static 'media/chemistry-lab-flask.jpg' %}" alt="Erlenmeyer flask with hydrochloric acid and sodium hydroxide in OmniLab"></div><figcaption><span>01 / APPARATUS</span><strong>Try another vessel.</strong><p>Place an Erlenmeyer flask and choose a supported chemical pair.</p></figcaption></figure>
+                <figure class="chemistry-gallery-card"><div class="chemistry-gallery-image"><img loading="lazy" src="{% static 'media/chemistry-guides.jpg' %}" alt="OmniLab reaction pair guide index"></div><figcaption><span>02 / GUIDES</span><strong>Follow the chemistry.</strong><p>Find a supported pair and open its study guide.</p></figcaption></figure>
             </div>
         </section>
         <section class="chemistry-product-next" aria-labelledby="product-next-title">
             <div><p class="landing-eyebrow">START LEARNING</p><h2 id="product-next-title">Choose your path.</h2><p>Start with a guided exercise or explore the supported reactions.</p></div>
             <div class="chemistry-product-links"><a href="{% url 'first_experiment' %}">Follow your first experiment {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'guide_library' %}">Read chemistry guides {% include 'partials/icon_arrow_up_right.html' %}</a></div>
-            <p class="chemistry-product-boundary">Results are educational predictions, not verified simulations. They do not replace instructor supervision or a physical lab.</p>
+            <p class="chemistry-product-boundary">Results help with learning. They are not verified simulations. They do not replace instructor supervision or a physical lab.</p>
         </section>
     </main>
     {% include "partials/site_footer.html" with hide_footer_guides=True %}

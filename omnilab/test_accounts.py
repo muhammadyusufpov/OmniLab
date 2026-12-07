@@ -56,7 +56,7 @@ class AccountFlowTests(TestCase):
         self.assertIn("Start for free", home)
         self.assertIn("Learn more", home)
         self.assertIn("Get Started", home)
-        self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}"', home)
+        self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}?next={reverse("chemistry_lab")}"', home)
 
     def test_signed_in_lab_hides_guest_intro_and_keeps_save_controls(self):
         guest_lab = self.client.get(reverse("chemistry_lab"))
@@ -95,6 +95,20 @@ class AccountFlowTests(TestCase):
         self.assertRedirects(self.client.post(reverse("sign_in"), {
             "email": "student@example.com", "password": "Good-password-2026",
         }), reverse("dashboard"))
+
+    def test_home_lab_cta_returns_to_lab_after_sign_in(self):
+        lab = reverse("chemistry_lab")
+        sign_in = reverse("sign_in")
+        home = self.client.get(reverse("index"))
+        self.assertContains(home, f'href="{sign_in}?next={lab}"')
+        self.assertContains(self.client.get(f"{sign_in}?next={lab}"), f'name="next" value="{lab}"')
+        user = get_user_model().objects.create_user(
+            username="student@example.com", email="student@example.com", password="Good-password-2026"
+        )
+        self.assertRedirects(self.client.post(sign_in, {
+            "email": user.email, "password": "Good-password-2026", "next": lab,
+        }), lab)
+        self.assertRedirects(self.client.get(f"{sign_in}?next=https://example.com"), reverse("dashboard"))
 
     def test_saved_sets_are_private_and_delete_requires_post(self):
         first = get_user_model().objects.create_user(username="first@example.com", password="Good-password-2026")

@@ -208,7 +208,7 @@ SODIUM_CHLORINE_DEMO = {
     "page_title": "OmniLab - Sodium and chlorine reaction demo",
     "page_description": (
         "Open a prepared Sodium and Chlorine setup, then choose whether to "
-        "request an educational reaction prediction."
+        "request an educational reaction result."
     ),
     "url": SODIUM_CHLORINE_DEMO_URL,
 }
@@ -218,7 +218,7 @@ FIRST_EXPERIMENT = {
     "page_title": "Your first virtual chemistry experiment | OmniLab",
     "page_description": (
         "Learn the OmniLab controls by building a Sodium and Chlorine "
-        "prediction one guided step at a time."
+        "result one guided step at a time."
     ),
     "url": FIRST_EXPERIMENT_URL,
 }
@@ -232,7 +232,7 @@ REACTION_DEMOS = {
      'title': 'Barium chloride and sodium carbonate, ready to analyze',
      'page_title': 'OmniLab - Barium carbonate precipitation demo',
      'page_description': 'Open a prepared Barium chloride and Sodium carbonate setup for '
-                         'an educational prediction.',
+                         'an educational result.',
      'url': f"{PRODUCTION_BASE_URL}/demo/barium-chloride-sodium-carbonate/"},
     "sodium-chlorine": SODIUM_CHLORINE_DEMO,
     "carbon-dioxide-calcium-hydroxide": {
@@ -246,7 +246,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Limewater and carbon dioxide demo",
         "page_description": (
             "Open a prepared Calcium hydroxide and Carbon dioxide setup, then "
-            "choose whether to request an educational reaction prediction."
+            "choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -264,7 +264,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Sodium carbonate and hydrochloric acid demo",
         "page_description": (
             "Open a prepared Sodium carbonate and Hydrochloric acid setup, "
-            "then choose whether to request an educational reaction prediction."
+            "then choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -282,7 +282,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Silver nitrate and potassium iodide demo",
         "page_description": (
             "Open a prepared Silver nitrate and Potassium iodide setup, then "
-            "choose whether to request an educational reaction prediction."
+            "choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -305,7 +305,7 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Copper(II) sulfate and Potassium hydroxide "
             "setup, then choose whether to request an educational reaction "
-            "prediction."
+            "result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -323,7 +323,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Sodium and water reaction demo",
         "page_description": (
             "Open a prepared Sodium and Water setup, then choose whether to "
-            "request an educational reaction prediction."
+            "request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/sodium-water/",
     },
@@ -338,7 +338,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Zinc and hydrochloric acid demo",
         "page_description": (
             "Open a prepared Zinc and Hydrochloric acid setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/zinc-hydrochloric-acid/"
@@ -357,7 +357,7 @@ REACTION_DEMOS = {
         ),
         "page_description": (
             "Open a prepared Acetic acid and Sodium bicarbonate setup, then "
-            "choose whether to request an educational reaction prediction."
+            "choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -375,7 +375,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Hydrogen and oxygen reaction demo",
         "page_description": (
             "Open a prepared Hydrogen and Oxygen setup, then choose whether "
-            "to request an educational reaction prediction."
+            "to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/hydrogen-oxygen/",
     },
@@ -390,7 +390,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Iron and oxygen reaction demo",
         "page_description": (
             "Open a prepared Iron and Oxygen setup, then choose whether to "
-            "request an educational reaction prediction."
+            "request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/iron-oxygen/",
     },
@@ -409,7 +409,7 @@ REACTION_DEMOS = {
         ),
         "page_description": (
             "Open a prepared Hydrochloric acid and Sodium hydroxide setup, "
-            "then choose whether to request an educational reaction prediction."
+            "then choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -427,7 +427,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Silver nitrate and sodium chloride demo",
         "page_description": (
             "Open a prepared Silver nitrate and Sodium chloride setup, then "
-            "choose whether to request an educational reaction prediction."
+            "choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -445,7 +445,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Carbon monoxide and oxygen reaction demo",
         "page_description": (
             "Open a prepared Carbon monoxide and Oxygen setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/carbon-monoxide-oxygen/",
     },
@@ -460,7 +460,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Carbon dioxide and water reaction demo",
         "page_description": (
             "Open a prepared Carbon dioxide and Water setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/carbon-dioxide-water/",
     },
@@ -475,7 +475,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Nitrogen dioxide and water demo",
         "page_description": (
             "Open a prepared Nitrogen dioxide and Water setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/nitrogen-dioxide-water/",
     },
@@ -490,7 +490,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Hydrogen and chlorine demo",
         "page_description": (
             "Open a prepared Hydrogen and Chlorine setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/hydrogen-chlorine/",
     },
@@ -505,7 +505,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Carbon and oxygen demo",
         "page_description": (
             "Open a prepared Carbon and Oxygen setup, then choose whether "
-            "to request an educational reaction prediction."
+            "to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/carbon-oxygen/",
     },
@@ -520,7 +520,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Iron and hydrochloric acid reaction demo",
         "page_description": (
             "Open a prepared Iron and Hydrochloric acid setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/iron-hydrochloric-acid/",
     },
@@ -535,7 +535,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Copper and oxygen reaction demo",
         "page_description": (
             "Open a prepared Copper and Oxygen setup, then choose whether "
-            "to request an educational reaction prediction."
+            "to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/copper-oxygen/",
     },
@@ -555,7 +555,7 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Potassium permanganate and Hydrogen peroxide "
             "setup, then choose whether to request an educational reaction "
-            "prediction."
+            "result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -573,7 +573,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Sodium chloride and water demo",
         "page_description": (
             "Open a prepared Sodium chloride and Water setup, then choose "
-            "whether to request an educational reaction prediction."
+            "whether to request an educational reaction result."
         ),
         "url": f"{PRODUCTION_BASE_URL}/demo/sodium-chloride-water/",
     },
@@ -588,7 +588,7 @@ REACTION_DEMOS = {
         "page_title": "OmniLab - Carbon dioxide and sodium hydroxide demo",
         "page_description": (
             "Open a prepared Carbon dioxide and Sodium hydroxide setup, then "
-            "choose whether to request an educational reaction prediction."
+            "choose whether to request an educational reaction result."
         ),
         "url": (
             f"{PRODUCTION_BASE_URL}/demo/"
@@ -600,7 +600,7 @@ REACTION_DEMOS = {
  'mixture_label': 'NH3 + HNO3',
  'url': f'{PRODUCTION_BASE_URL}/demo/ammonia-nitric-acid/',
  'page_description': 'Open a prepared ammonia and nitric acid setup to request an '
-                     'educational reaction prediction.',
+                     'educational reaction result.',
  'page_title': 'Ammonia and nitric acid demo | OmniLab',
  'selectedChemicals': ['NH3', 'HNO3'],
  'title': 'Ammonia and nitric acid, ready to analyze',
@@ -665,8 +665,8 @@ GUIDED_EXPERIMENT_PAGES = {
         "notice_title": "What to notice in OmniLab",
         "notice_points": [
             "The prepared setup selects Sodium and Chlorine.",
-            "The prediction uses those selected chemicals only.",
-            "The beaker is a visual aid and does not change the prediction.",
+            "The result uses those selected chemicals only.",
+            "The beaker is a visual aid and does not change the result.",
         ],
     },
     "formula": {
@@ -775,7 +775,7 @@ GUIDED_EXPERIMENT_PAGES = {
                 ),
             },
         ],
-        "notice_title": "What the virtual prediction can show",
+        "notice_title": "What the virtual result can show",
         "notice_points": [
             "The lab can return an equation and short explanation.",
             "Its result is generated and may be incomplete or wrong.",
@@ -798,7 +798,7 @@ OBSERVATION_GUIDE_PAGES = {
      'direct_answer': 'Barium chloride and sodium carbonate solutions form a white barium '
                       'carbonate precipitate. Sodium and chloride ions remain dissolved. '
                       'The solid is BaCO3, not sodium chloride.',
-     'opening_boundary': 'Educational prediction only, not a verified simulation or a '
+     'opening_boundary': 'Educational result only, not a verified simulation or a '
                          'substitute for supervision. Barium compounds require trained '
                          'handling and controlled waste disposal.',
      'student_job': 'Explain why two dissolved salts produce a solid, then cancel the '
@@ -806,7 +806,7 @@ OBSERVATION_GUIDE_PAGES = {
      'reactants': [{'name': 'Barium chloride', 'formula': 'BaCl2'},
                    {'name': 'Sodium carbonate', 'formula': 'Na2CO3'}],
      'setup_summary': 'The virtual beaker contains Barium chloride and Sodium carbonate. '
-                      'Analyze requests the supported educational prediction.',
+                      'Analyze requests the supported educational result.',
      'cta_label': 'Try the barium carbonate example',
      'equation': 'BaCl2(aq) + Na2CO3(aq) -> BaCO3(s) + 2NaCl(aq)',
      'explanation': 'Barium chloride and sodium carbonate exchange ions to form insoluble '
@@ -859,7 +859,7 @@ OBSERVATION_GUIDE_PAGES = {
                            'answer': 'No. With barium chloride, carbonate becomes part of '
                                      'a solid. With hydrochloric acid, carbonate forms '
                                      'carbon dioxide gas and water. Identify the other '
-                                     'reactant before predicting cloudiness or bubbles.'},
+                                     'reactant before showing cloudiness or bubbles.'},
                           {'question': 'Can a white precipitate identify barium by itself?',
                            'answer': 'No. Many compounds form white precipitates, '
                                      'including calcium carbonate and silver chloride. '
@@ -877,8 +877,8 @@ OBSERVATION_GUIDE_PAGES = {
                 'Collect all barium-containing material as hazardous waste.'],
      'boundary': 'This page explains a simplified aqueous precipitation reaction. It '
                  'provides no physical mixing procedure. The virtual result is an '
-                 'educational prediction, not a verified simulation or a replacement for '
-                 'supervision. Burner and vessel choices do not change the prediction.'},
+                 'educational result, not a verified simulation or a replacement for '
+                 'supervision. Burner and vessel choices do not change the result.'},
     "limewater-carbon-dioxide": {
         "route_name": "guide_limewater_carbon_dioxide",
         "canonical_key": "limewater_carbon_dioxide",
@@ -956,7 +956,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Work with carbon dioxide in a well-ventilated area.",
         ],
         "boundary": (
-            "OmniLab predicts this simplified limewater test. It does not "
+            "OmniLab shows this simplified limewater test. It does not "
             "simulate gas delivery, concentration, rate, yield, or the further "
             "chemistry that excess carbon dioxide can cause."
         ),
@@ -1025,7 +1025,7 @@ OBSERVATION_GUIDE_PAGES = {
             {
                 "title": "Separate the cue from the rate",
                 "body": (
-                    "The bubble cue identifies a predicted gas product. "
+                    "The bubble cue identifies a shown gas product. "
                     "It does not tell you how fast gas forms or how much "
                     "gas a physical reaction produces."
                 ),
@@ -1039,7 +1039,7 @@ OBSERVATION_GUIDE_PAGES = {
         "boundary": (
             "The bubble cue represents expected gas evolution, not its rate, "
             "volume, temperature change, or real-procedure safety. Vessel and "
-            "burner choices do not affect the prediction."
+            "burner choices do not affect the result."
         ),
     },
     "silver-nitrate-potassium-iodide": {
@@ -1215,7 +1215,7 @@ OBSERVATION_GUIDE_PAGES = {
             "The blue cue is a simplified expected observation. OmniLab does "
             "not model concentration, yield, particle size, temperature, "
             "addition order, or waste handling. Vessel and burner choices do "
-            "not affect the prediction."
+            "not affect the result."
         ),
     },
     "sodium-water": {
@@ -1229,14 +1229,14 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "description": (
             "Sodium and water form sodium hydroxide and hydrogen gas. See "
-            "the balanced equation, heat warning, and educational prediction "
+            "the balanced equation, heat warning, and educational result "
             "in OmniLab."
         ),
         "reading_time": "6 minute read",
         "direct_answer": (
             "Sodium reacts with water to form sodium hydroxide and hydrogen "
             "gas. The reaction releases substantial heat, and the escaping "
-            "hydrogen appears as bubbles. This is an educational prediction, "
+            "hydrogen appears as bubbles. This is an educational result, "
             "not a verified simulation or a replacement for trained supervision."
         ),
         "reactants": [
@@ -1245,7 +1245,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Sodium and Water. The burner stays off, "
-            "and you decide when to request the supported prediction."
+            "and you decide when to request the supported result."
         ),
         "cta_label": "Try the sodium and water setup",
         "equation": "2Na(s) + 2H2O(l) -> 2NaOH(aq) + H2(g)",
@@ -1304,7 +1304,7 @@ OBSERVATION_GUIDE_PAGES = {
                     "The reaction is strongly exothermic and creates flammable "
                     "hydrogen. In some demonstrations, enough heat can ignite "
                     "the hydrogen. A yellow-orange color may also appear from "
-                    "excited sodium atoms. OmniLab does not predict ignition."
+                    "excited sodium atoms. OmniLab does not show ignition."
                 ),
             },
             {
@@ -1354,7 +1354,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Use face protection and trained supervision.",
         ],
         "boundary": (
-            "OmniLab predicts the balanced products and shows a simplified "
+            "OmniLab shows the balanced products and shows a simplified "
             "bubble cue. It does not model sodium mass, water volume, reaction "
             "rate, temperature, motion, ignition, or a physical procedure."
         ),
@@ -1371,13 +1371,13 @@ OBSERVATION_GUIDE_PAGES = {
         "description": (
             "Zinc and hydrochloric acid form zinc chloride and hydrogen gas. "
             "Read the balanced equation and bubble explanation, then try "
-            "an educational prediction."
+            "an educational result."
         ),
         "reading_time": "5 minute read",
         "direct_answer": (
             "Zinc reacts with hydrochloric acid to form zinc chloride and "
             "hydrogen gas. The hydrogen leaves the solution as bubbles. This "
-            "is an educational prediction, not a verified simulation or a "
+            "is an educational result, not a verified simulation or a "
             "replacement for trained supervision."
         ),
         "opening_boundary": (
@@ -1394,7 +1394,7 @@ OBSERVATION_GUIDE_PAGES = {
             "steps": [
                 "The balanced equation is Zn(s) + 2HCl(aq) -> ZnCl2(aq) + H2(g).",
                 "Its coefficients give a 1:2 ratio of zinc to hydrochloric acid.",
-                "So 1 mol of zinc needs 2 mol of HCl and predicts 1 mol of H2.",
+                "So 1 mol of zinc needs 2 mol of HCl and shows 1 mol of H2.",
             ],
             "limit": (
                 "This ratio does not give the gas volume or reaction speed. "
@@ -1409,7 +1409,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Zinc and Hydrochloric acid. The burner "
-            "stays off, and you decide when to request the supported prediction."
+            "stays off, and you decide when to request the supported result."
         ),
         "cta_label": "Try the zinc and acid setup",
         "equation": "Zn(s) + 2HCl(aq) -> ZnCl2(aq) + H2(g)",
@@ -1486,7 +1486,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear acid-resistant gloves and splash goggles.",
         ],
         "boundary": (
-            "OmniLab predicts the products and shows a simplified bubble cue. "
+            "OmniLab shows the products and shows a simplified bubble cue. "
             "It does not model reagent concentration, zinc surface area, gas "
             "volume, temperature, reaction rate, or a physical procedure."
         ),
@@ -1505,13 +1505,13 @@ OBSERVATION_GUIDE_PAGES = {
         "description": (
             "Acetic acid and sodium bicarbonate form sodium acetate, water, "
             "and carbon dioxide. See why it fizzes and try OmniLab's "
-            "educational prediction."
+            "educational result."
         ),
         "reading_time": "5 minute read",
         "direct_answer": (
             "Acetic acid reacts with sodium bicarbonate to form sodium "
             "acetate, carbon dioxide, and water. Escaping carbon dioxide "
-            "causes the fizzing. This is an educational prediction, not a "
+            "causes the fizzing. This is an educational result, not a "
             "verified simulation or a replacement for trained supervision."
         ),
         "opening_boundary": (
@@ -1530,7 +1530,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Acetic acid and Sodium bicarbonate. "
             "The burner stays off, and you decide when to request the "
-            "supported prediction."
+            "supported result."
         ),
         "cta_label": "Try the fizzing setup",
         "equation": (
@@ -1616,7 +1616,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Add the bicarbonate in small portions to control foaming.",
         ],
         "boundary": (
-            "OmniLab predicts the products and shows a simplified bubble cue. "
+            "OmniLab shows the products and shows a simplified bubble cue. "
             "It does not model reagent concentration, foam height, gas volume, "
             "temperature change, reaction rate, or a physical procedure."
         ),
@@ -1636,7 +1636,7 @@ OBSERVATION_GUIDE_PAGES = {
         "direct_answer": (
             "Hydrogen reacts with oxygen to form water when the mixture is "
             "initiated. The reaction releases substantial energy, and "
-            "OmniLab predicts the product without simulating ignition."
+            "OmniLab shows the product without simulating ignition."
         ),
         "opening_boundary": (
             "The equation shows the two-to-one molecular ratio and water "
@@ -1653,7 +1653,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Hydrogen and Oxygen. The burner stays "
-            "off, and you decide when to request the supported prediction."
+            "off, and you decide when to request the supported result."
         ),
         "cta_label": "Try the hydrogen and oxygen setup",
         "equation": "2H2(g) + O2(g) -> 2H2O(l)",
@@ -1665,7 +1665,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Water forms in a strongly exothermic reaction",
         "observation": (
-            "The supported prediction identifies water as the product. OmniLab "
+            "The supported result identifies water as the product. OmniLab "
             "does not add a flame, blast, or motion cue for this pair because "
             "its visual effects are simplified, not a physical simulation."
         ),
@@ -1735,7 +1735,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear splash goggles and protective clothing.",
         ],
         "boundary": (
-            "OmniLab predicts water as the product without simulating ignition, "
+            "OmniLab shows water as the product without simulating ignition, "
             "flame, pressure, temperature, gas ratio, reaction rate, or a "
             "physical procedure."
         ),
@@ -1774,7 +1774,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Iron and Oxygen. The burner stays off, "
-            "and you decide when to request the supported prediction."
+            "and you decide when to request the supported result."
         ),
         "cta_label": "Try the iron and oxygen setup",
         "equation": "4Fe(s) + 3O2(g) -> 2Fe2O3(s)",
@@ -1937,7 +1937,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Hydrochloric acid and Sodium hydroxide. "
             "The burner stays off, and you decide when to request the "
-            "supported prediction."
+            "supported result."
         ),
         "cta_label": "Try the neutralization setup",
         "equation": "HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)",
@@ -2017,7 +2017,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Rinse acid or alkali splashes with plenty of water.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified neutralization path. It does not "
+            "OmniLab shows one simplified neutralization path. It does not "
             "model concentration, volume, pH, temperature rise, addition "
             "order, titration endpoints, or a physical procedure."
         ),
@@ -2044,7 +2044,7 @@ OBSERVATION_GUIDE_PAGES = {
             "dissolved in the solution."
         ),
         "opening_boundary": (
-            "The white cue is a simplified prediction. The model leaves out "
+            "The white cue is a simplified result. The model leaves out "
             "concentration, yield, particle size, light exposure, and a "
             "physical procedure."
         ),
@@ -2060,7 +2060,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "Na+ and NO3- stay dissolved, so they are spectator ions.",
             ],
             "limit": (
-                "The solid is predicted from solubility. Very dilute "
+                "The solid is shown from solubility. Very dilute "
                 "solutions may show no visible precipitate."
             ),
             "source_url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions",
@@ -2073,7 +2073,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Silver nitrate and Sodium chloride. "
             "The burner stays off, and you decide when to request the "
-            "supported prediction."
+            "supported result."
         ),
         "cta_label": "Try the white precipitate setup",
         "equation": "AgNO3(aq) + NaCl(aq) -> AgCl(s) + NaNO3(aq)",
@@ -2164,7 +2164,7 @@ OBSERVATION_GUIDE_PAGES = {
             "The white cue is a simplified expected observation. OmniLab does "
             "not model concentration, yield, particle size, light-driven "
             "changes, temperature, addition order, or waste handling. Vessel "
-            "and burner choices do not affect the prediction."
+            "and burner choices do not affect the result."
         ),
     },
     "carbon-monoxide-oxygen": {
@@ -2186,7 +2186,7 @@ OBSERVATION_GUIDE_PAGES = {
             "2CO(g) + O2(g) -> 2CO2(g)."
         ),
         "opening_boundary": (
-            "The model predicts the products but not the ignition or catalyst "
+            "The model shows the products but not the ignition or catalyst "
             "needed to start the reaction. Carbon monoxide is highly toxic, "
             "and its mixture with oxygen can be flammable or explosive."
         ),
@@ -2205,7 +2205,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Carbon monoxide and Oxygen. The burner "
             "stays off, and you decide when to request the supported "
-            "prediction."
+            "result."
         ),
         "cta_label": "Try the carbon monoxide setup",
         "equation": "2CO(g) + O2(g) -> 2CO2(g)",
@@ -2213,7 +2213,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Carbon monoxide oxidizes to carbon dioxide after ignition or "
             "catalytic activation. The combustion is exothermic, and two "
             "carbon monoxide molecules consume one oxygen molecule. The "
-            "current model does not predict the activation conditions."
+            "current model does not show the activation conditions."
         ),
         "observation_title": "No simulated flame or ignition cue",
         "observation": (
@@ -2269,7 +2269,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "answer": (
                     "The reaction needs ignition or catalytic activation. "
                     "OmniLab identifies the supported net change but does not "
-                    "predict when or how activation occurs."
+                    "show when or how activation occurs."
                 ),
             },
             {
@@ -2293,7 +2293,7 @@ OBSERVATION_GUIDE_PAGES = {
             ),
         ],
         "boundary": (
-            "OmniLab predicts the simplified carbon dioxide product. It does "
+            "OmniLab shows the simplified carbon dioxide product. It does "
             "not simulate ignition, catalysts, concentration, gas ratio, "
             "pressure, temperature, reaction rate, flame, or a physical "
             "procedure."
@@ -2339,7 +2339,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Carbon dioxide and Water. The burner "
             "stays off, and you decide when to request the supported "
-            "prediction."
+            "result."
         ),
         "cta_label": "Try the carbon dioxide and water setup",
         "equation": "CO2(g) + H2O(l) -> H2CO3(aq)",
@@ -2444,8 +2444,8 @@ OBSERVATION_GUIDE_PAGES = {
             "Fe(s) + 2HCl(aq) -> FeCl2(aq) + H2(g)."
         ),
         "opening_boundary": (
-            "The model predicts one simplified metal-acid reaction. It does "
-            "not predict how quickly it starts or how concentration, "
+            "The model shows one simplified metal-acid reaction. It does "
+            "not show how quickly it starts or how concentration, "
             "temperature, surface condition, and oxide coatings change the "
             "rate."
         ),
@@ -2465,7 +2465,7 @@ OBSERVATION_GUIDE_PAGES = {
         "setup_summary": (
             "A beaker is prepared with Iron and Hydrochloric acid. The burner "
             "stays off, and you decide when to request the supported "
-            "prediction."
+            "result."
         ),
         "cta_label": "Try the iron and acid setup",
         "equation": "Fe(s) + 2HCl(aq) -> FeCl2(aq) + H2(g)",
@@ -2545,7 +2545,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear acid-resistant gloves and splash goggles.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified iron and hydrochloric acid "
+            "OmniLab shows one simplified iron and hydrochloric acid "
             "reaction. It does not model acid concentration, iron purity, "
             "surface area, oxide layers, temperature, rate, gas volume, heat, "
             "or a physical procedure."
@@ -2592,7 +2592,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Copper and Oxygen. The burner stays "
-            "off, and you decide when to request the supported prediction."
+            "off, and you decide when to request the supported result."
         ),
         "cta_label": "Try the copper and oxygen setup",
         "equation": "2Cu(s) + O2(g) -> 2CuO(s)",
@@ -2633,7 +2633,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "body": (
                     "Copper usually needs heating for the classroom reaction "
                     "to proceed at an observable rate. A burner setting in "
-                    "OmniLab does not change its fixed prediction."
+                    "OmniLab does not change its fixed result."
                 ),
             },
         ],
@@ -2683,7 +2683,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear eye protection during heating.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified CuO product. It does not model "
+            "OmniLab shows one simplified CuO product. It does not model "
             "temperature, heating time, oxygen supply, copper shape, surface "
             "condition, reaction rate, oxide mixtures, color change, mass "
             "change, or a physical procedure."
@@ -2835,11 +2835,11 @@ OBSERVATION_GUIDE_PAGES = {
             "Do not seal the vessel because oxygen gas is produced.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified neutral-or-alkaline result. It "
+            "OmniLab shows one simplified neutral-or-alkaline result. It "
             "does not model acidity, concentration, quantity, order of addition, "
             "temperature, reaction rate, heat release, pressure, the brown "
             "precipitate, or a physical procedure. It is an educational "
-            "prediction, not a verified simulation or a substitute for trained "
+            "result, not a verified simulation or a substitute for trained "
             "laboratory supervision."
         ),
     },
@@ -2970,10 +2970,10 @@ OBSERVATION_GUIDE_PAGES = {
             "Clean spills promptly to prevent slippery surfaces.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified dissolution process. It does not "
+            "OmniLab shows one simplified dissolution process. It does not "
             "model mass, volume, concentration, saturation, temperature, "
             "dissolution rate, conductivity, crystallization, electrolysis, or "
-            "a physical procedure. It is an educational prediction, not a "
+            "a physical procedure. It is an educational result, not a "
             "verified simulation or a substitute for trained laboratory "
             "supervision."
         ),
@@ -3098,14 +3098,14 @@ OBSERVATION_GUIDE_PAGES = {
             "Use ventilation when working with concentrated carbon dioxide.",
         ],
         "boundary": (
-            "OmniLab predicts the excess-NaOH carbonate pathway. It does not "
+            "OmniLab shows the excess-NaOH carbonate pathway. It does not "
             "model reactant amounts, concentration, pH, gas flow, absorption "
             "rate, temperature, bicarbonate formation, or a physical procedure. "
-            "It is an educational prediction, not a verified simulation or a "
+            "It is an educational result, not a verified simulation or a "
             "substitute for trained laboratory supervision."
         ),
     },
-    'ammonia-nitric-acid': {'boundary': 'OmniLab provides an educational prediction, not a verified simulation or '
+    'ammonia-nitric-acid': {'boundary': 'OmniLab provides an educational result, not a verified simulation or '
              'a replacement for supervision. This guide explains an aqueous acid-base '
              'equation. It does not establish safe quantities, concentrations, '
              'temperatures, or a physical procedure.',
@@ -3120,13 +3120,13 @@ OBSERVATION_GUIDE_PAGES = {
                                  'solution can be acidic. Excess nitric acid or '
                                  'ammonia also changes the final pH. Neutralization '
                                  'names the reaction; it does not guarantee a neutral '
-                                 'solution. OmniLab does not predict pH.',
+                                 'solution. OmniLab does not show pH.',
                        'question': 'Is the final solution always pH 7?'},
                       {'answer': 'Not in this dilute aqueous model. The product is '
                                  'dissolved ions, NH4+ and NO3−. A description of '
                                  'solid ammonium nitrate does not establish '
                                  'precipitation here. Do not isolate or heat the '
-                                 'product to check this prediction.',
+                                 'product to check this result.',
                        'question': 'Does ammonium nitrate form a white precipitate?'},
                       {'answer': 'No. This page describes ammonia reacting with nitric '
                                  'acid already present. Industrial nitric acid '
@@ -3139,7 +3139,7 @@ OBSERVATION_GUIDE_PAGES = {
  'demo_route_name': 'demo_ammonia_nitric_acid',
  'description': 'Study ammonia with nitric acid: the balanced equation, nitrate '
                 'spectator ion, and why no precipitate forms. Open a prepared '
-                'educational browser prediction.',
+                'educational browser result.',
  'direct_answer': 'Ammonia with nitric acid forms ammonium nitrate in aqueous '
                   'solution. Ammonia accepts a proton, so this is an acid-base '
                   'reaction. The balanced molecular equation uses a 1:1 ratio.',
@@ -3149,7 +3149,7 @@ OBSERVATION_GUIDE_PAGES = {
      "This is an acid-base reaction and can release heat, especially when concentrated solutions are used. "
      "The balanced equation uses one molecule of each reactant."),
  'observation': 'In dilute aqueous solution, ammonium nitrate remains dissolved. This '
-                'equation predicts neither a precipitate nor a gas product. The '
+                'equation shows neither a precipitate nor a gas product. The '
                 'reaction releases heat, but a visible change is not required. OmniLab '
                 'shows no special reaction effect for this pair. It does not calculate '
                 'a temperature rise or measure the solution.',
@@ -3306,10 +3306,10 @@ OBSERVATION_GUIDE_PAGES = {
             "Keep this oxidizer and the acidic products away from combustibles.",
         ],
         "boundary": (
-            "OmniLab predicts one simplified cool, dilute-water pathway. It does "
+            "OmniLab shows one simplified cool, dilute-water pathway. It does "
             "not model gas concentration, NO2-N2O4 equilibrium, absorption rate, "
             "temperature, pH, nitric oxide formation, acid decomposition, color "
-            "change, or a physical procedure. It is an educational prediction, "
+            "change, or a physical procedure. It is an educational result, "
             "not a verified simulation or a substitute for trained laboratory "
             "supervision."
         ),
@@ -3332,7 +3332,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "opening_boundary": (
             "Light or heat can initiate a rapid chain reaction. OmniLab "
-            "predicts the product without simulating initiation, flame, "
+            "shows the product without simulating initiation, flame, "
             "pressure, or reaction rate."
         ),
         "student_job": (
@@ -3361,7 +3361,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "No simulated flash, flame, or pressure change",
         "observation": (
-            "OmniLab returns a text-only prediction for this pair. A physical "
+            "OmniLab returns a text-only result for this pair. A physical "
             "mixture can react rapidly after initiation, but the virtual "
             "beaker does not represent light, heat, flame, or pressure."
         ),
@@ -3426,9 +3426,9 @@ OBSERVATION_GUIDE_PAGES = {
             "Avoid inhaling chlorine or hydrogen chloride gas.",
         ],
         "boundary": (
-            "OmniLab predicts hydrogen chloride without modeling light level, "
+            "OmniLab shows hydrogen chloride without modeling light level, "
             "temperature, gas ratio, pressure, reaction rate, flame, or a "
-            "physical procedure. Its results are educational predictions, not "
+            "physical procedure. Its results are for learning, not "
             "verified simulations, and never a replacement for trained "
             "laboratory supervision."
         ),
@@ -3451,7 +3451,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "opening_boundary": (
             "Carbon needs ignition or strong heating before it burns. Oxygen "
-            "supply changes the products, but OmniLab predicts only complete "
+            "supply changes the products, but OmniLab shows only complete "
             "combustion in sufficient oxygen."
         ),
         "student_job": (
@@ -3480,7 +3480,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "No simulated glow, flame, or gas buildup",
         "observation": (
-            "OmniLab returns a text-only prediction for this pair. A physical "
+            "OmniLab returns a text-only result for this pair. A physical "
             "sample can glow or burn after ignition, but carbon dioxide is "
             "colorless and the virtual beaker does not model combustion."
         ),
@@ -3545,10 +3545,10 @@ OBSERVATION_GUIDE_PAGES = {
             "Keep combustible materials away from the reaction.",
         ],
         "boundary": (
-            "OmniLab predicts complete combustion without modeling ignition, "
+            "OmniLab shows complete combustion without modeling ignition, "
             "temperature, oxygen supply, reaction rate, glow, flame, carbon "
             "monoxide formation, or a physical procedure. Its results are "
-            "educational predictions, not verified simulations, and never a "
+            "educational results, not verified simulations, and never a "
             "replacement for trained laboratory supervision."
         ),
     },
@@ -3586,11 +3586,11 @@ CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
     "page_title": "Virtual lab for chemistry reactions | OmniLab",
     "description": (
         "Try a virtual lab for chemistry reactions. Explore 34 supported pairs, "
-        "compare predictions with equations, and check safety limits."
+        "compare results with equations, and check safety limits."
     ),
     "heading": "A virtual lab for chemistry reaction practice",
     "direct_answer": (
-        "Choose two supported chemicals and ask for an educational prediction. "
+        "Choose two supported chemicals and ask for an educational result. "
         "Then read the balanced equation beside the expected observation. "
         "Use that comparison to prepare a question for class, not to replace "
         "a real experiment or your lab notes."
@@ -3667,7 +3667,7 @@ CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
 }
 
 GUIDED_EXPERIMENT_BOUNDARY = (
-    "OmniLab generates an educational prediction from the selected chemicals. "
+    "OmniLab generates an educational result from the selected chemicals. "
     "It can be incomplete or wrong and does not replace instructor "
     "supervision, trusted references, or physical-lab safety procedures."
 )
@@ -4458,7 +4458,7 @@ GUIDE_LIBRARY_GROUPS = [
                 "number": "01",
                 "title": CHEMICAL_REACTION_VIRTUAL_LAB_PAGE["title"],
                 "summary": (
-                    "Choose a supported pair, request a prediction, and read "
+                    "Choose a supported pair, request a result, and read "
                     "the equation, explanation, safety notes, and visible cue."
                 ),
                 "route_name": CHEMICAL_REACTION_VIRTUAL_LAB_PAGE[
@@ -4918,7 +4918,7 @@ CHEMICAL_REACTION_LAB_FAQS = [
         "answer": (
             "Choose a chemical from the searchable menu, then select a "
             "marked partner. Select Analyze Chemical Reaction to request "
-            "the educational prediction. A prepared Sodium and Chlorine "
+            "the educational result. A prepared Sodium and Chlorine "
             "example is available if you want to start with a known pair."
         ),
     },
@@ -4939,16 +4939,16 @@ CHEMICAL_REACTION_LAB_FAQS = [
         ),
     },
     {
-        "question": "Does the beaker or burner change the prediction?",
+        "question": "Does the beaker or burner change the result?",
         "answer": (
             "No. The selected chemicals are the only inputs to the current "
-            "prediction. Vessel and burner choices are visual setup aids."
+            "result. Vessel and burner choices are visual setup aids."
         ),
     },
     {
         "question": "Can a virtual reaction replace a physical lab?",
         "answer": (
-            "No. OmniLab is an educational prediction tool, not a physical "
+            "No. OmniLab is an educational result tool, not a physical "
             "simulation or a substitute for instructor supervision, trusted "
             "references, or real-laboratory safety procedures."
         ),
@@ -4990,7 +4990,7 @@ PRODUCT_FAQS = [
         "question": "What can I do in the chemistry lab?",
         "answer": (
             "Choose chemicals and apparatus, set up a supported reaction, and "
-            "read an educational prediction. Guides explain supported examples. "
+            "read an educational result. Guides explain supported examples. "
             "The lab does not model every chemical pair or physical effect."
         ),
     },
@@ -5041,7 +5041,7 @@ PRODUCT_FAQS = [
     {
         "question": "Can OmniLab replace a real lab?",
         "answer": (
-            "No. Current results are educational predictions, not verified "
+            "No. Current results are for learning, not verified "
             "simulations. Use trusted references and instructor supervision "
             "for real lab work."
         ),
@@ -5063,12 +5063,12 @@ PRODUCT_FAQS = [
 ]
 
 REACTION_RETRY_MESSAGE = (
-    "OmniLab couldn't complete this prediction. Please try again."
+    "OmniLab couldn't complete this result. Please try again."
 )
 REACTION_FEEDBACK_LABEL = "Reaction feedback"
 REACTION_FEEDBACK_PROMPTS = "\n\n".join(
     [
-        "What were you trying to predict?",
+        "What were you trying to show?",
         "What do you plan to do next?",
     ]
 )
@@ -5347,7 +5347,7 @@ def homepage_context(reaction_demo=None, first_experiment=None):
         "description": (
             "An interactive virtual chemistry laboratory for chemistry "
             "students to mix compounds, choose lab equipment, and review "
-            "predicted reactions."
+            "shown reactions."
         ),
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
@@ -5355,7 +5355,7 @@ def homepage_context(reaction_demo=None, first_experiment=None):
             "Search and mix supported chemicals",
             "Choose a flask, test tube, beaker, or virtual Bunsen burner",
             (
-                "Review predicted equations, explanations, visual effects, "
+                "Review shown equations, explanations, visual effects, "
                 "and safety guidance"
             ),
         ],
@@ -5370,7 +5370,7 @@ def homepage_context(reaction_demo=None, first_experiment=None):
         "page_title": "Virtual chemistry lab | OmniLab",
         "social_title": "OmniLab - Test chemical reactions in a virtual lab",
         "page_description": (
-            "Explore predicted reactions in a virtual lab built for chemistry "
+            "Explore shown reactions in a virtual lab built for chemistry "
             "students. OmniLab is educational and doesn't replace physical "
             "lab procedures."
         ),
@@ -5665,7 +5665,7 @@ def reaction_pair_index(request):
     description = (
         "Browse all 34 supported OmniLab chemistry reaction pairs. "
         "Open the matching student guide for each pair and study its "
-        "educational prediction and safety limits."
+        "educational result and safety limits."
     )
     page_schema = {
         "@context": "https://schema.org",
@@ -5700,20 +5700,20 @@ def reaction_pair_index(request):
 def chemical_reaction_predictor(request):
     canonical_url = PUBLIC_CANONICAL_URLS["chemical_reaction_predictor"]
     description = (
-        "Use OmniLab's free chemical reaction predictor for supported pairs. "
-        "Inspect the equation, expected observation, and safety limits before a real lab."
+        "Use OmniLab's free chemical reaction guide for supported pairs. "
+        "Inspect the equation, listed observation, and safety limits before a real lab."
     )
     page_schema = {
         "@context": "https://schema.org",
         "@type": "LearningResource",
-        "name": "Chemical reaction predictor for students",
+        "name": "Chemical reaction guide for students",
         "description": description,
         "url": canonical_url,
         "isPartOf": {"@type": "WebSite", "name": "OmniLab",
                      "url": PUBLIC_CANONICAL_URLS["index"]},
     }
     return render(request, "chemical_reaction_predictor.html", {
-        "page_title": "Chemical reaction predictor for students | OmniLab",
+        "page_title": "Chemical reaction guide for students | OmniLab",
         "page_description": description,
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,

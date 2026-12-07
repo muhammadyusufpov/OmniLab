@@ -106,7 +106,7 @@ function stir(): void {
         return;
     }
     config.updateLabState({ stirringUntil: reducedMotion.matches ? 0 : performance.now() + 2600 });
-    announce('The glass rod stirs the liquid. Stirring does not change the predicted reaction.');
+    announce('The glass rod stirs the liquid. Stirring does not change the shown reaction.');
 }
 
 function filter(): void {
@@ -131,7 +131,7 @@ function filter(): void {
         filterProgress: 0.001,
         stirringUntil: 0
     });
-    announce('Liquid passes through filter paper. The predicted solid stays on the paper. Reset to try another setup.');
+    announce('Liquid passes through filter paper. The shown solid stays on the paper. Reset to try another setup.');
 }
 
 export function bindApparatusTools(): void {
@@ -151,7 +151,7 @@ export function bindApparatusTools(): void {
     document.getElementById('btn-reset-lab')?.addEventListener('click', () => {
         syncPipetteButton(false);
         syncAccessoryButtons();
-        announce('Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are educational estimates.');
+        announce('Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are educational results.');
     });
 }
 

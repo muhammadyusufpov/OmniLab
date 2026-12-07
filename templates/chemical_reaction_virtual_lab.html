@@ -48,7 +48,7 @@
                         Try Sodium + Chlorine
                         {% include "partials/icon_arrow_right.html" %}
                     </a>
-                    <p class="guide-cta-note">Open a prepared example, then request the prediction when you are ready.</p>
+                    <p class="guide-cta-note">Open a prepared example, then request the result when you are ready.</p>
                 </div>
 
                 <figure class="guide-preview reaction-lab-preview">
@@ -68,7 +68,7 @@
                 <div class="reaction-lab-output-grid">
                     <div><span>01</span><h3>Balanced equation</h3><p>See the reactants, products, coefficients, and physical states for the supported pair.</p></div>
                     <div><span>02</span><h3>Short explanation</h3><p>Connect the equation to the reaction type, particle changes, and expected observation.</p></div>
-                    <div><span>03</span><h3>Three safety notes</h3><p>Read reaction-specific cautions before treating the prediction as preparation for real work.</p></div>
+                    <div><span>03</span><h3>Three safety notes</h3><p>Read reaction-specific cautions before treating the result as preparation for real work.</p></div>
                     <div><span>04</span><h3>Visible cue</h3><p>Watch bounded bubbles or colored precipitate where the supported result includes one.</p></div>
                 </div>
             </section>
@@ -76,8 +76,8 @@
             <section class="reaction-lab-how" aria-labelledby="how-heading">
                 <div class="reaction-lab-section-intro">
                     <p class="guide-section-label">How to use the lab</p>
-                    <h2 id="how-heading">From a question to a reaction prediction</h2>
-                    <p>Start with a marked pair. The prediction appears only after you select Analyze Chemical Reaction.</p>
+                    <h2 id="how-heading">From a question to a reaction result</h2>
+                    <p>Start with a marked pair. The result appears only after you select Analyze Chemical Reaction.</p>
                 </div>
                 <ol class="reaction-lab-how-list">
                     <li><span>1</span><div><h3>Choose your first chemical</h3><p>Open the Chemicals menu and select one of the 38 available substances. The lab then marks every chemical that forms one of its 34 supported pairs with your first choice.</p></div></li>
@@ -111,10 +111,10 @@
                 </div>
                 <div class="reaction-lab-reading-copy">
                     <p class="guide-section-label">Read beyond the animation</p>
-                    <h2 id="reading-heading">Turn a prediction into a study check</h2>
+                    <h2 id="reading-heading">Turn a result into a study check</h2>
                     <p>Before you reveal the result, write down what you expect to change. For silver nitrate and sodium chloride, you might ask whether a solid will form.</p>
-                    <p>In the predicted equation, AgCl(s) is solid silver chloride. The white precipitate cue matches that product. Sodium and nitrate ions remain dissolved.</p>
-                    <p>Now compare the prediction with your course notes. Record any difference as a question for your instructor. The cue is not data from your experiment, so it cannot fill a lab report's observation or measurement field.</p>
+                    <p>In the shown equation, AgCl(s) is solid silver chloride. The white precipitate cue matches that product. Sodium and nitrate ions remain dissolved.</p>
+                    <p>Now compare the result with your course notes. Record any difference as a question for your instructor. The cue is not data from your experiment, so it cannot fill a lab report's observation or measurement field.</p>
                 </div>
             </section>
 
@@ -134,7 +134,7 @@
             <section class="reaction-lab-boundary" aria-labelledby="boundary-heading">
                 <div>
                     <p class="guide-section-label">Educational boundary</p>
-                    <h2 id="boundary-heading">Predict online. Verify before the physical lab.</h2>
+                    <h2 id="boundary-heading">Show online. Verify before the physical lab.</h2>
                 </div>
                 <div>
                     <p>{{ guide.boundary }}</p>
@@ -164,7 +164,7 @@
                 <p>Start with the full catalog, or use the prepared Sodium and Chlorine journey if you want one known setup ready to analyze.</p>
                 <div class="reaction-lab-final-links">
                     <a href="{% url 'chemistry_lab' %}#lab-workspace">Open the full reaction lab {% include "partials/icon_arrow_right.html" %}</a>
-                    <a href="{% url 'chemical_reaction_predictor' %}">How to check a predicted product {% include "partials/icon_arrow_right.html" %}</a>
+                    <a href="{% url 'chemical_reaction_predictor' %}">How to check a shown product {% include "partials/icon_arrow_right.html" %}</a>
                 </div>
             </section>
 
