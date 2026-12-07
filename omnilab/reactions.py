@@ -511,7 +511,7 @@ REACTION_MATRIX = {
             "Carbon monoxide oxidizes to carbon dioxide after ignition or "
             "catalytic activation. The combustion is exothermic, and two "
             "carbon monoxide molecules consume one oxygen molecule. The "
-            "current model does not predict the activation conditions."
+            "current model does not show the activation conditions."
         ),
         (
             "Run this only in a specialist gas laboratory.",
@@ -559,7 +559,7 @@ REACTION_MATRIX = {
             "simplified net equation for the aqueous peroxone process. The "
             "real pathway includes short-lived reactive intermediates that "
             "the current model does not represent. The model lacks gas flow, "
-            "concentration, and reaction-rate inputs, so it cannot predict "
+            "concentration, and reaction-rate inputs, so it cannot show "
             "whether visible bubbles form."
         ),
         (
