@@ -24,11 +24,11 @@
                 <p>Choose supported chemicals, use virtual lab tools, and study the equation and explanation.</p>
                 <a class="landing-primary" href="{% url 'chemistry_lab' %}">Open chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
             </div>
-            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-analysis.jpg' %}" alt="OmniLab Chemistry Lab with a beaker and reaction analysis"><figcaption>The real Chemistry Lab workspace and its educational result.</figcaption></figure>
+            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-result.webp' %}" alt="OmniLab Chemistry Lab with a green Erlenmeyer flask and reaction analysis"><figcaption>The real Chemistry Lab workspace and its educational result.</figcaption></figure>
         </section>
         <section class="chemistry-product-demo" aria-labelledby="chemistry-demo-title">
             <div class="chemistry-demo-heading"><div><p class="landing-eyebrow">SEE THE LAB IN ACTION</p><h2 id="chemistry-demo-title">A reaction, from setup to result.</h2></div><p>Watch a short recording made in OmniLab. It shows a vessel, two chemicals, and the reaction analysis.</p></div>
-            <div class="chemistry-demo-frame"><video controls playsinline preload="metadata" poster="{% static 'media/chemistry-lab-analysis.jpg' %}" aria-label="Short recording of an experiment in OmniLab Chemistry Lab"><source src="{% static 'media/chemistry-experiment.mp4' %}" type="video/mp4">Your browser cannot play this video.</video></div>
+            <div class="chemistry-demo-frame"><video controls playsinline preload="metadata" poster="{% static 'media/chemistry-lab-analysis.jpg' %}" aria-label="Short recording of an experiment in OmniLab Chemistry Lab"><source src="{% static 'media/chemistry-experiment.mp4' %}?v=20261207" type="video/mp4">Your browser cannot play this video.</video></div>
             <p class="chemistry-demo-note">This is a screen recording of the virtual lab. The lab shows a simplified result for learning.</p>
         </section>
         <section class="chemistry-product-capabilities" aria-labelledby="capabilities-title">
