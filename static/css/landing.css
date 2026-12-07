@@ -5,8 +5,8 @@
 .landing-brand { color: #181b19; font-weight: 800; font-size: 25px; letter-spacing: -.07em; }
 .landing-brand-dot { color: #387f5b; }
 .landing-nav { display: flex; gap: 12px; align-items: center; }
-.landing-nav a { padding: 11px 12px; border-radius: 2px; color: #454c47; font-size: 14px; font-weight: 600; transition: background-color .16s ease, color .16s ease; }
-.landing-nav a:hover, .landing-nav a:focus-visible { background: #eceeed; color: #202321; }
+.landing-nav a, .landing-nav .landing-products-trigger { padding: 11px 12px; border-radius: 2px; color: #454c47; font: 600 14px 'Plus Jakarta Sans', sans-serif; transition: background-color .16s ease, color .16s ease; }
+.landing-nav a:hover, .landing-nav a:focus-visible, .landing-nav .landing-products-trigger:hover, .landing-nav .landing-products-trigger:focus-visible { background: #eceeed; color: #202321; }
 .landing-account-nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 .landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
 .landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
@@ -19,6 +19,7 @@
 .landing-account-nav .landing-account-primary:hover { background: #35473a; }
 .landing-account-nav .landing-account-primary:active { background: #17251b; }
 .landing-page a:focus-visible { outline: 3px solid #2b8b57; outline-offset: 4px; border-radius: 4px; }
+.landing-page button:focus-visible { outline: 3px solid #2b8b57; outline-offset: 4px; }
 .landing-hero { max-width: 1240px; margin: 0 auto; min-height: 620px; padding: 78px 32px 88px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 64px; align-items: center; }
 .landing-eyebrow { margin: 0 0 20px; color: #3f7e59; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .landing-hero h1 { max-width: 610px; margin: 0; color: #1c201d; font-size: clamp(48px, 5.1vw, 76px); font-weight: 800; letter-spacing: -.075em; line-height: 1.06; text-wrap: balance; }
@@ -99,20 +100,17 @@
 
 /* Products dropdown */
 .landing-products-nav{display:flex;align-items:center}
-.landing-products-trigger{position:relative;display:inline-flex;align-items:center;gap:8px}
+.landing-products-trigger{position:relative;display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer}
 .landing-products-trigger::after{content:"";position:absolute;top:100%;left:0;width:100%;height:24px}
 .landing-products-chevron{display:block;width:14px;height:14px;flex:none;transition:transform .26s ease}
-.landing-products-nav:hover .landing-products-chevron,.landing-products-nav:focus-within .landing-products-chevron{transform:rotate(180deg)}
+.landing-products-nav:hover .landing-products-chevron,.landing-products-nav:has(:focus-visible) .landing-products-chevron{transform:rotate(180deg)}
 .landing-products-menu{position:absolute;top:100%;left:0;right:0;z-index:51;padding:0 max(32px,calc((100vw - 1176px)/2));background:#fff;border-top:1px solid #e6ebe6;border-bottom:1px solid #e0e7e1;box-shadow:0 20px 32px rgba(25,48,32,.09);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .26s ease,transform .26s ease,visibility .26s}
-.landing-products-nav:hover .landing-products-menu,.landing-products-nav:focus-within .landing-products-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-.landing-products-menu-inner{max-width:1176px;min-height:214px;margin:auto;padding:36px 0;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(340px,1.2fr);align-items:center;gap:70px}
-.landing-menu-kicker{color:#4b7759;font-size:11px;font-weight:800;letter-spacing:.16em}
-.landing-products-menu-copy p{max-width:31ch;margin:16px 0 0;color:#29372d;font-size:23px;font-weight:700;letter-spacing:-.045em;line-height:1.35}
-.landing-nav a.landing-products-menu-item{width:100%;min-height:116px;display:flex;align-items:center;gap:20px;padding:21px 24px;border:1px solid #dbe7dc;border-radius:12px;background:#f1f7f2;color:#1c2b21}
+.landing-products-nav:hover .landing-products-menu,.landing-products-nav:has(:focus-visible) .landing-products-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.landing-products-menu-inner{max-width:1176px;margin:auto;padding:24px 0;display:flex;align-items:center}
+.landing-nav a.landing-products-menu-item{width:min(100%,380px);min-height:76px;display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid #dbe7dc;border-radius:12px;background:#f1f7f2;color:#1c2b21}
 .landing-nav a.landing-products-menu-item:hover,.landing-nav a.landing-products-menu-item:focus-visible{background:#e5f1e7;border-color:#a8cbb0}
 .landing-menu-flask{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:#d7eadb;color:#2a6b43;font-size:30px;line-height:1}
-.landing-products-menu-item strong{display:block;margin-bottom:7px;font-size:20px;letter-spacing:-.04em}
-.landing-products-menu-item small{display:block;color:#5c6d60;font-size:13px;font-weight:500;line-height:1.5}
+.landing-products-menu-item strong{display:block;font-size:18px;letter-spacing:-.04em}
 .landing-menu-arrow{margin-left:auto;align-self:flex-start;font-size:22px}
 
 /* Home reaction explanation */
