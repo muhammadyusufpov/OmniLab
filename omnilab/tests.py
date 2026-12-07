@@ -1272,7 +1272,7 @@ class ContactFormTests(TestCase):
             response,
             'href="mailto:omnilab-bk8q@mail.tin.computer">Contact</a>',
         )
-        self.assertNotContains(response, "What were you trying to predict?")
+        self.assertNotContains(response, "What were you trying to show?")
 
     def test_reaction_feedback_prefills_only_the_fixed_questions_and_source(self):
         response = self.client.get(
@@ -1291,7 +1291,7 @@ class ContactFormTests(TestCase):
             'name="source" value="reaction_feedback"',
             html=False,
         )
-        self.assertContains(response, "What were you trying to predict?")
+        self.assertContains(response, "What were you trying to show?")
         self.assertContains(response, "What do you plan to do next?")
         self.assertContains(
             response,
@@ -1327,7 +1327,7 @@ class ContactFormTests(TestCase):
             html=True,
         )
         self.assertNotContains(response, 'name="session_interest"', html=False)
-        self.assertNotContains(response, "What were you trying to predict?")
+        self.assertNotContains(response, "What were you trying to show?")
         self.assertNotContains(response, "Injected")
 
     def test_feedback_analytics_are_production_only(self):
@@ -1738,7 +1738,7 @@ class ContactFormTests(TestCase):
                 "email": "amina@example.edu",
                 "subject": "Tampered subject",
                 "message": (
-                    "What were you trying to predict?\n\n"
+                    "What were you trying to show?\n\n"
                     "An acid-base reaction.\n\n"
                     "What do you plan to do next?\n\n"
                     "Compare it with my notes."
@@ -1771,7 +1771,7 @@ class ContactFormTests(TestCase):
                 "name": "Amina Student",
                 "email": "amina@example.edu",
                 "message": (
-                    "What were you trying to predict?\n\n"
+                    "What were you trying to show?\n\n"
                     "An acid-base reaction.\n\n"
                     "What do you plan to do next?\n\n"
                     "Compare it with my notes."
@@ -2526,7 +2526,7 @@ class ObservationGuidePageTests(TestCase):
         for phrase in (
             "NH3(aq) + HNO3(aq) -&gt; NH4NO3(aq)",
             "Cancel the nitrate spectator", "Do not isolate or heat",
-            "does not predict pH", "/demo/ammonia-nitric-acid/",
+            "does not show pH", "/demo/ammonia-nitric-acid/",
         ):
             self.assertContains(response, phrase)
         demo = self.client.get("/demo/ammonia-nitric-acid/")
@@ -2709,7 +2709,7 @@ class ObservationGuidePageTests(TestCase):
             ),
         )
         warning = (
-            "educational prediction, not a verified simulation or a "
+            "educational result, not a verified simulation or a "
             "replacement for trained supervision"
         )
 
@@ -3055,7 +3055,7 @@ class ObservationGuidePageTests(TestCase):
             ),
             (
                 "/guides/zinc-and-hydrochloric-acid-reaction/",
-                "So 1 mol of zinc needs 2 mol of HCl and predicts 1 mol of H2.",
+                "So 1 mol of zinc needs 2 mol of HCl and shows 1 mol of H2.",
                 "4-2-classifying-chemical-reactions",
             ),
         )
@@ -3067,7 +3067,7 @@ class ObservationGuidePageTests(TestCase):
                 self.assertContains(response, source_slug)
                 self.assertContains(
                     response,
-                    "an educational prediction, not a verified simulation "
+                    "an educational result, not a verified simulation "
                     "or a replacement for trained supervision",
                 )
                 self.assertEqual(
@@ -3794,9 +3794,10 @@ class StemLandingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Explore chemistry by doing")
         self.assertContains(response, "34 supported reaction pairs")
-        self.assertContains(response, "educational predictions")
+        self.assertContains(response, "educational result")
         self.assertContains(response, "chemistry-experiment.mp4")
-        self.assertContains(response, "chemistry-lab-setup.jpg")
+        self.assertContains(response, "chemistry-lab-flask.jpg")
+        self.assertContains(response, "chemistry-guides.jpg")
         self.assertContains(response, 'href="/lab/"')
         self.assertNotContains(response, "Electronics")
 
@@ -4302,10 +4303,10 @@ class PredictionInputClarityTests(TestCase):
                 )
                 self.assertContains(
                     response,
-                    'aria-describedby="prediction-input-note"',
+                    'aria-describedby="result-input-note"',
                 )
                 self.assertLess(
-                    html.index('id="prediction-input-note"'),
+                    html.index('id="result-input-note"'),
                     html.index('id="btn-fire-analysis"'),
                 )
 
@@ -4438,7 +4439,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
         )
         self.assertContains(
             response,
-            'id="btn-fire-analysis" aria-describedby="prediction-input-note" disabled',
+            'id="btn-fire-analysis" aria-describedby="result-input-note" disabled',
         )
 
     def test_prepared_demo_starts_ready_to_analyze(self):
@@ -5036,7 +5037,7 @@ class DeterministicReactionMatrixTests(TestCase):
     def test_conditional_peroxone_result_does_not_claim_visible_bubbles(self):
         reaction = REACTION_MATRIX[frozenset({"O3", "H2O2"})]
         self.assertEqual(reaction["effect"], "none")
-        self.assertIn("cannot predict whether visible bubbles form", reaction["explanation"])
+        self.assertIn("cannot show whether visible bubbles form", reaction["explanation"])
 
     def test_silver_chloride_dissolution_requires_sufficient_ammonia(self):
         reaction = REACTION_MATRIX[frozenset({"AgCl", "NH3"})]
@@ -5291,7 +5292,7 @@ class LabJourneyRepairTests(TestCase):
         equation_heading = render_block.index("Chemical Equation Formula")
         analysis_heading = render_block.index("Analysis")
         safety_heading = render_block.index("Safety rules")
-        prediction_limit = render_block.index("Educational estimate, not a verified simulation.")
+        prediction_limit = render_block.index("This result is for learning.")
         self.assertLess(equation_heading, analysis_heading)
         self.assertLess(equation_heading, prediction_limit)
         self.assertLess(prediction_limit, analysis_heading)
@@ -5739,7 +5740,7 @@ class ReactionPairIndexTests(TestCase):
             with self.subTest(pair=pair["formula"]):
                 self.assertContains(response, f'href="{pair["guide_url"]}"', count=1)
                 self.assertEqual(self.client.get(pair["guide_url"]).status_code, 200)
-        self.assertContains(response, "educational predictions")
+        self.assertContains(response, "educational results")
         self.assertContains(response, "trained laboratory supervision")
 
     def test_index_appears_once_in_sitemap(self):
