@@ -39,7 +39,7 @@
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
                 <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your device.</p>
-                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="{% url 'chemistry_product' %}">Learn more</a></div>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#about-omnilab">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
@@ -48,42 +48,30 @@
             </figure>
         </section>
 
-        <section class="landing-result" aria-labelledby="landing-result-title">
-            <div class="landing-result-inner">
-                <div class="landing-result-intro">
-                    <p class="landing-eyebrow">AFTER YOU ANALYZE</p>
-                    <h2 id="landing-result-title">See the reasoning behind a reaction.</h2>
-                    <p>For supported chemical pairs, the lab connects your setup to a clear learning result.</p>
-                    <a href="{% url 'chemistry_product' %}">Explore the chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
-                </div>
-                <div class="landing-result-details">
-                    <div><span>01</span><h3>Balanced equation</h3><p>See reactants, predicted products, and coefficients together.</p></div>
-                    <div><span>02</span><h3>Expected observation</h3><p>Study the visible effect that the supported reaction may produce.</p></div>
-                    <div><span>03</span><h3>Safety context</h3><p>Read the limits before using any real materials.</p></div>
-                </div>
-                <p class="landing-result-boundary">Results are educational predictions, not verified simulations or a replacement for supervised lab work.</p>
+        <section class="omnilab-about" id="about-omnilab" aria-labelledby="omnilab-about-title">
+            <div class="omnilab-about-inner">
+                <p class="landing-eyebrow">ABOUT OMNILAB</p>
+                <h2 id="omnilab-about-title">A place to learn by trying things yourself.</h2>
+                <p>OmniLab builds subject-specific virtual labs. Each lab gives you a space to explore a topic through an activity, then study what happened.</p>
             </div>
         </section>
-
-        <section class="landing-how" aria-labelledby="landing-how-title">
-            <div class="landing-how-inner">
-                <div class="landing-how-heading">
-                    <p class="landing-eyebrow">INSIDE THE CHEMISTRY LAB</p>
-                    <h2 id="landing-how-title">Try a reaction. Understand the result.</h2>
-                    <p>Start with a chemistry question and explore a supported setup in your browser.</p>
-                </div>
-                <ol class="landing-how-steps">
-                    <li><span>01</span><div><h3>Choose chemicals</h3><p>Search the catalog and add a supported pair to a vessel.</p></div></li>
-                    <li><span>02</span><div><h3>Work with lab tools</h3><p>Pour, stir, or move the vessel to explore the setup.</p></div></li>
-                    <li><span>03</span><div><h3>Read the prediction</h3><p>Analyze the pair, then use its guide to study the reaction.</p></div></li>
-                </ol>
-                <div class="landing-how-links">
-                    <a href="{% url 'first_experiment' %}">Follow your first experiment {% include 'partials/icon_arrow_up_right.html' %}</a>
-                    <a href="{% url 'guide_library' %}">Browse chemistry guides {% include 'partials/icon_arrow_up_right.html' %}</a>
-                    <a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs {% include 'partials/icon_arrow_up_right.html' %}</a>
+        <section class="omnilab-approach" aria-labelledby="omnilab-approach-title">
+            <div class="omnilab-approach-inner">
+                <div class="omnilab-approach-heading"><p class="landing-eyebrow">HOW IT WORKS</p><h2 id="omnilab-approach-title">Explore first. Learn from the result.</h2></div>
+                <div class="omnilab-approach-list">
+                    <article><span>01 / ENTER</span><h3>Open a lab</h3><p>Start with the subject you want to explore. Chemistry is available today.</p></article>
+                    <article><span>02 / TRY</span><h3>Work through an activity</h3><p>Use the virtual workspace to test an idea at your own pace.</p></article>
+                    <article><span>03 / UNDERSTAND</span><h3>Study what you see</h3><p>Use the result and linked learning material to examine the idea further.</p></article>
                 </div>
             </div>
         </section>
+        <section class="omnilab-current" aria-labelledby="omnilab-current-title">
+            <div class="omnilab-current-inner">
+                <div class="omnilab-current-copy"><p class="landing-eyebrow">AVAILABLE NOW / CHEMISTRY LAB</p><h2 id="omnilab-current-title">Start with chemistry.</h2><p>Choose chemicals, use virtual equipment, and study educational reaction predictions in OmniLab's first lab.</p><a href="{% url 'chemistry_product' %}">Explore Chemistry Lab {% include 'partials/icon_arrow_up_right.html' %}</a></div>
+                <figure class="omnilab-current-image"><img loading="lazy" src="{% static 'media/chemistry-lab-result.webp' %}" alt="OmniLab Chemistry Lab showing a flask and an educational sodium and chlorine reaction result"><figcaption>An actual view of the Chemistry Lab.</figcaption></figure>
+            </div>
+        </section>
+        <section class="omnilab-end" aria-labelledby="omnilab-end-title"><div><p class="landing-eyebrow">BEGIN EXPLORING</p><h2 id="omnilab-end-title">Your first experiment starts here.</h2><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}">Start for free {% include 'partials/icon_arrow_up_right.html' %}</a></div></section>
     </main>
     {% include "partials/site_footer.html" with hide_footer_guides=True %}
 </body>
