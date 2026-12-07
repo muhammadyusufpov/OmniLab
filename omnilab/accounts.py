@@ -19,10 +19,15 @@ def _available():
     return settings.OMNILAB_ACCOUNTS_ENABLED
 
 
+def _next_destination(request):
+    # Only the lab is a supported return target from the public call to action.
+    return reverse("chemistry_lab") if (request.POST.get("next") or request.GET.get("next")) == reverse("chemistry_lab") else ""
+
+
 def _auth_page(request, mode, error=None, email=""):
     return render(request, "account/auth.html", {
         "mode": mode, "error": error, "email": email,
-        "available": _available(),
+        "available": _available(), "next_destination": _next_destination(request),
         "oauth_github_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['github'].get('APP')),
         "oauth_google_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['google'].get('APP')),
     }, status=503 if not _available() else 200)
@@ -30,7 +35,7 @@ def _auth_page(request, mode, error=None, email=""):
 
 def sign_up(request):
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return redirect(_next_destination(request) or "dashboard")
     if not _available():
         return _auth_page(request, "signup")
     if request.method == "POST":
@@ -51,13 +56,13 @@ def sign_up(request):
             return _auth_page(request, "signup", " ".join(exc.messages), email)
         user = User.objects.create_user(username=email, email=email, password=password)
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        return redirect("dashboard")
+        return redirect(_next_destination(request) or "dashboard")
     return _auth_page(request, "signup")
 
 
 def sign_in(request):
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return redirect(_next_destination(request) or "dashboard")
     if not _available():
         return _auth_page(request, "signin")
     if request.method == "POST":
@@ -66,7 +71,7 @@ def sign_in(request):
         if user is None:
             return _auth_page(request, "signin", "Email or password is incorrect.", email)
         login(request, user)
-        return redirect("dashboard")
+        return redirect(_next_destination(request) or "dashboard")
     return _auth_page(request, "signin")
 
 
