@@ -1,0 +1,37 @@
+    <header class="landing-header">
+        <a class="landing-brand" href="{% url 'index' %}" aria-label="OmniLab home">OmniLab<span class="landing-brand-dot" aria-hidden="true">.</span></a>
+        <nav class="landing-nav" aria-label="Main navigation">
+            <div class="landing-products-nav">
+                <a class="landing-products-trigger" href="{% url 'chemistry_product' %}" aria-haspopup="true">Products <span aria-hidden="true">⌄</span></a>
+                <div class="landing-products-menu" aria-label="Products">
+                    <div class="landing-products-menu-inner">
+                        <div class="landing-products-menu-copy"><span class="landing-menu-kicker">EXPLORE OMNILAB</span><p>Learn with a lab built around real chemistry questions.</p></div>
+                        <a class="landing-products-menu-item" href="{% url 'chemistry_product' %}"><span class="landing-menu-flask" aria-hidden="true">◌</span><span><strong>Chemistry lab</strong><small>Explore supported reactions and their predicted results.</small></span><span class="landing-menu-arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'pricing' %}">Pricing</a>
+            <a href="{% url 'faq' %}">FAQ</a>
+            <a href="{% url 'contact' %}">Contact</a>
+        </nav>
+        <nav class="landing-account-nav" aria-label="Account">
+            {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+            {% else %}<a class="landing-account-sign-in" href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
+        </nav>
+        <div class="landing-mobile-controls">
+            {% if user.is_authenticated %}<a class="landing-mobile-primary" href="{% url 'dashboard' %}">Dashboard</a>
+            {% else %}<a class="landing-mobile-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
+            <details class="landing-mobile-menu">
+                <summary aria-label="Toggle navigation"><span class="landing-menu-icon" aria-hidden="true"></span></summary>
+                <nav aria-label="Mobile navigation">
+                    <a href="{% url 'chemistry_product' %}">Chemistry lab</a>
+                    <a href="{% url 'pricing' %}">Pricing</a>
+                    <a href="{% url 'faq' %}">FAQ</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                    {% if user.is_authenticated %}<form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+                    {% else %}<a href="{% url 'sign_in' %}">Sign In</a>{% endif %}
+                </nav>
+            </details>
+        </div>
+    </header>
+
