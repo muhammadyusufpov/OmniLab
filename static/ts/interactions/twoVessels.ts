@@ -55,6 +55,16 @@ function hasFirstVessel(): boolean {
         document.getElementById(`opt-${type}`)?.classList.contains('selected'));
 }
 
+function clearVesselPrompt(): void {
+    const status = document.getElementById('vessel-transfer-status');
+    if (hasFirstVessel() && status && [
+        'Choose a vessel in Apparatus. Amounts are visual portions, not milliliters.',
+        'Select a vessel to begin.'
+    ].includes(status.textContent?.trim() || '')) {
+        announce('Vessel A is ready. Amounts are visual portions, not milliliters.');
+    }
+}
+
 function updateDisplay(): void {
     const second = document.getElementById('second-vessel');
     const add = document.getElementById('add-second-vessel') as HTMLButtonElement | null;
@@ -190,6 +200,8 @@ export function setupTwoVessels(): void {
         vessels.firstType = config.getLabState().currentVessel;
         if (vessels.secondVisible) save();
         updateDisplay();
+        clearVesselPrompt();
     });
     updateDisplay();
+    clearVesselPrompt();
 }

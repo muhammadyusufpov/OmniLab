@@ -41,6 +41,15 @@ function announce(message) {
 function hasFirstVessel() {
     return ['flask', 'beaker', 'tube', 'cylinder'].some(type => document.getElementById(`opt-${type}`)?.classList.contains('selected'));
 }
+function clearVesselPrompt() {
+    const status = document.getElementById('vessel-transfer-status');
+    if (hasFirstVessel() && status && [
+        'Choose a vessel in Apparatus. Amounts are visual portions, not milliliters.',
+        'Select a vessel to begin.'
+    ].includes(status.textContent?.trim() || '')) {
+        announce('Vessel A is ready. Amounts are visual portions, not milliliters.');
+    }
+}
 function updateDisplay() {
     const second = document.getElementById('second-vessel');
     const add = document.getElementById('add-second-vessel');
@@ -211,7 +220,9 @@ export function setupTwoVessels() {
         if (vessels.secondVisible)
             save();
         updateDisplay();
+        clearVesselPrompt();
     });
     updateDisplay();
+    clearVesselPrompt();
 }
 //# sourceMappingURL=twoVessels.js.map
