@@ -1,6 +1,6 @@
 # OmniLab
 
-OmniLab builds virtual labs for STEM learning. The chemistry lab is available now. An electronics lab is planned but is not available yet. The current public release is free and needs no account.
+OmniLab builds virtual labs for STEM learning. The chemistry lab is available now. An electronics lab is planned but is not available yet. The current public release is free.
 
 [Explore OmniLab](https://omnilab-bk8q.onrender.com/) · [Open the chemistry lab](https://omnilab-bk8q.onrender.com/lab/) · [Start the guided experiment](https://omnilab-bk8q.onrender.com/first-experiment/)
 

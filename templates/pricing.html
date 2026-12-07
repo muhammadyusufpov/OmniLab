@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore OmniLab's free virtual chemistry lab. Mix compounds, use lab tools, and review predicted reactions without an account or payment.">
+    <meta name="description" content="Explore OmniLab's free virtual chemistry lab. Mix compounds, use lab tools, and review predicted reactions with explanations and safety notes.">
     <title>Pricing | OmniLab</title>
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
@@ -24,7 +24,7 @@
             <div class="pricing-copy">
                 <p class="pricing-context">Simple pricing</p>
                 <h1 id="pricing-heading">Free to use in the current public release.</h1>
-                <p class="pricing-lede">Open the virtual chemistry lab, mix compounds, and review predicted reactions without creating an account or entering payment details.</p>
+                <p class="pricing-lede">Open the virtual chemistry lab, mix compounds, and review predicted reactions.</p>
 
                 <div class="pricing-offer">
                     <div class="pricing-price-line">
@@ -35,7 +35,6 @@
                         <li>Interactive compound mixing in your browser</li>
                         <li>Flasks, test tubes, beakers, and thermal testing</li>
                         <li>Predicted equations, explanations, and safety guidance</li>
-                        <li>No account or payment required</li>
                     </ul>
                     <a class="pricing-primary" href="{% url 'chemistry_lab' %}">Open the lab</a>
                 </div>
@@ -45,7 +44,7 @@
                 <div class="pricing-preview-frame">
                     <img src="{% static 'images/omnilab-lab-preview.png' %}" alt="The OmniLab virtual chemistry workspace with compound controls and reaction analytics">
                 </div>
-                <figcaption>The interactive chemistry lab is available with no separate signup flow.</figcaption>
+                <figcaption>Explore the chemistry workspace and its reaction analysis panel.</figcaption>
             </figure>
         </section>
     </main>

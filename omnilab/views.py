@@ -3585,7 +3585,7 @@ CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
     "page_title": "Virtual lab for chemistry reactions | OmniLab",
     "description": (
         "Try a virtual lab for chemistry reactions. Explore 34 supported pairs, "
-        "compare predictions with equations, and check safety limits. No account needed."
+        "compare predictions with equations, and check safety limits."
     ),
     "heading": "A virtual lab for chemistry reaction practice",
     "direct_answer": (
@@ -4924,8 +4924,8 @@ CHEMICAL_REACTION_LAB_FAQS = [
     {
         "question": "Is OmniLab's chemical reaction virtual lab free?",
         "answer": (
-            "Yes. The current public release is free to use without an "
-            "account or payment. Future access or pricing may change as the "
+            "Yes. The current public release is free to use. "
+            "Future access or pricing may change as the "
             "product develops."
         ),
     },
@@ -5002,9 +5002,9 @@ PRODUCT_FAQS = [
         ),
     },
     {
-        "question": "Which features can I use without an account?",
+        "question": "What can I explore in OmniLab?",
         "answer": (
-            "You can use the chemistry lab and read the guides without an account. "
+            "You can use the chemistry lab and read the guides. "
             "Sign in to access your dashboard and account features."
         ),
     },
@@ -5575,7 +5575,7 @@ def chemical_reaction_virtual_lab(request):
 def guide_library(request):
     canonical_url = PUBLIC_CANONICAL_URLS["guides"]
     description = (
-        "Browse 39 free, no-account chemistry guides about virtual reaction "
+        "Browse 39 free chemistry guides about virtual reaction "
         "labs, equations, bonding, combustion, oxidation, acids, gases, and "
         "precipitates."
     )
