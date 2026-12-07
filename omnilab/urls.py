@@ -20,6 +20,7 @@ urlpatterns = [
     path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
     path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
+    path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
     path('demo/ammonia-nitric-acid/', views.prepared_reaction_demo,

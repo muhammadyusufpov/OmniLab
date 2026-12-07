@@ -65,6 +65,7 @@ PUBLIC_CANONICAL_URLS = {
     'barium_chloride_sodium_carbonate': f"{PRODUCTION_BASE_URL}/guides/barium-chloride-and-sodium-carbonate-reaction/",
     "index": f"{PRODUCTION_BASE_URL}/",
     "chemistry_lab": f"{PRODUCTION_BASE_URL}/lab/",
+    "chemistry_product": f"{PRODUCTION_BASE_URL}/products/chemistry/",
     "pricing": f"{PRODUCTION_BASE_URL}/pricing/",
     "contact": f"{PRODUCTION_BASE_URL}/contact/",
     "faq": f"{PRODUCTION_BASE_URL}/faq/",
@@ -4973,8 +4974,8 @@ PRODUCT_FAQS = [
     {
         "question": "Which labs can I use now?",
         "answer": (
-            "The chemistry lab is available now. An electronics lab is planned, "
-            "but it is not available yet."
+            "The chemistry lab is available now. It includes supported reaction "
+            "pairs, lab tools, and linked learning guides."
         ),
     },
     {
@@ -5034,8 +5035,7 @@ PRODUCT_FAQS = [
         "question": "How developed is OmniLab today?",
         "answer": (
             "OmniLab has a usable chemistry lab and learning guides. "
-            "Electronics is planned. We have not published measured learning "
-            "outcomes."
+            "We have not published measured learning outcomes."
         ),
     },
     {
@@ -5413,8 +5413,14 @@ def index(request):
         "social_preview_alt": SOCIAL_PREVIEW_ALT,
         "page_description": (
             "OmniLab builds virtual labs for STEM learning. Start with the "
-            "free chemistry lab and explore the electronics lab coming soon."
+            "chemistry lab and its educational reaction guides."
         ),
+    })
+
+
+def chemistry_product(request):
+    return render(request, "chemistry_product.html", {
+        "canonical_url": PUBLIC_CANONICAL_URLS["chemistry_product"],
     })
 
 

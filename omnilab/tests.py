@@ -215,8 +215,8 @@ class DeploymentConfigurationTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         discovery = json.loads(result.stdout)
         self.assertEqual(discovery["origin"], configured_origin)
-        self.assertEqual(len(discovery["canonicals"]), 52)
-        self.assertEqual(len(set(discovery["canonicals"])), 52)
+        self.assertEqual(len(discovery["canonicals"]), 53)
+        self.assertEqual(len(set(discovery["canonicals"])), 53)
         for url in (
             discovery["canonicals"]
             + discovery["demo_urls"]
@@ -230,7 +230,7 @@ class DeploymentConfigurationTests(SimpleTestCase):
         )
         self.assertEqual(
             discovery["sitemap"].count(f"<loc>{configured_origin}/"),
-        52,
+        53,
         )
         self.assertTrue(discovery["noindex"])
 
@@ -334,7 +334,7 @@ class SearchIndexControlTests(SimpleTestCase):
             for node in root.findall("sitemap:url/sitemap:loc", namespace)
         ]
 
-        self.assertEqual(len(public_paths), 52)
+        self.assertEqual(len(public_paths), 53)
         for path in public_paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -681,14 +681,14 @@ class FaqPageTests(TestCase):
             html=True,
         )
 
-    def test_available_labs_faq_states_current_and_planned_products(self):
+    def test_available_labs_faq_states_current_product(self):
         available_labs_faq = next(
             faq
             for faq in PRODUCT_FAQS
             if faq["question"] == "Which labs can I use now?"
         )
         self.assertIn("chemistry lab is available now", available_labs_faq["answer"])
-        self.assertIn("not available yet", available_labs_faq["answer"])
+        self.assertIn("linked learning guides", available_labs_faq["answer"])
         self.assertContains(self.response, available_labs_faq["answer"])
 
         html = self.response.content.decode()
@@ -2060,7 +2060,7 @@ class SearchDiscoveryTests(TestCase):
 
         self.assertContains(
             response,
-            '<meta name="description" content="OmniLab builds virtual labs for STEM learning. Start with the free chemistry lab and explore the electronics lab coming soon.">',
+            '<meta name="description" content="OmniLab builds virtual labs for STEM learning. Start with the chemistry lab and its educational reaction guides.">',
             html=True,
         )
 
@@ -2084,7 +2084,7 @@ class SearchDiscoveryTests(TestCase):
         )
         metadata = []
 
-        self.assertEqual(len(paths), 52)
+        self.assertEqual(len(paths), 53)
         for path in paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -2123,8 +2123,8 @@ class SearchDiscoveryTests(TestCase):
 
         titles = [title for title, _description in metadata]
         descriptions = [description for _title, description in metadata]
-        self.assertEqual(len(set(titles)), 52)
-        self.assertEqual(len(set(descriptions)), 52)
+        self.assertEqual(len(set(titles)), 53)
+        self.assertEqual(len(set(descriptions)), 53)
         self.assertNotIn("12 guides", " ".join(descriptions))
 
     def test_public_pages_use_production_canonical_urls(self):
@@ -3737,7 +3737,7 @@ class SocialPreviewTests(TestCase):
             '<meta property="og:type" content="website">',
             '<meta property="og:site_name" content="OmniLab">',
             '<meta property="og:title" content="OmniLab | Virtual labs for STEM learning">',
-            '<meta property="og:description" content="OmniLab builds virtual labs for STEM learning. Start with the free chemistry lab and explore the electronics lab coming soon.">',
+            '<meta property="og:description" content="OmniLab builds virtual labs for STEM learning. Start with the chemistry lab and its educational reaction guides.">',
             f'<meta property="og:url" content="{PUBLIC_CANONICAL_URLS["index"]}">',
             f'<meta property="og:image" content="{SOCIAL_PREVIEW_URL}">',
             f'<meta property="og:image:secure_url" content="{SOCIAL_PREVIEW_URL}">',
@@ -3757,7 +3757,7 @@ class SocialPreviewTests(TestCase):
         tags = (
             '<meta name="twitter:card" content="summary_large_image">',
             '<meta name="twitter:title" content="OmniLab | Virtual labs for STEM learning">',
-            '<meta name="twitter:description" content="OmniLab builds virtual labs for STEM learning. Start with the free chemistry lab and explore the electronics lab coming soon.">',
+            '<meta name="twitter:description" content="OmniLab builds virtual labs for STEM learning. Start with the chemistry lab and its educational reaction guides.">',
             f'<meta name="twitter:image" content="{SOCIAL_PREVIEW_URL}">',
             f'<meta name="twitter:image:alt" content="{SOCIAL_PREVIEW_ALT}">',
         )
@@ -3782,11 +3782,20 @@ class StemLandingTests(TestCase):
         response = self.client.get("/")
 
         self.assertContains(response, "Virtual labs for STEM learning")
-        self.assertContains(response, 'href="#products"')
-        self.assertContains(response, 'href="/lab/"', count=1)
-        self.assertContains(response, "Electronics lab")
-        self.assertContains(response, "Coming soon")
-        self.assertNotContains(response, 'href="/electronics/"')
+        self.assertContains(response, 'href="/products/chemistry/"')
+        self.assertContains(response, "See the reasoning behind a reaction")
+        self.assertNotContains(response, "Electronics lab")
+        self.assertNotContains(response, "Coming soon")
+
+    def test_chemistry_product_page_shows_available_lab_and_learning_limits(self):
+        response = self.client.get("/products/chemistry/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Explore chemistry by doing")
+        self.assertContains(response, "34 supported reaction pairs")
+        self.assertContains(response, "educational predictions")
+        self.assertContains(response, 'href="/lab/"')
+        self.assertNotContains(response, "Electronics")
 
     def test_existing_chemistry_lab_remains_available(self):
         response = self.client.get("/lab/")
