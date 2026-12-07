@@ -73,9 +73,22 @@
         </section>
         <section class="omnilab-end" aria-labelledby="omnilab-end-title">
             <div class="omnilab-stem-tiles" aria-hidden="true">
-                <span>H₂O</span><span>∑</span><span>⚛</span><span>DNA</span><span>π</span><span>NaCl</span><span>Fe</span><span>☄</span><span>pH</span><span>∫</span><span>CO₂</span><span>△</span>
+                <span title="Circuit board"><svg viewBox="0 0 24 24"><path d="M4 4v6h6m10 10v-6h-6M10 10h4v4h-4M7 17h3v-3M17 7h-3v3"/></svg></span>
+                <span title="Microscope"><svg viewBox="0 0 24 24"><path d="m7 3 3 3-2 2-3-3zM10 6l5 5m-2-2-3 3m4 2a5 5 0 0 1-5 5M4 21h16m-13-3-2 3"/></svg></span>
+                <span title="Code"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg></span>
+                <span title="DNA"><svg viewBox="0 0 24 24"><path d="M6 3c12 0 0 18 12 18M18 3C6 3 18 21 6 21M7 7h10M7 12h10M7 17h10"/></svg></span>
+                <span title="Calculator"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h2m4 0h2"/></svg></span>
+                <span title="Flask"><svg viewBox="0 0 24 24"><path d="M9 2h6m-5 0v7L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 9V2M7 16h10"/></svg></span>
+                <span title="Microchip"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg></span>
+                <span title="Telescope"><svg viewBox="0 0 24 24"><path d="m3 10 15-6 2 5-15 6zM11 13l2 3m-1 0-4 5m4-5 4 5M4 19h16"/></svg></span>
+                <span title="Ruler"><svg viewBox="0 0 24 24"><path d="m3 16 13-13 5 5L8 21zM9 10l2 2m1-5 2 2m-8 4 2 2"/></svg></span>
+                <span title="Atom"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg></span>
+                <span title="Robot"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-2 0h4M7 12h2m6 0h2M9 16h6"/></svg></span>
+                <span title="Globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-4 4-4 16 0 20M12 2c4 4 4 16 0 20"/></svg></span>
+                <span title="Resistor"><svg viewBox="0 0 24 24"><path d="M2 12h4l2-4 3 8 3-8 2 4h6"/></svg></span>
+                <span title="Satellite"><svg viewBox="0 0 24 24"><path d="m9 9 6 6m-7-3-4 4 4 4 4-4m4-8 4-4-4-4-4 4m-1 7 2-2m-5 5 2-2"/></svg></span>
             </div>
-            <div class="omnilab-end-copy"><h2 id="omnilab-end-title">Start exploring with OmniLab.</h2><p>Choose a lab. Try an experiment. Learn from the result.</p><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}?next={% url 'chemistry_lab' %}{% endif %}">Explore the Chemistry Lab for free {% include 'partials/icon_arrow_up_right.html' %}</a></div>
+            <div class="omnilab-end-copy"><h2 id="omnilab-end-title">Explore STEM with OmniLab.</h2><p>Learn by doing.</p></div>
         </section>
     </main>
     {% include "partials/site_footer.html" with hide_footer_guides=True %}
