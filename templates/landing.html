@@ -32,42 +32,14 @@
     {% include "partials/product_analytics.html" %}
 </head>
 <body class="landing-page">
-    <header class="landing-header">
-        <a class="landing-brand" href="{% url 'index' %}" aria-label="OmniLab home">OmniLab<span class="landing-brand-dot" aria-hidden="true">.</span></a>
-        <nav class="landing-nav" aria-label="Main navigation">
-            <a href="#products">Products</a>
-            <a href="{% url 'pricing' %}">Pricing</a>
-            <a href="{% url 'faq' %}">FAQ</a>
-            <a href="{% url 'contact' %}">Contact</a>
-        </nav>
-        <nav class="landing-account-nav" aria-label="Account">
-            {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
-            {% else %}<a class="landing-account-sign-in" href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
-        </nav>
-        <div class="landing-mobile-controls">
-            {% if user.is_authenticated %}<a class="landing-mobile-primary" href="{% url 'dashboard' %}">Dashboard</a>
-            {% else %}<a class="landing-mobile-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
-            <details class="landing-mobile-menu">
-                <summary aria-label="Toggle navigation"><span class="landing-menu-icon" aria-hidden="true"></span></summary>
-                <nav aria-label="Mobile navigation">
-                    <a href="#products">Products</a>
-                    <a href="{% url 'pricing' %}">Pricing</a>
-                    <a href="{% url 'faq' %}">FAQ</a>
-                    <a href="{% url 'contact' %}">Contact</a>
-                    {% if user.is_authenticated %}<form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
-                    {% else %}<a href="{% url 'sign_in' %}">Sign In</a>{% endif %}
-                </nav>
-            </details>
-        </div>
-    </header>
-
+    {% include "partials/landing_header.html" %}
     <main>
         <section class="landing-hero" aria-labelledby="landing-title">
             <div class="landing-hero-copy">
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
                 <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your device.</p>
-                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#products">Learn more</a></div>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="{% url 'chemistry_product' %}">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
@@ -76,27 +48,21 @@
             </figure>
         </section>
 
-        <section class="landing-products" id="products" aria-labelledby="products-title">
-            <div class="landing-section-head">
-                <div>
-                    <p class="landing-eyebrow">OMNILAB PRODUCTS</p>
-                    <h2 id="products-title">Pick a lab. Start exploring.</h2>
+        <section class="landing-result" aria-labelledby="landing-result-title">
+            <div class="landing-result-inner">
+                <div class="landing-result-intro">
+                    <p class="landing-eyebrow">AFTER YOU ANALYZE</p>
+                    <h2 id="landing-result-title">See the reasoning behind a reaction.</h2>
+                    <p>For supported chemical pairs, the lab connects your setup to a clear learning result.</p>
+                    <a href="{% url 'chemistry_product' %}">Explore the chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
                 </div>
-                <p>One place for hands-on STEM learning, one subject at a time.</p>
-            </div>
-            <div class="landing-product-grid">
-                <a class="landing-product landing-product--chemistry" href="{% url 'chemistry_lab' %}">
-                    <span class="landing-product-top"><span class="landing-subject">01 / CHEMISTRY</span><span class="landing-status landing-status--live">Available now</span></span>
-                    <span class="landing-product-art landing-product-art--chemistry" aria-hidden="true"><span class="landing-flask"></span><span class="landing-flask-neck"></span><span class="landing-bubble landing-bubble-one"></span><span class="landing-bubble landing-bubble-two"></span></span>
-                    <span class="landing-product-bottom"><strong>Chemistry lab</strong><span>Mix supported chemicals and study predicted results.</span><span class="landing-product-arrow">{% include 'partials/icon_arrow_up_right.html' %}</span></span>
-                </a>
-                <div class="landing-product landing-product--soon" aria-label="Electronics lab, coming soon">
-                    <span class="landing-product-top"><span class="landing-subject">02 / ELECTRONICS</span><span class="landing-status landing-status--soon">Coming soon</span></span>
-                    <span class="landing-product-art landing-product-art--electronics" aria-hidden="true"><span class="landing-circuit-line"></span><span class="landing-circuit-node landing-node-one"></span><span class="landing-circuit-node landing-node-two"></span><span class="landing-circuit-node landing-node-three"></span></span>
-                    <span class="landing-product-bottom"><strong>Electronics lab</strong><span>A new way to explore circuits is on the way.</span></span>
+                <div class="landing-result-details">
+                    <div><span>01</span><h3>Balanced equation</h3><p>See reactants, predicted products, and coefficients together.</p></div>
+                    <div><span>02</span><h3>Expected observation</h3><p>Study the visible effect that the supported reaction may produce.</p></div>
+                    <div><span>03</span><h3>Safety context</h3><p>Read the limits before using any real materials.</p></div>
                 </div>
+                <p class="landing-result-boundary">Results are educational predictions, not verified simulations or a replacement for supervised lab work.</p>
             </div>
-            <p class="landing-boundary">Chemistry results are educational predictions. They do not replace a supervised physical lab.</p>
         </section>
 
         <section class="landing-how" aria-labelledby="landing-how-title">
