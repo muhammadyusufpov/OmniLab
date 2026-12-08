@@ -3796,7 +3796,7 @@ class StemLandingTests(TestCase):
         self.assertContains(response, "34 supported reaction pairs")
         self.assertContains(response, "educational result")
         self.assertContains(response, "chemistry-experiment.mp4")
-        self.assertContains(response, "chemistry-lab-flask.jpg")
+        self.assertContains(response, "chemistry-lab-flask-clean.png")
         self.assertContains(response, "chemistry-guides.jpg")
         self.assertContains(response, 'href="/lab/"')
         self.assertNotContains(response, "Electronics")
