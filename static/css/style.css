@@ -1368,11 +1368,13 @@ body {
 .faq-item summary .ui-chevron-down {
     position: absolute;
     right: 0;
+    top: 50%;
     width: 32px;
     height: 32px;
     padding: 6px;
     border: 1px solid var(--border-color);
     border-radius: 50%;
+    transform: translateY(-50%);
     transition: transform 0.16s ease, background 0.16s ease;
 }
 
@@ -1381,7 +1383,7 @@ body {
 }
 
 .faq-item[open] summary .ui-chevron-down {
-    transform: rotate(180deg);
+    transform: translateY(-50%) rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
