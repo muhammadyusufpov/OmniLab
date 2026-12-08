@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
 from .models import SavedExperiment
@@ -20,8 +20,16 @@ def _available():
 
 
 def _next_destination(request):
-    # Only the lab is a supported return target from the public call to action.
-    return reverse("chemistry_lab") if (request.POST.get("next") or request.GET.get("next")) == reverse("chemistry_lab") else ""
+    target = request.POST.get("next") or request.GET.get("next") or ""
+    if not target.startswith("/") or target.startswith("//") or "?" in target or "#" in target:
+        return ""
+    try:
+        route = resolve(target).url_name or ""
+    except Resolver404:
+        return ""
+    if route in {"chemistry_lab", "first_experiment", "reaction_pair_index", "guide_library"} or route.startswith("guide_"):
+        return target
+    return ""
 
 
 def _auth_page(request, mode, error=None, email=""):

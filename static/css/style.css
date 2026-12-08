@@ -3843,3 +3843,9 @@ body {
     .observation-guide-next { margin-bottom: 64px; }
 }
 .lab-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;font-size:12px}.lab-account-actions a,.lab-account-actions button{border:1px solid #9ab6a2;border-radius:8px;padding:8px 12px;color:#275c3a;background:transparent;font-weight:700;text-decoration:none;cursor:pointer}.lab-account-actions button{background:#e7f2ea}.lab-account-actions span{color:#4f7458}.lab-account-actions button:disabled{opacity:.6;cursor:wait}
+
+/* Keep words distinct across long reading pages. */
+body{word-spacing:.045em}
+h1,h2,h3{word-spacing:.025em}
+.pricing-page p,.pricing-page li,.faq-page p,.faq-page li,.contact-page p,.contact-page li{letter-spacing:normal;word-spacing:.045em}
+.pricing-page h1,.pricing-page h2,.faq-page h1,.faq-page h2,.contact-page h1,.contact-page h2{letter-spacing:-.025em;word-spacing:.025em}

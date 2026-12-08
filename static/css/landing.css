@@ -223,3 +223,19 @@
 .chemistry-gallery-card figcaption p{margin:0;color:#657168;font-size:14px;line-height:1.6}
 @media(max-width:800px){.omnilab-about-inner{grid-template-columns:1fr;gap:16px}.omnilab-about h2{max-width:18ch}.omnilab-approach-list{grid-template-columns:1fr}.omnilab-approach-list article{min-height:180px}.omnilab-current-inner{grid-template-columns:1fr;gap:36px}.chemistry-demo-heading{display:block}.chemistry-demo-heading>p{margin-top:19px}.chemistry-gallery-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero{padding:68px 22px 80px}.landing-page:not(.chemistry-product-page) .landing-hero h1{font-size:clamp(42px,11vw,54px)}.landing-page:not(.chemistry-product-page) .landing-intro{font-size:16px}.omnilab-about,.omnilab-approach,.omnilab-current,.omnilab-end,.chemistry-product-demo,.chemistry-product-gallery{padding:76px 22px}.omnilab-approach-heading{display:block}.omnilab-approach-list{margin-top:36px}.chemistry-demo-frame{padding:6px;border-radius:12px}.chemistry-demo-frame video{border-radius:7px}.chemistry-gallery-card figcaption{padding:22px}}
+
+/* December visual corrections */
+.landing-account-nav .landing-dashboard-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:#1e2420;color:#fff;border-radius:3px;font-weight:700}
+.landing-account-nav .landing-dashboard-link:hover,.landing-account-nav .landing-dashboard-link:focus-visible{background:#303b32;color:#fff}
+.landing-hero-actions .landing-primary{position:relative;isolation:isolate;overflow:hidden;background:#1e2420;transition:color .22s ease-out}
+.landing-hero-actions .landing-primary::before{content:"";position:absolute;z-index:-1;inset:0;background:#3c8761;transform:scaleX(0);transform-origin:left;transition:transform .22s ease-out}
+.landing-hero-actions .landing-primary:hover,.landing-hero-actions .landing-primary:focus-visible{background:#1e2420;color:#fff}
+.landing-hero-actions .landing-primary:hover::before,.landing-hero-actions .landing-primary:focus-visible::before{transform:scaleX(1)}
+.landing-hero-actions .landing-secondary::before,.landing-account-nav .landing-account-sign-in::before{transition-duration:.13s}
+.landing-page:not(.chemistry-product-page) .landing-hero-visual{box-shadow:0 25px 62px rgba(25,48,32,.19)}
+.landing-page:not(.chemistry-product-page) .landing-hero-visual img{height:min(38vw,430px);object-fit:cover;object-position:center 35%}
+.chemistry-demo-frame video{aspect-ratio:16/9;object-fit:cover}
+.landing-page p,.landing-page li,.pricing-page p,.pricing-page li,.faq-page p,.faq-page li,.contact-page p,.contact-page li{word-spacing:.045em;letter-spacing:normal}
+.landing-page h1,.landing-page h2,.landing-page h3,.pricing-page h1,.pricing-page h2,.faq-page h1,.faq-page h2,.contact-page h1,.contact-page h2{letter-spacing:-.025em;word-spacing:.025em}
+@media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero-visual img{height:auto}}
+@media(prefers-reduced-motion:reduce){.landing-hero-actions .landing-primary::before,.landing-hero-actions .landing-secondary::before,.landing-account-nav .landing-account-sign-in::before{transition:none}}
