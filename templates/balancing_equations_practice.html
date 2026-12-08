@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ page_description }}">
+    <title>{{ page_title }}</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="OmniLab">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ social_preview_url }}">
+    <meta property="og:image:alt" content="{{ social_preview_alt }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page_title }}">
+    <meta name="twitter:description" content="{{ page_description }}">
+    <meta name="twitter:image" content="{{ social_preview_url }}">
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include "partials/product_analytics.html" %}
+    <script type="application/ld+json">{{ page_schema_json|safe }}</script>
+</head>
+<body class="guide-page">
+    <header class="guide-site-header">
+        <a class="guide-brand" href="{% url 'index' %}">OmniLab</a>
+        <span class="guide-site-label">Study tool</span>
+    </header>
+    <main>
+        <article class="reaction-lab-shell practice-shell">
+            <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'guide_library' %}">Chemistry guides</a><span aria-hidden="true">/</span><span>Balancing equations</span></nav>
+            <section class="reaction-lab-hero" aria-labelledby="practice-heading">
+                <div class="reaction-lab-hero-copy">
+                    <p class="guide-context">Six questions · Worked answers · Atom counts</p>
+                    <h1 id="practice-heading">Balancing chemical equations practice problems</h1>
+                    <p class="reaction-lab-lede">Set the coefficients. Count each element. Then open a worked answer to see why it balances.</p>
+                    <a class="guide-primary" href="#practice-questions">Start the problems {% include "partials/icon_arrow_right.html" %}</a>
+                </div>
+                <figure class="guide-preview reaction-lab-preview"><div class="guide-preview-frame"><img src="{% static 'images/guide-result-current.png' %}" alt="OmniLab result showing reactants, a balanced equation, and study guidance"><span class="guide-preview-label">Actual OmniLab result</span></div><figcaption>Each linked guide connects the equation to a supported virtual reaction.</figcaption></figure>
+            </section>
+            <section class="practice-method" aria-labelledby="method-heading">
+                <p class="guide-section-label">Method</p><h2 id="method-heading">Change coefficients, not formulas</h2>
+                <p>A coefficient counts whole formula units. A subscript tells you how many atoms are inside one unit. Changing H₂O to H₂O₂ changes the substance, so only adjust the number before each formula.</p>
+                <p>Start with an element that appears in one formula on each side. Leave hydrogen and oxygen until later when they occur in several compounds. Count atoms again after every change, then reduce coefficients to the smallest whole-number set.</p>
+            </section>
+            <section class="practice-list" id="practice-questions" aria-labelledby="questions-heading">
+                <div class="practice-list-intro"><p class="guide-section-label">Try before opening</p><h2 id="questions-heading">Six equations to balance</h2><p>Write your coefficients first. Each answer shows the count that makes the equation work.</p></div>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">01</span></div><h3>H₂ + O₂ → H₂O</h3><p>Oxygen comes in pairs. How many water molecules keep oxygen even?</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">2H₂ + O₂ → 2H₂O</p><p>Two water molecules contain two oxygen atoms, matching one O₂ molecule. They contain four hydrogen atoms, so place 2 before H₂. Both sides now have four hydrogen and two oxygen atoms.</p><a href="{% url 'guide_hydrogen_oxygen' %}">Read the hydrogen and oxygen guide →</a></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">02</span></div><h3>Na + Cl₂ → NaCl</h3><p>Keep chlorine's two atoms together as Cl₂ on the left.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">2Na + Cl₂ → 2NaCl</p><p>Two NaCl units hold two chlorine atoms. They also hold two sodium atoms, so place 2 before sodium. The count is two sodium and two chlorine atoms on each side.</p><a href="{% url 'guide_sodium_chlorine_reaction' %}">Read the sodium and chlorine guide →</a></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">03</span></div><h3>Fe + O₂ → Fe₂O₃</h3><p>Find the smallest shared oxygen count for pairs and groups of three.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">4Fe + 3O₂ → 2Fe₂O₃</p><p>Three O₂ units and two Fe₂O₃ units each have six oxygen atoms. Two product units have four iron atoms, so place 4 before Fe. Iron and oxygen now match on both sides.</p><a href="{% url 'guide_iron_oxygen' %}">Read the iron and oxygen guide →</a></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">04</span></div><h3>Zn + HCl → ZnCl₂ + H₂</h3><p>Count chlorine and hydrogen after fixing zinc at one.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">Zn + 2HCl → ZnCl₂ + H₂</p><p>One ZnCl₂ needs two chlorine atoms, so use two HCl units. Their two hydrogen atoms make one H₂ unit. Both sides have one zinc, two chlorine, and two hydrogen atoms.</p><a href="{% url 'guide_zinc_hydrochloric_acid' %}">Read the zinc and acid guide →</a></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">05</span></div><h3>AgNO₃ + NaCl → AgCl + NaNO₃</h3><p>Does this equation need any coefficients above one?</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">AgNO₃ + NaCl → AgCl + NaNO₃</p><p>Each side has one silver, one sodium, one nitrogen, one chlorine, and three oxygen atoms. The coefficient for every formula is one. Adding larger matching coefficients would balance, but would not be the smallest set.</p><a href="{% url 'guide_silver_nitrate_sodium_chloride' %}">Read the silver chloride guide →</a></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">06</span></div><h3>Na₂CO₃ + HCl → NaCl + H₂O + CO₂</h3><p>Keep the carbonate group's carbon in one CO₂ unit.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂</p><p>Two sodium atoms require two NaCl units. That needs two chlorine atoms from two HCl units. The two hydrogen atoms form one water molecule. Oxygen counts three on each side: one in water and two in carbon dioxide.</p><a href="{% url 'guide_sodium_carbonate_hydrochloric_acid' %}">Read the carbonate and acid guide →</a></div></details></article>
+            </section>
+            <section class="practice-method" aria-labelledby="check-heading"><p class="guide-section-label">Self-check</p><h2 id="check-heading">A quick way to catch mistakes</h2><p>Make a two-column atom count after balancing. List each element once and total its atoms on each side. If one count differs, revisit the coefficient that affects that element. Do not change a subscript to repair the count.</p><p>These equations describe atom conservation, not reaction speed or safe conditions. A balanced equation alone cannot tell you how much product forms in a real experiment.</p></section>
+            <section class="reaction-lab-boundary" aria-labelledby="boundary-heading"><div><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">Use these as study answers.</h2></div><div><p>OmniLab results are educational aids, not verified simulations. They never replace trained supervision or course safety rules.</p><p>Some listed substances and reactions are hazardous. Do not use an equation as instructions for physical work.</p></div></section>
+            <section class="reaction-lab-final" aria-labelledby="next-heading"><p class="guide-section-label">Next step</p><h2 id="next-heading">Compare one equation with a virtual result.</h2><p>Open a prepared supported pair. The virtual lab shows an educational result after you choose to analyze it.</p><div class="reaction-lab-final-links"><a class="guide-primary" href="{% url 'demo_silver_nitrate_sodium_chloride' %}?source=guide_balancing_practice">Open a prepared reaction {% include "partials/icon_arrow_right.html" %}</a><a href="{% url 'guide_library' %}">Browse chemistry guides {% include "partials/icon_arrow_right.html" %}</a></div></section>
+        </article>
+    </main>
+    {% include "partials/site_footer.html" %}
+</body>
+</html>
