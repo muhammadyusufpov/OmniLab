@@ -54,6 +54,22 @@ class AccountFlowTests(TestCase):
         )
         self.assertEqual(len(mail.outbox), 0)
 
+    def test_auth_errors_appear_below_the_relevant_field(self):
+        for route, data, field in [
+            ("sign_in", {"email": "wrong", "password": "anything"}, "email"),
+            ("sign_in", {"email": "student@example.com", "password": "wrong"}, "password"),
+            ("sign_up", {"email": "wrong", "password": "Good-password-2026"}, "email"),
+            ("sign_up", {"email": "student@example.com", "password": "short"}, "password"),
+        ]:
+            with self.subTest(route=route, field=field):
+                response = self.client.post(reverse(route), data)
+                self.assertContains(response, f'id="{field}-error" class="auth-field-error" role="alert"')
+                self.assertContains(response, 'aria-invalid="true"')
+
+        response = self.client.post(reverse("password_reset"), {"email": "wrong"})
+        self.assertContains(response, 'id="id_email-error" class="auth-field-error" role="alert"')
+        self.assertContains(response, 'Enter a valid email address.')
+
     def test_oauth_buttons_wait_for_provider_configuration(self):
         response = self.client.get(reverse('sign_in'))
         self.assertContains(response, 'action="/accounts/github/login/"')

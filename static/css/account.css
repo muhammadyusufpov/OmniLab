@@ -52,3 +52,21 @@
 .auth-reset-intro{margin:0 0 34px;text-align:center;color:#68766b;font-size:14px;line-height:1.6}
 .auth-reset-back{display:block;width:max-content;margin:27px auto 0;color:#68766b;font-size:12px;font-weight:700}
 .auth-reset .auth-error{margin-top:-8px}
+/* Keep the account screens close to the founder's reference hierarchy. */
+.auth-card h1{font-weight:500;letter-spacing:-.045em}
+.auth-card label{font-size:14px;font-weight:500}
+.auth-card input{font-size:16px;font-weight:400}
+.auth-submit{font-size:16px;font-weight:600}
+.auth-switch,.auth-switch a,.auth-forgot,.auth-reset-back{font-size:14px;font-weight:500}
+.auth-reset-intro{font-size:16px;font-weight:400}
+.auth-reset-back{display:flex;align-items:center;justify-content:center;gap:6px}
+.auth-reset-back svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.auth-oauth button{font-size:14px;font-weight:500}
+.auth-password-toggle svg{display:block}
+.auth-field-error{display:flex;align-items:flex-start;gap:7px;margin:-10px 0 17px;color:#c51c2b;font-size:13px;font-weight:400;line-height:1.45}
+.auth-field-error::before{content:'×';display:grid;place-items:center;flex:none;width:14px;height:14px;margin-top:2px;border-radius:50%;background:#c51c2b;color:#fff;font-size:12px;font-weight:700;line-height:1}
+.auth-field-error[hidden]{display:none}
+.auth-card input[aria-invalid="true"]{border-color:#c51c2b}
+.auth-card input[aria-invalid="true"]:focus-visible{outline-color:#c51c2b}
+.auth-password-wrap:has(input[aria-invalid="true"]) input{border-color:#c51c2b}
+.auth-reset .auth-field-error{margin-top:-10px}
