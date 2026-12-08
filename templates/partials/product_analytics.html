@@ -1,4 +1,18 @@
 {% load static %}
+{% if not user.is_authenticated %}
+<script>
+    document.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href]');
+        if (!link || (link.target && link.target !== '_self')) return;
+        const destination = new URL(link.href, window.location.href);
+        if (destination.origin !== window.location.origin) return;
+        if (!destination.pathname.startsWith('/guides/') && destination.pathname !== '/first-experiment/') return;
+        event.preventDefault();
+        window.location.assign('{% url "sign_in" %}?next=' + encodeURIComponent(destination.pathname));
+    });
+</script>
+{% endif %}
 {% if product_analytics_enabled %}
 <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-N2BZDWR5"></script>
 <script>
