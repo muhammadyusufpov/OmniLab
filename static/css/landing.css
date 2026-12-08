@@ -178,13 +178,14 @@
 .omnilab-current-image{margin:0;padding:12px 12px 0;border:1px solid #d9e1da;border-radius:19px;background:#f7f8f7;box-shadow:0 22px 56px rgba(25,48,32,.08)}
 .omnilab-current-image img{display:block;width:100%;border:1px solid #e7ebe7;border-radius:10px}
 .omnilab-current-image figcaption{padding:14px 6px;color:#6b756d;font-size:12px}
-.omnilab-end{position:relative;isolation:isolate;display:grid;place-items:center;min-height:850px;padding:130px 32px;border-top:1px solid #e5eae5;background:#fff;text-align:center;overflow:hidden}
+.omnilab-end{position:relative;isolation:isolate;display:grid;place-items:center;box-sizing:border-box;min-height:min(850px,calc(100svh - 96px));padding:80px 32px;border-top:1px solid #e5eae5;background:#fff;text-align:center;overflow:hidden}
 .omnilab-end::before{content:"";position:absolute;z-index:-1;inset:auto -12% -55% -12%;height:95%;background:radial-gradient(ellipse at 50% 50%,rgba(119,204,149,.35),rgba(172,225,189,.17) 43%,transparent 72%);filter:blur(26px)}
 .omnilab-end-copy{position:relative;z-index:1;max-width:1100px;margin:auto}
 .omnilab-end h2{margin:0;font-size:clamp(44px,5vw,72px);letter-spacing:-.065em;line-height:1.08}
 .omnilab-end-copy p{margin:26px 0 0;font-size:clamp(18px,2vw,28px);letter-spacing:-.035em}
 .omnilab-stem-tiles{position:absolute;inset:0;pointer-events:none}
-.omnilab-stem-tiles span{position:absolute;display:grid;place-items:center;width:90px;height:90px;border:1px solid #dce4dc;background:rgba(255,255,255,.88);color:#183c29;box-shadow:0 12px 35px rgba(33,66,41,.035);animation:stemFloat 7s ease-in-out infinite alternate}
+.omnilab-stem-tiles span{position:absolute;display:grid;place-items:center;width:90px;height:90px;pointer-events:auto;border:1px solid #dce4dc;background:rgba(255,255,255,.88);color:#183c29;box-shadow:0 12px 35px rgba(33,66,41,.035);animation:stemFloat 7s ease-in-out infinite alternate;translate:0 0;transition:translate 180ms ease-out}
+.omnilab-stem-tiles span:hover{translate:0 -6px}
 .omnilab-stem-tiles svg{width:43px;height:43px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .omnilab-stem-tiles span:nth-child(1){left:9%;top:6%}.omnilab-stem-tiles span:nth-child(2){left:38%;top:17%;animation-delay:-2s}.omnilab-stem-tiles span:nth-child(3){right:9%;top:6%;animation-delay:-4s}.omnilab-stem-tiles span:nth-child(4){left:19%;top:25%}.omnilab-stem-tiles span:nth-child(5){right:19%;top:25%;animation-delay:-3s}.omnilab-stem-tiles span:nth-child(6){left:9%;top:41%}.omnilab-stem-tiles span:nth-child(7){right:9%;top:41%}.omnilab-stem-tiles span:nth-child(8){left:19%;bottom:24%}.omnilab-stem-tiles span:nth-child(9){right:19%;bottom:24%}.omnilab-stem-tiles span:nth-child(10){left:9%;bottom:6%}.omnilab-stem-tiles span:nth-child(11){left:38%;bottom:14%}.omnilab-stem-tiles span:nth-child(12){right:9%;bottom:6%}.omnilab-stem-tiles span:nth-child(13){left:28%;bottom:5%}.omnilab-stem-tiles span:nth-child(14){right:28%;bottom:5%}
 @keyframes stemFloat{from{transform:translateY(0)}to{transform:translateY(-12px)}}
@@ -194,9 +195,9 @@
 .landing-page:not(.chemistry-product-page) .landing-hero-copy>*:nth-child(3){animation-delay:.2s}
 .landing-page:not(.chemistry-product-page) .landing-hero-copy>*:nth-child(4){animation-delay:.3s}
 .landing-page:not(.chemistry-product-page) .landing-hero-visual{animation:homeReveal .85s .38s both}
-@media(prefers-reduced-motion:reduce){.omnilab-stem-tiles span,.landing-page:not(.chemistry-product-page) .landing-hero-copy>*,.landing-page:not(.chemistry-product-page) .landing-hero-visual{animation:none}}
-@media(max-width:800px){.omnilab-end{min-height:610px}.omnilab-stem-tiles span{width:58px;height:58px;opacity:.68}.omnilab-stem-tiles svg{width:29px;height:29px}.omnilab-stem-tiles span:nth-child(2),.omnilab-stem-tiles span:nth-child(3),.omnilab-stem-tiles span:nth-child(5),.omnilab-stem-tiles span:nth-child(6),.omnilab-stem-tiles span:nth-child(10),.omnilab-stem-tiles span:nth-child(11),.omnilab-stem-tiles span:nth-child(13),.omnilab-stem-tiles span:nth-child(14){display:none}}
-@media(max-width:600px){.omnilab-end{min-height:570px;padding:105px 20px}.omnilab-end-copy p{font-size:17px}.omnilab-stem-tiles span{width:44px;height:44px}.omnilab-stem-tiles svg{width:23px;height:23px}.omnilab-stem-tiles span:nth-child(7),.omnilab-stem-tiles span:nth-child(8){display:none}}
+@media(prefers-reduced-motion:reduce){.omnilab-stem-tiles span,.landing-page:not(.chemistry-product-page) .landing-hero-copy>*,.landing-page:not(.chemistry-product-page) .landing-hero-visual{animation:none}.omnilab-stem-tiles span{transition:none}.omnilab-stem-tiles span:hover{translate:0 0}}
+@media(max-width:800px){.omnilab-end{min-height:min(610px,calc(100svh - 72px))}.omnilab-stem-tiles span{width:58px;height:58px;opacity:.68}.omnilab-stem-tiles svg{width:29px;height:29px}.omnilab-stem-tiles span:nth-child(2),.omnilab-stem-tiles span:nth-child(3),.omnilab-stem-tiles span:nth-child(5),.omnilab-stem-tiles span:nth-child(6),.omnilab-stem-tiles span:nth-child(10),.omnilab-stem-tiles span:nth-child(11),.omnilab-stem-tiles span:nth-child(13),.omnilab-stem-tiles span:nth-child(14){display:none}}
+@media(max-width:600px){.omnilab-end{min-height:min(570px,calc(100svh - 72px));padding:85px 20px}.omnilab-end-copy p{font-size:17px}.omnilab-stem-tiles span{width:44px;height:44px}.omnilab-stem-tiles svg{width:23px;height:23px}.omnilab-stem-tiles span:nth-child(7),.omnilab-stem-tiles span:nth-child(8){display:none}}
 
 /* Chemistry product media */
 .chemistry-product-demo{padding:108px 32px 100px;background:#eaf0eb}
@@ -205,7 +206,7 @@
 .chemistry-demo-heading h2,.chemistry-gallery-heading h2{max-width:15ch;margin:0;font-size:clamp(36px,4vw,58px);letter-spacing:-.065em;line-height:1.1}
 .chemistry-demo-heading>p{max-width:36ch;margin:0 0 4px;color:#526057;font-size:16px;line-height:1.65}
 .chemistry-demo-frame{max-width:1164px;padding:0;border:1px solid #d3ded4;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(25,48,32,.12);overflow:hidden}
-.chemistry-demo-frame video{display:block;width:100%;height:auto;aspect-ratio:1440/614;object-fit:contain;background:#1e2420}
+.chemistry-demo-frame video{display:block;width:100%;height:auto;aspect-ratio:1440/670;object-fit:contain;background:#1e2420}
 .chemistry-demo-note{margin-top:17px;color:#657168;font-size:12px;line-height:1.5}
 .chemistry-product-gallery{padding:108px 32px 112px;background:#f7f8f7}
 .chemistry-gallery-heading,.chemistry-gallery-grid{max-width:1176px;margin-left:auto;margin-right:auto}
