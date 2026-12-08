@@ -103,12 +103,11 @@
 .landing-products-nav:hover .landing-products-chevron,.landing-products-nav:has(:focus-visible) .landing-products-chevron{transform:rotate(180deg)}
 .landing-products-menu{position:absolute;top:100%;left:0;right:0;z-index:51;padding:0 max(32px,calc((100vw - 1176px)/2));background:#fff;border-top:1px solid #e6ebe6;border-bottom:1px solid #e0e7e1;box-shadow:0 20px 32px rgba(25,48,32,.09);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .26s ease,transform .26s ease,visibility .26s}
 .landing-products-nav:hover .landing-products-menu,.landing-products-nav:has(:focus-visible) .landing-products-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-.landing-products-menu-inner{max-width:1176px;margin:auto;padding:24px 0;display:flex;align-items:center}
-.landing-nav a.landing-products-menu-item{width:min(100%,380px);min-height:76px;display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid #dbe7dc;border-radius:12px;background:#f1f7f2;color:#1c2b21}
-.landing-nav a.landing-products-menu-item:hover,.landing-nav a.landing-products-menu-item:focus-visible{background:#e5f1e7;border-color:#a8cbb0}
-.landing-menu-flask{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:#d7eadb;color:#2a6b43;font-size:30px;line-height:1}
-.landing-products-menu-item strong{display:block;font-size:18px;letter-spacing:-.04em}
-.landing-menu-arrow{margin-left:auto;align-self:flex-start;font-size:22px}
+.landing-products-menu-inner{max-width:1176px;margin:auto;padding:42px 0 46px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.landing-products-menu-label{color:#526057;font-size:15px;line-height:1.3}
+.landing-nav a.landing-products-menu-item{display:inline-flex;align-items:center;gap:14px;padding:0;color:#111;font-size:clamp(30px,3vw,38px);font-weight:400;letter-spacing:-.045em;line-height:1.2;text-decoration:none}
+.landing-nav a.landing-products-menu-item:hover,.landing-nav a.landing-products-menu-item:focus-visible{background:transparent;color:#276745}
+.landing-menu-arrow{width:24px;height:24px;flex:none}
 
 /* Home reaction explanation */
 .landing-result{padding:88px 32px 82px;border-top:1px solid #e6eae6;background:#fff}
@@ -155,7 +154,7 @@
 .landing-page:not(.chemistry-product-page) .landing-hero h1{max-width:1100px;margin:auto;font-size:clamp(54px,7vw,106px);line-height:1.02}
 .landing-page:not(.chemistry-product-page) .landing-intro{max-width:690px;margin:28px auto 32px;font-size:19px}
 .landing-page:not(.chemistry-product-page) .landing-hero-actions{justify-content:center}
-.landing-page:not(.chemistry-product-page) .landing-hero-visual{max-width:1090px;margin:auto;transform:rotate(1deg)}
+.landing-page:not(.chemistry-product-page) .landing-hero-visual{max-width:1080px;margin:auto;transform:rotate(1deg)}
 .landing-page:not(.chemistry-product-page) .landing-hero-visual:hover{transform:translateY(-8px) rotate(1deg)}
 .omnilab-about{padding:112px 32px;background:#fff;border-top:1px solid #e6eae6}
 .omnilab-about-inner{max-width:1176px;margin:auto;display:grid;grid-template-columns:190px minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
@@ -205,8 +204,8 @@
 .chemistry-demo-heading{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:36px}
 .chemistry-demo-heading h2,.chemistry-gallery-heading h2{max-width:15ch;margin:0;font-size:clamp(36px,4vw,58px);letter-spacing:-.065em;line-height:1.1}
 .chemistry-demo-heading>p{max-width:36ch;margin:0 0 4px;color:#526057;font-size:16px;line-height:1.65}
-.chemistry-demo-frame{padding:13px;border:1px solid #d3ded4;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(25,48,32,.12)}
-.chemistry-demo-frame video{display:block;width:100%;height:auto;aspect-ratio:1440/615;object-fit:cover;border-radius:11px;background:#1e2420}
+.chemistry-demo-frame{max-width:1164px;padding:0;border:1px solid #d3ded4;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(25,48,32,.12);overflow:hidden}
+.chemistry-demo-frame video{display:block;width:100%;height:auto;aspect-ratio:1440/614;object-fit:contain;background:#1e2420}
 .chemistry-demo-note{margin-top:17px;color:#657168;font-size:12px;line-height:1.5}
 .chemistry-product-gallery{padding:108px 32px 112px;background:#f7f8f7}
 .chemistry-gallery-heading,.chemistry-gallery-grid{max-width:1176px;margin-left:auto;margin-right:auto}
@@ -219,7 +218,7 @@
 .chemistry-gallery-card figcaption strong{font-size:22px;letter-spacing:-.045em}
 .chemistry-gallery-card figcaption p{margin:0;color:#657168;font-size:14px;line-height:1.6}
 @media(max-width:800px){.omnilab-about-inner{grid-template-columns:1fr;gap:16px}.omnilab-about h2{max-width:18ch}.omnilab-approach-list{grid-template-columns:1fr}.omnilab-approach-list article{min-height:180px}.omnilab-current-inner{grid-template-columns:1fr;gap:36px}.chemistry-demo-heading{display:block}.chemistry-demo-heading>p{margin-top:19px}.chemistry-gallery-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero{padding:68px 22px 80px}.landing-page:not(.chemistry-product-page) .landing-hero h1{font-size:clamp(42px,11vw,54px)}.landing-page:not(.chemistry-product-page) .landing-intro{font-size:16px}.omnilab-about,.omnilab-approach,.omnilab-current,.omnilab-end,.chemistry-product-demo,.chemistry-product-gallery{padding:76px 22px}.omnilab-approach-heading{display:block}.omnilab-approach-list{margin-top:36px}.chemistry-demo-frame{padding:6px;border-radius:12px}.chemistry-demo-frame video{border-radius:7px}.chemistry-gallery-card figcaption{padding:22px}}
+@media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero{padding:68px 22px 80px}.landing-page:not(.chemistry-product-page) .landing-hero h1{font-size:clamp(42px,11vw,54px)}.landing-page:not(.chemistry-product-page) .landing-intro{font-size:16px}.omnilab-about,.omnilab-approach,.omnilab-current,.omnilab-end,.chemistry-product-demo,.chemistry-product-gallery{padding:76px 22px}.omnilab-approach-heading{display:block}.omnilab-approach-list{margin-top:36px}.chemistry-demo-frame{border-radius:12px}.chemistry-gallery-card figcaption{padding:22px}}
 
 /* December visual corrections */
 .landing-account-nav .landing-dashboard-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:#1e2420;color:#fff;border-radius:3px;font-weight:700}
@@ -231,7 +230,6 @@
 .landing-hero-actions .landing-secondary::before,.landing-account-nav .landing-account-sign-in::before{transition-duration:.13s}
 .landing-page:not(.chemistry-product-page) .landing-hero-visual{box-shadow:0 22px 54px rgba(25,48,32,.19),0 8px 18px rgba(25,48,32,.08)}
 .landing-page:not(.chemistry-product-page) .landing-hero-visual img{height:auto;object-fit:contain}
-.chemistry-demo-frame video{aspect-ratio:16/9;object-fit:contain;background:#fff}
 .landing-page p,.landing-page li,.pricing-page p,.pricing-page li,.faq-page p,.faq-page li,.contact-page p,.contact-page li{word-spacing:.045em;letter-spacing:normal}
 .landing-page h1,.landing-page h2,.landing-page h3,.pricing-page h1,.pricing-page h2,.faq-page h1,.faq-page h2,.contact-page h1,.contact-page h2{letter-spacing:-.025em;word-spacing:.025em}
 @media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero-visual img{height:auto}}

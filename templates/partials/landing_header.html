@@ -5,7 +5,8 @@
                 <button class="landing-products-trigger" type="button" aria-haspopup="true" aria-controls="landing-products-menu">Product <svg class="landing-products-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <div class="landing-products-menu" id="landing-products-menu" aria-label="Product">
                     <div class="landing-products-menu-inner">
-                        <a class="landing-products-menu-item" href="{% url 'chemistry_product' %}"><span class="landing-menu-flask" aria-hidden="true">◌</span><strong>Chemistry lab</strong><span class="landing-menu-arrow" aria-hidden="true">↗</span></a>
+                        <span class="landing-products-menu-label">Explore Products</span>
+                        <a class="landing-products-menu-item" href="{% url 'chemistry_product' %}"><span>Chemistry lab</span><svg class="landing-menu-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                     </div>
                 </div>
             </div>
