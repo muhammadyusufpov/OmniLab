@@ -1349,18 +1349,6 @@ body {
     vertical-align: middle;
 }
 
-.guide-primary .ui-arrow-right,
-.faq-primary .ui-arrow-right {
-    transition: transform 0.16s ease;
-}
-
-.guide-primary:hover .ui-arrow-right,
-.faq-primary:hover .ui-arrow-right,
-.guide-related-links a:hover .ui-arrow-right,
-.reaction-pair-link:hover .ui-arrow-right {
-    transform: translateX(3px);
-}
-
 .guide-related-links a .ui-arrow-right,
 .reaction-pair-link .ui-arrow-right {
     margin-left: 6px;
@@ -2157,11 +2145,6 @@ body {
     width: 18px;
     height: 18px;
     flex: none;
-    transition: transform 0.16s ease;
-}
-
-.contact-submit-row button:hover .ui-arrow-icon {
-    transform: translate(2px, -2px);
 }
 
 .contact-submit-row button:active {
@@ -3658,6 +3641,43 @@ body {
 .guide-related-links a:focus-visible {
     outline: 3px solid #e3384f;
     outline-offset: 3px;
+}
+
+/* Match the landing page's primary action fill without moving arrow icons. */
+.guide-primary,
+.contact-submit-row button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color .22s ease-out, transform .16s ease;
+}
+.guide-primary::before,
+.contact-submit-row button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: #3c8761;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .22s ease-out;
+}
+.guide-primary:hover,
+.contact-submit-row button:hover {
+    opacity: 1;
+}
+.guide-primary:hover::before,
+.guide-primary:focus-visible::before,
+.contact-submit-row button:hover::before,
+.contact-submit-row button:focus-visible::before {
+    transform: scaleX(1);
+}
+.reaction-lab-final .guide-primary::before {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .guide-primary::before,
+    .contact-submit-row button::before { transition: none; }
 }
 
 @media (max-width: 900px) {
