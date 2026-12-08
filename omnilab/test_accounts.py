@@ -1,6 +1,8 @@
 import json
+import re
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from types import SimpleNamespace
@@ -13,6 +15,45 @@ from .models import SavedExperiment
 
 @override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
 class AccountFlowTests(TestCase):
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_from_sign_in_to_new_password(self):
+        old_password = "Good-password-2026"
+        new_password = "New-good-password-2026"
+        user = get_user_model().objects.create_user(
+            username="student@example.com", email="student@example.com", password=old_password,
+        )
+        sign_in = self.client.get(reverse("sign_in"))
+        self.assertContains(sign_in, 'href="/password-reset/">Forgot password?</a>')
+        reset_page = self.client.get(reverse("password_reset"))
+        self.assertContains(reset_page, "Send reset link")
+        self.assertNotContains(reset_page, "support@render.com")
+        self.assertRedirects(
+            self.client.post(reverse("password_reset"), {"email": user.email}),
+            reverse("password_reset_done"),
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        reset_url = re.search(r"https?://[^\s]+/password-reset/[^\s]+", mail.outbox[0].body).group()
+        response = self.client.get(reset_url)
+        self.assertEqual(response.status_code, 302)
+        response = self.client.get(response["Location"])
+        self.assertContains(response, "Choose a new password")
+        self.assertRedirects(
+            self.client.post(response.request["PATH_INFO"], {
+                "new_password1": new_password, "new_password2": new_password,
+            }), reverse("password_reset_complete"),
+        )
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new_password))
+        self.assertFalse(user.check_password(old_password))
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_does_not_reveal_unknown_email(self):
+        self.assertRedirects(
+            self.client.post(reverse("password_reset"), {"email": "unknown@example.com"}),
+            reverse("password_reset_done"),
+        )
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_oauth_buttons_wait_for_provider_configuration(self):
         response = self.client.get(reverse('sign_in'))
         self.assertContains(response, 'action="/accounts/github/login/"')

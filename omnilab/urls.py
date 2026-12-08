@@ -1,5 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
+from django.contrib.auth import views as auth_views
+from django.urls import reverse_lazy
 
 from . import views
 from . import groq_chat
@@ -12,6 +14,22 @@ INDEXNOW_KEY = (
 urlpatterns = [
     path('sign-up/', accounts.sign_up, name='sign_up'),
     path('sign-in/', accounts.sign_in, name='sign_in'),
+    path('password-reset/', auth_views.PasswordResetView.as_view(
+        template_name='account/password_reset.html',
+        email_template_name='account/password_reset_email.txt',
+        subject_template_name='account/password_reset_subject.txt',
+        success_url=reverse_lazy('password_reset_done'),
+    ), name='password_reset'),
+    path('password-reset/sent/', auth_views.PasswordResetDoneView.as_view(
+        template_name='account/password_reset_done.html',
+    ), name='password_reset_done'),
+    path('password-reset/complete/', auth_views.PasswordResetCompleteView.as_view(
+        template_name='account/password_reset_complete.html',
+    ), name='password_reset_complete'),
+    path('password-reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
+        template_name='account/password_reset_confirm.html',
+        success_url=reverse_lazy('password_reset_complete'),
+    ), name='password_reset_confirm'),
     path('sign-out/', accounts.sign_out, name='sign_out'),
     path('dashboard/', accounts.dashboard, name='dashboard'),
     path('api/saved-work/', accounts.save_chemicals, name='save_chemicals'),
