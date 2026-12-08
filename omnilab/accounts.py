@@ -32,9 +32,9 @@ def _next_destination(request):
     return ""
 
 
-def _auth_page(request, mode, error=None, email=""):
+def _auth_page(request, mode, error=None, email="", error_field=None):
     return render(request, "account/auth.html", {
-        "mode": mode, "error": error, "email": email,
+        "mode": mode, "error": error, "email": email, "error_field": error_field,
         "available": _available(), "next_destination": _next_destination(request),
         "oauth_github_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['github'].get('APP')),
         "oauth_google_enabled": bool(settings.SOCIALACCOUNT_PROVIDERS['google'].get('APP')),
@@ -52,16 +52,16 @@ def sign_up(request):
         try:
             validate_email(email)
         except ValidationError:
-            return _auth_page(request, "signup", "Enter a valid email address.", email)
+            return _auth_page(request, "signup", "Enter a valid email address.", email, "email")
         if len(email) > 150:
-            return _auth_page(request, "signup", "Enter a valid email address.", email)
+            return _auth_page(request, "signup", "Enter a valid email address.", email, "email")
         User = get_user_model()
         if User.objects.filter(username__iexact=email).exists():
-            return _auth_page(request, "signup", "This email is already in use.", email)
+            return _auth_page(request, "signup", "This email is already in use.", email, "email")
         try:
             validate_password(password)
         except ValidationError as exc:
-            return _auth_page(request, "signup", " ".join(exc.messages), email)
+            return _auth_page(request, "signup", " ".join(exc.messages), email, "password")
         user = User.objects.create_user(username=email, email=email, password=password)
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         return redirect(_next_destination(request) or "dashboard")
@@ -75,9 +75,13 @@ def sign_in(request):
         return _auth_page(request, "signin")
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return _auth_page(request, "signin", "Enter a valid email address.", email, "email")
         user = authenticate(request, username=email, password=request.POST.get("password", ""))
         if user is None:
-            return _auth_page(request, "signin", "Email or password is incorrect.", email)
+            return _auth_page(request, "signin", "Email or password is incorrect.", email, "password")
         login(request, user)
         return redirect(_next_destination(request) or "dashboard")
     return _auth_page(request, "signin")
