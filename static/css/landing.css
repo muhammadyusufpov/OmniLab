@@ -223,6 +223,12 @@
 
 /* December visual corrections */
 .landing-account-nav .landing-dashboard-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:#1e2420;color:#fff;border-radius:3px;font-weight:700}
+
+/* Match the type rhythm and icon baseline across the shared site navigation. */
+.landing-nav a,.landing-nav .landing-products-trigger{font-weight:500}
+.landing-account-nav a,.landing-account-nav button{font-weight:600}
+.landing-products-trigger,.landing-nav a.landing-products-menu-item,.landing-how-links a,.landing-result-intro>a,.chemistry-product-links a,.omnilab-current-copy>a{align-items:center}
+.landing-products-chevron,.landing-menu-arrow,.ui-arrow-icon{display:block;flex:none;vertical-align:middle}
 .landing-account-nav .landing-dashboard-link:hover,.landing-account-nav .landing-dashboard-link:focus-visible{background:#303b32;color:#fff}
 .landing-primary,.landing-account-nav .landing-account-primary,.landing-account-nav .landing-dashboard-link,.landing-mobile-primary{position:relative;isolation:isolate;overflow:hidden;background:#1e2420;transition:color .22s ease-out}
 .landing-primary::before,.landing-account-nav .landing-account-primary::before,.landing-account-nav .landing-dashboard-link::before,.landing-mobile-primary::before{content:"";position:absolute;z-index:-1;inset:0;background:#3c8761;transform:scaleX(0);transform-origin:left;transition:transform .22s ease-out}
