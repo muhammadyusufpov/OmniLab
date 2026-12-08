@@ -10,7 +10,7 @@
 .landing-account-nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 .landing-account-nav a, .landing-account-nav button { color: #303c32; font: 700 13px 'Plus Jakarta Sans', sans-serif; }
 .landing-account-nav button { padding: 0; border: 0; background: none; cursor: pointer; }
-.landing-account-nav button:hover, .landing-account-nav > a:not(.landing-account-primary):not(.landing-account-sign-in):hover { color: #17683e; }
+.landing-account-nav button:hover, .landing-account-nav > a:not(.landing-account-primary):not(.landing-account-sign-in):not(.landing-dashboard-link):hover { color: #17683e; }
 .landing-account-nav .landing-account-sign-in { position: relative; isolation: isolate; overflow: hidden; padding: 10px 15px; border: 1px solid #1e2420; border-radius: 5px; transition: color .16s ease-out; }
 .landing-account-nav .landing-account-sign-in::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #1e2420; transform: scaleX(0); transform-origin: left; transition: transform .16s ease-out; }
 .landing-account-nav .landing-account-sign-in:hover, .landing-account-nav .landing-account-sign-in:focus-visible { color: #fff; }
@@ -154,7 +154,7 @@
 .landing-page:not(.chemistry-product-page) .landing-hero h1{max-width:1100px;margin:auto;font-size:clamp(54px,7vw,106px);line-height:1.02}
 .landing-page:not(.chemistry-product-page) .landing-intro{max-width:690px;margin:28px auto 32px;font-size:19px}
 .landing-page:not(.chemistry-product-page) .landing-hero-actions{justify-content:center}
-.landing-page:not(.chemistry-product-page) .landing-hero-visual{max-width:1080px;margin:auto;transform:rotate(1deg)}
+.landing-page:not(.chemistry-product-page) .landing-hero-visual{max-width:1040px;margin:auto;transform:rotate(1deg)}
 .landing-page:not(.chemistry-product-page) .landing-hero-visual:hover{transform:translateY(-8px) rotate(1deg)}
 .omnilab-about{padding:112px 32px;background:#fff;border-top:1px solid #e6eae6}
 .omnilab-about-inner{max-width:1176px;margin:auto;display:grid;grid-template-columns:190px minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
