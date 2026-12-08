@@ -46,3 +46,9 @@
 .feature-card b,.guide-links a,.saved-actions a,.saved-empty a,.section-heading>a{display:inline-flex;align-items:center;gap:5px}
 .guide-links a .ui-arrow-icon{margin-left:auto;color:#397b4c}
 @media(prefers-reduced-motion:reduce){.dashboard-page *, .auth-page *{transition:none!important}}
+.auth-forgot{display:block;width:max-content;margin:-8px 0 22px auto;color:#376447;font-size:12px;font-weight:700}
+.auth-forgot:hover,.auth-reset-back:hover{color:#17683e;text-decoration:underline;text-underline-offset:3px}
+.auth-reset h1{margin-bottom:26px}
+.auth-reset-intro{margin:0 0 34px;text-align:center;color:#68766b;font-size:14px;line-height:1.6}
+.auth-reset-back{display:block;width:max-content;margin:27px auto 0;color:#68766b;font-size:12px;font-weight:700}
+.auth-reset .auth-error{margin-top:-8px}
