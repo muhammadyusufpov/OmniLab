@@ -115,7 +115,7 @@ class AccountFlowTests(TestCase):
         self.assertIn("Get Started", home)
         self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}?next={reverse("chemistry_lab")}"', home)
 
-    def test_signed_in_lab_hides_guest_intro_and_uses_dashboard_mark(self):
+    def test_signed_in_lab_hides_guest_intro_and_keeps_controls_clear(self):
         guest_lab = self.client.get(reverse("chemistry_lab"))
         self.assertContains(guest_lab, "Run your first experiment")
 
@@ -128,8 +128,10 @@ class AccountFlowTests(TestCase):
         self.assertNotContains(lab, "Run your first experiment")
         self.assertContains(lab, 'class="analysis-save-button" id="save-chemicals"')
         self.assertNotContains(lab, '>Dashboard</a>')
-        self.assertContains(lab, 'class="lab-dashboard-mark" href="/dashboard/"')
-        self.assertContains(lab, 'src="/static/favicon.png"')
+        self.assertNotContains(lab, 'class="lab-dashboard-mark"')
+        self.assertContains(lab, 'class="analysis-mixture-row"')
+        self.assertContains(lab, 'class="two-vessel-controls"')
+        self.assertLess(lab.content.index(b'class="two-vessel-controls"'), lab.content.index(b'id="canvas-zone"'))
         self.assertContains(lab, '>Chatting</button>')
         self.assertContains(self.client.get(reverse("index")), f'class="landing-primary" href="{reverse("chemistry_lab")}"')
 
