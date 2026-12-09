@@ -31,6 +31,15 @@
           <p class="hint" id="source-balance">Prepare a solution before transferring.</p>
           <button class="primary" type="submit" disabled>Transfer to beaker <span aria-hidden="true">→</span></button>
         </form>
+        <section class="tool-panel" aria-label="Lab apparatus">
+          <h3>Lab tools</h3>
+          <div class="tool-actions">
+            <button type="button" data-apparatus="stir">Stir solution</button>
+            <button type="button" data-apparatus="heat">Use burner</button>
+            <button type="button" data-apparatus="filter">Filter solution</button>
+          </div>
+          <p id="apparatus-status" role="status">Transfer a solution before stirring. Heating and filtration have no validated effect here.</p>
+        </section>
         <p id="error" role="alert" hidden></p>
         <div class="steps-heading"><h3>Transfer history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Prepare a solution to begin.</li></ol>
       </section>
