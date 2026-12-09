@@ -12,6 +12,7 @@ from decimal import Decimal, InvalidOperation
 REACTION_EQUATION = "HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)"
 SODIUM_CHLORIDE_MOLAR_MASS = Decimal("58.44")
 MAX_ADDITIONS = 12
+MAX_ACTIONS = 24
 
 
 class UnsupportedExperiment(ValueError):
@@ -101,3 +102,59 @@ def calculate_neutralization(additions):
         "supported_outputs": ["reactant amount", "limiting reagent", "theoretical NaCl"],
         "unsupported_outputs": ["pH", "temperature", "reaction speed", "particle motion", "observed yield"],
     }
+
+
+def calculate_measured_transfers(actions):
+    """Replay prepared sources and measured pours into one 250 mL beaker.
+
+    The action list is the complete experiment state. Replaying it gives the
+    same source balances and reaction result without trusting browser totals.
+    """
+    if not isinstance(actions, list) or len(actions) > MAX_ACTIONS:
+        raise UnsupportedExperiment("Use up to 24 preparation and transfer actions.")
+
+    sources = {}
+    additions = []
+    history = []
+    for action in actions:
+        if not isinstance(action, dict):
+            raise UnsupportedExperiment("Each experiment action must be an object.")
+        kind = action.get("type")
+        if kind == "prepare":
+            if action.get("chemical") not in ("HCl", "NaOH"):
+                raise UnsupportedExperiment("Only HCl(aq) and NaOH(aq) are supported.")
+            if len(sources) >= 12:
+                raise UnsupportedExperiment("Use up to 12 prepared solutions.")
+            molarity = _bounded_decimal(action.get("molarity"), "Concentration (mol/L)", Decimal("0.01"), Decimal("1.00"))
+            volume = _bounded_decimal(action.get("volume_ml"), "Prepared volume (mL)", Decimal("1"), Decimal("100"))
+            source_id = f"s{len(sources) + 1}"
+            sources[source_id] = {"chemical": action["chemical"], "molarity": molarity, "initial_ml": volume, "remaining_ml": volume}
+            history.append({"type": "prepare", "source_id": source_id})
+        elif kind == "transfer":
+            source_id = action.get("source_id")
+            if not isinstance(source_id, str) or source_id not in sources:
+                raise UnsupportedExperiment("Select a prepared solution.")
+            volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)", Decimal("1"), Decimal("100"))
+            source = sources[source_id]
+            if volume > source["remaining_ml"]:
+                raise UnsupportedExperiment("Transfer exceeds the solution left in the source.")
+            if len(additions) >= MAX_ADDITIONS:
+                raise UnsupportedExperiment("Use up to 12 transfers into the beaker.")
+            proposed = additions + [{"chemical": source["chemical"], "molarity": str(source["molarity"]), "volume_ml": str(volume)}]
+            result = calculate_neutralization(proposed)
+            additions = proposed
+            source["remaining_ml"] -= volume
+            history.append({"type": "transfer", "source_id": source_id, "volume_ml": str(volume)})
+        else:
+            raise UnsupportedExperiment("Use prepare or transfer actions only.")
+
+    result = calculate_neutralization(additions)
+    result["model_version"] = 1
+    result["actions"] = history
+    result["sources"] = [
+        {"source_id": source_id, "chemical": source["chemical"],
+         "molarity": str(source["molarity"]), "initial_ml": str(source["initial_ml"]),
+         "remaining_ml": str(source["remaining_ml"])}
+        for source_id, source in sources.items()
+    ]
+    return result
