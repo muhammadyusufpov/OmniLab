@@ -43,31 +43,6 @@ body {
     position: absolute;
 }
 
-.lab-dashboard-mark {
-    position: absolute;
-    top: 18px;
-    left: max(32px, calc((100vw - 1176px) / 2));
-    z-index: 1051;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    transition: background-color 0.2s ease;
-}
-
-.lab-dashboard-mark:hover,
-.lab-dashboard-mark:focus-visible {
-    background: color-mix(in srgb, var(--text-color) 8%, transparent);
-}
-
-.lab-dashboard-mark img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-}
-
 .excalidraw-floating-toolbar {
     position: fixed;
     top: 20px;
@@ -298,36 +273,28 @@ body {
 }
 
 .two-vessel-controls {
-    position: absolute;
-    z-index: 4;
-    left: 20px;
-    bottom: 20px;
-    width: min(390px, calc(100% - 40px));
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    padding: 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--panel-bg);
-    box-shadow: var(--shadow);
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
 }
 .two-vessel-controls button {
-    min-height: 40px;
-    padding: 7px 10px;
+    min-height: 44px;
+    padding: 9px 12px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background: var(--bg-main);
     color: var(--text-color);
     font-size: 12px;
     font-weight: 700;
+    text-align: center;
 }
 .two-vessel-controls button[aria-pressed="true"] { border-color: var(--text-color); }
 .two-vessel-controls button:disabled { opacity: .45; cursor: not-allowed; }
 .two-vessel-controls button:focus-visible { outline: 3px solid #e3384f; outline-offset: 2px; }
 .two-vessel-controls [hidden], .second-vessel[hidden] { display: none; }
 #vessel-transfer-status {
-    flex: 1 0 100%;
     margin: 0;
     color: var(--muted-text);
     font-size: 11px;
@@ -661,13 +628,7 @@ body {
 .analysis-reopen[hidden] { display: none; }
 
 @media (max-width: 991.98px) {
-    .lab-dashboard-mark { left: 16px; top: 10px; }
-    .lab-signed-in .excalidraw-floating-toolbar { margin-right: 16px; margin-left: auto; }
     .lab-workspace.is-analysis-collapsed .ai-sidebar { display: none; }
-}
-
-@media (max-width: 359px) {
-    .lab-signed-in .excalidraw-floating-toolbar { margin-top: 64px; }
 }
 
 .analysis-setup {
@@ -689,7 +650,7 @@ body {
 }
 
 .analysis-setup h3 {
-    margin: 14px 0 0;
+    margin: 0;
     color: var(--text-color);
     font-size: 17px;
     font-weight: 700;
@@ -697,23 +658,26 @@ body {
     overflow-wrap: anywhere;
 }
 
-.analysis-save-row {
+.analysis-mixture-row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 12px;
+    justify-content: space-between;
+    gap: 8px;
     margin-top: 14px;
 }
 
+.analysis-mixture-row h3 { min-width: 0; }
+
 .analysis-save-button {
-    min-height: 40px;
-    padding: 8px 14px;
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 5px 9px;
     border: 1px solid var(--border-color);
     border-radius: 9px;
     background: var(--bg-canvas);
     color: var(--text-color);
     font: inherit;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -722,9 +686,21 @@ body {
 .analysis-save-button:focus-visible { border-color: var(--accent-color); }
 
 #save-chemicals-status {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1100;
+    max-width: min(320px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--panel-bg);
+    box-shadow: var(--shadow);
     color: var(--muted-text);
     font-size: 12px;
 }
+
+#save-chemicals-status:empty { display: none; }
 
 .analysis-reset {
     min-height: 44px;
