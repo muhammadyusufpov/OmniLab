@@ -33,7 +33,7 @@
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
-<body class="home-page">
+<body class="home-page{% if user.is_authenticated and not reaction_demo and not first_experiment %} lab-signed-in{% endif %}">
     {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
         <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></p>
@@ -67,17 +67,16 @@
         {% endif %}
     </header>{% endif %}
 
+    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+    <a class="lab-dashboard-mark" href="{% url 'dashboard' %}" aria-label="Open Dashboard">
+        <img src="{% static 'favicon.png' %}" alt="">
+    </a>
+    {% endif %}
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
         <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false">Chemicals</button>
         <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Apparatus</button>
         <div class="toolbar-divider"></div>
         <button class="toolbar-trigger-btn" id="trigger-theme">Theme</button>
-        {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-        <div class="toolbar-divider"></div>
-        <a class="toolbar-trigger-btn" href="{% url 'dashboard' %}">Dashboard</a>
-        <button type="button" class="toolbar-trigger-btn" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button>
-        <span id="save-chemicals-status" class="toolbar-status" role="status" aria-live="polite"></span>
-        {% endif %}
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals">
@@ -153,6 +152,12 @@
                         <button type="button" class="analysis-reset" id="btn-reset-lab">Reset setup</button>
                     </div>
                     <h3 id="current-mixture">{% if reaction_demo %}{{ reaction_demo.mixture_label }}{% else %}Empty Vessel{% endif %}</h3>
+                    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+                    <div class="analysis-save-row">
+                        <button type="button" class="analysis-save-button" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button>
+                        <span id="save-chemicals-status" role="status" aria-live="polite"></span>
+                    </div>
+                    {% endif %}
                 </div>
 
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
