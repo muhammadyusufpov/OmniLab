@@ -3,7 +3,7 @@
 
 /* Restrained auth surface, based on the founder's Render reference. */
 .auth-page{position:relative;background:#fff;color:#181b19;isolation:isolate}
-.auth-page::before,.auth-page::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:min(30vw,340px);height:min(66vh,590px);opacity:.65;background-image:linear-gradient(#e1e5e1 1px,transparent 1px),linear-gradient(90deg,#e1e5e1 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(to right,#000 25%,transparent 100%)}
+.auth-page::before,.auth-page::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:min(30vw,340px);height:min(66vh,590px);opacity:.65;background-image:linear-gradient(rgba(42,158,83,.16),rgba(42,158,83,.16)),linear-gradient(rgba(42,158,83,.12),rgba(42,158,83,.12)),linear-gradient(#e1e5e1 1px,transparent 1px),linear-gradient(90deg,#e1e5e1 1px,transparent 1px);background-size:40px 40px;background-position:40px 80px,160px 240px,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat;mask-image:linear-gradient(to right,#000 25%,transparent 100%)}
 .auth-page::before{top:0;left:0}
 .auth-page::after{right:0;bottom:0;transform:rotate(180deg)}
 .auth-main{position:relative;z-index:1}
@@ -75,3 +75,5 @@
 .account-brand .omnilab-wordmark{display:block;width:130px;height:auto;max-width:100%}
 .auth-mark{width:auto;height:auto;display:flex;justify-content:center;margin:0 auto}
 .auth-mark img{display:block;width:168px;height:auto;max-width:100%}
+.auth-card:not(.auth-reset) .auth-mark{width:52px;height:52px;align-items:center}
+.auth-card:not(.auth-reset) .auth-mark img{width:44px;height:44px;object-fit:contain}
