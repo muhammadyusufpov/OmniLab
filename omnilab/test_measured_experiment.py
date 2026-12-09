@@ -8,6 +8,22 @@ from .measured_experiment import UnsupportedExperiment, calculate_neutralization
 
 
 class MeasuredExperimentTests(TestCase):
+    def test_apparatus_actions_change_state_or_explain_limit(self):
+        prepare = {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
+        transfer = {"type": "transfer", "source_id": "s1", "volume_ml": "10"}
+        base = [prepare, transfer]
+        unstirred = calculate_measured_transfers(base)
+        stirred = calculate_measured_transfers(base + [{"type": "stir"}])
+        self.assertFalse(unstirred["apparatus"]["stirred_since_last_transfer"])
+        self.assertTrue(stirred["apparatus"]["stirred_since_last_transfer"])
+        self.assertEqual(stirred["result"], unstirred["result"])
+        self.assertFalse(calculate_measured_transfers(base + [{"type": "stir"}, transfer])["apparatus"]["stirred_since_last_transfer"])
+        with self.assertRaisesRegex(UnsupportedExperiment, "Transfer a solution"):
+            calculate_measured_transfers([prepare, {"type": "stir"}])
+        for kind, message in (("heat", "not modeled"), ("filter", "not modeled")):
+            with self.assertRaisesRegex(UnsupportedExperiment, message):
+                calculate_measured_transfers(base + [{"type": kind}])
+
     def test_transfers_deplete_sources_and_change_result(self):
         actions = [
             {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
