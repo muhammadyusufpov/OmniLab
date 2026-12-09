@@ -14,6 +14,9 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+
+from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers
 
 from .email_delivery import (
     ContactEmailDeliveryCountError,
@@ -5438,6 +5441,24 @@ def chemistry_product(request):
 @ensure_csrf_cookie
 def chemistry_lab(request):
     return render(request, "index.html", homepage_context())
+
+
+@ensure_csrf_cookie
+def measured_neutralization(request):
+    return render(request, "measured_neutralization.html")
+
+
+@require_POST
+def measured_neutralization_result(request):
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise UnsupportedExperiment("Enter a list of solution additions.")
+        result = (calculate_measured_transfers(payload["actions"])
+                  if "actions" in payload else calculate_neutralization(payload.get("additions")))
+    except (ValueError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse(result)
 
 
 @ensure_csrf_cookie
