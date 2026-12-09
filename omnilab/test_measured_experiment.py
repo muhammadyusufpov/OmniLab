@@ -4,10 +4,28 @@ from decimal import Decimal
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .measured_experiment import UnsupportedExperiment, calculate_neutralization
+from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers
 
 
 class MeasuredExperimentTests(TestCase):
+    def test_transfers_deplete_sources_and_change_result(self):
+        actions = [
+            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
+            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "25"},
+            {"type": "transfer", "source_id": "s1", "volume_ml": "25"},
+            {"type": "transfer", "source_id": "s2", "volume_ml": "10"},
+        ]
+        first = calculate_measured_transfers(actions)
+        self.assertEqual(first["sources"][0]["remaining_ml"], "0")
+        self.assertEqual(first["sources"][1]["remaining_ml"], "15")
+        self.assertEqual(Decimal(first["result"]["theoretical_nacl_g"]), Decimal("0.05844"))
+        self.assertEqual(first, calculate_measured_transfers(actions))
+        more = calculate_measured_transfers(actions + [{"type": "transfer", "source_id": "s2", "volume_ml": "15"}])
+        self.assertEqual(Decimal(more["result"]["theoretical_nacl_g"]), Decimal("0.1461"))
+        self.assertEqual(more["sources"][1]["remaining_ml"], "0")
+        with self.assertRaises(UnsupportedExperiment):
+            calculate_measured_transfers(actions + [{"type": "transfer", "source_id": "s2", "volume_ml": "16"}])
+
     def test_ordered_additions_change_theoretical_amount(self):
         steps = [
             {"chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
@@ -46,3 +64,13 @@ class MeasuredExperimentTests(TestCase):
         self.assertEqual(client.post(reverse("measured_neutralization_result"),
                                      data='{"additions":{}}', content_type="application/json",
                                      HTTP_X_CSRFTOKEN=csrf).status_code, 400)
+        transfer_response = client.post(
+            reverse("measured_neutralization_result"),
+            data=json.dumps({"actions": [
+                {"type": "prepare", "chemical": "HCl", "molarity": "0.1", "volume_ml": "20"},
+                {"type": "transfer", "source_id": "s1", "volume_ml": "5"},
+            ]}),
+            content_type="application/json", HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(transfer_response.status_code, 200)
+        self.assertEqual(transfer_response.json()["sources"][0]["remaining_ml"], "15")
