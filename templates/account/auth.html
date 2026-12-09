@@ -15,4 +15,14 @@
 {% if mode == 'signup' %}<p class="auth-legal">By signing up, you agree to our <a href="{% url 'terms' %}">terms of service</a> and <a href="{% url 'privacy' %}">privacy policy</a>.</p>{% endif %}
 {% endif %}</section></main>
 <script>(()=>{const email=document.getElementById('email'),group=document.getElementById('password-group'),password=document.getElementById('password');if(!email||!group||!password)return;{% if mode == 'signup' %}const syncPassword=()=>{const visible=email.value.trim().length>0;group.hidden=!visible;password.required=visible;if(!visible)password.value=''};email.addEventListener('input',syncPassword);syncPassword();{% endif %}const toggle=document.querySelector('.auth-password-toggle');toggle.addEventListener('click',()=>{const showing=password.type==='password';password.type=showing?'text':'password';toggle.setAttribute('aria-label',showing?'Hide password':'Show password');toggle.setAttribute('aria-pressed',String(showing))})})();</script><script src="{% static 'js/auth-validation.js' %}" defer></script>
+{% if mode == 'signup' and available %}<script type="module">
+    import { capture } from "{% static 'js/analytics/analytics.js' %}";
+    const email = document.getElementById('email');
+    let started = false;
+    email?.addEventListener('input', () => {
+        if (started || !email.validity.valid || !email.value.trim()) return;
+        started = true;
+        capture('signup_started');
+    });
+</script>{% endif %}
 </body></html>
