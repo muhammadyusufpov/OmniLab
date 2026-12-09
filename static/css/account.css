@@ -70,3 +70,8 @@
 .auth-card input[aria-invalid="true"]:focus-visible{outline-color:#c51c2b}
 .auth-password-wrap:has(input[aria-invalid="true"]) input{border-color:#c51c2b}
 .auth-reset .auth-field-error{margin-top:-10px}
+
+.account-brand{display:inline-flex;align-items:center}
+.account-brand .omnilab-wordmark{display:block;width:130px;height:auto;max-width:100%}
+.auth-mark{width:auto;height:auto;display:flex;justify-content:center;margin:0 auto}
+.auth-mark img{display:block;width:168px;height:auto;max-width:100%}

@@ -3871,3 +3871,11 @@ body{word-spacing:.045em}
 h1,h2,h3{word-spacing:.025em}
 .pricing-page p,.pricing-page li,.faq-page p,.faq-page li,.contact-page p,.contact-page li{letter-spacing:normal;word-spacing:.045em}
 .pricing-page h1,.pricing-page h2,.faq-page h1,.faq-page h2,.contact-page h1,.contact-page h2{letter-spacing:-.025em;word-spacing:.025em}
+
+/* Keep the founder-supplied wordmark unchanged across site chrome. */
+.omnilab-wordmark{display:block;width:128px;height:auto;max-width:100%}
+.app-wordmark--logo{display:flex;align-items:center;gap:10px;opacity:1}
+.app-wordmark--logo .omnilab-wordmark{width:112px}
+.app-wordmark--logo span{opacity:.64}
+.site-footer-brand,.pricing-brand,.guide-brand{display:inline-flex;align-items:center}
+.site-footer-brand .omnilab-wordmark{width:112px}

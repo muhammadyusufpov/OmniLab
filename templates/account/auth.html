@@ -1,7 +1,7 @@
 {% load static %}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{% if mode == 'signup' %}Create account{% else %}Sign in{% endif %} | OmniLab</title><link rel="icon" href="{% static 'favicon.png' %}"><link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}"><link rel="stylesheet" href="{% static 'css/account.css' %}">{% include "partials/product_analytics.html" %}</head>
-<body class="auth-page"><main class="auth-main"><section class="auth-card" aria-labelledby="auth-title"><div class="auth-mark" aria-hidden="true">◈</div><h1 id="auth-title">{% if mode == 'signup' %}Start exploring{% else %}Keep exploring{% endif %}</h1>
+<body class="auth-page"><main class="auth-main"><section class="auth-card" aria-labelledby="auth-title"><div class="auth-mark"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></div><h1 id="auth-title">{% if mode == 'signup' %}Start exploring{% else %}Keep exploring{% endif %}</h1>
 {% if not available %}<p class="auth-error" role="alert">Accounts are temporarily unavailable. The public chemistry lab is open.</p><a class="auth-submit" href="{% url 'chemistry_lab' %}">Open chemistry lab</a>{% else %}
 
 <form method="post" id="auth-form" novalidate>{% csrf_token %}{% if next_destination %}<input type="hidden" name="next" value="{{ next_destination }}">{% endif %}

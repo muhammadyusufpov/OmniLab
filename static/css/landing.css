@@ -241,3 +241,6 @@
 .landing-page h1,.landing-page h2,.landing-page h3,.pricing-page h1,.pricing-page h2,.faq-page h1,.faq-page h2,.contact-page h1,.contact-page h2{letter-spacing:-.025em;word-spacing:.025em}
 @media(max-width:600px){.landing-page:not(.chemistry-product-page) .landing-hero-visual img{height:auto}}
 @media(prefers-reduced-motion:reduce){.landing-primary::before,.landing-account-nav .landing-account-primary::before,.landing-account-nav .landing-dashboard-link::before,.landing-mobile-primary::before,.landing-hero-actions .landing-secondary::before,.landing-account-nav .landing-account-sign-in::before{transition:none}}
+
+.landing-brand{display:inline-flex;align-items:center;flex:none}
+.landing-brand .omnilab-wordmark{display:block;width:138px;height:auto;max-width:100%}
