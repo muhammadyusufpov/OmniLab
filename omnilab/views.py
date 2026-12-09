@@ -5453,6 +5453,24 @@ def experiments_library(request):
     return render(request, "experiments_library.html")
 
 
+@ensure_csrf_cookie
+def peroxide_kinetics(request):
+    return render(request, "peroxide_kinetics.html")
+
+
+@require_POST
+def peroxide_kinetics_result(request):
+    from .kinetics import UnsupportedKinetics, calculate_peroxide_kinetics
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise UnsupportedKinetics("Enter temperature and elapsed time.")
+        result = calculate_peroxide_kinetics(payload.get("temperature_c"), payload.get("elapsed_min"))
+    except (UnsupportedKinetics, ValueError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse(result)
+
+
 @require_POST
 def measured_neutralization_result(request):
     try:
