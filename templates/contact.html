@@ -23,7 +23,7 @@
     {% if is_feedback %}data-feedback-event="{{ feedback_event }}"{% endif %}
 >
     <header class="pricing-site-header">
-        <a class="pricing-brand" href="{% url 'index' %}">OmniLab</a>
+        <a class="pricing-brand" href="{% url 'index' %}" aria-label="OmniLab home"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
         <span class="pricing-page-label">{% if is_feedback %}Feedback{% else %}Contact{% endif %}</span>
     </header>
 

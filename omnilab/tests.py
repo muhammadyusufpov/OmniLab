@@ -4399,7 +4399,8 @@ class SupportedSetupAnalysisStateTests(TestCase):
             '<meta name="robots" content="noindex, follow">',
             html=True,
         )
-        self.assertContains(response, "OmniLab first experiment")
+        self.assertContains(response, 'src="/static/images/omnilab-logo.png" alt="OmniLab"')
+        self.assertContains(response, "first experiment</span>")
         self.assertContains(response, "Step 1 of 4")
         self.assertContains(response, "Add sodium")
         self.assertContains(response, "Empty Vessel")

@@ -36,7 +36,7 @@
 <body class="home-page">
     {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
-        <p class="app-wordmark">OmniLab first experiment</p>
+        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></p>
         <div class="first-experiment-progress" aria-label="Experiment progress">
             <span data-guide-step="1" aria-current="step">1</span>
             <span data-guide-step="2">2</span>
@@ -53,11 +53,11 @@
             <a class="first-experiment-exit" href="{% url 'reaction_pair_index' %}">Browse 34 supported reaction pairs</a>
         </nav>
         {% elif reaction_demo %}
-        <p class="app-wordmark">OmniLab guided demo</p>
+        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>guided demo</span></p>
         <h1>{{ reaction_demo.title }}</h1>
         <p class="app-subheadline">The supported inputs and a beaker are prepared. Select Analyze Chemical Reaction to see an educational result.</p>
         {% else %}
-        <p class="app-wordmark">OmniLab</p>
+        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></p>
         <h1>Test chemical reactions in a virtual lab</h1>
         <p class="app-subheadline">For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p>
         <a class="home-first-experiment-entry" href="{% url 'first_experiment' %}">
