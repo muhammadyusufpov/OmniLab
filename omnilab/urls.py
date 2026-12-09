@@ -38,6 +38,7 @@ urlpatterns = [
     path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
     path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
+    path('lab/experiments/', views.experiments_library, name='experiments_library'),
     path('lab/neutralization/', views.measured_neutralization, name='measured_neutralization'),
     path('api/lab/neutralization/', views.measured_neutralization_result, name='measured_neutralization_result'),
     path('lab/filtration/', views.filtration_experiment, name='filtration_experiment'),
