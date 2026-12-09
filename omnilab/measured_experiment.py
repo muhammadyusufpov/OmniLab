@@ -13,6 +13,12 @@ REACTION_EQUATION = "HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)"
 SODIUM_CHLORIDE_MOLAR_MASS = Decimal("58.44")
 MAX_ADDITIONS = 12
 MAX_ACTIONS = 24
+GLASSWARE = {
+    "reagent_bottle": {"label": "Reagent bottle", "capacity_ml": Decimal("100")},
+    "volumetric_flask": {"label": "100 mL volumetric flask", "capacity_ml": Decimal("100"), "fixed_volume_ml": Decimal("100")},
+    "separatory_funnel": {"label": "Separatory funnel", "capacity_ml": Decimal("100")},
+    "distillation_flask": {"label": "Round-bottom distillation flask", "capacity_ml": Decimal("100")},
+}
 
 
 class UnsupportedExperiment(ValueError):
@@ -127,10 +133,16 @@ def calculate_measured_transfers(actions):
             if len(sources) >= 12:
                 raise UnsupportedExperiment("Use up to 12 prepared solutions.")
             molarity = _bounded_decimal(action.get("molarity"), "Concentration (mol/L)", Decimal("0.01"), Decimal("1.00"))
-            volume = _bounded_decimal(action.get("volume_ml"), "Prepared volume (mL)", Decimal("1"), Decimal("100"))
+            vessel = action.get("vessel", "reagent_bottle")
+            if not isinstance(vessel, str) or vessel not in GLASSWARE:
+                raise UnsupportedExperiment("Select supported source glassware.")
+            glassware = GLASSWARE[vessel]
+            volume = _bounded_decimal(action.get("volume_ml"), "Source volume (mL)", Decimal("1"), glassware["capacity_ml"])
+            if glassware.get("fixed_volume_ml") and volume != glassware["fixed_volume_ml"]:
+                raise UnsupportedExperiment("The volumetric flask supports only its 100 mL mark.")
             source_id = f"s{len(sources) + 1}"
-            sources[source_id] = {"chemical": action["chemical"], "molarity": molarity, "initial_ml": volume, "remaining_ml": volume}
-            history.append({"type": "prepare", "source_id": source_id})
+            sources[source_id] = {"chemical": action["chemical"], "molarity": molarity, "vessel": vessel, "initial_ml": volume, "remaining_ml": volume}
+            history.append({"type": "prepare", "source_id": source_id, "vessel": vessel, "volume_ml": str(volume)})
         elif kind == "transfer":
             source_id = action.get("source_id")
             if not isinstance(source_id, str) or source_id not in sources:
@@ -156,6 +168,10 @@ def calculate_measured_transfers(actions):
             raise UnsupportedExperiment("Burner heating is not modeled for this experiment. The burner cannot change this result.")
         elif kind == "filter":
             raise UnsupportedExperiment("Filtration is not modeled for this solution. No supported solid can be separated.")
+        elif kind == "separate":
+            raise UnsupportedExperiment("Layer separation is not modeled. These aqueous solutions have no validated separate layers.")
+        elif kind == "distill":
+            raise UnsupportedExperiment("Distillation is not modeled. No boiling point or vapor composition is calculated.")
         else:
             raise UnsupportedExperiment("Use a supported preparation, transfer, or apparatus action.")
 
@@ -165,7 +181,10 @@ def calculate_measured_transfers(actions):
     result["apparatus"] = {"stirred_since_last_transfer": stirred}
     result["sources"] = [
         {"source_id": source_id, "chemical": source["chemical"],
-         "molarity": str(source["molarity"]), "initial_ml": str(source["initial_ml"]),
+         "molarity": str(source["molarity"]), "vessel": source["vessel"],
+         "vessel_label": GLASSWARE[source["vessel"]]["label"],
+         "capacity_ml": str(GLASSWARE[source["vessel"]]["capacity_ml"]),
+         "initial_ml": str(source["initial_ml"]),
          "remaining_ml": str(source["remaining_ml"])}
         for source_id, source in sources.items()
     ]

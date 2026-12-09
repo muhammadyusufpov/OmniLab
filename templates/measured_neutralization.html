@@ -17,13 +17,14 @@
     <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Add measured HCl and NaOH solutions to a virtual 250 mL beaker. Each step updates the limiting reagent and theoretical salt amount.</p></section>
     <div class="workspace">
       <section class="input-panel" aria-labelledby="add-title">
-        <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Prepare a solution</h2></div>
+        <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Load a known solution</h2></div>
         <form id="source-form" data-api-url="{% url 'measured_neutralization_result' %}">
           {% csrf_token %}
           <label>Solution<select name="chemical"><option value="HCl">Hydrochloric acid · HCl(aq)</option><option value="NaOH">Sodium hydroxide · NaOH(aq)</option></select></label>
+          <label>Source glassware<select name="vessel" id="source-vessel"><option value="reagent_bottle">Reagent bottle · up to 100 mL</option><option value="volumetric_flask">Volumetric flask · 100 mL mark</option><option value="separatory_funnel">Separatory funnel · up to 100 mL</option><option value="distillation_flask">Round-bottom distillation flask · up to 100 mL</option></select></label>
           <div class="field-row"><label>Concentration <span>mol/L</span><input name="molarity" type="number" min="0.01" max="1" step="0.01" value="0.10" required></label><label>Source volume <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="25" required></label></div>
-          <p class="hint">Supported range: 0.01–1.00 mol/L and 1–100 mL per source.</p>
-          <button class="secondary" type="submit">Prepare solution</button>
+          <p class="hint" id="source-vessel-hint">Use a known 0.01–1.00 mol/L solution. Source glassware holds up to 100 mL.</p>
+          <button class="secondary" type="submit">Load solution</button>
         </form>
         <form id="transfer-form" data-api-url="{% url 'measured_neutralization_result' %}">
           {% csrf_token %}
@@ -37,8 +38,10 @@
             <button type="button" data-apparatus="stir">Stir solution</button>
             <button type="button" data-apparatus="heat">Use burner</button>
             <button type="button" data-apparatus="filter">Filter solution</button>
+            <button type="button" data-apparatus="separate">Separate layers</button>
+            <button type="button" data-apparatus="distill">Distill solution</button>
           </div>
-          <p id="apparatus-status" role="status">Transfer a solution before stirring. Heating and filtration have no validated effect here.</p>
+          <p id="apparatus-status" role="status">Transfer a solution before stirring. Heating, filtration, layer separation, and distillation have no validated effect here.</p>
         </section>
         <p id="error" role="alert" hidden></p>
         <div class="steps-heading"><h3>Transfer history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Prepare a solution to begin.</li></ol>
