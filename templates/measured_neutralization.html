@@ -71,6 +71,18 @@
           <p class="chart-note">The lines join recorded transfers only. They show total HCl and NaOH added, not the amount left after reaction.</p>
         </section>
         <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
+        <section class="notebook-panel" aria-labelledby="notebook-title">
+          <div class="panel-heading"><p class="eyebrow">03 / NOTEBOOK</p><h2 id="notebook-title">Keep this experiment</h2></div>
+          {% if user.is_authenticated %}<form id="notebook-form" data-api-url="{% url 'save_notebook' %}"{% if notebook %} data-notebook-id="{{ notebook.pk }}"{% endif %}>{% csrf_token %}
+            <label>Experiment name<input name="title" maxlength="100" value="{% if notebook %}{{ notebook.title }}{% else %}Measured neutralization{% endif %}" required></label>
+            <div class="field-row"><label>Date<input name="date" type="date" value="{{ notebook.experiment_date|date:'Y-m-d' }}" required></label><label>Duration <span>minutes</span><input name="duration_minutes" type="number" min="0" max="1440" value="{{ notebook.duration_minutes|default:0 }}" required></label></div>
+            <label>What you observed<textarea name="observation" maxlength="2000" rows="2">{{ notebook.observation }}</textarea></label>
+            <label>Conclusion<textarea name="conclusion" maxlength="2000" rows="2">{{ notebook.conclusion }}</textarea></label>
+            <label>Personal notes<textarea name="notes" maxlength="2000" rows="2">{{ notebook.notes }}</textarea></label>
+            <p class="hint">Your steps and graph come from the calculated experiment. Your observations stay separate.</p>
+            <button class="primary" type="submit" disabled>Save notebook <span aria-hidden="true">→</span></button><p id="notebook-status" role="status" aria-live="polite"></p>
+          </form>{% else %}<p class="hint">Sign in to save this experiment to your notebook.</p><a class="notebook-link" href="{% url 'sign_in' %}?next={% url 'measured_neutralization' %}">Sign in to save</a>{% endif %}
+        </section>
       </section>
     </div>
     <section class="lesson-check" aria-labelledby="lesson-check-title">
@@ -80,5 +92,6 @@
     <p class="sources">Science sources: <a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity">OpenStax molarity</a> · <a href="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis">OpenStax stoichiometry</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/Sodium_chloride">PubChem sodium chloride</a></p>
   </main>
   <script src="{% static 'js/measuredNeutralization.js' %}" defer></script>
+  {% if notebook %}{{ notebook.actions|json_script:"notebook-actions" }}{% endif %}
 </body>
 </html>
