@@ -8,11 +8,14 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
-from .models import SavedExperiment
+from .models import SavedExperiment, ExperimentNotebook
+from .measured_experiment import calculate_measured_transfers, UnsupportedExperiment, GLASSWARE, REACTION_EQUATION
+from datetime import date
 
 
 def _available():
@@ -27,7 +30,7 @@ def _next_destination(request):
         route = resolve(target).url_name or ""
     except Resolver404:
         return ""
-    if route in {"chemistry_lab", "first_experiment", "reaction_pair_index", "guide_library"} or route.startswith("guide_"):
+    if route in {"chemistry_lab", "measured_neutralization", "first_experiment", "reaction_pair_index", "guide_library"} or route.startswith("guide_"):
         return target
     return ""
 
@@ -98,7 +101,102 @@ def sign_out(request):
 def dashboard(request):
     return render(request, "account/dashboard.html", {
         "saved_work": SavedExperiment.objects.filter(owner=request.user)[:30],
+        "notebooks": ExperimentNotebook.objects.filter(owner=request.user)[:30],
     })
+
+
+def _notebook_result(notebook):
+    return calculate_measured_transfers(notebook.actions)
+
+
+@login_required(login_url="sign_in")
+@require_POST
+def save_notebook(request):
+    if not _available():
+        return JsonResponse({"error": "Accounts are unavailable."}, status=503)
+    if len(request.body) > 16000:
+        return JsonResponse({"error": "Notebook is too large."}, status=400)
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise ValueError("Enter notebook details.")
+        title = payload.get("title")
+        day = payload.get("date")
+        minutes = payload.get("duration_minutes")
+        actions = payload.get("actions")
+        if not isinstance(title, str) or not 1 <= len(title.strip()) <= 100:
+            raise ValueError("Enter a title of up to 100 characters.")
+        if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+            raise ValueError("Enter a valid date.")
+        if not isinstance(minutes, int) or isinstance(minutes, bool) or not 0 <= minutes <= 1440:
+            raise ValueError("Enter a duration from 0 to 1440 minutes.")
+        for key in ("observation", "conclusion", "notes"):
+            if not isinstance(payload.get(key, ""), str) or len(payload.get(key, "")) > 2000:
+                raise ValueError(f"{key.capitalize()} must be under 2000 characters.")
+        if not isinstance(actions, list) or not any(a.get("type") == "transfer" for a in actions if isinstance(a, dict)):
+            raise ValueError("Transfer a solution before saving a notebook.")
+        _notebook = calculate_measured_transfers(actions)
+        if not _notebook["result"]:
+            raise ValueError("Transfer a solution before saving a notebook.")
+    except (ValueError, TypeError, UnicodeDecodeError, UnsupportedExperiment) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    notebook_id = payload.get("notebook_id")
+    if notebook_id is not None:
+        if not isinstance(notebook_id, int) or isinstance(notebook_id, bool):
+            return JsonResponse({"error": "Invalid notebook."}, status=400)
+        notebook = get_object_or_404(ExperimentNotebook, pk=notebook_id, owner=request.user)
+        status = 200
+    else:
+        if ExperimentNotebook.objects.filter(owner=request.user).count() >= 30:
+            return JsonResponse({"error": "Delete a notebook before adding another."}, status=400)
+        notebook = ExperimentNotebook(owner=request.user)
+        status = 201
+    notebook.title = title.strip()
+    notebook.experiment_date = day
+    notebook.duration_minutes = minutes
+    notebook.actions = actions
+    notebook.observation = payload.get("observation", "")
+    notebook.conclusion = payload.get("conclusion", "")
+    notebook.notes = payload.get("notes", "")
+    notebook.save()
+    return JsonResponse({"id": notebook.pk, "dashboard_url": reverse("dashboard")}, status=status)
+
+
+@login_required(login_url="sign_in")
+def open_notebook(request, pk):
+    notebook = get_object_or_404(ExperimentNotebook, pk=pk, owner=request.user)
+    return render(request, "measured_neutralization.html", {"notebook": notebook})
+
+
+@login_required(login_url="sign_in")
+def export_notebook(request, pk):
+    notebook = get_object_or_404(ExperimentNotebook, pk=pk, owner=request.user)
+    result = _notebook_result(notebook)
+    document = {
+        "title": notebook.title, "date": notebook.experiment_date.isoformat(),
+        "duration_minutes": notebook.duration_minutes,
+        "experiment": "Measured HCl and NaOH neutralization", "equation": REACTION_EQUATION,
+        "apparatus": sorted({GLASSWARE[a.get("vessel", "reagent_bottle")]["label"] for a in notebook.actions if a.get("type") == "prepare"}) + ["250 mL beaker"],
+        "materials": sorted({f'{a["chemical"]}(aq)' for a in notebook.actions if a.get("type") == "prepare"}),
+        "parameters_and_actions": notebook.actions, "steps": result["steps"],
+        "graph": {"x": "Total transferred volume (mL)", "y": "Theoretical NaCl (g)",
+                  "points": [{"volume_ml": s["total_volume_ml"], "theoretical_nacl_g": s["theoretical_nacl_g"]} for s in result["steps"]]},
+        "result": result["result"], "observation": notebook.observation,
+        "conclusion": notebook.conclusion, "notes": notebook.notes,
+        "study_boundary": "Educational aid, not a verified simulation or a replacement for supervision. The ideal model does not calculate pH, temperature, speed, or measured yield.",
+        "sources": ["https://openstax.org/books/chemistry-2e/pages/3-3-molarity", "https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis"],
+    }
+    response = HttpResponse(json.dumps(document, ensure_ascii=False, indent=2), content_type="application/json; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="omnilab-notebook-{notebook.pk}.json"'
+    return response
+
+
+@login_required(login_url="sign_in")
+@require_POST
+def delete_notebook(request, pk):
+    notebook = get_object_or_404(ExperimentNotebook, pk=pk, owner=request.user)
+    notebook.delete()
+    return redirect("dashboard")
 
 
 _CHEMICAL_IDS = {
