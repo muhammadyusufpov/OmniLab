@@ -42,6 +42,11 @@
     field('limiting').textContent = last?.limiting_reagent || '—';
     field('excess').textContent = last?.excess_reagent === 'none' ? 'None' : last ? `${last.excess_reagent} · ${fmt(last.excess_mmol)} mmol` : '—';
     field('salt').textContent = `${fmt(last?.theoretical_nacl_g || 0, 3)} g`;
+    field('apparatus-status').textContent = !last
+      ? 'Transfer a solution before stirring. Heating and filtration have no validated effect here.'
+      : result.apparatus?.stirred_since_last_transfer
+        ? 'The solution was stirred after the last transfer. Stirring does not change the calculated amount.'
+        : 'The solution has not been stirred since the last transfer. Heating and filtration have no validated effect here.';
   };
   const calculate = async (next, form) => {
     const response = await fetch(form.dataset.apiUrl, {
@@ -80,6 +85,11 @@
     if (!transferForm.reportValidity()) return;
     const values = new FormData(transferForm);
     submitAction(transferForm, {type: 'transfer', source_id: values.get('source_id'), volume_ml: values.get('volume_ml')});
+  });
+  document.querySelectorAll('[data-apparatus]').forEach((button) => {
+    button.addEventListener('click', () => {
+      submitAction(sourceForm, {type: button.dataset.apparatus});
+    });
   });
   field('reset').addEventListener('click', () => {
     actions.length = 0;
