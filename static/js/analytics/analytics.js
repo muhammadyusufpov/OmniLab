@@ -16,11 +16,13 @@ export function capture(event, properties = {}) {
     const measuredProperties = tracksVisitType
         ? { ...properties, visit_type: 'unclassified' }
         : properties;
-    window.posthog?.capture?.(event, {
+    const safeProperties = {
         ...measuredProperties,
         page_path: normalizedPath(window.location?.pathname),
         controlled_run: false,
-    });
+    };
+    window.posthog?.capture?.(event, safeProperties);
+    window.posthog?.tin?.capture?.(event, safeProperties);
 }
 export function captureLabSetupStarted(properties) {
     if (labSetupCaptured)
