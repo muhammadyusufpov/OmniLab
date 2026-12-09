@@ -111,7 +111,7 @@ def calculate_neutralization(additions):
 
 
 def calculate_measured_transfers(actions):
-    """Replay prepared sources and measured pours into one 250 mL beaker.
+    """Replay measured pours across prepared sources and three 250 mL beakers.
 
     The action list is the complete experiment state. Replaying it gives the
     same source balances and reaction result without trusting browser totals.
@@ -120,9 +120,24 @@ def calculate_measured_transfers(actions):
         raise UnsupportedExperiment("Use up to 24 preparation and transfer actions.")
 
     sources = {}
-    additions = []
+    beakers = {f"b{number}": {"volume_ml": Decimal("0"), "acid_mmol": Decimal("0"), "base_mmol": Decimal("0")} for number in range(1, 4)}
+    steps = []
     history = []
     stirred = False
+    def snapshot():
+        return {vessel_id: {"volume_ml": str(v["volume_ml"]), "acid_mmol": str(v["acid_mmol"]),
+                            "base_mmol": str(v["base_mmol"]), "theoretical_nacl_g": str(min(v["acid_mmol"], v["base_mmol"]) * SODIUM_CHLORIDE_MOLAR_MASS / 1000)}
+                for vessel_id, v in beakers.items()}
+
+    def summary(vessel):
+        acid, base, volume = vessel["acid_mmol"], vessel["base_mmol"], vessel["volume_ml"]
+        neutralized = min(acid, base)
+        excess = "none" if acid == base else "HCl" if acid > base else "NaOH"
+        limiting = "none yet" if neutralized == 0 else "HCl" if acid < base else "NaOH" if base < acid else "equal amounts"
+        return {"total_volume_ml": str(volume), "acid_mmol": str(acid), "base_mmol": str(base),
+                "neutralized_mmol": str(neutralized), "excess_reagent": excess,
+                "excess_mmol": str(abs(acid - base)), "limiting_reagent": limiting,
+                "theoretical_nacl_g": str(neutralized * SODIUM_CHLORIDE_MOLAR_MASS / 1000)}
     for action in actions:
         if not isinstance(action, dict):
             raise UnsupportedExperiment("Each experiment action must be an object.")
@@ -142,28 +157,49 @@ def calculate_measured_transfers(actions):
                 raise UnsupportedExperiment("The volumetric flask supports only its 100 mL mark.")
             source_id = f"s{len(sources) + 1}"
             sources[source_id] = {"chemical": action["chemical"], "molarity": molarity, "vessel": vessel, "initial_ml": volume, "remaining_ml": volume}
-            history.append({"type": "prepare", "source_id": source_id, "vessel": vessel, "volume_ml": str(volume)})
+            history.append({"type": "prepare", "source_id": source_id, "vessel": vessel, "volume_ml": str(volume), "beakers": snapshot()})
         elif kind == "transfer":
             source_id = action.get("source_id")
-            if not isinstance(source_id, str) or source_id not in sources:
-                raise UnsupportedExperiment("Select a prepared solution.")
+            destination_id = action.get("destination_id", "b1")
+            if not isinstance(source_id, str) or source_id not in sources and source_id not in beakers:
+                raise UnsupportedExperiment("Select a prepared solution or filled beaker.")
+            if not isinstance(destination_id, str) or destination_id not in beakers or destination_id == source_id:
+                raise UnsupportedExperiment("Select a different receiving beaker.")
             volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)", Decimal("1"), Decimal("100"))
-            source = sources[source_id]
-            if volume > source["remaining_ml"]:
+            source = sources.get(source_id) or beakers[source_id]
+            available = source["remaining_ml"] if source_id in sources else source["volume_ml"]
+            if volume > available:
                 raise UnsupportedExperiment("Transfer exceeds the solution left in the source.")
-            if len(additions) >= MAX_ADDITIONS:
-                raise UnsupportedExperiment("Use up to 12 transfers into the beaker.")
-            proposed = additions + [{"chemical": source["chemical"], "molarity": str(source["molarity"]), "volume_ml": str(volume)}]
-            result = calculate_neutralization(proposed)
-            additions = proposed
-            source["remaining_ml"] -= volume
+            destination = beakers[destination_id]
+            if destination["volume_ml"] + volume > 250:
+                raise UnsupportedExperiment("The 250 mL beaker capacity is exceeded.")
+            if source_id in sources:
+                acid = source["molarity"] * volume if source["chemical"] == "HCl" else Decimal("0")
+                base = source["molarity"] * volume if source["chemical"] == "NaOH" else Decimal("0")
+                source["remaining_ml"] -= volume
+            else:
+                fraction = volume / available
+                acid, base = source["acid_mmol"] * fraction, source["base_mmol"] * fraction
+                source["acid_mmol"] -= acid
+                source["base_mmol"] -= base
+                source["volume_ml"] -= volume
+            destination["acid_mmol"] += acid
+            destination["base_mmol"] += base
+            destination["volume_ml"] += volume
             stirred = False
-            history.append({"type": "transfer", "source_id": source_id, "volume_ml": str(volume)})
+            history.append({"type": "transfer", "source_id": source_id, "destination_id": destination_id,
+                            "volume_ml": str(volume), "beakers": snapshot()})
+            if destination_id == "b1" or source_id == "b1":
+                step = summary(beakers["b1"])
+                step.update({"step": len(steps) + 1, "source_id": source_id, "destination_id": destination_id,
+                             "volume_ml": str(volume), "added_mmol": str(acid + base),
+                             "chemical": source["chemical"] if source_id in sources else "mixture"})
+                steps.append(step)
         elif kind == "stir":
-            if not additions:
+            if not any(v["volume_ml"] for v in beakers.values()):
                 raise UnsupportedExperiment("Transfer a solution before using the stirring rod.")
             stirred = True
-            history.append({"type": "stir"})
+            history.append({"type": "stir", "beakers": snapshot()})
         elif kind == "heat":
             raise UnsupportedExperiment("Burner heating is not modeled for this experiment. The burner cannot change this result.")
         elif kind == "filter":
@@ -175,9 +211,13 @@ def calculate_measured_transfers(actions):
         else:
             raise UnsupportedExperiment("Use a supported preparation, transfer, or apparatus action.")
 
-    result = calculate_neutralization(additions)
-    result["model_version"] = 1
+    result = {"equation": REACTION_EQUATION, "steps": steps,
+              "result": summary(beakers["b1"]) if beakers["b1"]["volume_ml"] else None,
+              "supported_outputs": ["reactant amount", "limiting reagent", "theoretical NaCl"],
+              "unsupported_outputs": ["pH", "temperature", "reaction speed", "particle motion", "observed yield"]}
+    result["model_version"] = 2
     result["actions"] = history
+    result["beakers"] = snapshot()
     result["apparatus"] = {"stirred_since_last_transfer": stirred}
     result["sources"] = [
         {"source_id": source_id, "chemical": source["chemical"],
