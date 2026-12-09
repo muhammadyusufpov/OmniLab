@@ -43,6 +43,31 @@ body {
     position: absolute;
 }
 
+.lab-dashboard-mark {
+    position: absolute;
+    top: 18px;
+    left: max(32px, calc((100vw - 1176px) / 2));
+    z-index: 1051;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+}
+
+.lab-dashboard-mark:hover,
+.lab-dashboard-mark:focus-visible {
+    background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
+.lab-dashboard-mark img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
 .excalidraw-floating-toolbar {
     position: fixed;
     top: 20px;
@@ -636,7 +661,13 @@ body {
 .analysis-reopen[hidden] { display: none; }
 
 @media (max-width: 991.98px) {
+    .lab-dashboard-mark { left: 16px; top: 10px; }
+    .lab-signed-in .excalidraw-floating-toolbar { margin-right: 16px; margin-left: auto; }
     .lab-workspace.is-analysis-collapsed .ai-sidebar { display: none; }
+}
+
+@media (max-width: 359px) {
+    .lab-signed-in .excalidraw-floating-toolbar { margin-top: 64px; }
 }
 
 .analysis-setup {
@@ -664,6 +695,35 @@ body {
     font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;
+}
+
+.analysis-save-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 14px;
+}
+
+.analysis-save-button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--bg-canvas);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.analysis-save-button:hover,
+.analysis-save-button:focus-visible { border-color: var(--accent-color); }
+
+#save-chemicals-status {
+    color: var(--muted-text);
+    font-size: 12px;
 }
 
 .analysis-reset {
