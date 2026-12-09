@@ -48,6 +48,12 @@
         <div class="beaker-wrap"><div class="beaker" role="img" aria-label="Empty 250 milliliter beaker"><div id="beaker-fill"></div><div class="beaker-lines" aria-hidden="true"><span>250</span><span>200</span><span>150</span><span>100</span><span>50</span></div></div><p id="volume">0 / 250 mL</p></div>
         <div class="result-grid"><div><span>HCl added</span><strong id="acid">0 mmol</strong></div><div><span>NaOH added</span><strong id="base">0 mmol</strong></div><div><span>Limiting reagent</span><strong id="limiting">—</strong></div><div><span>Reagent left over</span><strong id="excess">—</strong></div></div>
         <div class="hero-result"><span>Theoretical NaCl amount</span><strong id="salt">0.000 g</strong><p>HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)</p></div>
+        <section class="amount-chart" aria-labelledby="amount-chart-title">
+          <div class="chart-heading"><div><p class="eyebrow">MEASURED TRANSFERS</p><h3 id="amount-chart-title">How the calculated amount changes</h3></div><strong id="chart-total">0.000 g</strong></div>
+          <div class="chart-frame"><svg id="amount-plot" viewBox="0 0 480 220" role="img" aria-label="No transfers yet. The theoretical sodium chloride amount is zero."><line class="chart-axis" x1="48" y1="176" x2="464" y2="176"/><line class="chart-axis" x1="48" y1="16" x2="48" y2="176"/><line class="chart-guide" x1="48" y1="96" x2="464" y2="96"/><polyline id="amount-line" points="48,176"/><g id="amount-points"></g><text id="chart-y-max" class="chart-tick" x="42" y="20" text-anchor="end">0 g</text><text class="chart-tick" x="42" y="180" text-anchor="end">0</text><text id="chart-x-max" class="chart-tick" x="464" y="197" text-anchor="end">0 mL</text><text class="chart-tick" x="48" y="197">0</text></svg></div>
+          <p id="chart-summary" class="chart-summary">Transfer a solution to see the calculated amount change.</p>
+          <p class="chart-note">The line joins recorded transfer steps. It does not show what happens between transfers.</p>
+        </section>
         <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
       </section>
     </div>
