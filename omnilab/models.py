@@ -10,3 +10,18 @@ class SavedExperiment(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class ExperimentNotebook(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="experiment_notebooks")
+    title = models.CharField(max_length=100)
+    experiment_date = models.DateField()
+    duration_minutes = models.PositiveSmallIntegerField()
+    actions = models.JSONField()
+    observation = models.TextField(blank=True)
+    conclusion = models.TextField(blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
