@@ -5471,6 +5471,24 @@ def peroxide_kinetics_result(request):
     return JsonResponse(result)
 
 
+@ensure_csrf_cookie
+def ideal_gas_lesson(request):
+    return render(request, "ideal_gas.html")
+
+
+@require_POST
+def ideal_gas_result(request):
+    from .ideal_gas import UnsupportedGasState, calculate_ideal_gas
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise UnsupportedGasState("Enter volume and temperature.")
+        result = calculate_ideal_gas(payload.get("volume_l"), payload.get("temperature_c"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse(result)
+
+
 @require_POST
 def measured_neutralization_result(request):
     try:
