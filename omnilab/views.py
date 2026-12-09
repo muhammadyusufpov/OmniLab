@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from .measured_experiment import UnsupportedExperiment, calculate_neutralization
+from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers
 
 from .email_delivery import (
     ContactEmailDeliveryCountError,
@@ -5454,7 +5454,8 @@ def measured_neutralization_result(request):
         payload = json.loads(request.body)
         if not isinstance(payload, dict):
             raise UnsupportedExperiment("Enter a list of solution additions.")
-        result = calculate_neutralization(payload.get("additions"))
+        result = (calculate_measured_transfers(payload["actions"])
+                  if "actions" in payload else calculate_neutralization(payload.get("additions")))
     except (ValueError, UnicodeDecodeError) as exc:
         return JsonResponse({"error": str(exc)}, status=400)
     return JsonResponse(result)
