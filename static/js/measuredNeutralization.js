@@ -6,6 +6,39 @@
   const actions = [];
   const field = (id) => document.getElementById(id);
   const fmt = (value, digits = 2) => Number(value).toFixed(digits);
+  const renderAmountChart = (steps) => {
+    const plot = field('amount-plot');
+    const maxVolume = steps.length ? Number(steps.at(-1).total_volume_ml) : 0;
+    const maxAmount = Math.max(0.01, ...steps.map((step) => Number(step.theoretical_nacl_g)));
+    const x = (volume) => 48 + (Number(volume) / Math.max(1, maxVolume)) * 416;
+    const y = (amount) => 176 - (Number(amount) / maxAmount) * 160;
+    const points = [{volume: 0, amount: 0}, ...steps.map((step) => ({
+      volume: step.total_volume_ml,
+      amount: step.theoretical_nacl_g,
+    }))];
+    field('amount-line').setAttribute('points', points.map((point) => `${x(point.volume)},${y(point.amount)}`).join(' '));
+    const markers = field('amount-points');
+    markers.replaceChildren();
+    steps.forEach((step) => {
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', x(step.total_volume_ml));
+      marker.setAttribute('cy', y(step.theoretical_nacl_g));
+      marker.setAttribute('r', '5');
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = `Transfer ${step.step}: ${fmt(step.total_volume_ml, 1)} mL in beaker, ${fmt(step.theoretical_nacl_g, 3)} g theoretical NaCl`;
+      marker.append(title);
+      markers.append(marker);
+    });
+    field('chart-y-max').textContent = `${fmt(maxAmount, 3)} g`;
+    field('chart-x-max').textContent = `${fmt(maxVolume, 1)} mL`;
+    field('chart-total').textContent = `${fmt(steps.at(-1)?.theoretical_nacl_g || 0, 3)} g`;
+    field('chart-summary').textContent = steps.length
+      ? `${steps.length} transfer${steps.length === 1 ? '' : 's'} recorded. Final calculated NaCl amount: ${fmt(steps.at(-1).theoretical_nacl_g, 3)} g.`
+      : 'Transfer a solution to see the calculated amount change.';
+    plot.setAttribute('aria-label', steps.length
+      ? `Theoretical sodium chloride by total volume across ${steps.length} transfers. Final point: ${fmt(maxVolume, 1)} milliliters and ${fmt(steps.at(-1).theoretical_nacl_g, 3)} grams.`
+      : 'No transfers yet. The theoretical sodium chloride amount is zero.');
+  };
   const render = (result, preferredSource) => {
     sourceSelect.replaceChildren();
     result.sources.forEach((source) => {
@@ -42,6 +75,7 @@
     field('limiting').textContent = last?.limiting_reagent || '—';
     field('excess').textContent = last?.excess_reagent === 'none' ? 'None' : last ? `${last.excess_reagent} · ${fmt(last.excess_mmol)} mmol` : '—';
     field('salt').textContent = `${fmt(last?.theoretical_nacl_g || 0, 3)} g`;
+    renderAmountChart(result.steps);
     field('apparatus-status').textContent = !last
       ? 'Transfer a solution before stirring. Heating and filtration have no validated effect here.'
       : result.apparatus?.stirred_since_last_transfer
