@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Measured neutralization | OmniLab</title>
+  <link rel="icon" href="{% static 'favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/measured-neutralization.css' %}">
+  {% include 'partials/product_analytics.html' %}
+</head>
+<body>
+  <header class="topbar"><a href="{% url 'chemistry_lab' %}" class="brand"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a><a href="{% url 'chemistry_lab' %}">Back to lab ↗</a></header>
+  <main>
+    <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Add measured HCl and NaOH solutions to a virtual 250 mL beaker. Each step updates the limiting reagent and theoretical salt amount.</p></section>
+    <div class="workspace">
+      <section class="input-panel" aria-labelledby="add-title">
+        <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Add a solution</h2></div>
+        <form id="addition-form" data-api-url="{% url 'measured_neutralization_result' %}">
+          {% csrf_token %}
+          <label>Solution<select name="chemical"><option value="HCl">Hydrochloric acid · HCl(aq)</option><option value="NaOH">Sodium hydroxide · NaOH(aq)</option></select></label>
+          <div class="field-row"><label>Concentration <span>mol/L</span><input name="molarity" type="number" min="0.01" max="1" step="0.01" value="0.10" required></label><label>Volume <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="25" required></label></div>
+          <p class="hint">Supported range: 0.01–1.00 mol/L and 1–100 mL per addition.</p>
+          <button class="primary" type="submit">Add to beaker <span aria-hidden="true">→</span></button>
+          <p id="error" role="alert" hidden></p>
+        </form>
+        <div class="steps-heading"><h3>Addition history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Add a solution to begin.</li></ol>
+      </section>
+      <section class="result-panel" aria-labelledby="result-title">
+        <div class="panel-heading"><p class="eyebrow">02 / RESULT</p><h2 id="result-title">Inside the beaker</h2></div>
+        <div class="beaker-wrap"><div class="beaker" role="img" aria-label="Empty 250 milliliter beaker"><div id="beaker-fill"></div><div class="beaker-lines" aria-hidden="true"><span>250</span><span>200</span><span>150</span><span>100</span><span>50</span></div></div><p id="volume">0 / 250 mL</p></div>
+        <div class="result-grid"><div><span>HCl added</span><strong id="acid">0 mmol</strong></div><div><span>NaOH added</span><strong id="base">0 mmol</strong></div><div><span>Limiting reagent</span><strong id="limiting">—</strong></div><div><span>Reagent left over</span><strong id="excess">—</strong></div></div>
+        <div class="hero-result"><span>Theoretical NaCl amount</span><strong id="salt">0.000 g</strong><p>HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)</p></div>
+        <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
+      </section>
+    </div>
+    <p class="sources">Science sources: <a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity">OpenStax molarity</a> · <a href="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis">OpenStax stoichiometry</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/Sodium_chloride">PubChem sodium chloride</a></p>
+  </main>
+  <script src="{% static 'js/measuredNeutralization.js' %}" defer></script>
+</body>
+</html>

@@ -5721,7 +5721,7 @@ class LabJourneyRepairTests(TestCase):
 class PublicPageTrackingTests(TestCase):
     def test_all_public_html_routes_have_one_pageview_entry(self):
         from omnilab.urls import urlpatterns
-        excluded = {'health', 'indexnow_key', 'robots_txt', 'sitemap_xml', 'ai_insights', 'chat_models', 'chat_reply', 'sign_out', 'dashboard', 'save_chemicals', 'open_saved_chemicals', 'delete_saved_chemicals', 'password_reset_confirm'}
+        excluded = {'health', 'indexnow_key', 'robots_txt', 'sitemap_xml', 'ai_insights', 'chat_models', 'chat_reply', 'measured_neutralization_result', 'sign_out', 'dashboard', 'save_chemicals', 'open_saved_chemicals', 'delete_saved_chemicals', 'password_reset_confirm'}
         routes = ['/'] + ['/' + str(p.pattern) for p in urlpatterns if p.name not in excluded]
         for route in routes:
             with self.subTest(route=route):

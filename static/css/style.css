@@ -400,6 +400,17 @@ body {
     color: var(--text-color);
 }
 
+.home-first-experiment-entry--secondary {
+    margin-left: 10px;
+    background: transparent;
+    color: var(--text-color);
+}
+
+.home-first-experiment-entry--secondary:hover {
+    background: var(--text-color);
+    color: var(--bg-main);
+}
+
 .home-first-experiment-entry:active {
     background: var(--text-color);
     color: var(--bg-main);
@@ -1499,6 +1510,10 @@ body {
         max-width: calc(100vw - 32px);
         margin-top: 0;
         box-shadow: var(--shadow);
+    }
+    .home-first-experiment-entry--secondary {
+        margin-top: 10px;
+        margin-left: 0;
     }
 }
 
