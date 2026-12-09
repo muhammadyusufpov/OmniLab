@@ -17,16 +17,22 @@
     <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Add measured HCl and NaOH solutions to a virtual 250 mL beaker. Each step updates the limiting reagent and theoretical salt amount.</p></section>
     <div class="workspace">
       <section class="input-panel" aria-labelledby="add-title">
-        <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Add a solution</h2></div>
-        <form id="addition-form" data-api-url="{% url 'measured_neutralization_result' %}">
+        <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Prepare a solution</h2></div>
+        <form id="source-form" data-api-url="{% url 'measured_neutralization_result' %}">
           {% csrf_token %}
           <label>Solution<select name="chemical"><option value="HCl">Hydrochloric acid · HCl(aq)</option><option value="NaOH">Sodium hydroxide · NaOH(aq)</option></select></label>
-          <div class="field-row"><label>Concentration <span>mol/L</span><input name="molarity" type="number" min="0.01" max="1" step="0.01" value="0.10" required></label><label>Volume <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="25" required></label></div>
-          <p class="hint">Supported range: 0.01–1.00 mol/L and 1–100 mL per addition.</p>
-          <button class="primary" type="submit">Add to beaker <span aria-hidden="true">→</span></button>
-          <p id="error" role="alert" hidden></p>
+          <div class="field-row"><label>Concentration <span>mol/L</span><input name="molarity" type="number" min="0.01" max="1" step="0.01" value="0.10" required></label><label>Source volume <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="25" required></label></div>
+          <p class="hint">Supported range: 0.01–1.00 mol/L and 1–100 mL per source.</p>
+          <button class="secondary" type="submit">Prepare solution</button>
         </form>
-        <div class="steps-heading"><h3>Addition history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Add a solution to begin.</li></ol>
+        <form id="transfer-form" data-api-url="{% url 'measured_neutralization_result' %}">
+          {% csrf_token %}
+          <div class="field-row"><label>Prepared source<select name="source_id" id="source-select" required disabled></select></label><label>Transfer <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="10" required></label></div>
+          <p class="hint" id="source-balance">Prepare a solution before transferring.</p>
+          <button class="primary" type="submit" disabled>Transfer to beaker <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="error" role="alert" hidden></p>
+        <div class="steps-heading"><h3>Transfer history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Prepare a solution to begin.</li></ol>
       </section>
       <section class="result-panel" aria-labelledby="result-title">
         <div class="panel-heading"><p class="eyebrow">02 / RESULT</p><h2 id="result-title">Inside the beaker</h2></div>
