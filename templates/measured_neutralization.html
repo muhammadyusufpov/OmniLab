@@ -12,9 +12,14 @@
   {% include 'partials/product_analytics.html' %}
 </head>
 <body>
-  <header class="topbar"><a href="{% url 'chemistry_lab' %}" class="brand"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a><a href="{% url 'chemistry_lab' %}">Back to lab ↗</a></header>
+  <header class="topbar"><a href="{% url 'chemistry_lab' %}" class="brand"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a><a href="{% url 'experiments_library' %}">All experiments ↗</a></header>
   <main>
     <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Add measured HCl and NaOH solutions to a virtual 250 mL beaker. Each step updates the limiting reagent and theoretical salt amount.</p></section>
+    <section class="lesson-guide" aria-label="Experiment guide">
+      <div><span>GOAL</span><p>Compare measured acid and base amounts. Explain which reagent limits salt formation.</p></div>
+      <div><span>APPARATUS</span><p>Two prepared solutions, source glassware, and a 250 mL virtual beaker.</p></div>
+      <div><span>METHOD</span><p>Load HCl and NaOH. Transfer a measured volume of each. Read the result after every transfer.</p></div>
+    </section>
     <div class="workspace">
       <section class="input-panel" aria-labelledby="add-title">
         <div class="panel-heading"><p class="eyebrow">01 / INPUT</p><h2 id="add-title">Load a known solution</h2></div>
@@ -60,6 +65,10 @@
         <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
       </section>
     </div>
+    <section class="lesson-check" aria-labelledby="lesson-check-title">
+      <div><p class="eyebrow">CHECK YOUR UNDERSTANDING</p><h2 id="lesson-check-title">What did the amounts show?</h2><p>After 10 mL of 0.10 mol/L HCl and 10 mL of 0.10 mol/L NaOH, which reagent remains?</p></div>
+      <details><summary>Show the worked answer</summary><p>Neither remains in this ideal 1:1 model. Each transfer adds 1 mmol. The theoretical NaCl amount is 0.058 g. Equal volumes would not balance if their concentrations differed.</p></details>
+    </section>
     <p class="sources">Science sources: <a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity">OpenStax molarity</a> · <a href="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis">OpenStax stoichiometry</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/Sodium_chloride">PubChem sodium chloride</a></p>
   </main>
   <script src="{% static 'js/measuredNeutralization.js' %}" defer></script>
