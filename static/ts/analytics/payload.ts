@@ -65,7 +65,8 @@ function arrival(session: string | undefined): Properties {
 /** Runs after SDK enrichment, immediately before transport. Never persist raw URLs. */
 export function sanitizePayload(event: EventPayload | null): EventPayload | null {
     if (!event || new URLSearchParams(window.location.search).get('verification') === 'controlled') return null;
-    if (event.event !== '$pageview' && !/^(lab_|reaction_|chemistry_guide_)/.test(event.event)) return null;
+    if (event.event !== '$pageview' && !/^(lab_|reaction_|chemistry_guide_)/.test(event.event)
+        && !['signup_started', 'signup_completed'].includes(event.event)) return null;
     const props = event.properties;
     const safe = Object.fromEntries(Object.entries(props).filter(([key]) => allowed.has(key)));
     const session = typeof props.$session_id === 'string' ? props.$session_id : undefined;
