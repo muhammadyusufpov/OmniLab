@@ -1350,13 +1350,15 @@ class ContactFormTests(TestCase):
         )
 
         for marker in (
-            "posthog.init(",
             "https://us.i.posthog.com",
             "phc_mcAQ3NKnggGB5dfh52382iu2GmXtFCBSA36GAwFACxx8",
+            "phc_qHnj5nPFZW9VcTqT82jtjsEHkQk6PTh8g65RrqUBSST7",
         ):
             with self.subTest(marker=marker):
                 self.assertContains(production_response, marker, count=1)
                 self.assertNotContains(local_response, marker)
+        self.assertContains(production_response, "posthog.init(", count=2)
+        self.assertNotContains(local_response, "posthog.init(")
 
         for response in (production_response, local_response):
             self.assertContains(
@@ -1376,7 +1378,7 @@ class ContactFormTests(TestCase):
             HTTP_HOST="omnilab-bk8q.onrender.com",
         )
 
-        self.assertContains(response, "posthog.init(", count=1)
+        self.assertContains(response, "posthog.init(", count=2)
         self.assertContains(response, "capturePageView();", count=1)
         self.assertNotContains(response, "/static/js/root/feedback.js")
         self.assertNotContains(response, "data-feedback-event")
@@ -3854,9 +3856,9 @@ class AnalyticsInstrumentationTests(TestCase):
             "/guides/why-limewater-turns-cloudy-with-carbon-dioxide/",
         )
         live_analytics_markers = (
-            "posthog.init(",
             "https://us.i.posthog.com",
             "phc_mcAQ3NKnggGB5dfh52382iu2GmXtFCBSA36GAwFACxx8",
+            "phc_qHnj5nPFZW9VcTqT82jtjsEHkQk6PTh8g65RrqUBSST7",
         )
 
         for hostname in ("testserver", "localhost"):
@@ -3878,6 +3880,7 @@ class AnalyticsInstrumentationTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 for marker in live_analytics_markers:
                     self.assertContains(response, marker, count=1)
+                self.assertContains(response, "posthog.init(", count=2)
 
     @override_settings(
         ALLOWED_HOSTS=["chemistry.example.edu", "preview.example.edu"],
@@ -3894,7 +3897,7 @@ class AnalyticsInstrumentationTests(TestCase):
             HTTP_HOST="preview.example.edu",
         )
 
-        self.assertContains(public_response, "posthog.init(", count=1)
+        self.assertContains(public_response, "posthog.init(", count=2)
         self.assertNotContains(preview_response, "posthog.init(")
 
     @override_settings(
