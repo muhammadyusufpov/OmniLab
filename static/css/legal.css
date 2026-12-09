@@ -1,7 +1,7 @@
 .legal-page { background: #fff; color: #171c18; }
 .legal-page .landing-header { background: rgba(247,248,247,.96); }
 .legal-page main { min-height: 70vh; }
-.legal-hero { border-bottom: 1px solid #dfe5df; background-color: #fff; background-image: linear-gradient(to right, #e7ece8 1px, transparent 1px), linear-gradient(to bottom, #e7ece8 1px, transparent 1px); background-size: 118px 118px; }
+.legal-hero { border-bottom: 1px solid #dfe5df; background-color: #fff; background-image: linear-gradient(rgba(42,158,83,.32),rgba(42,158,83,.32)), linear-gradient(rgba(42,158,83,.26),rgba(42,158,83,.26)), linear-gradient(rgba(42,158,83,.28),rgba(42,158,83,.28)), linear-gradient(to right, #e7ece8 1px, transparent 1px), linear-gradient(to bottom, #e7ece8 1px, transparent 1px); background-size: 118px 118px; background-position: 118px 0, 472px 118px, calc(100% - 118px) 0, 0 0, 0 0; background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat; }
 .legal-hero-inner { max-width: 1360px; margin: auto; min-height: 330px; display: flex; align-items: center; padding: 70px 64px; background: rgba(255,255,255,.86); }
 .legal-hero h1 { margin: 0; font-size: clamp(44px,6vw,82px); line-height: 1.08; font-weight: 700; letter-spacing: -.045em; word-spacing: .04em; }
 .legal-layout { max-width: 1360px; margin: 0 auto; padding: 100px 64px 140px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 88px; }
