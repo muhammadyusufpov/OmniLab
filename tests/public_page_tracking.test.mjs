@@ -54,6 +54,17 @@ test('controlled runs drop capture and SDK transport',()=>{
  capture('lab_viewed'); assert.equal(events.length,count); assert.equal(payload(),null);
 });
 
+test('signup events pass the privacy filter without form values',()=>{
+ window.location.search='';
+ for (const name of ['signup_started', 'signup_completed']) {
+  const result=sanitizePayload({event:name,properties:{email:'private@example.com',password:'secret',distinct_id:'sdk-browser-1'}});
+  assert.equal(result.event,name);
+  assert.equal(result.properties.email,undefined);
+  assert.equal(result.properties.password,undefined);
+ }
+ assert.equal(sanitizePayload({event:'signup_clicked',properties:{}}),null);
+});
+
 test('blocked durable storage chooses memory without cookie fallback',()=>{
  assert.equal(analyticsPersistence(),'memory');
 });

@@ -153,6 +153,20 @@ class AccountFlowTests(TestCase):
             "email": "student@example.com", "password": "Good-password-2026",
         }), reverse("dashboard"))
 
+    @override_settings(OMNILAB_PUBLIC_ORIGIN='https://testserver', OMNILAB_NOINDEX=False)
+    def test_signup_completion_is_only_on_first_successful_page(self):
+        signup = reverse('sign_up')
+        self.assertContains(self.client.get(signup), "capture('signup_started');")
+        invalid = self.client.post(signup, {
+            'email': 'student@example.com', 'password': 'short',
+        })
+        self.assertNotContains(invalid, "capture('signup_completed');")
+        self.assertRedirects(self.client.post(signup, {
+            'email': 'student@example.com', 'password': 'Good-password-2026',
+        }), reverse('dashboard'), fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse('dashboard')), "capture('signup_completed');", count=1)
+        self.assertNotContains(self.client.get(reverse('dashboard')), "capture('signup_completed');")
+
     def test_home_lab_cta_returns_to_lab_after_sign_in(self):
         lab = reverse("chemistry_lab")
         sign_in = reverse("sign_in")

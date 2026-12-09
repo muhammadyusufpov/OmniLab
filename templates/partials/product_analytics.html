@@ -48,3 +48,9 @@
     import { capturePageView } from "{% static 'js/analytics/analytics.js' %}";
     capturePageView();
 </script>
+{% if signup_completed %}
+<script type="module">
+    import { capture } from "{% static 'js/analytics/analytics.js' %}";
+    capture('signup_completed');
+</script>
+{% endif %}

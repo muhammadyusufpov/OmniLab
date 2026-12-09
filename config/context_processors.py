@@ -19,10 +19,15 @@ def product_analytics(request) -> dict[str, bool]:
     request_hostname = _hostname(f"//{request.get_host()}")
     public_hostname = _hostname(public_origin)
 
+    enabled = bool(
+        not settings.OMNILAB_NOINDEX
+        and public_hostname
+        and request_hostname == public_hostname
+    )
     return {
-        "product_analytics_enabled": bool(
-            not settings.OMNILAB_NOINDEX
-            and public_hostname
-            and request_hostname == public_hostname
-        )
+        "product_analytics_enabled": enabled,
+        "signup_completed": bool(
+            enabled and request.user.is_authenticated
+            and request.session.pop('omnilab_signup_completed', False)
+        ),
     }

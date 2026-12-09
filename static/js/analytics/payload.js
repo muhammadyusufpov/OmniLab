@@ -66,7 +66,8 @@ function arrival(session) {
 export function sanitizePayload(event) {
     if (!event || new URLSearchParams(window.location.search).get('verification') === 'controlled')
         return null;
-    if (event.event !== '$pageview' && !/^(lab_|reaction_|chemistry_guide_)/.test(event.event))
+    if (event.event !== '$pageview' && !/^(lab_|reaction_|chemistry_guide_)/.test(event.event)
+        && !['signup_started', 'signup_completed'].includes(event.event))
         return null;
     const props = event.properties;
     const safe = Object.fromEntries(Object.entries(props).filter(([key]) => allowed.has(key)));

@@ -64,6 +64,7 @@ def sign_up(request):
             return _auth_page(request, "signup", " ".join(exc.messages), email, "password")
         user = User.objects.create_user(username=email, email=email, password=password)
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        request.session['omnilab_signup_completed'] = True
         return redirect(_next_destination(request) or "dashboard")
     return _auth_page(request, "signup")
 
