@@ -10,6 +10,8 @@
   const sourceVolume = sourceForm.querySelector('[name=volume_ml]');
   const error = document.getElementById('error');
   const actions = [];
+  const notebookForm = document.getElementById('notebook-form');
+  const startedAt = Date.now();
   const field = (id) => document.getElementById(id);
   const fmt = (value, digits = 2) => Number(value).toFixed(digits);
   const renderAmountChart = (steps) => {
@@ -78,6 +80,7 @@
   };
   const render = (result, preferredSource) => {
     currentResult = result;
+    if (notebookForm) notebookForm.querySelector('[type=submit]').disabled = !result.steps.length;
     sourceSelect.replaceChildren();
     result.sources.forEach((source) => {
       if (Number(source.remaining_ml) < 1) return;
@@ -231,4 +234,55 @@
     render({sources: [], steps: [], actions: [], beakers: {b1: {volume_ml: '0'}, b2: {volume_ml: '0'}, b3: {volume_ml: '0'}}, result: null});
   });
   field('reset').click();
+  if (notebookForm) {
+    const dateField = notebookForm.querySelector('[name=date]');
+    if (!dateField.value) dateField.value = new Date().toLocaleDateString('en-CA');
+    notebookForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!notebookForm.reportValidity()) return;
+      const button = notebookForm.querySelector('[type=submit]');
+      const status = field('notebook-status');
+      button.disabled = true;
+      status.textContent = 'Saving…';
+      const values = new FormData(notebookForm);
+      const duration = Number(values.get('duration_minutes')) || Math.ceil((Date.now() - startedAt) / 60000);
+      try {
+        const response = await fetch(notebookForm.dataset.apiUrl, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': values.get('csrfmiddlewaretoken')},
+          body: JSON.stringify({notebook_id: notebookForm.dataset.notebookId ? Number(notebookForm.dataset.notebookId) : null,
+            title: values.get('title'), date: values.get('date'), duration_minutes: duration,
+            observation: values.get('observation'), conclusion: values.get('conclusion'), notes: values.get('notes'), actions}),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save notebook.');
+        notebookForm.dataset.notebookId = String(data.id);
+        status.replaceChildren(document.createTextNode('Saved. '));
+        const link = document.createElement('a');
+        link.href = data.dashboard_url + '#notebooks';
+        link.textContent = 'View notebooks';
+        status.append(link);
+      } catch (problem) {
+        status.textContent = problem.message || 'Could not save notebook.';
+      } finally {
+        button.disabled = !currentResult?.steps?.length;
+      }
+    });
+  }
+  const saved = document.getElementById('notebook-actions');
+  if (saved) {
+    try {
+      const restored = JSON.parse(saved.textContent);
+      calculate(restored, sourceForm).then((result) => {
+        actions.push(...restored);
+        render(result);
+      }).catch(() => {
+        error.textContent = 'This notebook could not be reopened.';
+        error.hidden = false;
+      });
+    } catch (_) {
+      error.textContent = 'This notebook could not be reopened.';
+      error.hidden = false;
+    }
+  }
 })();
