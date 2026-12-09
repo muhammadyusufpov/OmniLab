@@ -8,6 +8,26 @@ from .measured_experiment import UnsupportedExperiment, calculate_neutralization
 
 
 class MeasuredExperimentTests(TestCase):
+    def test_special_glassware_tracks_capacity_contents_and_transfer(self):
+        for vessel, volume in (("reagent_bottle", "25"), ("volumetric_flask", "100"),
+                               ("separatory_funnel", "40"), ("distillation_flask", "30")):
+            actions = [{"type": "prepare", "vessel": vessel, "chemical": "HCl", "molarity": "0.10", "volume_ml": volume},
+                       {"type": "transfer", "source_id": "s1", "volume_ml": "10"}]
+            result = calculate_measured_transfers(actions)
+            self.assertEqual(result["sources"][0]["vessel"], vessel)
+            self.assertEqual(result["sources"][0]["capacity_ml"], "100")
+            self.assertEqual(Decimal(result["sources"][0]["remaining_ml"]), Decimal(volume) - 10)
+            self.assertEqual(result["result"]["acid_mmol"], "1.00")
+            self.assertEqual(result["result"]["total_volume_ml"], "10")
+        for volume in ("99", "101"):
+            with self.assertRaises(UnsupportedExperiment):
+                calculate_measured_transfers([{"type": "prepare", "vessel": "volumetric_flask", "chemical": "HCl", "molarity": "0.1", "volume_ml": volume}])
+        with self.assertRaisesRegex(UnsupportedExperiment, "supported source glassware"):
+            calculate_measured_transfers([{"type": "prepare", "vessel": {}, "chemical": "HCl", "molarity": "0.1", "volume_ml": "10"}])
+        for kind in ("separate", "distill"):
+            with self.assertRaisesRegex(UnsupportedExperiment, "not modeled"):
+                calculate_measured_transfers([{"type": kind}])
+
     def test_apparatus_actions_change_state_or_explain_limit(self):
         prepare = {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
         transfer = {"type": "transfer", "source_id": "s1", "volume_ml": "10"}
