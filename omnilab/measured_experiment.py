@@ -116,6 +116,7 @@ def calculate_measured_transfers(actions):
     sources = {}
     additions = []
     history = []
+    stirred = False
     for action in actions:
         if not isinstance(action, dict):
             raise UnsupportedExperiment("Each experiment action must be an object.")
@@ -144,13 +145,24 @@ def calculate_measured_transfers(actions):
             result = calculate_neutralization(proposed)
             additions = proposed
             source["remaining_ml"] -= volume
+            stirred = False
             history.append({"type": "transfer", "source_id": source_id, "volume_ml": str(volume)})
+        elif kind == "stir":
+            if not additions:
+                raise UnsupportedExperiment("Transfer a solution before using the stirring rod.")
+            stirred = True
+            history.append({"type": "stir"})
+        elif kind == "heat":
+            raise UnsupportedExperiment("Burner heating is not modeled for this experiment. The burner cannot change this result.")
+        elif kind == "filter":
+            raise UnsupportedExperiment("Filtration is not modeled for this solution. No supported solid can be separated.")
         else:
-            raise UnsupportedExperiment("Use prepare or transfer actions only.")
+            raise UnsupportedExperiment("Use a supported preparation, transfer, or apparatus action.")
 
     result = calculate_neutralization(additions)
     result["model_version"] = 1
     result["actions"] = history
+    result["apparatus"] = {"stirred_since_last_transfer": stirred}
     result["sources"] = [
         {"source_id": source_id, "chemical": source["chemical"],
          "molarity": str(source["molarity"]), "initial_ml": str(source["initial_ml"]),
