@@ -2,6 +2,8 @@
   const sourceForm = document.getElementById('source-form');
   const transferForm = document.getElementById('transfer-form');
   const sourceSelect = document.getElementById('source-select');
+  const sourceVessel = document.getElementById('source-vessel');
+  const sourceVolume = sourceForm.querySelector('[name=volume_ml]');
   const error = document.getElementById('error');
   const actions = [];
   const field = (id) => document.getElementById(id);
@@ -45,13 +47,15 @@
       if (Number(source.remaining_ml) < 1) return;
       const option = document.createElement('option');
       option.value = source.source_id;
-      option.textContent = `${source.chemical}(aq) · ${fmt(source.molarity)} mol/L · ${fmt(source.remaining_ml, 1)} mL left`;
+      option.textContent = `${source.vessel_label} · ${source.chemical}(aq) · ${fmt(source.molarity)} mol/L · ${fmt(source.remaining_ml, 1)} / ${fmt(source.capacity_ml, 0)} mL`;
       sourceSelect.append(option);
     });
     if (preferredSource && [...sourceSelect.options].some((option) => option.value === preferredSource)) sourceSelect.value = preferredSource;
     sourceSelect.disabled = sourceSelect.options.length === 0;
     transferForm.querySelector('[type=submit]').disabled = sourceSelect.disabled;
-    field('source-balance').textContent = sourceSelect.disabled ? 'Prepare a solution before transferring.' : 'The source balance updates after each measured transfer.';
+    field('source-balance').textContent = sourceSelect.disabled
+      ? 'Load a known solution before transferring.'
+      : sourceSelect.selectedOptions[0].textContent;
     const steps = field('steps');
     steps.replaceChildren();
     result.steps.forEach((step) => {
@@ -77,10 +81,10 @@
     field('salt').textContent = `${fmt(last?.theoretical_nacl_g || 0, 3)} g`;
     renderAmountChart(result.steps);
     field('apparatus-status').textContent = !last
-      ? 'Transfer a solution before stirring. Heating and filtration have no validated effect here.'
+      ? 'Transfer a solution before stirring. Heating, filtration, layer separation, and distillation have no validated effect here.'
       : result.apparatus?.stirred_since_last_transfer
         ? 'The solution was stirred after the last transfer. Stirring does not change the calculated amount.'
-        : 'The solution has not been stirred since the last transfer. Heating and filtration have no validated effect here.';
+        : 'The solution has not been stirred since the last transfer. Heating, filtration, layer separation, and distillation are unsupported.';
   };
   const calculate = async (next, form) => {
     const response = await fetch(form.dataset.apiUrl, {
@@ -112,7 +116,22 @@
     event.preventDefault();
     if (!sourceForm.reportValidity()) return;
     const values = new FormData(sourceForm);
-    submitAction(sourceForm, {type: 'prepare', chemical: values.get('chemical'), molarity: values.get('molarity'), volume_ml: values.get('volume_ml')});
+    submitAction(sourceForm, {type: 'prepare', chemical: values.get('chemical'), vessel: values.get('vessel'), molarity: values.get('molarity'), volume_ml: values.get('volume_ml')});
+  });
+  sourceVessel.addEventListener('change', () => {
+    const marked = sourceVessel.value === 'volumetric_flask';
+    sourceVolume.value = marked ? '100' : '25';
+    sourceVolume.readOnly = marked;
+    field('source-vessel-hint').textContent = marked
+      ? 'This flask accepts 100 mL at its single calibration mark. The model assumes a known concentration.'
+      : sourceVessel.value === 'separatory_funnel'
+        ? 'Holds and drains a known aqueous solution. Layer separation is not modeled.'
+        : sourceVessel.value === 'distillation_flask'
+          ? 'Holds and pours a known aqueous solution. Heating and distillation are not modeled.'
+          : 'Use a known 0.01–1.00 mol/L solution. This bottle holds up to 100 mL.';
+  });
+  sourceSelect.addEventListener('change', () => {
+    field('source-balance').textContent = sourceSelect.selectedOptions[0]?.textContent || 'Load a known solution before transferring.';
   });
   transferForm.addEventListener('submit', (event) => {
     event.preventDefault();
