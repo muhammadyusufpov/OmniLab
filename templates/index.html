@@ -33,7 +33,7 @@
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
-<body class="home-page{% if user.is_authenticated and not reaction_demo and not first_experiment %} lab-signed-in{% endif %}">
+<body class="home-page">
     {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
         <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></p>
@@ -67,11 +67,6 @@
         {% endif %}
     </header>{% endif %}
 
-    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-    <a class="lab-dashboard-mark" href="{% url 'dashboard' %}" aria-label="Open Dashboard">
-        <img src="{% static 'favicon.png' %}" alt="">
-    </a>
-    {% endif %}
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
         <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false">Chemicals</button>
         <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Apparatus</button>
@@ -107,6 +102,14 @@
                 <button type="button" class="apparatus-option-card" id="tool-filter">Filter precipitate</button>
             </div>
             <p class="apparatus-help" id="apparatus-status" role="status" aria-live="polite">Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are for learning.</p>
+            <div class="two-vessel-controls" role="group" aria-label="Vessel controls">
+                <button type="button" id="add-second-vessel">Add second beaker</button>
+                <button type="button" id="select-first-vessel" aria-pressed="true">Vessel A · <span id="first-vessel-contents">Empty</span></button>
+                <button type="button" id="select-second-vessel" aria-pressed="false" hidden>Vessel B · <span id="second-vessel-contents">Empty</span></button>
+                <button type="button" id="transfer-first-second" hidden>Move half A → B</button>
+                <button type="button" id="transfer-second-first" hidden>Move half B → A</button>
+                <p id="vessel-transfer-status" role="status" aria-live="polite">Choose a vessel in Apparatus. Amounts are visual portions, not milliliters.</p>
+            </div>
         </div>
     </div>
 
@@ -115,14 +118,6 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
-                <div class="two-vessel-controls" role="group" aria-label="Vessel controls">
-                    <button type="button" id="add-second-vessel">Add second beaker</button>
-                    <button type="button" id="select-first-vessel" aria-pressed="true">Vessel A · <span id="first-vessel-contents">Empty</span></button>
-                    <button type="button" id="select-second-vessel" aria-pressed="false" hidden>Vessel B · <span id="second-vessel-contents">Empty</span></button>
-                    <button type="button" id="transfer-first-second" hidden>Move half A → B</button>
-                    <button type="button" id="transfer-second-first" hidden>Move half B → A</button>
-                    <p id="vessel-transfer-status" role="status" aria-live="polite">Choose a vessel in Apparatus. Amounts are visual portions, not milliliters.</p>
-                </div>
                 <div class="second-vessel" id="second-vessel" aria-label="Second beaker" hidden>
                     <span class="second-vessel-letter">B</span>
                     <div class="second-vessel-glass"><div id="second-vessel-fill"></div></div>
@@ -151,13 +146,13 @@
                         <span>Current setup</span>
                         <button type="button" class="analysis-reset" id="btn-reset-lab">Reset setup</button>
                     </div>
-                    <h3 id="current-mixture">{% if reaction_demo %}{{ reaction_demo.mixture_label }}{% else %}Empty Vessel{% endif %}</h3>
+                    <div class="analysis-mixture-row">
+                        <h3 id="current-mixture">{% if reaction_demo %}{{ reaction_demo.mixture_label }}{% else %}Empty Vessel{% endif %}</h3>
                     {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-                    <div class="analysis-save-row">
                         <button type="button" class="analysis-save-button" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button>
                         <span id="save-chemicals-status" role="status" aria-live="polite"></span>
-                    </div>
                     {% endif %}
+                    </div>
                 </div>
 
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
