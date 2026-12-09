@@ -83,6 +83,9 @@ PUBLIC_CANONICAL_URLS = {
     "net_ionic_practice": (
         f"{PRODUCTION_BASE_URL}/guides/net-ionic-equation-practice-problems/"
     ),
+    "balancing_equations_practice": (
+        f"{PRODUCTION_BASE_URL}/guides/balancing-chemical-equations-practice-problems/"
+    ),
     "reaction_types_practice": (
         f"{PRODUCTION_BASE_URL}/guides/types-of-chemical-reactions-practice/"
     ),
@@ -4876,6 +4879,14 @@ GUIDE_LIBRARY_GROUPS[0]["guides"].append({
     "canonical_key": "net_ionic_practice",
 })
 
+GUIDE_LIBRARY_GROUPS[0]["guides"].append({
+    "number": "41",
+    "title": "Balancing chemical equations practice problems",
+    "summary": "Balance six equations with atom counts and worked answers.",
+    "route_name": "balancing_equations_practice",
+    "canonical_key": "balancing_equations_practice",
+})
+
 GUIDE_LIBRARY_GROUPS[2]["guides"].append({
     "number": "38",
     "title": "Observation of a chemical reaction",
@@ -5581,7 +5592,7 @@ def chemical_reaction_virtual_lab(request):
 def guide_library(request):
     canonical_url = PUBLIC_CANONICAL_URLS["guides"]
     description = (
-        "Browse 39 free chemistry guides about virtual reaction "
+        "Browse 40 free chemistry guides about virtual reaction "
         "labs, equations, bonding, combustion, oxidation, acids, gases, and "
         "precipitates."
     )
@@ -5792,6 +5803,32 @@ def net_ionic_practice(request):
     }
     return render(request, "net_ionic_practice.html", {
         "page_title": "Net ionic equation practice problems: 6 answers | OmniLab",
+        "page_description": description,
+        "canonical_url": canonical_url,
+        "social_preview_url": SOCIAL_PREVIEW_URL,
+        "social_preview_alt": SOCIAL_PREVIEW_ALT,
+        "page_schema_json": json.dumps(page_schema),
+    })
+
+
+def balancing_equations_practice(request):
+    canonical_url = PUBLIC_CANONICAL_URLS["balancing_equations_practice"]
+    description = (
+        "Try six balancing chemical equations practice problems with worked "
+        "answers, atom counts, and linked chemistry guides."
+    )
+    page_schema = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": "Balancing chemical equations practice problems",
+        "description": description,
+        "url": canonical_url,
+        "learningResourceType": "Practice problems",
+        "isPartOf": {"@type": "WebSite", "name": "OmniLab",
+                     "url": PUBLIC_CANONICAL_URLS["index"]},
+    }
+    return render(request, "balancing_equations_practice.html", {
+        "page_title": "Balancing chemical equations practice problems | OmniLab",
         "page_description": description,
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,
