@@ -2,12 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const capturedEvents = [];
+const tinEvents = [];
 
 globalThis.window = {
     location: { search: '' },
     posthog: {
         capture(...args) {
             capturedEvents.push(args);
+        },
+        tin: {
+            capture(...args) {
+                tinEvents.push(args);
+            }
         }
     }
 };
@@ -60,6 +66,7 @@ test('completed analyses default to unclassified and ignore caller overrides', (
 
 test('controlled pages suppress every product analytics event', () => {
     capturedEvents.length = 0;
+    tinEvents.length = 0;
     window.location.search = '?verification=controlled&source=student_invite';
 
     capture('lab_viewed', { route: '/demo/sodium-chlorine/' });
@@ -68,6 +75,20 @@ test('controlled pages suppress every product analytics event', () => {
     capture('reaction_demo_entered', { demo_version: '1' });
 
     assert.deepEqual(capturedEvents, []);
+    assert.deepEqual(tinEvents, []);
+});
+
+test('the same safe event reaches the existing and connected projects', () => {
+    window.location.search = '';
+    window.location.pathname = '/demo/sodium-chlorine/';
+    capturedEvents.length = 0;
+    tinEvents.length = 0;
+
+    capture('reaction_analysis_completed', { chemical_count: 2 });
+
+    assert.deepEqual(tinEvents, capturedEvents);
+    assert.equal(tinEvents[0][1].page_path, '/demo/sodium-chlorine/');
+    assert.equal(tinEvents[0][1].controlled_run, false);
 });
 
 test('non-visit events retain their existing unflagged properties', () => {
