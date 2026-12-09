@@ -14,11 +14,11 @@
 <body>
   <header class="topbar"><a href="{% url 'chemistry_lab' %}" class="brand"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a><a href="{% url 'experiments_library' %}">All experiments ↗</a></header>
   <main>
-    <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Add measured HCl and NaOH solutions to a virtual 250 mL beaker. Each step updates the limiting reagent and theoretical salt amount.</p></section>
+    <section class="intro"><p class="eyebrow">CHEMISTRY LAB / MEASURED EXPERIMENT 01</p><h1>Change the amounts.<br><span>See the chemistry change.</span></h1><p>Move measured HCl and NaOH solutions between three virtual beakers. Select any step to review each beaker's contents.</p></section>
     <section class="lesson-guide" aria-label="Experiment guide">
       <div><span>GOAL</span><p>Compare measured acid and base amounts. Explain which reagent limits salt formation.</p></div>
-      <div><span>APPARATUS</span><p>Two prepared solutions, source glassware, and a 250 mL virtual beaker.</p></div>
-      <div><span>METHOD</span><p>Load HCl and NaOH. Transfer a measured volume of each. Read the result after every transfer.</p></div>
+      <div><span>APPARATUS</span><p>Two prepared solutions, source glassware, and three virtual 250 mL beakers.</p></div>
+      <div><span>METHOD</span><p>Load HCl and NaOH. Transfer measured volumes between beakers. Review each result and earlier step.</p></div>
     </section>
     <div class="workspace">
       <section class="input-panel" aria-labelledby="add-title">
@@ -33,9 +33,10 @@
         </form>
         <form id="transfer-form" data-api-url="{% url 'measured_neutralization_result' %}">
           {% csrf_token %}
-          <div class="field-row"><label>Prepared source<select name="source_id" id="source-select" required disabled></select></label><label>Transfer <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="10" required></label></div>
+          <div class="field-row"><label>Pour from<select name="source_id" id="source-select" required disabled></select></label><label>Pour into<select name="destination_id" id="destination-select"><option value="b1">Beaker A</option><option value="b2">Beaker B</option><option value="b3">Beaker C</option></select></label></div>
+          <label>Transfer <span>mL</span><input name="volume_ml" type="number" min="1" max="100" step="0.1" value="10" required></label>
           <p class="hint" id="source-balance">Prepare a solution before transferring.</p>
-          <button class="primary" type="submit" disabled>Transfer to beaker <span aria-hidden="true">→</span></button>
+          <button class="primary" type="submit" disabled>Transfer solution <span aria-hidden="true">→</span></button>
         </form>
         <section class="tool-panel" aria-label="Lab apparatus">
           <h3>Lab tools</h3>
@@ -49,10 +50,10 @@
           <p id="apparatus-status" role="status">Transfer a solution before stirring. Heating, filtration, layer separation, and distillation have no validated effect here.</p>
         </section>
         <p id="error" role="alert" hidden></p>
-        <div class="steps-heading"><h3>Transfer history</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">The beaker is empty. Prepare a solution to begin.</li></ol>
+        <div class="steps-heading"><h3>Experiment steps</h3><button id="reset" type="button">Reset experiment</button></div><ol id="steps"><li class="empty">Prepare a solution to begin.</li></ol>
       </section>
       <section class="result-panel" aria-labelledby="result-title">
-        <div class="panel-heading"><p class="eyebrow">02 / RESULT</p><h2 id="result-title">Inside the beaker</h2></div>
+        <div class="panel-heading"><p class="eyebrow">02 / RESULT</p><h2 id="result-title">Inside the beakers</h2><label class="beaker-picker">Review beaker<select id="beaker-select"><option value="b1">Beaker A</option><option value="b2">Beaker B</option><option value="b3">Beaker C</option></select></label></div>
         <div class="beaker-wrap"><div class="beaker" role="img" aria-label="Empty 250 milliliter beaker"><div id="beaker-fill"></div><div class="beaker-lines" aria-hidden="true"><span>250</span><span>200</span><span>150</span><span>100</span><span>50</span></div></div><p id="volume">0 / 250 mL</p></div>
         <div class="result-grid"><div><span>HCl added</span><strong id="acid">0 mmol</strong></div><div><span>NaOH added</span><strong id="base">0 mmol</strong></div><div><span>Limiting reagent</span><strong id="limiting">—</strong></div><div><span>Reagent left over</span><strong id="excess">—</strong></div></div>
         <div class="hero-result"><span>Theoretical NaCl amount</span><strong id="salt">0.000 g</strong><p>HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)</p></div>
@@ -60,7 +61,7 @@
           <div class="chart-heading"><div><p class="eyebrow">MEASURED TRANSFERS</p><h3 id="amount-chart-title">How the calculated amount changes</h3></div><strong id="chart-total">0.000 g</strong></div>
           <div class="chart-frame"><svg id="amount-plot" viewBox="0 0 480 220" role="img" aria-label="No transfers yet. The theoretical sodium chloride amount is zero."><line class="chart-axis" x1="48" y1="176" x2="464" y2="176"/><line class="chart-axis" x1="48" y1="16" x2="48" y2="176"/><line class="chart-guide" x1="48" y1="96" x2="464" y2="96"/><polyline id="amount-line" points="48,176"/><g id="amount-points"></g><text id="chart-y-max" class="chart-tick" x="42" y="20" text-anchor="end">0 g</text><text class="chart-tick" x="42" y="180" text-anchor="end">0</text><text id="chart-x-max" class="chart-tick" x="464" y="197" text-anchor="end">0 mL</text><text class="chart-tick" x="48" y="197">0</text></svg></div>
           <p id="chart-summary" class="chart-summary">Transfer a solution to see the calculated amount change.</p>
-          <p class="chart-note">The line joins recorded transfer steps. It does not show what happens between transfers.</p>
+          <p class="chart-note">The line joins recorded transfer steps for the selected beaker. It does not show what happens between transfers.</p>
         </section>
         <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
       </section>
