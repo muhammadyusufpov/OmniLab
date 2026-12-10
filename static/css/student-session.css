@@ -1,0 +1,16 @@
+.student-session-page .session-hero{max-width:1240px;margin:auto;padding:88px 32px 96px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.session-copy h1{max-width:620px;margin:0;color:#1c201d;font-size:clamp(46px,5vw,72px);font-weight:800;letter-spacing:-.07em;line-height:1.08;text-wrap:balance}
+.session-intro{max-width:48ch;margin:28px 0 30px;color:#4d5850;font-size:17px;font-weight:500;line-height:1.65;text-wrap:pretty}
+.session-visual{margin:0;overflow:hidden;border:1px solid #dae1db;border-radius:18px;background:#fff;box-shadow:0 24px 60px rgba(25,48,32,.11)}
+.session-visual img{display:block;width:100%;height:auto}
+.session-visual figcaption{padding:14px 20px 17px;color:#59665c;font-size:12px}
+.session-details{background:#fff;border-top:1px solid #e7ece8;border-bottom:1px solid #e7ece8}
+.session-details-inner{max-width:1176px;margin:auto;padding:72px 32px 76px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px}
+.session-details h2{max-width:12ch;margin:0;color:#1c201d;font-size:clamp(32px,3.5vw,44px);font-weight:800;letter-spacing:-.06em;line-height:1.15;text-wrap:balance}
+.session-steps{display:grid;gap:20px}
+.session-steps p{margin:0;padding-bottom:20px;border-bottom:1px solid #e7ece8;color:#4d5850;font-size:15px;line-height:1.65}
+.session-steps p:last-child{padding-bottom:0;border:0}
+.session-steps strong{display:block;margin-bottom:3px;color:#202321;font-size:16px}
+.session-boundary{max-width:1176px;margin:0 auto;padding:32px;color:#59665c;font-size:13px;line-height:1.6}
+@media(max-width:800px){.student-session-page .session-hero,.session-details-inner{grid-template-columns:1fr;gap:40px}.student-session-page .session-hero{padding-top:64px}.session-details-inner{gap:28px}}
+@media(max-width:600px){.student-session-page .session-hero{padding:58px 22px 70px;gap:42px}.session-details-inner{padding:58px 22px 62px}.session-boundary{padding:28px 22px}.session-copy .landing-primary{width:100%}}
