@@ -5449,6 +5449,10 @@ def measured_neutralization(request):
     return render(request, "measured_neutralization.html")
 
 
+def experiments_library(request):
+    return render(request, "experiments_library.html")
+
+
 @require_POST
 def measured_neutralization_result(request):
     try:
