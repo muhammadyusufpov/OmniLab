@@ -83,6 +83,19 @@ body {
     transition: all 0.2s ease;
     text-decoration: none;
 }
+.excalidraw-floating-toolbar .toolbar-trigger-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+}
+.excalidraw-floating-toolbar .toolbar-trigger-btn svg { display: block; width: 22px; height: 22px; }
+.excalidraw-floating-toolbar .toolbar-trigger-btn:focus-visible { outline: 3px solid #00b0ff; outline-offset: 2px; }
+.excalidraw-floating-toolbar #save-chemicals-status { position: absolute; top: calc(100% + 7px); right: 8px; bottom: auto; max-width: 220px; }
 
 .toolbar-status { color: var(--muted-text); font-size: 12px; }
 
@@ -156,7 +169,8 @@ body {
 .lab-catalog-card:hover .lab-catalog-use, .lab-catalog-card:focus-visible .lab-catalog-use { opacity: 1; visibility: visible; transform: translateY(0); }
 .lab-catalog-empty { padding: 48px 16px; text-align: center; color: var(--muted-text); }
 @media (max-width: 760px) {
-    .excalidraw-floating-toolbar { overflow-x: auto; justify-content: flex-start; width: calc(100vw - 20px); }
+    .excalidraw-floating-toolbar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 20px); overflow: visible; }
+    .excalidraw-floating-toolbar .toolbar-divider { display: none; }
     .toolbar-trigger-btn { flex: none; white-space: nowrap; }
     .lab-catalog-dialog:not([hidden]) { max-height: calc(100vh - 40px); padding: 16px; }
     .lab-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -270,6 +284,7 @@ body {
 }
 
 .apparatus-option-card {
+    position: relative;
     appearance: none;
     background: var(--bg-main);
     border: 1.5px solid var(--text-color);
@@ -288,6 +303,9 @@ body {
     background: var(--text-color);
     color: var(--bg-main);
 }
+.apparatus-option-card .lab-catalog-use { bottom: auto; top: 8px; }
+.apparatus-option-card:hover .lab-catalog-use, .apparatus-option-card:focus-visible .lab-catalog-use { opacity: 1; visibility: visible; transform: translateY(0); }
+.apparatus-option-card:focus-visible { z-index: 2; }
 
 .apparatus-actions {
     display: contents;

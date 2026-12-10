@@ -16,7 +16,7 @@
 </head>
 <body class="faq-page">
     <header class="pricing-site-header">
-        <a class="pricing-brand" href="{% url 'index' %}" aria-label="OmniLab home"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
+        <a class="pricing-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
         <span class="pricing-page-label">FAQ</span>
     </header>
 

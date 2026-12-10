@@ -1,6 +1,6 @@
 {% load static %}
 <footer class="site-footer{% if floating_footer %} site-footer--floating{% endif %}" aria-label="Site footer">
-    <a class="site-footer-brand" href="{% url 'index' %}" aria-label="OmniLab home"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
+    <a class="site-footer-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
     <nav class="site-footer-nav" aria-label="Footer navigation">
         {% if not hide_footer_guides %}<a href="{% if footer_guides_login %}{% url 'sign_in' %}{% else %}{% url 'guide_library' %}{% endif %}">Guides</a>{% endif %}
         <a href="{% url 'pricing' %}">Pricing</a>

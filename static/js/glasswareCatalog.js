@@ -80,14 +80,14 @@
     grid.append(button);
   });
   const commonItems = [
-    ['opt-flask', 'Erlenmeyer Flask'], ['opt-tube', 'Graduated Test Tube'],
-    ['opt-beaker', 'Laboratory Beaker'], ['opt-burner', 'Bunsen Burner'],
-    ['opt-cylinder', 'Graduated Cylinder'], ['tool-clamp', 'Clamp stand'],
-    ['tool-watch-glass', 'Watch glass'], ['tool-pipette', 'Pipette'],
-    ['tool-stir', 'Glass stirring rod'], ['tool-filter', 'Filter funnel'],
+    ['opt-flask', 'Erlenmeyer Flask', 'Holds and swirls a liquid sample.'], ['opt-tube', 'Graduated Test Tube', 'Holds a small sample with volume marks.'],
+    ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.'], ['opt-burner', 'Bunsen Burner', 'Provides a flame; heat effects are not modeled.'],
+    ['opt-cylinder', 'Graduated Cylinder', 'Measures liquid volume with graduation marks.'], ['tool-clamp', 'Clamp stand', 'Holds a compatible vessel in place.'],
+    ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.'],
+    ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.'],
   ];
   const commonAtlas = atlas.replace('glassware-atlas.png', 'common-tools-atlas.png');
-  commonItems.forEach(([id, name], index) => {
+  commonItems.forEach(([id, name, use], index) => {
     const button = byId(id);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
@@ -98,7 +98,10 @@
     const label = document.createElement('strong');
     label.className = 'apparatus-card-name';
     label.textContent = name;
-    button.replaceChildren(photo, label);
+    const explanation = document.createElement('span');
+    explanation.className = 'lab-catalog-use';
+    explanation.textContent = use;
+    button.replaceChildren(photo, label, explanation);
     button.addEventListener('click', () => setTimeout(close, 0));
   });
   const triggerToDialog = {

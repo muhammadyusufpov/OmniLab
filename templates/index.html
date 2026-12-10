@@ -36,7 +36,7 @@
 <body class="home-page">
     {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
-        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></p>
+        <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></a>
         <div class="first-experiment-progress" aria-label="Experiment progress">
             <span data-guide-step="1" aria-current="step">1</span>
             <span data-guide-step="2">2</span>
@@ -53,11 +53,11 @@
             <a class="first-experiment-exit" href="{% url 'reaction_pair_index' %}">Browse 34 supported reaction pairs</a>
         </nav>
         {% elif reaction_demo %}
-        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>guided demo</span></p>
+        <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>guided demo</span></a>
         <h1>{{ reaction_demo.title }}</h1>
         <p class="app-subheadline">The supported inputs and a beaker are prepared. Select Analyze Chemical Reaction to see an educational result.</p>
         {% else %}
-        <p class="app-wordmark app-wordmark--logo"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></p>
+        <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
         <h1>Test chemical reactions in a virtual lab</h1>
         <p class="app-subheadline">For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p>
         <a class="home-first-experiment-entry" href="{% url 'first_experiment' %}">
@@ -68,13 +68,16 @@
     </header>{% endif %}
 
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
-        <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false">Chemicals</button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-glassware" aria-controls="glassware-dialog" aria-expanded="false">Glassware</button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-measurement" aria-controls="measurement-dialog" aria-expanded="false">Measurement Instruments</button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false">Experimental Apparatus</button>
-        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Common tools</button>
+        <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false" aria-label="Chemicals" title="Chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M7 16h10"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-glassware" aria-controls="glassware-dialog" aria-expanded="false" aria-label="Glassware" title="Glassware"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8M9 2v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L15 8V2M6 17h12"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-measurement" aria-controls="measurement-dialog" aria-expanded="false" aria-label="Measurement Instruments" title="Measurement Instruments"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 7h4M9 11h3M9 15h4M9 19h3"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false" aria-label="Experimental Apparatus" title="Experimental Apparatus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 20V8l5-5 5 5v12M7 12h10M11 12v8"/></svg></button>
+        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false" aria-label="Common tools" title="Common tools"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20V4h10v16M9 8h6M12 4v16"/></svg></button>
+        {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+        <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}" aria-label="Save chemicals" title="Save chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14l3 3v15H3V3h1zm3 0v6h10V3M7 21v-8h10v8"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
+        {% endif %}
         <div class="toolbar-divider"></div>
-        <button class="toolbar-trigger-btn" id="trigger-theme">Theme</button>
+        <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/></svg></button>
     </div>
 
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
@@ -132,7 +135,7 @@
     </div>
 
     <main class="container-fluid p-0">
-        <section class="lab-workspace row g-0" id="lab-workspace" aria-label="Virtual chemistry lab">
+        <section class="lab-workspace row g-0" id="lab-workspace" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" aria-label="Virtual chemistry lab">
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
@@ -167,10 +170,7 @@
                     </div>
                     <div class="analysis-mixture-row">
                         <h3 id="current-mixture">{% if reaction_demo %}{{ reaction_demo.mixture_label }}{% else %}Empty Vessel{% endif %}</h3>
-                    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-                        <button type="button" class="analysis-save-button" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}">Save chemicals</button>
-                        <span id="save-chemicals-status" role="status" aria-live="polite"></span>
-                    {% endif %}
+
                     </div>
                 </div>
 
