@@ -6,6 +6,7 @@ import { bindFeedbackOpenCapture, buildFeedbackContactUrl, captureFeedbackPrompt
 import { normalizeReactionEffect, normalizePrecipitateColor, parseSavedReactionResult } from './reactionResult.js';
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
 import { moveLiquid, pourIntoLiquid } from '../rendering/liquidMotion.js';
+import { liquidGlassware } from '../rendering/glassware.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 const DEFAULT_REACTION_INSTRUCTION = `
@@ -245,12 +246,18 @@ export function allowDrop(ev) {
     ev.preventDefault();
 }
 export function addChemicalToLab(name, color, streamX = config.canvas ? config.canvas.width / 2 : 0) {
+    const state = config.getLabState();
+    if (state.glasswareType && !liquidGlassware.has(state.glasswareType)) {
+        const status = document.getElementById('glassware-status');
+        if (status)
+            status.textContent = `${state.glasswareType} cannot receive a liquid chemical in this lab setup.`;
+        return;
+    }
     if (isSecondDestination()) {
         addToSecond(name, color);
         closeAllPopovers();
         return;
     }
-    const state = config.getLabState();
     if (state.filterProgress > 0) {
         const status = document.getElementById('apparatus-status');
         if (status)
@@ -327,6 +334,7 @@ export function resetLaboratory() {
     config.updateLabState({
         selectedChemicals: [],
         apparatusSelected: false,
+        glasswareType: null,
         burnerActive: false,
         clampActive: false,
         watchGlassActive: false,
@@ -352,6 +360,9 @@ export function resetLaboratory() {
         filterProgress: 0,
         filteredLiquidVol: 0
     });
+    const glasswareStatus = document.getElementById('glassware-status');
+    if (glasswareStatus)
+        glasswareStatus.textContent = '';
     document.querySelectorAll('.chemical-card').forEach(card => {
         card.setAttribute('aria-pressed', 'false');
     });
