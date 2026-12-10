@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Water molecule | OmniLab</title>
+  <link rel="icon" href="{% static 'favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/water-molecule.css' %}">
+  {% include 'partials/product_analytics.html' %}
+</head>
+<body>
+  <header class="topbar"><a href="{% url 'index' %}" aria-label="OmniLab home"><img src="{% static 'images/omnilab-logo.png' %}" alt=""></a><a href="{% url 'chemistry_product' %}">Chemistry lab</a></header>
+  <main>
+    <div class="intro"><p class="eyebrow">CHEMISTRY LAB / MOLECULE 01</p><h1>See the shape<br>behind <span>H₂O.</span></h1><p>Water has one oxygen atom and two hydrogen atoms. Follow each bond to see its bent shape.</p></div>
+    <section class="workspace" aria-labelledby="structure-title">
+      <div class="diagram-panel"><div class="panel-heading"><p class="eyebrow">STRUCTURE</p><h2 id="structure-title">{{ molecule.name }} molecule</h2></div>
+        <svg viewBox="0 0 480 300" role="img" aria-labelledby="diagram-title diagram-desc"><title id="diagram-title">Water molecule, H₂O</title><desc id="diagram-desc">One oxygen atom connects to two hydrogen atoms with single bonds. The H–O–H angle is 104.5 degrees.</desc>
+          {% for bond in molecule.bonds %}<line class="bond" x1="{{ bond.x1 }}" y1="{{ bond.y1 }}" x2="{{ bond.x2 }}" y2="{{ bond.y2 }}" />{% endfor %}
+          {% for atom in molecule.atoms %}<g class="atom {% if atom.symbol == 'O' %}oxygen{% else %}hydrogen{% endif %}" transform="translate({{ atom.x }} {{ atom.y }})"><circle r="35"/><text text-anchor="middle" dominant-baseline="middle">{{ atom.symbol }}</text></g>{% endfor %}
+          <text class="angle-label" x="240" y="219" text-anchor="middle">{{ molecule.angle_degrees }}°</text>
+        </svg>
+        <p class="diagram-caption">A flat diagram of the bond arrangement. Atom sizes and distances are illustrative.</p>
+      </div>
+      <div class="fact-panel"><div class="panel-heading"><p class="eyebrow">READ THE MODEL</p><h2>Atoms and bonds</h2></div>
+        <dl><div><dt>Formula</dt><dd>{{ molecule.formula }}</dd></div><div><dt>Shape</dt><dd>{{ molecule.geometry }}</dd></div><div><dt>H–O–H angle</dt><dd>{{ molecule.angle_degrees }}°</dd></div></dl>
+        <h3>Atoms</h3><ul>{% for atom in molecule.atoms %}<li>{{ atom.element }} ({{ atom.symbol }})</li>{% endfor %}</ul>
+        <h3>Bonds</h3><ul>{% for bond in molecule.bonds %}<li>Oxygen to hydrogen {{ forloop.counter }}: {{ bond.order }} covalent bond</li>{% endfor %}</ul>
+        <p class="source">OpenStax <a href="{{ molecule.source_url }}">Chemistry 2e, section 7.6</a> gives the bent shape, two O–H bonds, and 104.5° angle.</p>
+      </div>
+    </section>
+    <p class="boundary">This static diagram shows one water molecule. It does not show bond changes, reaction steps, or particle motion. Use it for learning, not as a verified simulation or a replacement for supervision.</p>
+  </main>
+  {% include 'partials/site_footer.html' with hide_footer_guides=True %}
+</body>
+</html>

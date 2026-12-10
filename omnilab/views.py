@@ -5439,6 +5439,11 @@ def chemistry_product(request):
     })
 
 
+def water_molecule(request):
+    from .molecules import WATER
+    return render(request, "water_molecule.html", {"molecule": WATER})
+
+
 @ensure_csrf_cookie
 def chemistry_lab(request):
     return render(request, "index.html", homepage_context())

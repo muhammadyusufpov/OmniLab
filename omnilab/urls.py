@@ -48,6 +48,7 @@ urlpatterns = [
     path('lab/ideal-gas/', views.ideal_gas_lesson, name='ideal_gas_lesson'),
     path('api/lab/ideal-gas/', views.ideal_gas_result, name='ideal_gas_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
+    path('products/chemistry/molecules/water/', views.water_molecule, name='water_molecule'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
     path('demo/ammonia-nitric-acid/', views.prepared_reaction_demo,
