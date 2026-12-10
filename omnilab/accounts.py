@@ -165,7 +165,10 @@ def save_notebook(request):
 @login_required(login_url="sign_in")
 def open_notebook(request, pk):
     notebook = get_object_or_404(ExperimentNotebook, pk=pk, owner=request.user)
-    return render(request, "measured_neutralization.html", {"notebook": notebook})
+    return render(request, "account/notebook.html", {
+        "notebook": notebook,
+        "steps": _notebook_result(notebook)["steps"],
+    })
 
 
 @login_required(login_url="sign_in")
