@@ -67,19 +67,15 @@
     photo.setAttribute('aria-label', name);
     const label = document.createElement('strong');
     label.textContent = name;
-    button.append(photo, label);
+    const explanation = document.createElement('span');
+    explanation.className = 'lab-catalog-use';
+    explanation.textContent = use;
+    button.append(photo, label, explanation);
     button.addEventListener('click', () => {
-      const workspace = byId('glassware-workspace-item');
-      const selectedPhoto = byId('glassware-workspace-photo');
-      selectedPhoto.style.backgroundImage = `url(${atlas})`;
-      selectedPhoto.style.backgroundPosition = photo.style.backgroundPosition;
-      selectedPhoto.setAttribute('role', 'img');
-      selectedPhoto.setAttribute('aria-label', name);
-      byId('glassware-workspace-name').textContent = name;
-      byId('glassware-workspace-use').textContent = use;
-      workspace.hidden = false;
+      window.selectGlassware(name);
       close();
-      byId('glassware-workspace-remove').focus();
+      byId('lab-canvas').setAttribute('tabindex', '-1');
+      byId('lab-canvas').focus();
     });
     grid.append(button);
   });
@@ -124,6 +120,4 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && active) close();
   });
-  byId('glassware-workspace-remove').addEventListener('click', () => { byId('glassware-workspace-item').hidden = true; });
-  byId('btn-reset-lab').addEventListener('click', () => { byId('glassware-workspace-item').hidden = true; });
 })();
