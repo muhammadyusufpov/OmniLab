@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
         });
     }
 
-    function setAnalysisCollapsed(collapsed: boolean): void {
+    function setAnalysisCollapsed(collapsed: boolean, moveFocus = true): void {
         if (!workspace || !hideAnalysisBtn || !showAnalysisBtn) return;
         workspace.classList.toggle('is-analysis-collapsed', collapsed);
         hideAnalysisBtn.setAttribute('aria-expanded', String(!collapsed));
@@ -324,12 +324,13 @@ document.addEventListener("DOMContentLoaded", function(): void {
         showAnalysisBtn.hidden = !collapsed;
         requestAnimationFrame(() => {
             ui.resizeCanvas();
-            (collapsed ? showAnalysisBtn : hideAnalysisBtn).focus();
+            if (moveFocus) (collapsed ? showAnalysisBtn : hideAnalysisBtn).focus();
         });
     }
 
     hideAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(true));
     showAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(false));
+    if (workspace?.dataset.authenticated === 'true') setAnalysisCollapsed(true, false);
     document.getElementById('reaction-analysis')?.addEventListener('transitionend', (event) => {
         if (event.propertyName === 'flex-basis') ui.resizeCanvas();
     });
