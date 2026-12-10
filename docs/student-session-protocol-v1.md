@@ -1,6 +1,6 @@
 # OmniLab student-session protocol
 
-Protocol version: 1.1
+Protocol version: 1.2
 
 Use this protocol for each outside-student session. Its purpose is to learn what
 the student is trying to accomplish and how OmniLab affects that progress. It
@@ -17,11 +17,11 @@ and version the protocol before using it again.
   has agreed to the session date, time, and timezone.
 - Assign an anonymous participant label. Do not put the student's name, email,
   school, or other identifying details in the research note.
-- Use a fresh browser state with no saved reaction result. Confirm that the
-  prepared Sodium and Chlorine demo opens with both inputs selected and Analyze
-  under the student's control.
-- Confirm immediately before the session that the demo can return its supported
-  result. Do not run the session against a broken or unavailable lab.
+- Use a fresh browser state with no saved reaction result. Confirm that `/lab/`
+  opens with no chemicals selected and that its controls respond.
+- Confirm immediately before the session that a supported pair in `/lab/` can
+  return a result. Reset the lab afterward. Do not run the session against a
+  broken or unavailable lab.
 - Prepare a written note with the four evidence fields in this protocol.
 
 Written notes are allowed only after the participant agrees. Do not make an
@@ -35,13 +35,14 @@ Say:
 
 > Thanks for trying OmniLab. I am testing the product, not your chemistry
 > knowledge. Please use a real chemistry question you have had recently and say
-> what you are thinking as you work. I will take written notes, but I will not
-> record this session. OmniLab gives educational predictions that may be
-> incomplete or wrong, so it does not replace trusted references, instructor
+> what you are thinking as you work. May I take written notes? I will not
+> record this session. OmniLab's results are educational aids that may be
+> incomplete or wrong. They do not replace trusted references, instructor
 > guidance, or physical-lab safety rules. Please do not share personal or
 > confidential information. You can stop at any time.
 
-Ask whether the student agrees to continue. Stop immediately if they do not.
+Ask whether the student agrees to written notes and to continue. Stop
+immediately if they do not agree to both.
 
 ## Neutral questions
 
@@ -63,13 +64,12 @@ evidence fields.
 
 Then say:
 
-> I have recorded your original question. OmniLab currently supports 34 defined
-> reaction pairs. We will use the same prepared Sodium and Chlorine setup used
-> in every session. Please use it as you normally would, keep your original
-> question in mind, and say what you are thinking. You can stop at any time.
+> I have recorded your original question. Please use the chemistry lab as you
+> normally would. Keep your question in mind and say what you are thinking.
+> Choose what to try. You can stop at any time.
 
-Open the prepared demo:
-`https://omnilab-bk8q.onrender.com/demo/sodium-chlorine/?source=student_invite`
+Open the single chemistry workspace:
+`https://omnilab-bk8q.onrender.com/lab/`
 
 Let the student decide what to do. If they become silent, ask only one of these
 neutral prompts:
@@ -113,6 +113,8 @@ Mark the **session complete** when consent was obtained, all four evidence
 fields were filled with observed information or `unknown`, and the product
 journey was classified as completed or stopped. A stopped journey is still a
 valid session outcome when the reason and last visible action are recorded.
+Only a completed session with an outside student counts as research evidence.
+An invitation, reply, or internal rehearsal does not count.
 
 Stop the journey when any of these occurs:
 
@@ -204,7 +206,7 @@ both substances cannot be identified from what the student said, mark it
 
 ## Close and cleanup
 
-Repeat the educational-prediction boundary, thank the student, and choose Reset.
+Repeat the educational-aid boundary, thank the student, and choose Reset.
 Confirm that the result, selected inputs, liquid, and visible effect are gone.
 Do not change product guide copy or claim a repeated learner job from one
 session. A job is repeated only when at least three outside students
