@@ -1,6 +1,7 @@
 import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
+import { drawGlassware } from './glassware.js';
 
 function drawPrecipitate(
     cx: number,
@@ -78,6 +79,10 @@ export function drawVesselAndFluid(): void {
     if (!state.apparatusSelected) return;
     const cx = config.vesselCenterX();
     let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
+    if (state.glasswareType) {
+        drawGlassware(config.ctx, cx, cy, state);
+        return;
+    }
 
     const updatedState = config.getLabState();
     let targetColor = updatedState.liquidColor;

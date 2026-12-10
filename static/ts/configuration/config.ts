@@ -21,6 +21,7 @@ export interface LabState {
     selectedChemicals: string[];
     secondVesselVisible: boolean;
     currentVessel: 'flask' | 'beaker' | 'tube' | 'cylinder';
+    glasswareType: string | null;
     apparatusSelected: boolean;
     theme: 'light' | 'dark';
     targetLiquidVol: number;
@@ -404,6 +405,7 @@ let state: LabState = {
     selectedChemicals: [],
     secondVesselVisible: false,
     currentVessel: 'flask',
+    glasswareType: null,
     apparatusSelected: false,
     theme: 'light',
     targetLiquidVol: 0,

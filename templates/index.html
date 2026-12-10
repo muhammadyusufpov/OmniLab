@@ -79,15 +79,15 @@
 
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
     <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
-        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="glassware-title">Glassware</h2><p>Choose an item to place it in your lab workspace.</p></div><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
+        <header class="lab-catalog-heading"><h2 id="glassware-title">Glassware</h2><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
         <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}"></div>
     </section>
     <section class="lab-catalog-dialog" id="measurement-dialog" role="dialog" aria-modal="true" aria-labelledby="measurement-title" hidden>
-        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="measurement-title">Measurement Instruments</h2></div><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
+        <header class="lab-catalog-heading"><h2 id="measurement-title">Measurement Instruments</h2><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
         <p class="lab-catalog-empty">This section will open when its instruments are ready.</p>
     </section>
     <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
-        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="experimental-title">Experimental Apparatus</h2></div><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
+        <header class="lab-catalog-heading"><h2 id="experimental-title">Experimental Apparatus</h2><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
         <p class="lab-catalog-empty">This section will open when its equipment is ready.</p>
     </section>
 
@@ -103,7 +103,7 @@
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-apparatus" role="dialog" aria-modal="true" aria-labelledby="common-tools-title">
-        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="common-tools-title">Common tools</h2><p>Choose a tool for the lab workspace.</p></div><button type="button" class="lab-catalog-close" aria-label="Close common tools">&times;</button></header>
+        <header class="lab-catalog-heading"><h2 id="common-tools-title">Common tools</h2><button type="button" class="lab-catalog-close" aria-label="Close common tools">&times;</button></header>
         <div class="apparatus-selector-wrapper" role="group" aria-label="Choose lab apparatus">
             <button type="button" class="apparatus-option-card" id="opt-flask" aria-pressed="false">Erlenmeyer Flask</button>
             <button type="button" class="apparatus-option-card" id="opt-tube" aria-pressed="false">Graduated Test Tube</button>
@@ -136,7 +136,7 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
-                <div class="glassware-workspace-item" id="glassware-workspace-item" hidden><div class="glassware-workspace-photo" id="glassware-workspace-photo"></div><strong id="glassware-workspace-name"></strong><span id="glassware-workspace-use"></span><button type="button" id="glassware-workspace-remove">Remove item</button></div>
+                <p id="glassware-status" role="status" aria-live="polite"></p>
                 <div class="second-vessel" id="second-vessel" aria-label="Second beaker" hidden>
                     <span class="second-vessel-letter">B</span>
                     <div class="second-vessel-glass"><div id="second-vessel-fill"></div></div>
@@ -173,6 +173,29 @@
                     {% endif %}
                     </div>
                 </div>
+
+                <section class="measured-glassware" id="measured-glassware" data-api-url="{% url 'measured_neutralization_result' %}" hidden aria-labelledby="measured-glassware-title">
+                    <div class="measured-glassware-heading">
+                        <div><span class="measured-glassware-kicker">BOUNDED EXERCISE</span><h2 id="measured-glassware-title">Measure a neutralization</h2></div>
+                        <button type="button" id="measured-glassware-reset">Reset</button>
+                    </div>
+                    <p id="measured-glassware-tool" class="measured-glassware-tool"></p>
+                    <form id="measured-glassware-prepare">
+                        {% csrf_token %}
+                        <label>Solution<select name="chemical"><option value="HCl">HCl(aq)</option><option value="NaOH">NaOH(aq)</option></select></label>
+                        <label>Concentration (mol/L)<input name="molarity" type="number" min="0.01" max="1" step="0.01" value="0.10" required></label>
+                        <label>Source volume (mL)<input name="volume_ml" type="number" min="1" max="100" step="1" value="100" required></label>
+                        <button type="submit">Prepare source</button>
+                    </form>
+                    <div class="measured-glassware-transfer" id="measured-glassware-transfer" hidden>
+                        <label>Prepared source<select id="measured-glassware-source"></select></label>
+                        <label>Transfer to 250 mL beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
+                        <button type="button" id="measured-glassware-pour">Transfer</button>
+                        <p id="measured-glassware-result" role="status" aria-live="polite"></p>
+                    </div>
+                    <p id="measured-glassware-error" class="measured-glassware-error" role="alert" hidden></p>
+                    <p class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
+                </section>
 
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
                     <button type="button" class="analysis-view-tab is-active" id="analysis-tab-result" role="tab" aria-selected="true" aria-controls="analysis-view-result">Reaction analysis</button>
@@ -282,6 +305,7 @@
     </script>
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
+    <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>

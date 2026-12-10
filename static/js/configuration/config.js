@@ -300,6 +300,7 @@ let state = {
     selectedChemicals: [],
     secondVesselVisible: false,
     currentVessel: 'flask',
+    glasswareType: null,
     apparatusSelected: false,
     theme: 'light',
     targetLiquidVol: 0,

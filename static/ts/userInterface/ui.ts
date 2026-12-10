@@ -224,6 +224,11 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
     
     if (type === 'burner') {
         const status = document.getElementById('apparatus-status');
+        if (state.glasswareType) {
+            const glasswareStatus = document.getElementById('glassware-status');
+            if (glasswareStatus) glasswareStatus.textContent = 'Heating is not calculated for this glassware setup.';
+            return;
+        }
         if (state.watchGlassActive || state.filterProgress > 0) {
             if (status) status.textContent = 'Remove the cover and filter paper before lighting the burner.';
             return;
@@ -240,14 +245,20 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             burnerCard.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         }
     } else {
+        const glasswareStatus = document.getElementById('glassware-status');
+        if (glasswareStatus) glasswareStatus.textContent = '';
+        const mixture = document.getElementById('current-mixture');
+        if (mixture && state.selectedChemicals.length === 0) mixture.textContent = 'Empty Vessel';
         const canUseClamp = type === 'tube' || type === 'cylinder';
         config.updateLabState({
             currentVessel: type,
+            glasswareType: null,
             apparatusSelected: true,
             clampActive: canUseClamp && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
             burnerActive: state.burnerActive
         });
+        window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type: null } }));
         for (const [id, active] of Object.entries({
             'tool-clamp': canUseClamp && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,

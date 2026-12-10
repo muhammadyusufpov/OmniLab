@@ -7,12 +7,14 @@ import * as firstExperiment from '../firstExperiment/firstExperiment.js';
 import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
+import { liquidGlassware } from '../rendering/glassware.js';
 
 declare global {
     interface Window {
         chemicalDataUrl?: string;
         toggleCustomPopover: typeof ui.toggleCustomPopover;
         selectVessel: typeof ui.selectVessel;
+        selectGlassware: (type: string) => void;
         toggleTheme: typeof ui.toggleTheme;
         resetLaboratory: typeof interactions.resetLaboratory;
         fireAIAnalysis: typeof interactions.fireAIAnalysis;
@@ -473,6 +475,22 @@ function engineLoop(now: number): void {
 
 window.toggleCustomPopover = ui.toggleCustomPopover;
 window.selectVessel = ui.selectVessel;
+window.selectGlassware = (type: string): void => {
+    if (!liquidGlassware.has(type) && config.getLabState().selectedChemicals.length) {
+        const status = document.getElementById('glassware-status');
+        if (status) status.textContent = `Reset the current chemicals before selecting ${type}.`;
+        return;
+    }
+    config.updateLabState({ glasswareType: type, apparatusSelected: true, burnerActive: false, clampActive: false, watchGlassActive: false });
+    const mixture = document.getElementById('current-mixture');
+    if (mixture && !config.getLabState().selectedChemicals.length) mixture.textContent = `${type} · empty`;
+    const status = document.getElementById('glassware-status');
+    if (status) status.textContent = liquidGlassware.has(type)
+        ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
+        : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
+    window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type } }));
+    window.dispatchEvent(new Event('omnilab:apparatus-changed'));
+};
 window.toggleTheme = ui.toggleTheme;
 window.resetLaboratory = interactions.resetLaboratory;
 window.fireAIAnalysis = interactions.fireAIAnalysis;

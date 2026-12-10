@@ -143,13 +143,19 @@ export function bindApparatusTools() {
     for (const [id, action] of Object.entries(actions)) {
         document.getElementById(id)?.addEventListener('click', event => {
             event.stopPropagation();
+            if (config.getLabState().glasswareType) {
+                const status = document.getElementById('glassware-status');
+                if (status)
+                    status.textContent = 'This accessory needs a supported setup for the selected glassware.';
+                return;
+            }
             action();
         });
     }
     document.getElementById('btn-reset-lab')?.addEventListener('click', () => {
         syncPipetteButton(false);
         syncAccessoryButtons();
-        announce('Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are for learning.');
+        announce('Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are educational results.');
     });
 }
 export function updateApparatus(now, elapsed) {
