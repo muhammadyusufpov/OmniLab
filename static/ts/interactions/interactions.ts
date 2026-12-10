@@ -453,6 +453,7 @@ export function resetLaboratory(): void {
     });
     const glasswareStatus = document.getElementById('glassware-status');
     if (glasswareStatus) glasswareStatus.textContent = '';
+    window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type: null } }));
     document.querySelectorAll('.chemical-card').forEach(card => {
         card.setAttribute('aria-pressed', 'false');
     });
