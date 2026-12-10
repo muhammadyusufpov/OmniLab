@@ -52,6 +52,7 @@ urlpatterns = [
     path('lab/ideal-gas/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='ideal_gas_lesson'),
     path('api/lab/ideal-gas/', views.ideal_gas_result, name='ideal_gas_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
+    path('student-session/', views.student_session, name='student_session'),
     path('products/chemistry/molecules/water/', views.water_molecule, name='water_molecule'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
