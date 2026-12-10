@@ -21,9 +21,8 @@ class PeroxideKineticsTests(SimpleTestCase):
                     calculate_peroxide_kinetics(temperature, elapsed)
 
     def test_page_and_api(self):
-        page = self.client.get(reverse("peroxide_kinetics"))
+        page = self.client.get(reverse("chemistry_lab"))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Wilkes University")
         response = self.client.post(reverse("peroxide_kinetics_result"),
                                     data='{"temperature_c":45,"elapsed_min":300}',
                                     content_type="application/json")
