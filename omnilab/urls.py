@@ -45,6 +45,8 @@ urlpatterns = [
     path('api/lab/filtration/', views.filtration_experiment_result, name='filtration_experiment_result'),
     path('lab/peroxide-kinetics/', views.peroxide_kinetics, name='peroxide_kinetics'),
     path('api/lab/peroxide-kinetics/', views.peroxide_kinetics_result, name='peroxide_kinetics_result'),
+    path('lab/ideal-gas/', views.ideal_gas_lesson, name='ideal_gas_lesson'),
+    path('api/lab/ideal-gas/', views.ideal_gas_result, name='ideal_gas_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
