@@ -3812,6 +3812,16 @@ class StemLandingTests(TestCase):
         self.assertContains(response, 'href="/lab/"')
         self.assertNotContains(response, "Electronics")
 
+    def test_student_session_stays_signed_out_and_leads_to_lab(self):
+        response = self.client.get("/student-session/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "15–20 minutes")
+        self.assertContains(response, "consent before taking written notes")
+        self.assertContains(response, 'href="/lab/"')
+        self.assertContains(response, "not verified simulations")
+        self.assertNotContains(response, "Sign in to continue")
+
     def test_existing_chemistry_lab_remains_available(self):
         response = self.client.get("/lab/")
 

@@ -5439,6 +5439,12 @@ def chemistry_product(request):
     })
 
 
+def student_session(request):
+    return render(request, "student_session.html", {
+        "canonical_url": f"{PRODUCTION_BASE_URL}/student-session/",
+    })
+
+
 def water_molecule(request):
     from .molecules import WATER
     return render(request, "water_molecule.html", {"molecule": WATER})
