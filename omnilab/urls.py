@@ -40,6 +40,8 @@ urlpatterns = [
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
     path('lab/neutralization/', views.measured_neutralization, name='measured_neutralization'),
     path('api/lab/neutralization/', views.measured_neutralization_result, name='measured_neutralization_result'),
+    path('lab/filtration/', views.filtration_experiment, name='filtration_experiment'),
+    path('api/lab/filtration/', views.filtration_experiment_result, name='filtration_experiment_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
