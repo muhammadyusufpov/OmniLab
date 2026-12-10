@@ -17,6 +17,27 @@ class MeasuredExperimentTests(TestCase):
         self.assertContains(page, "No supported exercise at this level yet.", count=3)
         self.assertContains(self.client.get(reverse("chemistry_lab")), reverse("experiments_library"))
 
+    def test_three_beakers_keep_separate_contents_and_replay_steps(self):
+        actions = [
+            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "30"},
+            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "20"},
+            {"type": "transfer", "source_id": "s2", "destination_id": "b2", "volume_ml": "10"},
+            {"type": "transfer", "source_id": "s1", "destination_id": "b3", "volume_ml": "10"},
+            {"type": "transfer", "source_id": "b1", "destination_id": "b2", "volume_ml": "5"},
+        ]
+        result = calculate_measured_transfers(actions)
+        self.assertEqual([result["beakers"][id]["volume_ml"] for id in ("b1", "b2", "b3")], ["15", "15", "10"])
+        self.assertEqual(result["beakers"]["b2"]["acid_mmol"], "0.5000")
+        self.assertEqual(Decimal(result["beakers"]["b2"]["base_mmol"]), Decimal("1"))
+        self.assertEqual(result["sources"][0]["remaining_ml"], "0")
+        self.assertEqual(len(result["actions"]), len(actions))
+        self.assertEqual(result["actions"][2]["beakers"]["b1"]["volume_ml"], "20")
+        self.assertEqual(result["actions"][5]["beakers"], result["beakers"])
+        self.assertEqual(result, calculate_measured_transfers(actions))
+        with self.assertRaisesRegex(UnsupportedExperiment, "different receiving"):
+            calculate_measured_transfers(actions + [{"type": "transfer", "source_id": "b2", "destination_id": "b2", "volume_ml": "1"}])
+
     def test_special_glassware_tracks_capacity_contents_and_transfer(self):
         for vessel, volume in (("reagent_bottle", "25"), ("volumetric_flask", "100"),
                                ("separatory_funnel", "40"), ("distillation_flask", "30")):

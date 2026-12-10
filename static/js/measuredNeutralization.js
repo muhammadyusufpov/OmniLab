@@ -2,6 +2,10 @@
   const sourceForm = document.getElementById('source-form');
   const transferForm = document.getElementById('transfer-form');
   const sourceSelect = document.getElementById('source-select');
+  const destinationSelect = document.getElementById('destination-select');
+  const beakerSelect = document.getElementById('beaker-select');
+  let currentResult = null;
+  let reviewStep = null;
   const sourceVessel = document.getElementById('source-vessel');
   const sourceVolume = sourceForm.querySelector('[name=volume_ml]');
   const error = document.getElementById('error');
@@ -10,20 +14,20 @@
   const fmt = (value, digits = 2) => Number(value).toFixed(digits);
   const renderAmountChart = (steps) => {
     const plot = field('amount-plot');
-    const maxVolume = steps.length ? Number(steps.at(-1).total_volume_ml) : 0;
+    const maxVolume = steps.length ? Math.max(...steps.map((step) => Number(step.total_volume_ml))) : 0;
     const maxAmount = Math.max(0.01, ...steps.map((step) => Number(step.theoretical_nacl_g)));
-    const x = (volume) => 48 + (Number(volume) / Math.max(1, maxVolume)) * 416;
+    const x = (index) => 48 + index / Math.max(1, steps.length) * 416;
     const y = (amount) => 176 - (Number(amount) / maxAmount) * 160;
     const points = [{volume: 0, amount: 0}, ...steps.map((step) => ({
       volume: step.total_volume_ml,
       amount: step.theoretical_nacl_g,
     }))];
-    field('amount-line').setAttribute('points', points.map((point) => `${x(point.volume)},${y(point.amount)}`).join(' '));
+    field('amount-line').setAttribute('points', points.map((point, index) => `${x(index)},${y(point.amount)}`).join(' '));
     const markers = field('amount-points');
     markers.replaceChildren();
-    steps.forEach((step) => {
+    steps.forEach((step, index) => {
       const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      marker.setAttribute('cx', x(step.total_volume_ml));
+      marker.setAttribute('cx', x(index + 1));
       marker.setAttribute('cy', y(step.theoretical_nacl_g));
       marker.setAttribute('r', '5');
       const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -32,22 +36,30 @@
       markers.append(marker);
     });
     field('chart-y-max').textContent = `${fmt(maxAmount, 3)} g`;
-    field('chart-x-max').textContent = `${fmt(maxVolume, 1)} mL`;
+    field('chart-x-max').textContent = `${steps.length} steps`;
     field('chart-total').textContent = `${fmt(steps.at(-1)?.theoretical_nacl_g || 0, 3)} g`;
     field('chart-summary').textContent = steps.length
       ? `${steps.length} transfer${steps.length === 1 ? '' : 's'} recorded. Final calculated NaCl amount: ${fmt(steps.at(-1).theoretical_nacl_g, 3)} g.`
       : 'Transfer a solution to see the calculated amount change.';
     plot.setAttribute('aria-label', steps.length
-      ? `Theoretical sodium chloride by total volume across ${steps.length} transfers. Final point: ${fmt(maxVolume, 1)} milliliters and ${fmt(steps.at(-1).theoretical_nacl_g, 3)} grams.`
+      ? `Theoretical sodium chloride across ${steps.length} transfers. Final point: ${fmt(maxVolume, 1)} milliliters and ${fmt(steps.at(-1).theoretical_nacl_g, 3)} grams.`
       : 'No transfers yet. The theoretical sodium chloride amount is zero.');
   };
   const render = (result, preferredSource) => {
+    currentResult = result;
     sourceSelect.replaceChildren();
     result.sources.forEach((source) => {
       if (Number(source.remaining_ml) < 1) return;
       const option = document.createElement('option');
       option.value = source.source_id;
       option.textContent = `${source.vessel_label} · ${source.chemical}(aq) · ${fmt(source.molarity)} mol/L · ${fmt(source.remaining_ml, 1)} / ${fmt(source.capacity_ml, 0)} mL`;
+      sourceSelect.append(option);
+    });
+    Object.entries(result.beakers || {}).forEach(([id, beaker]) => {
+      if (Number(beaker.volume_ml) < 1 || id === destinationSelect.value) return;
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = `Beaker ${id.slice(1).replace('1', 'A').replace('2', 'B').replace('3', 'C')} · ${fmt(beaker.volume_ml, 1)} mL`;
       sourceSelect.append(option);
     });
     if (preferredSource && [...sourceSelect.options].some((option) => option.value === preferredSource)) sourceSelect.value = preferredSource;
@@ -58,28 +70,59 @@
       : sourceSelect.selectedOptions[0].textContent;
     const steps = field('steps');
     steps.replaceChildren();
-    result.steps.forEach((step) => {
+    (result.actions || []).forEach((step, index) => {
       const item = document.createElement('li');
-      item.textContent = `${step.chemical}(aq) · ${fmt(step.volume_ml, 1)} mL · ${fmt(step.added_mmol)} mmol`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'step-review';
+      button.textContent = step.type === 'prepare' ? `Load ${fmt(step.volume_ml, 1)} mL in source ${step.source_id}`
+        : step.type === 'transfer' ? `Move ${fmt(step.volume_ml, 1)} mL from ${step.source_id} to ${step.destination_id}` : 'Stir solution';
+      button.addEventListener('click', () => { reviewStep = index; renderView(); });
+      item.append(button);
       steps.append(item);
     });
-    if (!result.steps.length) {
+    if (!(result.actions || []).length) {
       const item = document.createElement('li');
       item.className = 'empty';
-      item.textContent = 'The beaker is empty. Transfer a solution to begin.';
+      item.textContent = 'Prepare a solution to begin.';
       steps.append(item);
     }
-    const last = result.result;
+    renderView();
+  };
+  const renderView = () => {
+    const result = currentResult;
+    const selected = beakerSelect.value;
+    const actionsShown = reviewStep === null ? result.actions || [] : (result.actions || []).slice(0, reviewStep + 1);
+    const beakers = actionsShown.length ? actionsShown.at(-1).beakers : result.beakers || {};
+    const vessel = beakers?.[selected];
+    const acid = Number(vessel?.acid_mmol || 0);
+    const base = Number(vessel?.base_mmol || 0);
+    const amount = Math.min(acid, base);
+    const last = vessel && Number(vessel.volume_ml) > 0 ? {
+      ...vessel,
+      total_volume_ml: vessel.volume_ml,
+      limiting_reagent: amount === 0 ? 'none yet' : acid < base ? 'HCl' : base < acid ? 'NaOH' : 'equal amounts',
+      excess_reagent: acid === base ? 'none' : acid > base ? 'HCl' : 'NaOH',
+      excess_mmol: Math.abs(acid - base),
+    } : null;
     const volume = last ? Number(last.total_volume_ml) : 0;
     field('beaker-fill').style.height = `${volume / 250 * 100}%`;
-    document.querySelector('.beaker').setAttribute('aria-label', `${fmt(volume, 1)} of 250 milliliters in beaker`);
+    document.querySelector('.beaker').setAttribute('aria-label', `${fmt(volume, 1)} of 250 milliliters in beaker ${selected}`);
     field('volume').textContent = `${fmt(volume, 1)} / 250 mL`;
     field('acid').textContent = `${fmt(last?.acid_mmol || 0)} mmol`;
     field('base').textContent = `${fmt(last?.base_mmol || 0)} mmol`;
     field('limiting').textContent = last?.limiting_reagent || '—';
     field('excess').textContent = last?.excess_reagent === 'none' ? 'None' : last ? `${last.excess_reagent} · ${fmt(last.excess_mmol)} mmol` : '—';
     field('salt').textContent = `${fmt(last?.theoretical_nacl_g || 0, 3)} g`;
-    renderAmountChart(result.steps);
+    const chartSteps = actionsShown.filter((step) => step.type === 'transfer' && (step.source_id === selected || step.destination_id === selected)).map((step, index) => ({
+      step: index + 1, total_volume_ml: step.beakers[selected].volume_ml,
+      theoretical_nacl_g: step.beakers[selected].theoretical_nacl_g,
+    }));
+    renderAmountChart(chartSteps);
+    field('chart-summary').textContent = `${chartSteps.length} transfer steps for beaker ${selected.slice(1)}. Select a step to review its state.`;
+    field('steps').querySelectorAll('.step-review').forEach((button, index) => {
+      button.setAttribute('aria-current', reviewStep === index ? 'step' : 'false');
+    });
     field('apparatus-status').textContent = !last
       ? 'Transfer a solution before stirring. Heating, filtration, layer separation, and distillation have no validated effect here.'
       : result.apparatus?.stirred_since_last_transfer
@@ -103,6 +146,7 @@
     try {
       const result = await calculate([...actions, action], form);
       actions.push(action);
+      reviewStep = null;
       const preferredSource = action.type === 'prepare' ? result.sources.at(-1).source_id : action.source_id;
       render(result, preferredSource);
     } catch (problem) {
@@ -133,11 +177,13 @@
   sourceSelect.addEventListener('change', () => {
     field('source-balance').textContent = sourceSelect.selectedOptions[0]?.textContent || 'Load a known solution before transferring.';
   });
+  destinationSelect.addEventListener('change', () => render(currentResult || {sources: [], beakers: {}, actions: []}));
+  beakerSelect.addEventListener('change', renderView);
   transferForm.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!transferForm.reportValidity()) return;
     const values = new FormData(transferForm);
-    submitAction(transferForm, {type: 'transfer', source_id: values.get('source_id'), volume_ml: values.get('volume_ml')});
+    submitAction(transferForm, {type: 'transfer', source_id: values.get('source_id'), destination_id: values.get('destination_id'), volume_ml: values.get('volume_ml')});
   });
   document.querySelectorAll('[data-apparatus]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -146,7 +192,9 @@
   });
   field('reset').addEventListener('click', () => {
     actions.length = 0;
+    reviewStep = null;
     error.hidden = true;
-    render({sources: [], steps: [], result: null});
+    render({sources: [], steps: [], actions: [], beakers: {b1: {volume_ml: '0'}, b2: {volume_ml: '0'}, b3: {volume_ml: '0'}}, result: null});
   });
+  field('reset').click();
 })();
