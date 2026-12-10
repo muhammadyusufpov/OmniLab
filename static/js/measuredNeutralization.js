@@ -45,6 +45,37 @@
       ? `Theoretical sodium chloride across ${steps.length} transfers. Final point: ${fmt(maxVolume, 1)} milliliters and ${fmt(steps.at(-1).theoretical_nacl_g, 3)} grams.`
       : 'No transfers yet. The theoretical sodium chloride amount is zero.');
   };
+  const renderReagentsChart = (steps) => {
+    const maxVolume = Math.max(0, ...steps.map((step) => Number(step.total_volume_ml)));
+    const maxAmount = Math.max(0.1, ...steps.flatMap((step) => [Number(step.acid_mmol), Number(step.base_mmol)]));
+    const x = (volume) => 48 + (Number(volume) / Math.max(1, maxVolume)) * 416;
+    const y = (amount) => 176 - (Number(amount) / maxAmount) * 160;
+    for (const [key, property, name] of [['acid', 'acid_mmol', 'HCl'], ['base', 'base_mmol', 'NaOH']]) {
+      const points = [{volume: 0, amount: 0}, ...steps.map((step) => ({volume: step.total_volume_ml, amount: step[property]}))];
+      field(`${key}-line`).setAttribute('points', points.map((point) => `${x(point.volume)},${y(point.amount)}`).join(' '));
+      const markers = field(`${key}-points`);
+      markers.replaceChildren();
+      steps.forEach((step) => {
+        const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        marker.setAttribute('cx', x(step.total_volume_ml));
+        marker.setAttribute('cy', y(step[property]));
+        marker.setAttribute('r', '4');
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = `Transfer ${step.step}: ${fmt(step.total_volume_ml, 1)} mL in beaker, ${fmt(step[property])} mmol ${name} in beaker`;
+        marker.append(title);
+        markers.append(marker);
+      });
+    }
+    field('reagents-y-max').textContent = `${fmt(maxAmount)} mmol`;
+    field('reagents-x-max').textContent = `${fmt(maxVolume, 1)} mL`;
+    const last = steps.at(-1);
+    field('reagents-summary').textContent = last
+      ? `${fmt(last.acid_mmol)} mmol HCl and ${fmt(last.base_mmol)} mmol NaOH in the selected beaker after ${steps.length} transfers.`
+      : 'Transfer a solution to compare the amounts added.';
+    field('reagents-plot').setAttribute('aria-label', last
+      ? `Recorded reagents by selected beaker volume across ${steps.length} transfers. Final amounts: ${fmt(last.acid_mmol)} millimoles HCl and ${fmt(last.base_mmol)} millimoles NaOH at ${fmt(last.total_volume_ml, 1)} milliliters.`
+      : 'No transfers yet. No reagents have been added.');
+  };
   const render = (result, preferredSource) => {
     currentResult = result;
     sourceSelect.replaceChildren();
@@ -117,8 +148,11 @@
     const chartSteps = actionsShown.filter((step) => step.type === 'transfer' && (step.source_id === selected || step.destination_id === selected)).map((step, index) => ({
       step: index + 1, total_volume_ml: step.beakers[selected].volume_ml,
       theoretical_nacl_g: step.beakers[selected].theoretical_nacl_g,
+      acid_mmol: step.beakers[selected].acid_mmol,
+      base_mmol: step.beakers[selected].base_mmol,
     }));
     renderAmountChart(chartSteps);
+    renderReagentsChart(chartSteps);
     field('chart-summary').textContent = `${chartSteps.length} transfer steps for beaker ${selected.slice(1)}. Select a step to review its state.`;
     field('steps').querySelectorAll('.step-review').forEach((button, index) => {
       button.setAttribute('aria-current', reviewStep === index ? 'step' : 'false');

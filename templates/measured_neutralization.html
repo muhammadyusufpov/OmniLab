@@ -63,6 +63,13 @@
           <p id="chart-summary" class="chart-summary">Transfer a solution to see the calculated amount change.</p>
           <p class="chart-note">The line joins recorded transfer steps for the selected beaker. It does not show what happens between transfers.</p>
         </section>
+        <section class="amount-chart" aria-labelledby="reagents-chart-title">
+          <div class="chart-heading"><div><p class="eyebrow">MEASURED TRANSFERS</p><h3 id="reagents-chart-title">Reagents added to the beaker</h3></div></div>
+          <p class="chart-legend"><span><i class="legend-acid" aria-hidden="true"></i>HCl added</span><span><i class="legend-base" aria-hidden="true"></i>NaOH added</span></p>
+          <div class="chart-frame"><svg id="reagents-plot" viewBox="0 0 480 220" role="img" aria-label="No transfers yet. No reagents have been added."><line class="chart-axis" x1="48" y1="176" x2="464" y2="176"/><line class="chart-axis" x1="48" y1="16" x2="48" y2="176"/><line class="chart-guide" x1="48" y1="96" x2="464" y2="96"/><polyline id="acid-line" class="reagent-line acid-line" points="48,176"/><polyline id="base-line" class="reagent-line base-line" points="48,176"/><g id="acid-points"></g><g id="base-points"></g><text id="reagents-y-max" class="chart-tick" x="42" y="20" text-anchor="end">0 mmol</text><text class="chart-tick" x="42" y="180" text-anchor="end">0</text><text id="reagents-x-max" class="chart-tick" x="464" y="197" text-anchor="end">0 mL</text><text class="chart-tick" x="48" y="197">0</text></svg></div>
+          <p id="reagents-summary" class="chart-summary">Transfer a solution to compare the amounts added.</p>
+          <p class="chart-note">The lines join recorded transfers only. They show total HCl and NaOH added, not the amount left after reaction.</p>
+        </section>
         <p class="model-note">This ideal model uses a 1:1 reaction and treats volumes as additive. It calculates amounts, not pH, temperature, speed, particle motion, or measured yield. This is a virtual learning exercise, not a real lab procedure.</p>
       </section>
     </div>
