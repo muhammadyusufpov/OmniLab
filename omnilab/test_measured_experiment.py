@@ -8,14 +8,16 @@ from .measured_experiment import UnsupportedExperiment, calculate_neutralization
 
 
 class MeasuredExperimentTests(TestCase):
-    def test_library_opens_only_supported_experiment(self):
-        page = self.client.get(reverse("experiments_library"))
-        self.assertEqual(page.status_code, 200)
-        for level in ("Beginner", "Intermediate", "Advanced", "Specialized"):
-            self.assertContains(page, level)
-        self.assertContains(page, reverse("measured_neutralization"))
-        self.assertContains(page, "No supported exercise at this level yet.", count=3)
-        self.assertContains(self.client.get(reverse("chemistry_lab")), reverse("experiments_library"))
+    def test_old_experiment_pages_return_to_lab(self):
+        lab_url = reverse("chemistry_lab")
+        for route in ("experiments_library", "measured_neutralization", "filtration_experiment", "peroxide_kinetics", "ideal_gas_lesson"):
+            with self.subTest(route=route):
+                page = self.client.get(reverse(route))
+                self.assertEqual(page.status_code, 302)
+                self.assertEqual(page["Location"], lab_url)
+        lab = self.client.get(lab_url)
+        self.assertContains(lab, 'id="glassware-grid"')
+        self.assertContains(lab, 'id="trigger-apparatus"')
 
     def test_three_beakers_keep_separate_contents_and_replay_steps(self):
         actions = [
@@ -116,10 +118,8 @@ class MeasuredExperimentTests(TestCase):
 
     def test_api_and_page(self):
         client = Client(enforce_csrf_checks=True)
-        page = client.get(reverse("measured_neutralization"))
+        page = client.get(reverse("chemistry_lab"))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Change the amounts")
-        self.assertContains(page, "CHECK YOUR UNDERSTANDING")
         csrf = page.cookies["csrftoken"].value
         response = client.post(
             reverse("measured_neutralization_result"),

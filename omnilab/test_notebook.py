@@ -32,7 +32,7 @@ class NotebookTests(TestCase):
         self.assertEqual(notebook.actions, self.actions)
         self.assertContains(self.client.get(reverse('dashboard')), 'Acid and base')
         opened = self.client.get(reverse('open_notebook', args=[notebook.pk]))
-        self.assertContains(opened, 'notebook-actions')
+        self.assertContains(opened, 'Saved notebook')
         self.assertContains(opened, 'Solution stayed clear.')
         exported = self.client.get(reverse('export_notebook', args=[notebook.pk]))
         data = json.loads(exported.content)

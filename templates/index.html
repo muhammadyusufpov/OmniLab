@@ -64,19 +64,32 @@
             Run your first experiment
             <span aria-hidden="true">&rarr;</span>
         </a>
-        <a class="home-first-experiment-entry home-first-experiment-entry--secondary" href="{% url 'experiments_library' %}">Browse working experiments <span aria-hidden="true">&rarr;</span></a>
-        <a class="home-first-experiment-entry home-first-experiment-entry--secondary" href="{% url 'filtration_experiment' %}">Try sand and water filtration <span aria-hidden="true">&rarr;</span></a>
-        <a class="home-first-experiment-entry home-first-experiment-entry--secondary" href="{% url 'peroxide_kinetics' %}">Explore temperature and reaction rate <span aria-hidden="true">&rarr;</span></a>
-        <a class="home-first-experiment-entry home-first-experiment-entry--secondary" href="{% url 'ideal_gas_lesson' %}">Explore pressure and volume <span aria-hidden="true">&rarr;</span></a>
         {% endif %}
     </header>{% endif %}
 
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
         <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false">Chemicals</button>
-        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Apparatus</button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-glassware" aria-controls="glassware-dialog" aria-expanded="false">Glassware</button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-measurement" aria-controls="measurement-dialog" aria-expanded="false">Measurement Instruments</button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false">Experimental Apparatus</button>
+        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false">Common tools</button>
         <div class="toolbar-divider"></div>
         <button class="toolbar-trigger-btn" id="trigger-theme">Theme</button>
     </div>
+
+    <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
+    <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
+        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="glassware-title">Glassware</h2><p>Choose an item to place it in your lab workspace.</p></div><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
+        <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}"></div>
+    </section>
+    <section class="lab-catalog-dialog" id="measurement-dialog" role="dialog" aria-modal="true" aria-labelledby="measurement-title" hidden>
+        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="measurement-title">Measurement Instruments</h2></div><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
+        <p class="lab-catalog-empty">This section will open when its instruments are ready.</p>
+    </section>
+    <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
+        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="experimental-title">Experimental Apparatus</h2></div><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
+        <p class="lab-catalog-empty">This section will open when its equipment is ready.</p>
+    </section>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals">
         <p class="chemical-partner-guidance" id="chemical-partner-guidance" aria-live="polite" aria-atomic="true">
@@ -89,7 +102,8 @@
         <div class="chemical-grid" id="chem-matrix-target"></div>
     </div>
 
-    <div class="floating-popover-panel" id="sub-panel-apparatus">
+    <div class="floating-popover-panel" id="sub-panel-apparatus" role="dialog" aria-modal="true" aria-labelledby="common-tools-title">
+        <header class="lab-catalog-heading"><div><p class="lab-catalog-kicker">CHEMISTRY LAB / EQUIPMENT</p><h2 id="common-tools-title">Common tools</h2><p>Choose a tool for the lab workspace.</p></div><button type="button" class="lab-catalog-close" aria-label="Close common tools">&times;</button></header>
         <div class="apparatus-selector-wrapper" role="group" aria-label="Choose lab apparatus">
             <button type="button" class="apparatus-option-card" id="opt-flask" aria-pressed="false">Erlenmeyer Flask</button>
             <button type="button" class="apparatus-option-card" id="opt-tube" aria-pressed="false">Graduated Test Tube</button>
@@ -122,6 +136,7 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
+                <div class="glassware-workspace-item" id="glassware-workspace-item" hidden><div class="glassware-workspace-photo" id="glassware-workspace-photo"></div><strong id="glassware-workspace-name"></strong><span id="glassware-workspace-use"></span><button type="button" id="glassware-workspace-remove">Remove item</button></div>
                 <div class="second-vessel" id="second-vessel" aria-label="Second beaker" hidden>
                     <span class="second-vessel-letter">B</span>
                     <div class="second-vessel-glass"><div id="second-vessel-fill"></div></div>
@@ -266,6 +281,7 @@
         window.supportedReactionPairs = {{ supported_reaction_pairs_json|safe }};
     </script>
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
+    <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>

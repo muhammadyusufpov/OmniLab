@@ -5449,20 +5449,6 @@ def chemistry_lab(request):
     return render(request, "index.html", homepage_context())
 
 
-@ensure_csrf_cookie
-def measured_neutralization(request):
-    return render(request, "measured_neutralization.html")
-
-
-def experiments_library(request):
-    return render(request, "experiments_library.html")
-
-
-@ensure_csrf_cookie
-def peroxide_kinetics(request):
-    return render(request, "peroxide_kinetics.html")
-
-
 @require_POST
 def peroxide_kinetics_result(request):
     from .kinetics import UnsupportedKinetics, calculate_peroxide_kinetics
@@ -5474,11 +5460,6 @@ def peroxide_kinetics_result(request):
     except (UnsupportedKinetics, ValueError, UnicodeDecodeError) as exc:
         return JsonResponse({"error": str(exc)}, status=400)
     return JsonResponse(result)
-
-
-@ensure_csrf_cookie
-def ideal_gas_lesson(request):
-    return render(request, "ideal_gas.html")
 
 
 @require_POST
@@ -5505,11 +5486,6 @@ def measured_neutralization_result(request):
     except (ValueError, UnicodeDecodeError) as exc:
         return JsonResponse({"error": str(exc)}, status=400)
     return JsonResponse(result)
-
-
-@ensure_csrf_cookie
-def filtration_experiment(request):
-    return render(request, "filtration_experiment.html")
 
 
 @require_POST

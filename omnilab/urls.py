@@ -1,5 +1,5 @@
 from django.urls import path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 from django.contrib.auth import views as auth_views
 from django.urls import reverse_lazy
 
@@ -42,14 +42,14 @@ urlpatterns = [
     path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
     path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
-    path('lab/experiments/', views.experiments_library, name='experiments_library'),
-    path('lab/neutralization/', views.measured_neutralization, name='measured_neutralization'),
+    path('lab/experiments/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='experiments_library'),
+    path('lab/neutralization/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='measured_neutralization'),
     path('api/lab/neutralization/', views.measured_neutralization_result, name='measured_neutralization_result'),
-    path('lab/filtration/', views.filtration_experiment, name='filtration_experiment'),
+    path('lab/filtration/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='filtration_experiment'),
     path('api/lab/filtration/', views.filtration_experiment_result, name='filtration_experiment_result'),
-    path('lab/peroxide-kinetics/', views.peroxide_kinetics, name='peroxide_kinetics'),
+    path('lab/peroxide-kinetics/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='peroxide_kinetics'),
     path('api/lab/peroxide-kinetics/', views.peroxide_kinetics_result, name='peroxide_kinetics_result'),
-    path('lab/ideal-gas/', views.ideal_gas_lesson, name='ideal_gas_lesson'),
+    path('lab/ideal-gas/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='ideal_gas_lesson'),
     path('api/lab/ideal-gas/', views.ideal_gas_result, name='ideal_gas_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
     path('products/chemistry/molecules/water/', views.water_molecule, name='water_molecule'),

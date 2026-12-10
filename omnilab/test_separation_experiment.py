@@ -34,9 +34,8 @@ class SeparationExperimentTests(TestCase):
 
     def test_page_and_csrf_protected_api(self):
         client = Client(enforce_csrf_checks=True)
-        page = client.get(reverse("filtration_experiment"))
+        page = client.get(reverse("chemistry_lab"))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Separate sand")
         self.assertEqual(client.post(reverse("filtration_experiment_result"), data='{}', content_type="application/json").status_code, 403)
         token = page.cookies["csrftoken"].value
         response = client.post(reverse("filtration_experiment_result"),
