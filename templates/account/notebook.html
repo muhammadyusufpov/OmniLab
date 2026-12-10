@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{{ notebook.title }} | OmniLab</title><link rel="stylesheet" href="{% static 'css/fonts.css' %}"><link rel="stylesheet" href="{% static 'css/account.css' %}"></head><body>
+<main style="max-width:760px;margin:4rem auto;padding:0 1.25rem 5rem;line-height:1.7">
+  <a href="{% url 'dashboard' %}">← Dashboard</a>
+  <p style="margin-top:2rem;color:#66736e">Saved notebook</p>
+  <h1>{{ notebook.title }}</h1>
+  <p>{{ notebook.experiment_date|date:"M j, Y" }} · {{ notebook.duration_minutes }} min</p>
+  <h2>Steps and results</h2>
+  <ol>{% for step in steps %}<li>{{ step.total_volume_ml }} mL transferred · {{ step.theoretical_nacl_g }} g theoretical NaCl</li>{% endfor %}</ol>
+  {% if notebook.observation %}<h2>Observation</h2><p>{{ notebook.observation|linebreaksbr }}</p>{% endif %}
+  {% if notebook.conclusion %}<h2>Conclusion</h2><p>{{ notebook.conclusion|linebreaksbr }}</p>{% endif %}
+  {% if notebook.notes %}<h2>Notes</h2><p>{{ notebook.notes|linebreaksbr }}</p>{% endif %}
+  <p><a href="{% url 'export_notebook' notebook.pk %}">Export notebook</a> · <a href="{% url 'chemistry_lab' %}">Open chemistry lab</a></p>
+</main>
+</body></html>
