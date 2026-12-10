@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Try OmniLab's chemistry lab in a 15–20 minute student research session. Written notes are taken only with your consent.">
+    <title>Student chemistry session | OmniLab</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/student-session.css' %}">
+    {% include "partials/product_analytics.html" %}
+</head>
+<body class="landing-page student-session-page">
+    {% include "partials/landing_header.html" %}
+    <main>
+        <section class="session-hero" aria-labelledby="session-title">
+            <div class="session-copy">
+                <p class="landing-eyebrow">OMNILAB / STUDENT RESEARCH</p>
+                <h1 id="session-title">Try the chemistry lab with us.</h1>
+                <p class="session-intro">Bring a chemistry question. Spend 15–20 minutes using OmniLab while we learn where the lab helps and where it gets in your way.</p>
+                <a class="landing-primary" href="{% url 'chemistry_lab' %}">Open the chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
+            </div>
+            <figure class="session-visual">
+                <img src="{% static 'media/chemistry-lab-result-clean.png' %}" alt="OmniLab chemistry lab with a vessel and educational reaction result">
+                <figcaption>The lab you will use during the session.</figcaption>
+            </figure>
+        </section>
+        <section class="session-details" aria-labelledby="session-details-title">
+            <div class="session-details-inner">
+                <div>
+                    <p class="landing-eyebrow">WHAT TO EXPECT</p>
+                    <h2 id="session-details-title">Your work leads the session.</h2>
+                </div>
+                <div class="session-steps">
+                    <p><strong>Start with your question.</strong> Tell us what you want to learn before you use the lab.</p>
+                    <p><strong>Use the lab your way.</strong> We will watch what you try and where you pause.</p>
+                    <p><strong>Choose what we note.</strong> We ask for your consent before taking written notes. You can stop at any time.</p>
+                </div>
+            </div>
+        </section>
+        <p class="session-boundary">Lab results are educational aids, not verified simulations. They do not replace instructor supervision or a physical lab.</p>
+    </main>
+    {% include "partials/site_footer.html" with hide_footer_guides=True %}
+</body>
+</html>
