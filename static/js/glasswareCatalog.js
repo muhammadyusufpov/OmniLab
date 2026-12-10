@@ -1,0 +1,129 @@
+(() => {
+  const items = [
+    ['Volumetric Flask', 'For preparing a solution to one marked volume.'],
+    ['Round Bottom Flask', 'For even heating in a supported setup.'],
+    ['Florence Flask', 'For holding and heating liquids.'],
+    ['Separatory Funnel', 'For separating immiscible liquid layers.'],
+    ['Dropping Funnel', 'For adding liquid in small portions.'],
+    ['Reagent Bottle', 'For storing a labelled reagent.'],
+    ['Evaporating Dish', 'For evaporating a small liquid sample.'],
+    ['Crucible', 'For heating a small solid sample.'],
+    ['Mortar and Pestle', 'For crushing a solid sample.'],
+    ['Condenser', 'For cooling vapor in distillation.'],
+    ['Distillation Flask', 'For heating a mixture during distillation.'],
+    ['Gas Collection Jar', 'For collecting gas in a supported setup.'],
+    ['Petri Dish', 'For holding a small sample.'],
+    ['Sample Vial', 'For storing a small labelled sample.'],
+    ['Desiccator', 'For keeping a sample dry.'],
+  ];
+  const byId = (id) => document.getElementById(id);
+  const backdrop = byId('lab-catalog-backdrop');
+  const dialogs = ['glassware-dialog', 'measurement-dialog', 'experimental-dialog'];
+  const common = byId('sub-panel-apparatus');
+  const triggers = ['trigger-glassware', 'trigger-measurement', 'trigger-experimental', 'trigger-apparatus'];
+  const grid = byId('glassware-grid');
+  const atlas = grid.dataset.atlasUrl;
+  let active = null;
+  let returnFocus = null;
+
+  function close() {
+    dialogs.forEach((id) => { byId(id).hidden = true; });
+    common.style.display = 'none';
+    backdrop.hidden = true;
+    triggers.forEach((id) => {
+      byId(id).classList.remove('active');
+      byId(id).setAttribute('aria-expanded', 'false');
+    });
+    active = null;
+    if (returnFocus) returnFocus.focus();
+  }
+  function open(id, trigger) {
+    close();
+    document.querySelectorAll('.floating-popover-panel').forEach((panel) => { panel.style.display = 'none'; });
+    returnFocus = trigger;
+    active = id;
+    backdrop.hidden = false;
+    trigger.classList.add('active');
+    trigger.setAttribute('aria-expanded', 'true');
+    if (id === 'sub-panel-apparatus') {
+      common.style.display = 'block';
+      common.querySelector('.apparatus-option-card').focus();
+    } else {
+      const dialog = byId(id);
+      dialog.hidden = false;
+      (dialog.querySelector('button') || dialog).focus();
+    }
+  }
+  items.forEach(([name, use], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lab-catalog-card';
+    button.setAttribute('aria-label', `Place ${name} in the lab workspace`);
+    const photo = document.createElement('span');
+    photo.className = 'lab-catalog-photo';
+    photo.style.backgroundImage = `url(${atlas})`;
+    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 50}%`;
+    photo.setAttribute('role', 'img');
+    photo.setAttribute('aria-label', name);
+    const label = document.createElement('strong');
+    label.textContent = name;
+    button.append(photo, label);
+    button.addEventListener('click', () => {
+      const workspace = byId('glassware-workspace-item');
+      const selectedPhoto = byId('glassware-workspace-photo');
+      selectedPhoto.style.backgroundImage = `url(${atlas})`;
+      selectedPhoto.style.backgroundPosition = photo.style.backgroundPosition;
+      selectedPhoto.setAttribute('role', 'img');
+      selectedPhoto.setAttribute('aria-label', name);
+      byId('glassware-workspace-name').textContent = name;
+      byId('glassware-workspace-use').textContent = use;
+      workspace.hidden = false;
+      close();
+      byId('glassware-workspace-remove').focus();
+    });
+    grid.append(button);
+  });
+  const commonItems = [
+    ['opt-flask', 'Erlenmeyer Flask'], ['opt-tube', 'Graduated Test Tube'],
+    ['opt-beaker', 'Laboratory Beaker'], ['opt-burner', 'Bunsen Burner'],
+    ['opt-cylinder', 'Graduated Cylinder'], ['tool-clamp', 'Clamp stand'],
+    ['tool-watch-glass', 'Watch glass'], ['tool-pipette', 'Pipette'],
+    ['tool-stir', 'Glass stirring rod'], ['tool-filter', 'Filter funnel'],
+  ];
+  const commonAtlas = atlas.replace('glassware-atlas.png', 'common-tools-atlas.png');
+  commonItems.forEach(([id, name], index) => {
+    const button = byId(id);
+    const photo = document.createElement('span');
+    photo.className = 'lab-catalog-photo';
+    photo.style.backgroundImage = `url(${commonAtlas})`;
+    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`;
+    photo.setAttribute('role', 'img');
+    photo.setAttribute('aria-label', name);
+    const label = document.createElement('strong');
+    label.className = 'apparatus-card-name';
+    label.textContent = name;
+    button.replaceChildren(photo, label);
+    button.addEventListener('click', () => setTimeout(close, 0));
+  });
+  const triggerToDialog = {
+    'trigger-glassware': 'glassware-dialog',
+    'trigger-measurement': 'measurement-dialog',
+    'trigger-experimental': 'experimental-dialog',
+    'trigger-apparatus': 'sub-panel-apparatus',
+  };
+  triggers.forEach((id) => byId(id).addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const target = triggerToDialog[id];
+    if (active === target) close(); else open(target, event.currentTarget);
+  }, true));
+  dialogs.forEach((id) => byId(id).addEventListener('click', (event) => event.stopPropagation()));
+  common.addEventListener('click', (event) => event.stopPropagation());
+  backdrop.addEventListener('click', close);
+  document.querySelectorAll('.lab-catalog-close').forEach((button) => button.addEventListener('click', close));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && active) close();
+  });
+  byId('glassware-workspace-remove').addEventListener('click', () => { byId('glassware-workspace-item').hidden = true; });
+  byId('btn-reset-lab').addEventListener('click', () => { byId('glassware-workspace-item').hidden = true; });
+})();
