@@ -145,6 +145,11 @@ export function bindApparatusTools(): void {
     for (const [id, action] of Object.entries(actions)) {
         document.getElementById(id)?.addEventListener('click', event => {
             event.stopPropagation();
+            if (config.getLabState().glasswareType) {
+                const status = document.getElementById('glassware-status');
+                if (status) status.textContent = 'This accessory needs a supported setup for the selected glassware.';
+                return;
+            }
             action();
         });
     }
