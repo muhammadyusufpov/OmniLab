@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Temperature and reaction rate | OmniLab</title>
+  <link rel="icon" href="{% static 'favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/kinetics.css' %}">
+  {% include 'partials/product_analytics.html' %}
+</head>
+<body>
+  <header class="topbar"><a href="{% url 'chemistry_lab' %}"><img src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a><a href="{% url 'chemistry_lab' %}">Back to lab ↗</a></header>
+  <main>
+    <section class="intro"><p class="eyebrow">CHEMISTRY LAB / KINETICS</p><h1>Change the temperature.<br><span>Read the rate.</span></h1><p>Explore a source-based model of hydrogen peroxide decomposition. The graph shows how concentration changes over time.</p></section>
+    <div class="workspace">
+      <section class="controls" aria-labelledby="controls-title">
+        <p class="eyebrow">01 / SETUP</p><h2 id="controls-title">Set the conditions</h2>
+        <form id="kinetics-form" data-api-url="{% url 'peroxide_kinetics_result' %}">
+          {% csrf_token %}
+          <label for="temperature">Temperature <span>40–50 °C</span></label><input id="temperature" name="temperature_c" type="number" min="40" max="50" step="0.1" value="40" required>
+          <label for="elapsed">Timer <span>0–1,200 min</span></label><input id="elapsed" name="elapsed_min" type="range" min="0" max="1200" step="10" value="0"><output id="timer-readout" for="elapsed">0 min</output>
+          <button type="submit">Update result <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="error" role="alert" hidden></p>
+        <div class="method"><h3>What the model uses</h3><p>2 H₂O₂(aq) → 2 H₂O(l) + O₂(g)</p><p>Initial H₂O₂: 0.10 mol/L. The temperature stays fixed during each run.</p><p>At 40 °C, k = 0.00193 min⁻¹. At 50 °C, k = 0.00432 min⁻¹. Values between use the Arrhenius equation.</p></div>
+      </section>
+      <section class="results" aria-labelledby="results-title">
+        <p class="eyebrow">02 / RESULT</p><h2 id="results-title">One model, three readings</h2>
+        <div class="reading-grid"><div><span>Thermometer</span><strong id="thermometer">40.0 °C</strong></div><div><span>Timer</span><strong id="clock">0 min</strong></div><div><span>Rate constant</span><strong id="rate-constant">—</strong></div><div><span>Current rate</span><strong id="current-rate">—</strong></div></div>
+        <div class="concentration"><span>H₂O₂ remaining</span><strong id="remaining">—</strong><small id="half-life"></small></div>
+        <div class="plot"><h3>Concentration over time</h3><svg id="chart" viewBox="0 0 520 240" role="img" aria-label="Concentration over time"><line x1="50" y1="20" x2="50" y2="195"/><line x1="50" y1="195" x2="500" y2="195"/><polyline id="curve" points=""/><circle id="marker" r="5" cx="50" cy="20"/><text x="48" y="16">0.10 mol/L</text><text x="48" y="216">0</text><text x="500" y="216" text-anchor="end">1,200 min</text></svg><p id="chart-summary" role="status">Loading the model…</p></div>
+        <p class="boundary">This is an educational aid, not a verified simulation or physical procedure. Follow trained supervision.</p>
+      </section>
+    </div>
+    <p class="source">Source: <a href="https://www.chem.wilkes.edu/~mencer/pdf_docs/Chm116_KINETICS_Key.pdf">Wilkes University CHM 116 kinetics answer key, page 60</a>. Its 40 °C and 50 °C rate constants bound this exercise.</p>
+  </main>
+  <script src="{% static 'js/peroxideKinetics.js' %}" defer></script>
+</body>
+</html>
