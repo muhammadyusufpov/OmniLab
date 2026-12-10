@@ -215,6 +215,7 @@ export function selectVessel(type) {
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
             burnerActive: state.burnerActive
         });
+        window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type: null } }));
         for (const [id, active] of Object.entries({
             'tool-clamp': canUseClamp && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,
