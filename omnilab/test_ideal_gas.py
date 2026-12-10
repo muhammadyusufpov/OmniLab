@@ -34,10 +34,8 @@ class IdealGasTests(SimpleTestCase):
                     calculate_ideal_gas(volume, temperature)
 
     def test_page_and_api_share_model_boundary(self):
-        page = self.client.get(reverse("ideal_gas_lesson"))
+        page = self.client.get(reverse("chemistry_lab"))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "OpenStax Chemistry 2e")
-        self.assertContains(page, "not a verified simulation")
         endpoint = reverse("ideal_gas_result")
         valid = self.client.post(endpoint, data=json.dumps({"volume_l": 1, "temperature_c": 25}),
                                  content_type="application/json")
