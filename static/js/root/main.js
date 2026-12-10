@@ -7,6 +7,7 @@ import * as firstExperiment from '../firstExperiment/firstExperiment.js';
 import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
+import { liquidGlassware } from '../rendering/glassware.js';
 document.addEventListener("DOMContentLoaded", function () {
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
@@ -332,7 +333,8 @@ document.addEventListener("DOMContentLoaded", function () {
     hideAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(true));
     showAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(false));
     document.getElementById('reaction-analysis')?.addEventListener('transitionend', (event) => {
-        if (event.propertyName === 'flex-basis') ui.resizeCanvas();
+        if (event.propertyName === 'flex-basis')
+            ui.resizeCanvas();
     });
     if (workspace && analysisResize) {
         const sidebar = document.getElementById('reaction-analysis');
@@ -486,6 +488,24 @@ function engineLoop(now) {
 }
 window.toggleCustomPopover = ui.toggleCustomPopover;
 window.selectVessel = ui.selectVessel;
+window.selectGlassware = (type) => {
+    if (!liquidGlassware.has(type) && config.getLabState().selectedChemicals.length) {
+        const status = document.getElementById('glassware-status');
+        if (status)
+            status.textContent = `Reset the current chemicals before selecting ${type}.`;
+        return;
+    }
+    config.updateLabState({ glasswareType: type, apparatusSelected: true, burnerActive: false, clampActive: false, watchGlassActive: false });
+    const mixture = document.getElementById('current-mixture');
+    if (mixture && !config.getLabState().selectedChemicals.length)
+        mixture.textContent = `${type} · empty`;
+    const status = document.getElementById('glassware-status');
+    if (status)
+        status.textContent = liquidGlassware.has(type)
+            ? `${type} selected. Chemical amounts remain visual portions.`
+            : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
+    window.dispatchEvent(new Event('omnilab:apparatus-changed'));
+};
 window.toggleTheme = ui.toggleTheme;
 window.resetLaboratory = interactions.resetLaboratory;
 window.fireAIAnalysis = interactions.fireAIAnalysis;
