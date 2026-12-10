@@ -1,14 +1,15 @@
 import type { LabState } from '../configuration/config.js';
+import { liquidSurfaceDisplacement } from './liquidMotion.js';
 
 // Each outline is drawn in the lab canvas. The chemical fill comes from the
 // same state as the existing vessels; this does not imply a new reaction model.
 const outlines: Record<string, string> = {
-    'Volumetric Flask': 'M-16 -104 L16 -104 L16 -45 L54 58 Q62 91 34 99 L-34 99 Q-62 91 -54 58 L-16 -45 Z',
-    'Round Bottom Flask': 'M-13 -106 L13 -106 L13 -57 Q65 -37 65 37 Q65 99 0 99 Q-65 99 -65 37 Q-65 -37 -13 -57 Z',
+    'Volumetric Flask': 'M-13 -105 L13 -105 L13 -32 Q48 -19 58 33 Q69 83 35 98 Q0 107 -35 98 Q-69 83 -58 33 Q-48 -19 -13 -32 Z',
+    'Round Bottom Flask': 'M-13 -106 L13 -106 L13 -57 Q65 -37 65 35 Q65 99 0 99 Q-65 99 -65 35 Q-65 -37 -13 -57 Z',
     'Florence Flask': 'M-15 -105 L15 -105 L15 -51 Q65 -29 65 35 Q65 96 0 96 Q-65 96 -65 35 Q-65 -29 -15 -51 Z',
-    'Separatory Funnel': 'M-28 -96 L28 -96 L28 -63 Q79 -45 69 15 Q63 54 12 72 L7 105 L-7 105 L-12 72 Q-63 54 -69 15 Q-79 -45 -28 -63 Z',
+    'Separatory Funnel': 'M-20 -96 L20 -96 L20 -72 Q70 -60 68 -7 Q65 42 12 72 L7 105 L-7 105 L-12 72 Q-65 42 -68 -7 Q-70 -60 -20 -72 Z',
     'Dropping Funnel': 'M-30 -96 L30 -96 L30 -62 Q45 -41 39 23 Q35 54 11 65 L7 108 L-7 108 L-11 65 Q-35 54 -39 23 Q-45 -41 -30 -62 Z',
-    'Reagent Bottle': 'M-38 -80 L38 -80 L38 -55 L57 -43 L57 80 Q57 93 44 93 L-44 93 Q-57 93 -57 80 L-57 -43 L-38 -55 Z',
+    'Reagent Bottle': 'M-36 -80 L36 -80 L36 -57 L54 -51 Q58 -49 58 -42 L58 81 Q58 95 44 95 L-44 95 Q-58 95 -58 81 L-58 -42 Q-58 -49 -54 -51 L-36 -57 Z',
     'Evaporating Dish': 'M-93 15 Q-80 82 0 84 Q80 82 93 15 Q50 30 0 30 Q-50 30 -93 15 Z',
     'Crucible': 'M-62 -3 L-48 77 Q-45 91 -31 91 L31 91 Q45 91 48 77 L62 -3 Z',
     'Mortar and Pestle': 'M-85 16 Q-72 80 -46 87 L46 87 Q72 80 85 16 Z',
@@ -35,6 +36,10 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     const scale = Math.min(1.35, Math.max(.8, ctx.canvas.width / 660));
     ctx.scale(scale, scale);
     const body = new Path2D(outline);
+    ctx.shadowColor = 'rgba(36,83,105,.22)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetX = 7;
+    ctx.shadowOffsetY = 10;
     const glass = ctx.createLinearGradient(-95, 0, 95, 0);
     glass.addColorStop(0, 'rgba(163,205,224,.35)');
     glass.addColorStop(.2, 'rgba(239,251,255,.7)');
@@ -42,25 +47,64 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     glass.addColorStop(1, 'rgba(134,191,214,.4)');
     ctx.fillStyle = glass;
     ctx.fill(body);
+    ctx.shadowColor = 'transparent';
     if (liquidGlassware.has(type) && state.selectedChemicals.length && state.currentLiquidVol > 0) {
         ctx.save();
         ctx.clip(body);
         const height = Math.min(130, Math.max(12, state.currentLiquidVol * .85));
-        ctx.fillStyle = state.liquidColor;
-        ctx.globalAlpha = .62;
-        ctx.fillRect(-110, 98 - height, 220, height + 10);
+        const top = 98 - height;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const wave = (x: number): number => reducedMotion ? 0 : liquidSurfaceDisplacement(state, x, 0, 100, state.waveTime);
+        const fluid = ctx.createLinearGradient(-95, 0, 95, 0);
+        fluid.addColorStop(0, state.liquidColor);
+        fluid.addColorStop(.22, state.liquidColor);
+        fluid.addColorStop(.48, 'rgba(255,255,255,.24)');
+        fluid.addColorStop(.75, state.liquidColor);
+        fluid.addColorStop(1, state.liquidColor);
+        ctx.globalAlpha = .65;
+        ctx.fillStyle = fluid;
+        ctx.beginPath();
+        ctx.moveTo(-110, top + wave(-110));
+        for (let x = -106; x <= 110; x += 4) ctx.lineTo(x, top + wave(x));
+        ctx.lineTo(110, 114); ctx.lineTo(-110, 114); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = .8;
+        ctx.strokeStyle = 'rgba(255,255,255,.72)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-110, top + wave(-110));
+        for (let x = -106; x <= 110; x += 4) ctx.lineTo(x, top + wave(x));
+        ctx.stroke();
         ctx.restore();
     }
     ctx.strokeStyle = state.theme === 'dark' ? '#b5d8e7' : '#577c90';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.stroke(body);
+    // The elliptical lip and inner edge give the vessel a visible glass wall.
+    if (['Volumetric Flask', 'Round Bottom Flask', 'Florence Flask', 'Separatory Funnel', 'Dropping Funnel', 'Reagent Bottle', 'Gas Collection Jar', 'Sample Vial'].includes(type)) {
+        const lipWidth = type === 'Gas Collection Jar' ? 57 : type === 'Reagent Bottle' ? 36 : type === 'Sample Vial' ? 29 : type === 'Dropping Funnel' ? 30 : type === 'Separatory Funnel' ? 20 : 14;
+        const lipY = type === 'Reagent Bottle' ? -80 : type === 'Sample Vial' ? -90 : type === 'Gas Collection Jar' ? -93 : type === 'Separatory Funnel' || type === 'Dropping Funnel' ? -96 : -105;
+        ctx.beginPath(); ctx.ellipse(0, lipY, lipWidth, 5, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(76,117,137,.86)'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, lipY + 2, Math.max(4, lipWidth - 4), 2.5, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    // A bright edge and curved reflections give the thin glass its depth.
+    ctx.save(); ctx.clip(body);
+    const shine = ctx.createLinearGradient(-90, 0, 90, 0);
+    shine.addColorStop(0, 'rgba(255,255,255,.72)');
+    shine.addColorStop(.12, 'rgba(255,255,255,.04)');
+    shine.addColorStop(.75, 'rgba(255,255,255,.03)');
+    shine.addColorStop(.94, 'rgba(255,255,255,.65)');
+    ctx.fillStyle = shine; ctx.fillRect(-100, -110, 200, 225);
+    ctx.restore();
     ctx.lineWidth = 2;
     if (type === 'Volumetric Flask') {
-        ctx.beginPath(); ctx.moveTo(-20, -49); ctx.lineTo(20, -49); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-19, -49); ctx.lineTo(19, -49); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, -30); ctx.bezierCurveTo(-25, -4, -48, 27, -49, 55);
+        ctx.strokeStyle = 'rgba(255,255,255,.72)'; ctx.lineWidth = 3; ctx.stroke();
     }
     if (type === 'Separatory Funnel' || type === 'Dropping Funnel') {
         ctx.beginPath(); ctx.moveTo(-24, 78); ctx.lineTo(24, 78); ctx.moveTo(0, 71); ctx.lineTo(0, 85); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -95, type === 'Separatory Funnel' ? 21 : 30, 5, 0, 0, Math.PI * 2); ctx.stroke();
     }
     if (type === 'Reagent Bottle' || type === 'Sample Vial') {
         ctx.fillStyle = '#758d9e'; ctx.fillRect(type === 'Sample Vial' ? -32 : -42, -99, type === 'Sample Vial' ? 64 : 84, 15);
@@ -73,6 +117,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     }
     if (type === 'Condenser') {
         ctx.beginPath(); ctx.moveTo(-108, 0); ctx.lineTo(108, 0); ctx.moveTo(-37, -26); ctx.lineTo(-37, -58); ctx.moveTo(42, 26); ctx.lineTo(42, 58); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-98, -10); ctx.lineTo(98, -10); ctx.moveTo(-98, 10); ctx.lineTo(98, 10); ctx.stroke();
     }
     ctx.restore();
 }
