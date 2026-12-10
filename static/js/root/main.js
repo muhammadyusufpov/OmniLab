@@ -504,6 +504,7 @@ window.selectGlassware = (type) => {
         status.textContent = liquidGlassware.has(type)
             ? `${type} selected. Chemical amounts remain visual portions.`
             : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
+    window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type } }));
     window.dispatchEvent(new Event('omnilab:apparatus-changed'));
 };
 window.toggleTheme = ui.toggleTheme;
