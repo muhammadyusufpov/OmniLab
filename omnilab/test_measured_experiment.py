@@ -60,6 +60,28 @@ class MeasuredExperimentTests(TestCase):
             with self.assertRaisesRegex(UnsupportedExperiment, "not modeled"):
                 calculate_measured_transfers([{"type": kind}])
 
+    def test_more_solution_holders_share_the_same_bounded_balance(self):
+        vessels = (("round_bottom_flask", "100"), ("florence_flask", "100"),
+                   ("dropping_funnel", "50"), ("sample_vial", "25"))
+        for vessel, capacity in vessels:
+            with self.subTest(vessel=vessel):
+                portion = "5" if vessel == "dropping_funnel" else "10"
+                actions = [
+                    {"type": "prepare", "vessel": vessel, "chemical": "HCl", "molarity": "0.10", "volume_ml": capacity},
+                    {"type": "transfer", "source_id": "s1", "volume_ml": portion},
+                ]
+                result = calculate_measured_transfers(actions)
+                self.assertEqual(result["sources"][0]["capacity_ml"], capacity)
+                self.assertEqual(Decimal(result["sources"][0]["remaining_ml"]), Decimal(capacity) - Decimal(portion))
+                self.assertEqual(Decimal(result["result"]["acid_mmol"]), Decimal(portion) / 10)
+                with self.assertRaisesRegex(UnsupportedExperiment, "between 1 and"):
+                    calculate_measured_transfers([dict(actions[0], volume_ml=str(int(capacity) + 1))])
+        with self.assertRaisesRegex(UnsupportedExperiment, "portions of 1 to 5 mL"):
+            calculate_measured_transfers([
+                {"type": "prepare", "vessel": "dropping_funnel", "chemical": "HCl", "molarity": "0.10", "volume_ml": "50"},
+                {"type": "transfer", "source_id": "s1", "volume_ml": "6"},
+            ])
+
     def test_apparatus_actions_change_state_or_explain_limit(self):
         prepare = {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
         transfer = {"type": "transfer", "source_id": "s1", "volume_ml": "10"}

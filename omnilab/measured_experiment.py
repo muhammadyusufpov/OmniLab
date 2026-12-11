@@ -18,6 +18,10 @@ GLASSWARE = {
     "volumetric_flask": {"label": "100 mL volumetric flask", "capacity_ml": Decimal("100"), "fixed_volume_ml": Decimal("100")},
     "separatory_funnel": {"label": "Separatory funnel", "capacity_ml": Decimal("100")},
     "distillation_flask": {"label": "Round-bottom distillation flask", "capacity_ml": Decimal("100")},
+    "round_bottom_flask": {"label": "Round-bottom flask", "capacity_ml": Decimal("100")},
+    "florence_flask": {"label": "Florence flask", "capacity_ml": Decimal("100")},
+    "dropping_funnel": {"label": "Dropping funnel", "capacity_ml": Decimal("50")},
+    "sample_vial": {"label": "Sample vial", "capacity_ml": Decimal("25")},
 }
 
 
@@ -167,6 +171,8 @@ def calculate_measured_transfers(actions):
                 raise UnsupportedExperiment("Select a different receiving beaker.")
             volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)", Decimal("1"), Decimal("100"))
             source = sources.get(source_id) or beakers[source_id]
+            if source_id in sources and source["vessel"] == "dropping_funnel" and volume > 5:
+                raise UnsupportedExperiment("The dropping funnel supports portions of 1 to 5 mL.")
             available = source["remaining_ml"] if source_id in sources else source["volume_ml"]
             if volume > available:
                 raise UnsupportedExperiment("Transfer exceeds the solution left in the source.")

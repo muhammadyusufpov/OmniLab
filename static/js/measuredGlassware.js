@@ -4,6 +4,19 @@
     'Volumetric Flask': {id: 'volumetric_flask', capacity: 100, fixed: 100},
     'Separatory Funnel': {id: 'separatory_funnel', capacity: 100},
     'Distillation Flask': {id: 'distillation_flask', capacity: 100},
+    'Round Bottom Flask': {id: 'round_bottom_flask', capacity: 100},
+    'Florence Flask': {id: 'florence_flask', capacity: 100},
+    'Dropping Funnel': {id: 'dropping_funnel', capacity: 50},
+    'Sample Vial': {id: 'sample_vial', capacity: 25},
+  };
+  const limits = {
+    'Evaporating Dish': 'Evaporation needs a validated heat and mass model. This tool cannot change the solution result yet.',
+    'Crucible': 'Heating a solid needs a validated heat and material model. This tool cannot change the result yet.',
+    'Mortar and Pestle': 'Crushing needs a supported solid sample. This lesson models only aqueous HCl and NaOH.',
+    'Condenser': 'Condensation needs a validated vapor model. This tool cannot change the result yet.',
+    'Gas Collection Jar': 'Gas collection needs a supported gas source. This lesson produces no modeled gas.',
+    'Petri Dish': 'This lesson has no validated small-sample observation for a Petri dish.',
+    'Desiccator': 'Drying needs a supported moisture model. This tool cannot change the result yet.',
   };
   const byId = (id) => document.getElementById(id);
   const panel = byId('measured-glassware');
@@ -38,6 +51,16 @@
     } else {
       const firstAvailable = result.sources.find((source) => Number(source.remaining_ml) >= 1);
       if (firstAvailable) sourceSelect.value = firstAvailable.source_id;
+    }
+    const displayedSource = result.sources.find((source) => source.source_id === sourceSelect.value);
+    window.omnilabMeasuredSource = displayedSource
+      ? {type: selected.label, volume_ml: Number(displayedSource.remaining_ml), capacity_ml: Number(displayedSource.capacity_ml)}
+      : null;
+    const mixture = byId('current-mixture');
+    if (mixture && selected) {
+      mixture.textContent = displayedSource
+        ? `${displayedSource.vessel_label} · ${displayedSource.chemical} ${displayedSource.remaining_ml} mL left`
+        : `${selected.label} · empty`;
     }
     byId('measured-glassware-transfer').hidden = result.sources.length === 0;
     byId('measured-glassware-pour').disabled = !result.sources.some((source) => Number(source.remaining_ml) >= 1);
@@ -84,17 +107,27 @@
     generation += 1;
     actions.length = 0;
     current = null;
+    window.omnilabMeasuredSource = null;
     sourceSelect.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     error.hidden = true;
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
     selected = vessels[event.detail.type] || null;
-    panel.hidden = !selected;
+    if (selected) selected.label = event.detail.type;
+    panel.hidden = !event.detail.type;
+    form.hidden = !selected;
+    byId('measured-glassware-reset').hidden = !selected;
+    if (!event.detail.type) return;
+    byId('measured-glassware-title').textContent = selected ? 'Measure a neutralization' : 'Tool boundary';
+    byId('measured-glassware-tool').textContent = selected
+      ? `${event.detail.type} · hold and transfer a modeled HCl or NaOH solution. Volume and result come from the calculation below; the canvas is a visual aid. Heating, separation and distillation are not modeled.`
+      : limits[event.detail.type] || 'No validated action is available for this tool.';
     if (!selected) return;
-    byId('measured-glassware-tool').textContent = `${event.detail.type} · prepare and transfer a measured solution. The canvas shows the tool, while the values below track its contents.`;
     volumeInput.max = String(selected.capacity);
-    volumeInput.value = String(selected.fixed || 100);
+    volumeInput.value = String(selected.fixed || selected.capacity);
     volumeInput.readOnly = Boolean(selected.fixed);
+    amountInput.max = String(selected.id === 'dropping_funnel' ? 5 : selected.capacity);
+    amountInput.value = String(Math.min(10, Number(amountInput.max)));
   });
 
   form.addEventListener('submit', (event) => {
@@ -108,12 +141,21 @@
     if (!current || !amountInput.reportValidity() || !sourceSelect.value) return;
     act({type: 'transfer', source_id: sourceSelect.value, destination_id: 'b1', volume_ml: amountInput.value});
   });
+  sourceSelect.addEventListener('change', () => {
+    const source = current?.sources.find((item) => item.source_id === sourceSelect.value);
+    if (source) {
+      byId('current-mixture').textContent = `${source.vessel_label} · ${source.chemical} ${source.remaining_ml} mL left`;
+      window.omnilabMeasuredSource = {type: selected.label, volume_ml: Number(source.remaining_ml), capacity_ml: Number(source.capacity_ml)};
+    }
+  });
   byId('measured-glassware-reset').addEventListener('click', () => {
     generation += 1;
     actions.length = 0;
     current = null;
+    window.omnilabMeasuredSource = null;
     error.hidden = true;
     sourceSelect.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
+    if (selected) byId('current-mixture').textContent = `${selected.label} · empty`;
   });
 })();
