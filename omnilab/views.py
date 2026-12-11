@@ -5482,6 +5482,19 @@ def ideal_gas_result(request):
 
 
 @require_POST
+def equilibrium_result(request):
+    from .equilibrium import UnsupportedEquilibriumState, calculate_equilibrium
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise UnsupportedEquilibriumState("Enter an initial NO₂ concentration.")
+        result = calculate_equilibrium(payload.get("initial_no2_m"))
+    except (UnsupportedEquilibriumState, ValueError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse(result)
+
+
+@require_POST
 def measured_neutralization_result(request):
     try:
         payload = json.loads(request.body)

@@ -51,6 +51,7 @@ urlpatterns = [
     path('api/lab/peroxide-kinetics/', views.peroxide_kinetics_result, name='peroxide_kinetics_result'),
     path('lab/ideal-gas/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='ideal_gas_lesson'),
     path('api/lab/ideal-gas/', views.ideal_gas_result, name='ideal_gas_result'),
+    path('api/lab/equilibrium/', views.equilibrium_result, name='equilibrium_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
     path('student-session/', views.student_session, name='student_session'),
     path('products/chemistry/molecules/water/', views.water_molecule, name='water_molecule'),
