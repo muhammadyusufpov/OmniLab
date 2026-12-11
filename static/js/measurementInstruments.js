@@ -171,4 +171,5 @@
   document.querySelector('#measurement-dialog .lab-catalog-close').addEventListener('click', stopTicker);
   document.querySelectorAll('.excalidraw-floating-toolbar button:not(#trigger-measurement)').forEach((button) => button.addEventListener('click', stopTicker));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') stopTicker(); });
+  window.addEventListener('omnilab:measurement-switch', stopTicker);
 })();
