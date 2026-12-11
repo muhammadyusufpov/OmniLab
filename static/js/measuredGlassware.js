@@ -65,6 +65,7 @@
     byId('measured-glassware-transfer').hidden = result.sources.length === 0;
     byId('measured-glassware-pour').disabled = !result.sources.some((source) => Number(source.remaining_ml) >= 1);
     const beaker = result.beakers.b1;
+    window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: beaker}));
     const output = byId('measured-glassware-result');
     output.textContent = Number(beaker.volume_ml) > 0
       ? `Beaker: ${beaker.volume_ml} mL · HCl ${beaker.acid_mmol} mmol · NaOH ${beaker.base_mmol} mmol · theoretical NaCl ${beaker.theoretical_nacl_g} g.`
@@ -108,6 +109,7 @@
     actions.length = 0;
     current = null;
     window.omnilabMeasuredSource = null;
+    window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: null}));
     sourceSelect.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     error.hidden = true;
@@ -153,6 +155,7 @@
     actions.length = 0;
     current = null;
     window.omnilabMeasuredSource = null;
+    window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: null}));
     error.hidden = true;
     sourceSelect.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
