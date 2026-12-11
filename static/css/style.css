@@ -348,6 +348,13 @@ body {
     line-height: 1.45;
 }
 #glassware-status:empty { display: none; }
+.manual-tool:not([hidden]){display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-main)}
+.manual-tool h2{margin:0;color:var(--text-color);font-size:16px}.manual-tool p{margin:0;color:var(--text-color);font-size:12px;line-height:1.5}.manual-tool .manual-tool-boundary{color:var(--muted-text)}
+.manual-tool-actions button{min-height:44px;padding:8px 14px;border:1px solid var(--border-color);border-radius:8px;background:var(--text-color);color:var(--bg-main);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.manual-tool-actions button:focus-visible{outline:2px solid #398ac6;outline-offset:2px}
+.manual-tool-stage{position:relative;width:150px;height:84px;overflow:hidden;border:2px solid #7895a1;border-top:0;border-radius:4px 4px 46px 46px;background:linear-gradient(110deg,#e8f4f8,#fff 45%,#daeaf1)}
+.manual-tool-sample{position:absolute;left:30%;right:30%;bottom:9px;height:20px;border-radius:50%;background:#b5a894;opacity:0}.manual-tool-stage.step-1 .manual-tool-sample,.manual-tool-stage.step-2 .manual-tool-sample,.manual-tool-stage.step-3 .manual-tool-sample{opacity:1}
+.manual-tool-stage--mortar-and-pestle.step-2 .manual-tool-sample{left:20%;right:20%;height:9px;background:repeating-linear-gradient(90deg,#b5a894 0 3px,#d1c8b8 3px 5px)}.manual-tool-stage--mortar-and-pestle.step-3 .manual-tool-sample,.manual-tool-stage--petri-dish.step-4 .manual-tool-sample,.manual-tool-stage--desiccator.step-4 .manual-tool-sample{opacity:0}
+.manual-tool-stage--petri-dish{height:62px;border-radius:48% 48% 24px 24px}.manual-tool-stage--petri-dish.step-2::before,.manual-tool-stage--desiccator.step-2::before{content:'';position:absolute;inset:0 0 auto;height:10px;border:2px solid #7895a1;border-radius:50%;background:#dcebf1}.manual-tool-stage--desiccator{border-radius:35px 35px 18px 18px}
 
 .measured-glassware:not([hidden]) {
     display: grid;
