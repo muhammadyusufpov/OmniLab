@@ -1,0 +1,28 @@
+.equilibrium-exercise{font-family:'Plus Jakarta Sans',sans-serif;color:var(--text-color)}
+.equilibrium-intro{max-width:620px;margin-bottom:20px}
+.equilibrium-kicker{margin:0 0 7px;color:#27834b;font-size:11px;font-weight:800;letter-spacing:.09em}
+.equilibrium-intro h3{margin:0 0 8px;font-size:clamp(22px,3vw,30px);font-weight:800}
+.equilibrium-intro>p:last-child{margin:0;color:var(--muted-text);font-size:14px;line-height:1.55}
+.equilibrium-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:18px}
+#equilibrium-form,.equilibrium-readings{border:1px solid var(--border-color);border-radius:14px;padding:20px;background:var(--bg-main)}
+.equilibrium-equation{margin:0 0 24px;font-size:20px;font-weight:800}
+#equilibrium-form label{display:block;margin-bottom:8px;font-size:13px;font-weight:700}
+#equilibrium-form input{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-main);color:var(--text-color);font:inherit}
+.equilibrium-range{margin:8px 0 20px;color:var(--muted-text);font-size:12px}
+#equilibrium-form button{width:100%;min-height:46px;border:0;border-radius:9px;background:#161c18;color:white;font:inherit;font-weight:700;cursor:pointer}
+#equilibrium-form button:hover{background:#27834b}
+#equilibrium-form button:focus-visible,#equilibrium-form input:focus-visible{outline:3px solid #27834b;outline-offset:2px}
+#equilibrium-error{margin:12px 0 0;color:#a32b2b;font-size:13px}
+.equilibrium-reading-label,.equilibrium-chart-label{margin:0 0 4px;color:var(--muted-text);font-size:12px;font-weight:700}
+#equilibrium-gauge{display:block;font-size:clamp(24px,3vw,34px);font-variant-numeric:tabular-nums}
+.equilibrium-readings>span,.equilibrium-second span{display:block;color:var(--muted-text);font-size:12px}
+.equilibrium-second{margin:10px 0 20px}.equilibrium-second strong{font-size:18px;font-variant-numeric:tabular-nums}
+#equilibrium-chart{width:100%;height:auto;max-height:180px;overflow:visible}
+#equilibrium-chart text{fill:var(--muted-text);font-size:11px;font-family:inherit}
+.equilibrium-axis{fill:none;stroke:var(--border-color);stroke-width:2}
+#equilibrium-line{fill:none;stroke:#27834b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#equilibrium-marker{fill:#fff;stroke:#27834b;stroke-width:3}
+.equilibrium-summary{margin:3px 0 0;font-size:12px;color:var(--muted-text)}
+.equilibrium-boundary{margin:17px 0 0;color:var(--muted-text);font-size:12px;line-height:1.6}
+.equilibrium-boundary a{color:#27834b;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:680px){.equilibrium-grid{grid-template-columns:1fr}#equilibrium-form,.equilibrium-readings{padding:15px}}
