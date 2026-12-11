@@ -5445,6 +5445,31 @@ def student_session(request):
     })
 
 
+CHEMICAL_CATEGORIES = (
+    "Acids", "Bases", "Salts", "Indicators", "Solvents", "Sugars",
+    "Organic Compounds", "Inorganic Compounds", "Metals", "Nonmetals",
+    "Oxides", "Minerals", "Polymers", "Biomolecules",
+)
+
+
+def chemical_inventory(request):
+    inventory_path = Path(settings.BASE_DIR) / "static" / "js" / "chemical-inventory.json"
+    with inventory_path.open(encoding="utf-8") as inventory_file:
+        chemicals = json.load(inventory_file)
+    category_counts = [
+        {"name": name, "count": sum(name in chemical["categories"] for chemical in chemicals)}
+        for name in CHEMICAL_CATEGORIES
+    ]
+    return render(request, "chemical_inventory.html", {
+        "canonical_url": f"{PRODUCTION_BASE_URL}/chemicals/",
+        "chemicals": chemicals,
+        "chemical_count": len(chemicals),
+        "categories": category_counts,
+        "beginner_chemicals": [chemical for chemical in chemicals if chemical["beginner"]],
+        "beginner_count": sum(chemical["beginner"] for chemical in chemicals),
+    })
+
+
 def water_molecule(request):
     from .molecules import WATER
     return render(request, "water_molecule.html", {"molecule": WATER})
