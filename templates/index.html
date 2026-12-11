@@ -30,6 +30,7 @@
     <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/equilibrium.css' %}">
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
@@ -92,7 +93,38 @@
     </section>
     <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
         <header class="lab-catalog-heading"><h2 id="experimental-title">Experimental Apparatus</h2><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
-        <p class="lab-catalog-empty">This section will open when its equipment is ready.</p>
+        <div class="equilibrium-exercise" id="equilibrium-exercise">
+            <div class="equilibrium-intro">
+                <p class="equilibrium-kicker">BOUNDED CHEMISTRY EXERCISE</p>
+                <h3>Explore gas equilibrium</h3>
+                <p>Change the starting NO₂ concentration. Read the calculated equilibrium mixture at 25 °C.</p>
+            </div>
+            <div class="equilibrium-grid">
+                <form id="equilibrium-form" data-api-url="{% url 'equilibrium_result' %}">
+                    {% csrf_token %}
+                    <p class="equilibrium-equation">2 NO₂(g) ⇌ N₂O₄(g)</p>
+                    <label for="equilibrium-initial">Initial NO₂ (mol/L)</label>
+                    <input id="equilibrium-initial" name="initial_no2_m" type="number" min="0.02" max="0.20" step="0.01" value="0.10" required>
+                    <p class="equilibrium-range">Supported range: 0.02–0.20 mol/L · 25 °C</p>
+                    <button type="submit">Calculate equilibrium</button>
+                    <p id="equilibrium-error" role="alert" hidden></p>
+                </form>
+                <div class="equilibrium-readings" aria-live="polite">
+                    <p class="equilibrium-reading-label">Calculated concentration gauge</p>
+                    <strong id="equilibrium-gauge">—</strong><span>NO₂ at equilibrium</span>
+                    <div class="equilibrium-second"><strong id="equilibrium-n2o4">—</strong><span>N₂O₄ at equilibrium</span></div>
+                    <p class="equilibrium-chart-label">Starting NO₂ → equilibrium NO₂</p>
+                    <svg id="equilibrium-chart" viewBox="0 0 360 160" role="img" aria-label="No equilibrium result">
+                        <path d="M32 12V134H346" class="equilibrium-axis"/>
+                        <polyline id="equilibrium-line" points=""/>
+                        <circle id="equilibrium-marker" r="5" cx="0" cy="0" hidden/>
+                        <text x="30" y="153">0.02</text><text x="310" y="153">0.20 M</text>
+                    </svg>
+                    <p id="equilibrium-summary" class="equilibrium-summary">Enter a supported concentration to see the curve.</p>
+                </div>
+            </div>
+            <p class="equilibrium-boundary">Kc = 160 at 25 °C. This is an educational calculation, not a verified simulation or a replacement for supervision. It does not model time, color, pressure, or temperature changes. <a href="https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants" target="_blank" rel="noopener noreferrer">Source: OpenStax Chemistry 2e, 13.2</a>.</p>
+        </div>
     </section>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals">
@@ -307,6 +339,7 @@
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
+    <script src="{% static 'js/equilibrium.js' %}" defer></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
