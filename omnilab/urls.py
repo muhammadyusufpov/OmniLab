@@ -42,6 +42,7 @@ urlpatterns = [
     path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
     path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
+    path('chemicals/', views.chemical_inventory, name='chemical_inventory'),
     path('lab/experiments/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='experiments_library'),
     path('lab/neutralization/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='measured_neutralization'),
     path('api/lab/neutralization/', views.measured_neutralization_result, name='measured_neutralization_result'),
