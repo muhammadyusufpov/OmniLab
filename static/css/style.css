@@ -4089,3 +4089,4 @@ h1,h2,h3{word-spacing:.025em}
 .app-wordmark--logo span{opacity:.64}
 .site-footer-brand,.pricing-brand,.guide-brand{display:inline-flex;align-items:center}
 .site-footer-brand .omnilab-wordmark{width:112px}
+.chemical-inventory-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;margin:0 0 13px;border:1px solid #b9d9c3;border-radius:10px;background:#ecf7ee}.chemical-inventory-entry strong,.chemical-inventory-entry span{display:block}.chemical-inventory-entry strong{font-size:14px}.chemical-inventory-entry span{font-size:11px;color:#536d5d;margin-top:3px}.chemical-inventory-entry a{font-size:12px;font-weight:700;white-space:nowrap;color:#1c6c3b;text-decoration:underline;text-underline-offset:3px}@media(max-width:560px){.chemical-inventory-entry{align-items:flex-start;flex-direction:column}}
