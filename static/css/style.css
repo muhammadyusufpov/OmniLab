@@ -182,10 +182,11 @@ body {
 .measurement-workbench-head p, .measurement-note { color: var(--muted-text); font-size: 12px; }
 .measurement-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
 .measurement-fields label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
-.measurement-fields input { min-height: 42px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font: inherit; }
+.measurement-fields input, .measurement-fields select { min-height: 42px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font: inherit; }
 .measurement-workbench button { min-height: 42px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--text-color); color: var(--bg-main); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.measurement-timer-controls { display: flex; gap: 8px; }
-.measurement-workbench button:focus-visible, .measurement-grid button:focus-visible, .measurement-fields input:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
+.measurement-timer-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.measurement-workbench .measurement-steps button:not(:last-child) { border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-color); }
+.measurement-workbench button:focus-visible, .measurement-grid button:focus-visible, .measurement-fields input:focus-visible, .measurement-fields select:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 #measurement-reading { display: block; min-height: 46px; padding: 12px; border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
 #measurement-reading.is-error { color: #b3261e; font-size: 13px; }
 @media (max-width: 760px) {
