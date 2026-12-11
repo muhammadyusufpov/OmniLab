@@ -29,6 +29,8 @@ export const liquidGlassware = new Set([
 
 export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: number, state: LabState): void {
     const type = state.glasswareType || '';
+    const measured = (window as Window & { omnilabMeasuredSource?: {type: string; volume_ml: number; capacity_ml: number} | null }).omnilabMeasuredSource;
+    const shownSource = measured?.type === type ? measured : null;
     const outline = outlines[type];
     if (!outline) return;
     ctx.save();
@@ -48,19 +50,22 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     ctx.fillStyle = glass;
     ctx.fill(body);
     ctx.shadowColor = 'transparent';
-    if (liquidGlassware.has(type) && state.selectedChemicals.length && state.currentLiquidVol > 0) {
+    if (liquidGlassware.has(type) && ((state.selectedChemicals.length && state.currentLiquidVol > 0) || (shownSource && shownSource.volume_ml > 0))) {
         ctx.save();
         ctx.clip(body);
-        const height = Math.min(130, Math.max(12, state.currentLiquidVol * .85));
+        const height = shownSource
+            ? Math.min(130, Math.max(0, shownSource.volume_ml / shownSource.capacity_ml * 130))
+            : Math.min(130, Math.max(12, state.currentLiquidVol * .85));
         const top = 98 - height;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const wave = (x: number): number => reducedMotion ? 0 : liquidSurfaceDisplacement(state, x, 0, 100, state.waveTime);
         const fluid = ctx.createLinearGradient(-95, 0, 95, 0);
-        fluid.addColorStop(0, state.liquidColor);
-        fluid.addColorStop(.22, state.liquidColor);
+        const fillColor = shownSource ? '#e7f6fa' : state.liquidColor;
+        fluid.addColorStop(0, fillColor);
+        fluid.addColorStop(.22, fillColor);
         fluid.addColorStop(.48, 'rgba(255,255,255,.24)');
-        fluid.addColorStop(.75, state.liquidColor);
-        fluid.addColorStop(1, state.liquidColor);
+        fluid.addColorStop(.75, fillColor);
+        fluid.addColorStop(1, fillColor);
         ctx.globalAlpha = .65;
         ctx.fillStyle = fluid;
         ctx.beginPath();
