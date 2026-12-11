@@ -504,9 +504,13 @@ window.selectGlassware = (type) => {
         mixture.textContent = `${type} · empty`;
     const status = document.getElementById('glassware-status');
     if (status)
-        status.textContent = liquidGlassware.has(type)
-            ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
-            : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
+        status.textContent = ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(type)
+                ? `${type} selected. Use the handling steps in the panel. Chemistry results do not change.`
+            : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
+                ? `${type} selected. Its physical process needs a validated model and cannot change chemistry results yet.`
+            : liquidGlassware.has(type)
+                ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
+                : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
     window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type } }));
     window.dispatchEvent(new Event('omnilab:apparatus-changed'));
 };

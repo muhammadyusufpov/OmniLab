@@ -116,7 +116,7 @@
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
     selected = vessels[event.detail.type] || null;
     if (selected) selected.label = event.detail.type;
-    panel.hidden = !event.detail.type;
+    panel.hidden = !event.detail.type || ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(event.detail.type);
     form.hidden = !selected;
     byId('measured-glassware-reset').hidden = !selected;
     if (!event.detail.type) return;

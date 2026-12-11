@@ -232,6 +232,8 @@
                     <p class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
                 </section>
 
+                <section class="manual-tool" id="manual-tool" hidden aria-live="polite"></section>
+
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
                     <button type="button" class="analysis-view-tab is-active" id="analysis-tab-result" role="tab" aria-selected="true" aria-controls="analysis-view-result">Reaction analysis</button>
                     <button type="button" class="analysis-view-tab" id="analysis-tab-chat" role="tab" aria-selected="false" aria-controls="analysis-view-chat" tabindex="-1">Chatting</button>
@@ -341,6 +343,7 @@
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
+    <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
