@@ -89,7 +89,9 @@
     </section>
     <section class="lab-catalog-dialog" id="measurement-dialog" role="dialog" aria-modal="true" aria-labelledby="measurement-title" hidden>
         <header class="lab-catalog-heading"><h2 id="measurement-title">Measurement Instruments</h2><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
-        <p class="lab-catalog-empty">This section will open when its instruments are ready.</p>
+        <p class="measurement-intro">Choose an instrument and use its controls. Readings come from a stated model or the clock.</p>
+        <div class="measurement-grid" id="measurement-grid"></div>
+        <section class="measurement-workbench" id="measurement-workbench" hidden aria-live="polite"></section>
     </section>
     <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
         <header class="lab-catalog-heading"><h2 id="experimental-title">Experimental Apparatus</h2><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
@@ -340,6 +342,7 @@
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
+    <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
