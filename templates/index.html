@@ -343,6 +343,7 @@
     <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
+    <script src="{% static 'js/remainingMeasurementInstruments.js' %}" defer></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
