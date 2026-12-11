@@ -188,6 +188,30 @@ body {
 .measurement-workbench button:focus-visible, .measurement-grid button:focus-visible, .measurement-fields input:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 #measurement-reading { display: block; min-height: 46px; padding: 12px; border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
 #measurement-reading.is-error { color: #b3261e; font-size: 13px; }
+.experimental-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.experimental-grid button { min-height: 114px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 13px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-color); text-align: left; font: inherit; cursor: pointer; }
+.experimental-grid button:hover, .experimental-grid button[aria-pressed="true"] { border-color: #398ac6; background: color-mix(in srgb, #398ac6 7%, var(--bg-main)); }
+.experimental-grid svg, .experimental-workbench-head svg { width: 35px; height: 35px; flex: none; color: #398ac6; }
+.experimental-grid strong { font-size: 13px; line-height: 1.25; }
+.experimental-grid small { color: var(--muted-text); font-size: 11px; line-height: 1.35; }
+.experimental-workbench:not([hidden]) { display: grid; gap: 12px; margin-top: 18px; padding: 18px; border: 1px solid var(--border-color); border-radius: 12px; background: color-mix(in srgb, #398ac6 3%, var(--bg-main)); }
+.experimental-workbench-head { display: flex; align-items: center; gap: 12px; }
+.experimental-stage { display: grid; place-items: center; min-height: 96px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-main); }
+.experimental-stage svg { width: 70px; height: 70px; color: #398ac6; }
+.experimental-workbench h3, .experimental-workbench p { margin: 0; }
+.experimental-workbench h3 { font-size: 17px; }
+.experimental-workbench-head p, .experimental-note { color: var(--muted-text); font-size: 12px; }
+.experimental-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.experimental-fields label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
+.experimental-fields input, .experimental-fields select { min-height: 42px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font: inherit; }
+.experimental-workbench button { min-height: 42px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--text-color); color: var(--bg-main); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+#experimental-result { display: block; min-height: 46px; padding: 12px; border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#experimental-result.is-error { color: #b3261e; }
+.experimental-workbench .experimental-reset { justify-self: start; min-height: 32px; padding: 5px 10px; background: transparent; color: var(--muted-text); border: 1px solid var(--border-color); }
+.experimental-existing-lesson { margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 14px; }
+.experimental-existing-lesson summary { cursor: pointer; font-weight: 700; }
+.experimental-existing-lesson .equilibrium-exercise { margin-top: 16px; }
+.experimental-grid button:focus-visible, .experimental-workbench button:focus-visible, .experimental-fields :is(input, select):focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 @media (max-width: 760px) {
     .excalidraw-floating-toolbar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 20px); overflow: visible; }
     .excalidraw-floating-toolbar .toolbar-divider { display: none; }
@@ -196,6 +220,8 @@ body {
     .lab-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .measurement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .measurement-fields { grid-template-columns: 1fr; }
+    .experimental-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .experimental-fields { grid-template-columns: 1fr; }
 }
 
 .chemical-partner-guidance {

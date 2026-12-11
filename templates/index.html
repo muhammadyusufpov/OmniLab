@@ -95,6 +95,10 @@
     </section>
     <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
         <header class="lab-catalog-heading"><h2 id="experimental-title">Experimental Apparatus</h2><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
+        <p class="measurement-intro">Choose a tool, set up its stated sample, and perform its own operation. Results are bounded teaching models.</p>
+        <div class="experimental-grid" id="experimental-grid"></div>
+        <section class="experimental-workbench" id="experimental-workbench" hidden></section>
+        <details class="experimental-existing-lesson"><summary>Gas equilibrium exercise</summary>
         <div class="equilibrium-exercise" id="equilibrium-exercise">
             <div class="equilibrium-intro">
                 <p class="equilibrium-kicker">BOUNDED CHEMISTRY EXERCISE</p>
@@ -127,6 +131,7 @@
             </div>
             <p class="equilibrium-boundary">Kc = 160 at 25 °C. This is an educational calculation, not a verified simulation or a replacement for supervision. It does not model time, color, pressure, or temperature changes. <a href="https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants" target="_blank" rel="noopener noreferrer">Source: OpenStax Chemistry 2e, 13.2</a>.</p>
         </div>
+        </details>
     </section>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals">
@@ -345,6 +350,7 @@
     <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
+    <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
     <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
