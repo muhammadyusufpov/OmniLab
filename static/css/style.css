@@ -168,12 +168,34 @@ body {
 .lab-catalog-use { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: calc(100% - 8px); display: block; padding: 8px 10px; border-radius: 8px; background: #244f70; color: white; font-size: 11px; line-height: 1.4; box-shadow: 0 5px 14px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
 .lab-catalog-card:hover .lab-catalog-use, .lab-catalog-card:focus-visible .lab-catalog-use { opacity: 1; visibility: visible; transform: translateY(0); }
 .lab-catalog-empty { padding: 48px 16px; text-align: center; color: var(--muted-text); }
+.measurement-intro { color: var(--muted-text); margin: 0 0 16px; font-size: 13px; }
+.measurement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.measurement-grid button { min-height: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-color); text-align: left; font: inherit; cursor: pointer; }
+.measurement-grid button:hover, .measurement-grid button[aria-pressed="true"] { border-color: #398ac6; background: color-mix(in srgb, #398ac6 7%, var(--bg-main)); }
+.measurement-grid svg, .measurement-workbench-head svg { width: 24px; height: 24px; flex: none; color: #398ac6; }
+.measurement-grid strong { font-size: 13px; }
+.measurement-grid small { color: var(--muted-text); font-size: 11px; }
+.measurement-workbench:not([hidden]) { display: grid; gap: 12px; margin-top: 18px; padding: 18px; border: 1px solid var(--border-color); border-radius: 12px; background: color-mix(in srgb, #398ac6 3%, var(--bg-main)); }
+.measurement-workbench-head { display: flex; align-items: center; gap: 10px; }
+.measurement-workbench h3, .measurement-workbench p { margin: 0; }
+.measurement-workbench h3 { font-size: 17px; }
+.measurement-workbench-head p, .measurement-note { color: var(--muted-text); font-size: 12px; }
+.measurement-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.measurement-fields label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
+.measurement-fields input { min-height: 42px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font: inherit; }
+.measurement-workbench button { min-height: 42px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--text-color); color: var(--bg-main); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.measurement-timer-controls { display: flex; gap: 8px; }
+.measurement-workbench button:focus-visible, .measurement-grid button:focus-visible, .measurement-fields input:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
+#measurement-reading { display: block; min-height: 46px; padding: 12px; border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+#measurement-reading.is-error { color: #b3261e; font-size: 13px; }
 @media (max-width: 760px) {
     .excalidraw-floating-toolbar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 20px); overflow: visible; }
     .excalidraw-floating-toolbar .toolbar-divider { display: none; }
     .toolbar-trigger-btn { flex: none; white-space: nowrap; }
     .lab-catalog-dialog:not([hidden]) { max-height: calc(100vh - 40px); padding: 16px; }
     .lab-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .measurement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .measurement-fields { grid-template-columns: 1fr; }
 }
 
 .chemical-partner-guidance {
