@@ -12,6 +12,8 @@ import { liquidGlassware } from '../rendering/glassware.js';
 declare global {
     interface Window {
         chemicalDataUrl?: string;
+        periodicElementsUrl?: string;
+        staticBaseUrl?: string;
         toggleCustomPopover: typeof ui.toggleCustomPopover;
         selectVessel: typeof ui.selectVessel;
         selectGlassware: (type: string) => void;
@@ -62,6 +64,8 @@ document.addEventListener("DOMContentLoaded", function(): void {
                 interactions.addChemicalToLab(name, color);
                 firstExperiment.advanceFirstExperimentGuide();
             });
+            ui.buildPeriodicReference(window.periodicElementsUrl || '/static/js/periodic-elements.json')
+                .catch(error => console.error('Error loading periodic elements:', error));
             firstExperiment.syncFirstExperimentGuide();
         })
         .catch((error: any) => console.error("Error loading json:", error));
@@ -76,6 +80,10 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const themeBtn = document.getElementById('trigger-theme');
     const chemicalPanel = document.getElementById('sub-panel-chemicals');
     chemicalPanel?.addEventListener('click', (event) => event.stopPropagation());
+    chemicalPanel?.querySelector<HTMLButtonElement>('.lab-catalog-close')?.addEventListener('click', () => {
+        ui.closeAllPopovers();
+        chemBtn?.focus();
+    });
     document.getElementById('lab-catalog-backdrop')?.addEventListener('click', () => {
         ui.closeAllPopovers();
         chemBtn?.focus();
