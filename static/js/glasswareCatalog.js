@@ -22,6 +22,7 @@
   const common = byId('sub-panel-apparatus');
   const triggers = ['trigger-glassware', 'trigger-measurement', 'trigger-experimental', 'trigger-apparatus'];
   const grid = byId('glassware-grid');
+  const atlas = grid.dataset.atlasUrl;
   const photoRoot = grid.dataset.photoRoot;
   const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
   let active = null;
@@ -55,19 +56,15 @@
       (dialog.querySelector('button') || dialog).focus();
     }
   }
-  items.forEach(([name, use]) => {
+  items.forEach(([name, use], index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'lab-catalog-card';
     button.setAttribute('aria-label', `Place ${name} in the lab workspace`);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
-    if (name === 'Gas Collection Jar') {
-      photo.classList.add('lab-catalog-photo-unavailable');
-      photo.textContent = 'Photo unavailable';
-    } else {
-      photo.style.backgroundImage = `url("${photoRoot}glassware/${slug(name)}.jpg")`;
-    }
+    photo.style.backgroundImage = `url(${atlas})`;
+    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 50}%`;
     photo.setAttribute('role', 'img');
     photo.setAttribute('aria-label', name);
     const label = document.createElement('strong');
