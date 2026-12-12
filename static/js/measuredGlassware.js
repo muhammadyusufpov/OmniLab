@@ -159,11 +159,43 @@
     error.hidden = false;
   }
 
+  function renderSequence(result) {
+    const sequence = byId('measured-sequence');
+    const list = byId('measured-sequence-steps');
+    const history = result.actions || [];
+    sequence.hidden = history.length === 0;
+    list.replaceChildren();
+    history.forEach((step, index) => {
+      const item = document.createElement('li');
+      const number = document.createElement('span');
+      number.className = 'measured-sequence-number';
+      number.textContent = String(index + 1).padStart(2, '0');
+      const content = document.createElement('div');
+      const title = document.createElement('strong');
+      const detail = document.createElement('p');
+      if (step.type === 'prepare') {
+        title.textContent = `Prepare ${step.chemical}`;
+        detail.textContent = `${step.volume_ml} mL in source ${step.source_id}. ${step.sources_remaining_ml[step.source_id]} mL available.`;
+      } else if (step.type === 'transfer') {
+        const beaker = step.beakers[step.destination_id];
+        title.textContent = `Transfer ${step.volume_ml} mL to Beaker ${step.destination_id.slice(1)}`;
+        detail.textContent = `From ${step.source_id}. Calculated state: ${beaker.volume_ml} mL, HCl ${beaker.acid_mmol} mmol, NaOH ${beaker.base_mmol} mmol, theoretical NaCl ${beaker.theoretical_nacl_g} g.`;
+      } else {
+        title.textContent = 'Stir solution';
+        detail.textContent = 'The calculated chemical amounts stay the same.';
+      }
+      content.append(title, detail);
+      item.append(number, content);
+      list.append(item);
+    });
+  }
+
   function render(result) {
     current = result;
     updateSelection();
     renderBeakers(result);
     renderRoutes(result);
+    renderSequence(result);
   }
 
   async function act(action) {
@@ -204,6 +236,8 @@
     generation += 1;
     actions.length = 0;
     current = null;
+    byId('measured-sequence').hidden = true;
+    byId('measured-sequence-steps').replaceChildren();
     visibleBeakers = 1;
     selectedBeaker = 'b1';
     window.omnilabMeasuredSource = null;
@@ -271,6 +305,8 @@
     generation += 1;
     actions.length = 0;
     current = null;
+    byId('measured-sequence').hidden = true;
+    byId('measured-sequence-steps').replaceChildren();
     visibleBeakers = 1;
     selectedBeaker = 'b1';
     window.omnilabMeasuredSource = null;
