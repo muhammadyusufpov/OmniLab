@@ -10,10 +10,11 @@ from django.core.validators import validate_email
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.db import transaction
 from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
-from .models import SavedExperiment, ExperimentNotebook
+from .models import SavedExperiment, ExperimentNotebook, LabNotebook
 from .measured_experiment import calculate_measured_transfers, UnsupportedExperiment, GLASSWARE, REACTION_EQUATION
 from datetime import date
 
@@ -99,10 +100,82 @@ def sign_out(request):
 
 @login_required(login_url="sign_in")
 def dashboard(request):
+    selected = None
+    if request.GET.get("notebook", "").isdecimal():
+        selected = get_object_or_404(LabNotebook, pk=request.GET["notebook"], owner=request.user)
     return render(request, "account/dashboard.html", {
         "saved_work": SavedExperiment.objects.filter(owner=request.user)[:30],
         "notebooks": ExperimentNotebook.objects.filter(owner=request.user)[:30],
+        "lab_notebooks": LabNotebook.objects.filter(owner=request.user),
+        "selected_notebook": selected,
+        "notebook_section": request.GET.get("section") == "notebook" or selected is not None,
     })
+
+
+LAB_SNAPSHOT_KEYS = frozenset({
+    "savedChemicals", "savedLiquidColor", "savedReaction", "twoVessels",
+    "measuredGlassware:v1", "manualGlassware:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
+})
+
+
+@login_required(login_url="sign_in")
+@require_POST
+def save_lab_notebook(request):
+    if not _available():
+        return JsonResponse({"error": "Accounts are unavailable."}, status=503)
+    if len(request.body) > 100_000:
+        return JsonResponse({"error": "This experiment is too large to save."}, status=400)
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid experiment.")
+        title = payload.get("title", "")
+        note = payload.get("note", "")
+        snapshot = payload.get("snapshot")
+        if not isinstance(title, str) or len(title.strip()) > 100:
+            raise ValueError("Name must be 100 characters or fewer.")
+        if not isinstance(note, str) or len(note) > 280:
+            raise ValueError("Note must be 280 characters or fewer.")
+        if not isinstance(snapshot, dict) or snapshot.get("version") != 1:
+            raise ValueError("Invalid experiment state.")
+        state = snapshot.get("storage")
+        if not isinstance(state, dict) or set(state) - LAB_SNAPSHOT_KEYS:
+            raise ValueError("Invalid experiment state.")
+        if any(not isinstance(value, str) or len(value) > 60_000 for value in state.values()):
+            raise ValueError("Invalid experiment state.")
+        if "savedChemicals" in state:
+            chemicals = json.loads(state["savedChemicals"])
+            if not isinstance(chemicals, list) or len(chemicals) > 20 or any(
+                not isinstance(item, str) or item not in _CHEMICAL_IDS for item in chemicals
+            ):
+                raise ValueError("Invalid chemical selection.")
+    except (ValueError, TypeError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if not title.strip():
+            used = set(LabNotebook.objects.filter(owner=request.user, title__startswith="Untitled")
+                       .values_list("title", flat=True))
+            title = "Untitled"
+            suffix = 2
+            while title in used:
+                title = f"Untitled {suffix}"
+                suffix += 1
+        notebook = LabNotebook.objects.create(
+            owner=request.user, title=title.strip(), note=note.strip(), snapshot=snapshot,
+        )
+    return JsonResponse({"id": notebook.pk, "title": notebook.title,
+                         "dashboard_url": reverse("dashboard") + "?section=notebook"}, status=201)
+
+
+@login_required(login_url="sign_in")
+@require_POST
+def delete_lab_notebook(request, pk):
+    notebook = get_object_or_404(LabNotebook, pk=pk, owner=request.user)
+    if request.POST.get("confirm") != "delete":
+        return HttpResponseBadRequest("Confirm deletion first.")
+    notebook.delete()
+    return redirect(reverse("dashboard") + "?section=notebook")
 
 
 def _notebook_result(notebook):
