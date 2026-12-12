@@ -28,9 +28,17 @@
     ['electrodes', 'Electrodes', 'Connect anode and cathode', 'electrolysis', '<path d="M7 3v15m10-15v15M4 21h16M4 8h6m4 0h6"/>'],
     ['sensor', 'Gas Sensor', 'Read ideal gas pressure', 'gas', '<circle cx="12" cy="13" r="8"/><path d="m12 13 4-4M9 3h6m-3 0v2"/>'],
   ];
-  const initialState = () => ({mounted: null, electrodes: false, buretteMl: 0, refluxMl: 20, stirTurns: 0, cellCharge: 0, fractionMl: 0, waterTemp: 25, waterMass: 100});
+  const initialState = () => ({mounted: null, electrodes: false, buretteMl: 0, refluxMl: 20, stirTurns: 0, cellCharge: 0, fractionMl: 0, waterTemp: 25, waterMass: 100, filterSandMass: null});
   let state = initialState();
   let active = null;
+  const publishSamples = () => {
+    window.dispatchEvent(new CustomEvent('omnilab:supported-water-temperature', {
+      detail: state.waterSampleActive ? {temperature_c: state.waterTemp, mass_g: state.waterMass} : null,
+    }));
+    window.dispatchEvent(new CustomEvent('omnilab:retained-sand', {
+      detail: state.filterSandMass !== null ? {mass_g: state.filterSandMass, location: 'filter paper'} : null,
+    }));
+  };
   const icon = (path) => `<svg viewBox="0 0 24 24" role="img" aria-label="Apparatus illustration" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   const input = (name, title, min, max, value, step = '1') => `<label>${title}<input name="${name}" type="number" min="${min}" max="${max}" value="${value}" step="${step}" required></label>`;
   const select = (name, title, options) => `<label>${title}<select name="${name}">${options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`;
@@ -40,7 +48,7 @@
     stirrer: input('rpm', 'Bar speed (rpm)', 100, 1000, 300) + input('seconds', 'Run time (s)', 1, 60, 10),
     hotplate: input('watts', 'Power to water (W)', 1, 100, 20) + input('seconds', 'Run time (s)', 1, 120, 30),
     centrifuge: input('rpm', 'Rotor speed (rpm)', 500, 3000, 1500) + input('seconds', 'Spin time (s)', 10, 120, 30),
-    vacuum: input('water', 'Water in sand sample (mL)', 1, 50, 20),
+    vacuum: input('water', 'Water in sand sample (mL)', 1, 50, 20) + input('sand', 'Dry sand in sample (g)', 1, 20, 2, 0.1),
     reflux: input('condensate', 'Condensate returned (mL)', 1, 20, 5),
     waterbath: input('bath', 'Water bath setpoint (°C)', 25, 80, 40),
     icebath: input('icemass', 'Ice available in bath (g)', 10, 100, 50),
@@ -57,7 +65,7 @@
     stirrer:'A bar rotates in 100 mL of water. Rotation count is calculated; mixing quality and reactions are not inferred.',
     hotplate:'Ideal water sample starts at 100 g and 25 °C. All stated power enters water. No boiling or losses are modeled.',
     centrifuge:'Teaching sample: 2 g inert sand and 20 mL water. Spinning sediments sand. Separation efficiency is not modeled.',
-    vacuum:'Ideal 2 g inert sand and measured water. Filter retains sand; collected water uses a no-loss teaching balance.',
+    vacuum:'Ideal 1–20 g inert sand and measured water. Filter retains sand; collected water uses a no-loss teaching balance.',
     reflux:'Closed 20 mL water demonstration. A chosen condensate volume returns to the flask; vapor rate and temperature are not modeled.',
     waterbath:'The current ideal water sample reaches the selected bath setpoint. Time and losses are not modeled.',
     icebath:'A sealed ideal water sample transfers heat to a separate 0 °C ice bath. Ice melts at 334 J/g. The lesson stops when the ice is used or the sample reaches 0 °C.',
@@ -84,7 +92,7 @@
     const photo = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${item[1]}">`;
     bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
     bench.querySelector('form').addEventListener('submit', run);
-    bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); show(id); });
+    bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); publishSamples(); show(id); });
     bench.scrollIntoView({block:'nearest', behavior:'smooth'});
   }
   async function run(event) {
@@ -117,12 +125,14 @@
           const temp = state.waterTemp + joules / (state.waterMass * 4.186);
           if (temp > 80) throw Error('This ideal water lesson stops at 80 °C. Lower power or time.');
           state.waterTemp = temp;
+          state.waterSampleActive = true;
           result = `${format(joules,0)} J delivered · ideal water temperature ${format(temp,1)} °C.`; break;
         }
         case 'centrifuge': state.centrifuged = true; result = `Rotor ran at ${v.rpm} rpm for ${v.seconds} s. The 2 g sand sample is at the bottom; 20 mL water remains above it. No separation yield is claimed.`; break;
         case 'vacuum': {
           state.filterWater = num(v,'water');
-          result = `Filter retains 2 g sand; ${format(state.filterWater,1)} mL water enters the collection flask in this ideal no-loss balance.`; break;
+          state.filterSandMass = num(v,'sand');
+          result = `Filter retains ${format(state.filterSandMass,1)} g sand; ${format(state.filterWater,1)} mL water enters the collection flask in this ideal no-loss balance.`; break;
         }
         case 'reflux': {
           if (state.mounted !== 'reflux') throw Error('Lock the reflux flask in the Retort Stand first.');
@@ -134,6 +144,7 @@
         case 'waterbath': {
           const delta = num(v,'bath') - state.waterTemp;
           state.waterTemp = num(v,'bath');
+          state.waterSampleActive = true;
           result = `Water reaches ${v.bath} °C setpoint in the ideal limit · ${format(state.waterMass * 4.186 * delta,0)} J exchanged with ${format(state.waterMass,0)} g water.`; break;
         }
         case 'icebath': {
@@ -141,6 +152,7 @@
           const heatNeeded = state.waterMass * 4.186 * state.waterTemp;
           const melted = Math.min(ice, heatNeeded / 334);
           state.waterTemp = Math.max(0, state.waterTemp - melted * 334 / (state.waterMass * 4.186));
+          state.waterSampleActive = true;
           result = `Ideal water temperature ${format(state.waterTemp,1)} °C · ${format(melted,1)} g ice melted · ${format(ice-melted,1)} g ice remains. The sample stays sealed.`; break;
         }
         case 'electrophoresis': {
@@ -172,6 +184,7 @@
       }
       out.classList.remove('is-error');
       out.textContent = result;
+      publishSamples();
     } catch (error) {
       out.classList.add('is-error');
       out.textContent = error.message;
