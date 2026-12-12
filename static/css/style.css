@@ -165,6 +165,7 @@ body {
 .lab-catalog-card:focus-visible, .lab-catalog-close:focus-visible { outline: 3px solid #00b0ff; outline-offset: 2px; }
 .lab-catalog-card strong { display: block; padding: 8px 3px 3px; font-size: 12px; line-height: 1.35; }
 .lab-catalog-photo { display: block; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #f7f8f6; aspect-ratio: 1; border-radius: 8px; }
+#glassware-grid .lab-catalog-photo { background-size: 500% 300%; }
 .lab-catalog-photo-unavailable { display: grid; place-items: center; padding: 12px; color: #53655a; text-align: center; font-size: .78rem; }
 .lab-catalog-use { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: calc(100% - 8px); display: block; padding: 8px 10px; border-radius: 8px; background: #244f70; color: white; font-size: 11px; line-height: 1.4; box-shadow: 0 5px 14px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
 .lab-catalog-card:hover .lab-catalog-use, .lab-catalog-card:focus-visible .lab-catalog-use { opacity: 1; visibility: visible; transform: translateY(0); }
