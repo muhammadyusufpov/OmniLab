@@ -1,0 +1,410 @@
+{
+  "chemical/h2o": {
+    "title": "Distilled water (8782694759).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Distilled_water_(8782694759).jpg",
+    "artist": "UCL Mathematical & Physical Sciences from London, UK",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "photo": "images/reference-photos/chemical/h2o.jpg"
+  },
+  "chemical/nacl": {
+    "title": "Sodium chloride crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sodium_chloride_crystals.jpg",
+    "artist": "Stanislav.nevyhosteny",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/nacl.jpg"
+  },
+  "chemical/nahco3": {
+    "title": "Sodium bicarbonate.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sodium_bicarbonate.jpg",
+    "artist": "Thavox",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/nahco3.jpg"
+  },
+  "chemical/c12h22o11": {
+    "title": "Sucrose crystals.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Sucrose_crystals.JPG",
+    "artist": "Nachovfranco",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/c12h22o11.jpg"
+  },
+  "chemical/c6h12o6": {
+    "title": "D-(+)-Glucose monohydrate.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:D-(%2B)-Glucose_monohydrate.jpg",
+    "artist": "Lecaimant",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/chemical/c6h12o6.jpg"
+  },
+  "chemical/c6h8o7": {
+    "title": "Citric acid glass bottle.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Citric_acid_glass_bottle.jpg",
+    "artist": "Foto: Reinsfelt, Anne-Lise / Norsk Farmasihistorisk Museum",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/c6h8o7.jpg"
+  },
+  "chemical/c6h10o5": {
+    "title": "Corn Starch.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Corn_Starch.JPG",
+    "artist": "Miansari66",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/c6h10o5.jpg"
+  },
+  "chemical/mix-food-color": {
+    "title": "Food Coloring Bottles (1043753940).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Food_Coloring_Bottles_(1043753940).jpg",
+    "artist": "Larry Jacobsen from Cheyenne Wyoming",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "photo": "images/reference-photos/chemical/mix-food-color.jpg"
+  },
+  "common/erlenmeyer-flask": {
+    "title": "Erlenmeyer flask hg.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Erlenmeyer_flask_hg.jpg",
+    "artist": "Hannes Grobe 19:04, 3 September 2006 (UTC)",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "photo": "images/reference-photos/common/erlenmeyer-flask.jpg"
+  },
+  "common/graduated-test-tube": {
+    "title": "25ml tube.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:25ml_tube.jpg",
+    "artist": "Karbohut",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/common/graduated-test-tube.jpg"
+  },
+  "common/laboratory-beaker": {
+    "title": "Beaker with solution.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Beaker_with_solution.jpg",
+    "artist": "Akshaya govindasamy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/common/laboratory-beaker.jpg"
+  },
+  "common/bunsen-burner": {
+    "title": "Mechero Bunsen.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mechero_Bunsen.jpg",
+    "artist": "Amfeli",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "photo": "images/reference-photos/common/bunsen-burner.jpg"
+  },
+  "common/graduated-cylinder": {
+    "title": "Glass graduated cylinder-250ml 1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Glass_graduated_cylinder-250ml_1.jpg",
+    "artist": "Lilly_M",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/common/graduated-cylinder.jpg"
+  },
+  "common/clamp-stand": {
+    "title": "Laboratory support stand.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_support_stand.jpg",
+    "artist": "real name: Nadina Wiórkiewicz\npl.wiki: Nadine90\ncommons: Nadine90",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/common/clamp-stand.jpg"
+  },
+  "common/watch-glass": {
+    "title": "Watch glass.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Watch_glass.JPG",
+    "artist": "Chrissiejr",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/common/watch-glass.jpg"
+  },
+  "common/pipette": {
+    "title": "Glass Pipette 2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Glass_Pipette_2.jpg",
+    "artist": "GOKLuLe 盧樂",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/common/pipette.jpg"
+  },
+  "common/stirring-rod": {
+    "title": "Stirring rod.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Stirring_rod.jpg",
+    "artist": "TarnPraewan",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/common/stirring-rod.jpg"
+  },
+  "common/filter-funnel": {
+    "title": "Trichtermitfilter.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Trichtermitfilter.jpg",
+    "artist": "Gmhofmann",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/common/filter-funnel.jpg"
+  },
+  "measurement/thermometer": {
+    "title": "Laboratory digital thermometer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_digital_thermometer.jpg",
+    "artist": "real name: Nadina Wiórkiewicz\npl.wiki: Nadine90\ncommons: Nadine90",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/measurement/thermometer.jpg"
+  },
+  "measurement/probe": {
+    "title": "Industrial infrared thermometer with additional temperature probe.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Industrial_infrared_thermometer_with_additional_temperature_probe.jpg",
+    "artist": "KalWadin",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/measurement/probe.jpg"
+  },
+  "measurement/ph": {
+    "title": "Digital pH meter .jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_pH_meter_.jpg",
+    "artist": "Pakideadithya",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "photo": "images/reference-photos/measurement/ph.jpg"
+  },
+  "measurement/stopwatch": {
+    "title": "A digital stopwatch.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_digital_stopwatch.jpg",
+    "artist": "Stephanie cheks",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/measurement/stopwatch.jpg"
+  },
+  "measurement/pressure": {
+    "title": "Digital Pressure Sensor.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_Pressure_Sensor.jpg",
+    "artist": "Medvedev",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/measurement/pressure.jpg"
+  },
+  "measurement/manometer": {
+    "title": "Digital pressure gauge for oxygen service IMG 20210128 165821.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_pressure_gauge_for_oxygen_service_IMG_20210128_165821.jpg",
+    "artist": "Pbsouthwood",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/measurement/manometer.jpg"
+  },
+  "experimental/burette": {
+    "title": "Burette stand.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Burette_stand.jpg",
+    "artist": "Dhivyabsk",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/experimental/burette.jpg"
+  },
+  "experimental/stand": {
+    "title": "Retort stand with a clamp.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Retort_stand_with_a_clamp.jpg",
+    "artist": "Tsaenmai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/experimental/stand.jpg"
+  },
+  "experimental/stirrer": {
+    "title": "RCT basic IKAMAG® safety control magnetic stirrer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:RCT_basic_IKAMAG%C2%AE_safety_control_magnetic_stirrer.jpg",
+    "artist": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/experimental/stirrer.jpg"
+  },
+  "experimental/hotplate": {
+    "title": "Laboratory hot plate.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_hot_plate.JPG",
+    "artist": "Jeffrey M. Vinocur",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5",
+    "photo": "images/reference-photos/experimental/hotplate.jpg"
+  },
+  "experimental/centrifuge": {
+    "title": "Tabletop centrifuge.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tabletop_centrifuge.jpg",
+    "artist": "Magnus Manske",
+    "license": "CC BY 1.0",
+    "license_url": "https://creativecommons.org/licenses/by/1.0",
+    "photo": "images/reference-photos/experimental/centrifuge.jpg"
+  },
+  "experimental/vacuum": {
+    "title": "Vacuum Filtration to obtain solid crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vacuum_Filtration_to_obtain_solid_crystals.jpg",
+    "artist": "Suman6395",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/experimental/vacuum.jpg"
+  },
+  "experimental/waterbath": {
+    "title": "Digital laboratory water bath.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_laboratory_water_bath.jpg",
+    "artist": "Confidence24",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/experimental/waterbath.jpg"
+  },
+  "experimental/icebath": {
+    "title": "Ice bath.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ice_bath.jpg",
+    "artist": "Phu Son Nguyen from CA, USA",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "photo": "images/reference-photos/experimental/icebath.jpg"
+  },
+  "experimental/electrophoresis": {
+    "title": "Gel Electrophoresis Chamber with Agarose gel inside.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gel_Electrophoresis_Chamber_with_Agarose_gel_inside.jpg",
+    "artist": "Joseph Elsbernd",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "photo": "images/reference-photos/experimental/electrophoresis.jpg"
+  },
+  "experimental/chromatography": {
+    "title": "Gravity liquid chromatography column-01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gravity_liquid_chromatography_column-01.jpg",
+    "artist": "Lilly_M",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/experimental/chromatography.jpg"
+  },
+  "experimental/cell": {
+    "title": "Water Electrolysis Unit Hydrogen Fuel Cell.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_Electrolysis_Unit_Hydrogen_Fuel_Cell.jpg",
+    "artist": "D.S. Soriano",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "photo": "images/reference-photos/experimental/cell.jpg"
+  },
+  "experimental/sensor": {
+    "title": "Gas Detector- Fixed Gas Monitor.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gas_Detector-_Fixed_Gas_Monitor.jpg",
+    "artist": "Snwboarder45",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/experimental/sensor.jpg"
+  },
+  "chemical/na": {
+    "title": "Fresh sodium metal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fresh_sodium_metal.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Pań w żółtym kapeluszu",
+    "photo": "images/reference-photos/chemical/na.jpg"
+  },
+  "chemical/c": {
+    "title": "Glassy carbon and a 1cm3 graphite cube HP68-79.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Glassy_carbon_and_a_1cm3_graphite_cube_HP68-79.jpg",
+    "license": "FAL",
+    "license_url": "http://artlibre.org/licence/lal/en",
+    "artist": "Alchemist-hp (talk) (www.pse-mendelejew.de)",
+    "photo": "images/reference-photos/chemical/c.jpg"
+  },
+  "chemical/naoh": {
+    "title": "SodiumHydroxide.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:SodiumHydroxide.jpg",
+    "license": "Public domain",
+    "license_url": "",
+    "artist": "Walkerma",
+    "photo": "images/reference-photos/chemical/naoh.jpg"
+  },
+  "chemical/fe": {
+    "title": "Iron electrolytic and 1cm3 cube.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Iron_electrolytic_and_1cm3_cube.jpg",
+    "license": "FAL",
+    "license_url": "http://artlibre.org/licence/lal/en",
+    "artist": "Alchemist-hp (talk) (www.pse-mendelejew.de)",
+    "photo": "images/reference-photos/chemical/fe.jpg"
+  },
+  "chemical/cu": {
+    "title": "Electrolytic copper metal crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Electrolytic_copper_metal_crystals.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Frey Saori",
+    "photo": "images/reference-photos/chemical/cu.jpg"
+  },
+  "chemical/h2so4": {
+    "title": "Bottle-H2SO4.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bottle-H2SO4.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Hugo",
+    "photo": "images/reference-photos/chemical/h2so4.jpg"
+  },
+  "chemical/ch3cooh": {
+    "title": "Acetic acid.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Acetic_acid.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "W. Oelen",
+    "photo": "images/reference-photos/chemical/ch3cooh.jpg"
+  },
+  "chemical/koh": {
+    "title": "Potassium hydroxide.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Potassium_hydroxide.jpg",
+    "license": "Public domain",
+    "license_url": "",
+    "artist": "No machine-readable author provided. Walkerma assumed (based on copyright claims).",
+    "photo": "images/reference-photos/chemical/koh.jpg"
+  },
+  "chemical/cuso4": {
+    "title": "Copper sulfate pentahydrate crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Copper_sulfate_pentahydrate_crystals.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "W. Oelen",
+    "photo": "images/reference-photos/chemical/cuso4.jpg"
+  },
+  "chemical/agno3": {
+    "title": "Silver nitrate crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Silver_nitrate_crystals.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "W. Oelen",
+    "photo": "images/reference-photos/chemical/agno3.jpg"
+  },
+  "chemical/h2o2": {
+    "title": "Hydrogen Peroxide Bottle.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hydrogen_Peroxide_Bottle.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "ThatOneEli",
+    "photo": "images/reference-photos/chemical/h2o2.jpg"
+  },
+  "chemical/zn": {
+    "title": "Zinc foils.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Zinc_foils.JPG",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Mauro Cateb",
+    "photo": "images/reference-photos/chemical/zn.jpg"
+  },
+  "chemical/agcl": {
+    "title": "Silver chloride (AgCl).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Silver_chloride_(AgCl).jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Luisbrudna",
+    "photo": "images/reference-photos/chemical/agcl.jpg"
+  },
+  "chemical/btb": {
+    "title": "Bromothymol blue solution in a measuring flask.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bromothymol_blue_solution_in_a_measuring_flask.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "artist": "Haidar.fg",
+    "photo": "images/reference-photos/chemical/btb.jpg"
+  },
+  "chemical/calcite": {
+    "title": "Calcite, Mexico-8827.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Calcite,_Mexico-8827.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Raimond Spekking",
+    "photo": "images/reference-photos/chemical/calcite.jpg"
+  }
+}

@@ -3,6 +3,8 @@
   // chemical in the free-form canvas is assigned a numeric reading.
   const grid = document.getElementById('measurement-grid');
   const bench = document.getElementById('measurement-workbench');
+  if (!grid || !bench) return;
+  const photoRoot = grid.dataset.photoRoot;
   const script = document.currentScript;
   const instruments = [
     ['thermometer', 'Digital Thermometer', 'Read a supported H₂O₂ temperature', 'thermometer'],
@@ -158,7 +160,7 @@
     button.type = 'button';
     button.dataset.instrument = id;
     button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `${icon(shape)}<strong>${name}</strong><small>${use}</small>`;
+    button.innerHTML = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Photograph of ${name}" loading="lazy"><strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => select(id));
     grid.append(button);
   });

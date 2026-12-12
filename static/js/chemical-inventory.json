@@ -33,7 +33,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5360545/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/na.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5360545#section=Safety-and-Hazards"
   },
   {
@@ -182,7 +182,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/h2o.svg",
+    "sample_image": "images/reference-photos/chemical/h2o.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962#section=Safety-and-Hazards"
   },
   {
@@ -219,7 +219,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5462310/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/c.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5462310#section=Safety-and-Hazards"
   },
   {
@@ -333,7 +333,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/14798/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/naoh.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14798#section=Safety-and-Hazards"
   },
   {
@@ -370,7 +370,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5234/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/nacl.svg",
+    "sample_image": "images/reference-photos/chemical/nacl.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234#section=Safety-and-Hazards"
   },
   {
@@ -407,7 +407,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/23925/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/fe.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23925#section=Safety-and-Hazards"
   },
   {
@@ -444,7 +444,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/23978/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/cu.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23978#section=Safety-and-Hazards"
   },
   {
@@ -518,7 +518,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/1118/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/h2so4.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1118#section=Safety-and-Hazards"
   },
   {
@@ -593,7 +593,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/ch3cooh.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/176#section=Safety-and-Hazards"
   },
   {
@@ -630,7 +630,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/14797/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/koh.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14797#section=Safety-and-Hazards"
   },
   {
@@ -704,7 +704,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24462/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/cuso4.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24462#section=Safety-and-Hazards"
   },
   {
@@ -741,7 +741,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24470/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/agno3.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24470#section=Safety-and-Hazards"
   },
   {
@@ -889,7 +889,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/516892/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/nahco3.svg",
+    "sample_image": "images/reference-photos/chemical/nahco3.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892#section=Safety-and-Hazards"
   },
   {
@@ -963,7 +963,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/784/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/784/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/h2o2.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/784#section=Safety-and-Hazards"
   },
   {
@@ -1000,7 +1000,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/23994/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/zn.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23994#section=Safety-and-Hazards"
   },
   {
@@ -1148,7 +1148,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24561/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/agcl.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24561#section=Safety-and-Hazards"
   },
   {
@@ -1447,7 +1447,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5988/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/c12h22o11.svg",
+    "sample_image": "images/reference-photos/chemical/c12h22o11.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5988#section=Safety-and-Hazards"
   },
   {
@@ -1485,7 +1485,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5793/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/c6h12o6.svg",
+    "sample_image": "images/reference-photos/chemical/c6h12o6.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5793#section=Safety-and-Hazards"
   },
   {
@@ -1523,7 +1523,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/311/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/c6h8o7.svg",
+    "sample_image": "images/reference-photos/chemical/c6h8o7.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/311#section=Safety-and-Hazards"
   },
   {
@@ -1557,7 +1557,7 @@
     "structure_2d": null,
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/c6h10o5.svg",
+    "sample_image": "images/reference-photos/chemical/c6h10o5.jpg",
     "safety_source_url": null
   },
   {
@@ -1588,7 +1588,7 @@
     "structure_2d": null,
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": "images/chemical-samples/mix-food-color.svg",
+    "sample_image": "images/reference-photos/chemical/mix-food-color.jpg",
     "safety_source_url": null
   },
   {
@@ -1626,7 +1626,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6450/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/btb.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6450#section=Safety-and-Hazards"
   },
   {
@@ -1665,7 +1665,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/516889/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/calcite.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516889#section=Safety-and-Hazards"
   },
   {

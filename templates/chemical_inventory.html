@@ -31,11 +31,11 @@
     </section>
     <div class="inventory-safety-banner" role="note"><span class="banner-symbol" aria-hidden="true">!</span><p><strong>Virtual learning only.</strong> These cards are not physical lab instructions. A beginner sample is not automatically safe to handle. Check the exact product's safety data sheet, concentration, and local supervision before any real experiment.</p></div>
     <section class="inventory-section" id="beginner-set" aria-labelledby="beginner-heading">
-      <div class="section-heading"><div><p class="inventory-eyebrow">START HERE / {{ beginner_count|stringformat:"02d" }} SAMPLES</p><h2 id="beginner-heading">A familiar first set.</h2></div><p>Common teaching examples for virtual lessons. They carry no blanket physical safety approval.</p></div>
+      <div class="section-heading"><div><p class="inventory-eyebrow">START HERE / {{ beginner_count|stringformat:"02d" }} SAMPLES</p><h2 id="beginner-heading">A familiar first set.</h2></div><p>Common teaching examples for virtual lessons. They carry no blanket physical safety approval. <a href="{% static 'images/reference-photos/credits.html' %}">Photo credits</a>.</p></div>
       <div class="sample-grid">
       {% for chemical in beginner_chemicals %}
         <a class="sample-card" href="#chemical-{{ chemical.id|slugify }}">
-          <img src="{% static chemical.sample_image %}" alt="Illustration of {{ chemical.display_name }}" loading="lazy">
+          <img src="{% static chemical.sample_image %}" alt="Photograph of {{ chemical.display_name }}" loading="lazy">
           <span class="sample-card-body"><strong>{{ chemical.display_name }}</strong><small>{{ chemical.formula|default:"Mixture" }} · View card <span aria-hidden="true">↗</span></small></span>
         </a>
       {% endfor %}
@@ -50,6 +50,7 @@
     </section>
     <section class="inventory-section inventory-records" id="cards" aria-labelledby="cards-heading">
       <div class="section-heading"><div><p class="inventory-eyebrow">REFERENCE / CHEMICAL CARDS</p><h2 id="cards-heading">Properties, with context.</h2></div><p id="inventory-count" aria-live="polite">Showing all {{ chemical_count }} entries.</p></div>
+      <p class="detail-boundary">Photos show representative real samples. A photo cannot establish a substance's identity, purity, or concentration.</p>
       <label class="inventory-search-label" for="inventory-search">Search by name, formula, or CAS</label>
       <input id="inventory-search" class="inventory-search" type="search" placeholder="Try sodium chloride or NaCl" autocomplete="off">
       <p id="inventory-empty" class="inventory-empty" hidden>No matching entry in this class. Choose another class or search term.</p>
@@ -57,9 +58,8 @@
       {% for chemical in chemicals %}
         <article class="chemical-card{% if chemical.hazard_tier == 'high' %} chemical-card-high{% endif %}" id="chemical-{{ chemical.id|slugify }}" data-categories="{{ chemical.categories|join:'|' }}" data-search="{{ chemical.display_name|lower }} {{ chemical.formula|default:''|lower }} {{ chemical.cas|default:'' }}">
           <div class="chemical-card-top"><div class="chemical-card-image">
-            {% if chemical.sample_image %}<img src="{% static chemical.sample_image %}" alt="Illustration of {{ chemical.display_name }}" loading="lazy">
-            {% elif chemical.structure_2d %}<img data-structure-image src="{{ chemical.structure_2d }}" alt="2D structure for {{ chemical.display_name }} from PubChem" loading="lazy"><span class="chemical-card-image-empty" hidden>Structure image unavailable</span>
-            {% else %}<span class="chemical-card-image-empty">Mixed<br>sample</span>{% endif %}
+            {% if chemical.sample_image %}<img src="{% static chemical.sample_image %}" alt="Photograph of {{ chemical.display_name }}" loading="lazy">
+            {% else %}<span class="chemical-card-image-empty">Photo<br>unavailable</span>{% endif %}
           </div><div class="chemical-card-identity"><span class="chemical-card-kicker">{% if chemical.beginner %}BEGINNER VIRTUAL SET{% elif chemical.lab_supported %}LAB SELECTOR{% else %}REFERENCE ONLY{% endif %}</span><h3>{{ chemical.display_name }}</h3><p>{{ chemical.formula|default:"No single formula" }}</p></div></div>
           <div class="chemical-class-list">{% for category in chemical.categories %}<span>{{ category }}</span>{% empty %}<span>Product mixture</span>{% endfor %}</div>
           <div class="chemical-alert{% if chemical.hazard_tier == 'high' %} alert-high{% endif %}"><strong>{{ chemical.hazard_label }}</strong><p>{{ chemical.safety_note }}</p></div>

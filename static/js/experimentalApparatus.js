@@ -2,6 +2,7 @@
   const grid = document.getElementById('experimental-grid');
   const bench = document.getElementById('experimental-workbench');
   if (!grid || !bench) return;
+  const photoRoot = grid.dataset.photoRoot;
   const gasUrl = document.currentScript.dataset.gasUrl;
   const sources = {
     titration: 'https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations',
@@ -74,7 +75,8 @@
     const item = tools.find(([key]) => key === id);
     grid.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.tool === id)));
     bench.hidden = false;
-    bench.innerHTML = `<div class="experimental-workbench-head">${icon(item[4])}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${icon(item[4])}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
+    const photo = id === 'reflux' || id === 'electrodes' ? '<span class="tool-reference-unavailable">Photo unavailable</span>' : `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Photograph of ${item[1]}">`;
+    bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
     bench.querySelector('form').addEventListener('submit', run);
     bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); show(id); });
     bench.scrollIntoView({block:'nearest', behavior:'smooth'});
@@ -172,7 +174,7 @@
   tools.forEach(([id,name,use,,path]) => {
     const button = document.createElement('button');
     button.type = 'button'; button.dataset.tool = id; button.setAttribute('aria-pressed','false');
-    button.innerHTML = `${icon(path)}<strong>${name}</strong><small>${use}</small>`;
+    button.innerHTML = `${id === 'reflux' || id === 'electrodes' ? '<span class="tool-reference-unavailable">Photo unavailable</span>' : `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Photograph of ${name}" loading="lazy">`}<strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => show(id));
     grid.append(button);
   });

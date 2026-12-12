@@ -85,18 +85,20 @@
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
     <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
         <header class="lab-catalog-heading"><h2 id="glassware-title">Glassware</h2><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
-        <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}"></div>
+        <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}" data-photo-root="{% static 'images/reference-photos/' %}"></div>
     </section>
     <section class="lab-catalog-dialog" id="measurement-dialog" role="dialog" aria-modal="true" aria-labelledby="measurement-title" hidden>
         <header class="lab-catalog-heading"><h2 id="measurement-title">Measurement Instruments</h2><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
         <p class="measurement-intro">Choose an instrument and use its controls. Readings come from a stated model or the clock.</p>
-        <div class="measurement-grid" id="measurement-grid"></div>
+        <div class="measurement-grid" id="measurement-grid" data-photo-root="{% static 'images/reference-photos/measurement/' %}"></div>
+        <p><a href="{% static 'images/reference-photos/credits.html' %}" target="_blank" rel="noopener noreferrer">Photo credits</a></p>
         <section class="measurement-workbench" id="measurement-workbench" hidden aria-live="polite"></section>
     </section>
     <section class="lab-catalog-dialog" id="experimental-dialog" role="dialog" aria-modal="true" aria-labelledby="experimental-title" hidden>
         <header class="lab-catalog-heading"><h2 id="experimental-title">Experimental Apparatus</h2><button type="button" class="lab-catalog-close" aria-label="Close experimental apparatus">&times;</button></header>
         <p class="measurement-intro">Choose a tool, set up its stated sample, and perform its own operation. Results are bounded teaching models.</p>
-        <div class="experimental-grid" id="experimental-grid"></div>
+        <div class="experimental-grid" id="experimental-grid" data-photo-root="{% static 'images/reference-photos/experimental/' %}"></div>
+        <p><a href="{% static 'images/reference-photos/credits.html' %}" target="_blank" rel="noopener noreferrer">Photo credits</a></p>
         <section class="experimental-workbench" id="experimental-workbench" hidden></section>
         <details class="experimental-existing-lesson"><summary>Gas equilibrium exercise</summary>
         <div class="equilibrium-exercise" id="equilibrium-exercise">
@@ -164,6 +166,7 @@
                 <button type="button" class="apparatus-option-card" id="tool-filter">Filter precipitate</button>
             </div>
             <p class="apparatus-help" id="apparatus-status" role="status" aria-live="polite">Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are for learning.</p>
+            <p><a href="{% static 'images/reference-photos/credits.html' %}" target="_blank" rel="noopener noreferrer">Photo credits</a></p>
             <div class="two-vessel-controls" role="group" aria-label="Vessel controls">
                 <button type="button" id="add-second-vessel">Add second beaker</button>
                 <button type="button" id="select-first-vessel" aria-pressed="true">Vessel A · <span id="first-vessel-contents">Empty</span></button>
