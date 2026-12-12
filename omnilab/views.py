@@ -5354,6 +5354,7 @@ def reaction_retry_response():
 
 
 def homepage_context(reaction_demo=None, first_experiment=None):
+    from .molecules import MOLECULAR_ATOM_MODELS
     software_schema = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
@@ -5396,6 +5397,7 @@ def homepage_context(reaction_demo=None, first_experiment=None):
         "reaction_demo_json": json.dumps(reaction_demo),
         "first_experiment": first_experiment,
         "first_experiment_json": json.dumps(bool(first_experiment)),
+        "molecular_atom_models": MOLECULAR_ATOM_MODELS,
         "supported_reaction_pairs_json": json.dumps(
             supported_reaction_pairs()
         ),
