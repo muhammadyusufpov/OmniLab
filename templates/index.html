@@ -141,15 +141,15 @@
 
     <div class="floating-popover-panel" id="sub-panel-chemicals" role="dialog" aria-modal="true" aria-label="Chemicals">
         <header class="lab-catalog-heading"><h2>Chemicals</h2><button type="button" class="lab-catalog-close" aria-label="Close chemicals">&times;</button></header>
-        <div class="chemical-inventory-entry"><div><strong>Chemicals Inventory</strong><span>Properties, structures, sources, and safety profiles.</span></div><a href="{% url 'chemical_inventory' %}">View chemical cards <span aria-hidden="true">↗</span></a></div>
+        <div class="chemical-inventory-entry"><div><strong>Chemicals Inventory</strong><span>Properties, structures, sources, and safety profiles.</span></div><a href="{% if user.is_authenticated %}{% url 'chemical_inventory' %}{% else %}{% url 'sign_in' %}?next={% url 'chemical_inventory' %}{% endif %}">View chemical cards</a></div>
         <div style="margin-bottom: 12px; position: relative; width: 100%;">
             <input type="text" id="chem-search-input" placeholder="Search chemicals" 
                    style="width: 100%; padding: 10px 14px; border: 2px solid var(--text-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 14px; box-sizing: border-box; outline: none;">
         </div>
         <div class="chemical-grid" id="chem-matrix-target"></div>
-        <section class="periodic-reference" aria-labelledby="periodic-reference-title">
-            <h3 id="periodic-reference-title">Periodic elements <span>118 · reference only</span></h3>
-            <div class="chemical-grid" id="periodic-reference-grid"></div>
+        <section class="locked-chemical-reference" aria-labelledby="locked-chemical-title">
+            <h3 id="locked-chemical-title">More substances <span>Reference only · unavailable in the lab</span></h3>
+            <div class="chemical-grid" id="locked-chemical-grid"></div>
         </section>
     </div>
 
@@ -347,41 +347,14 @@
 
         </section>
 
-        {% if not user.is_authenticated and not reaction_demo and not first_experiment %}
-        <section id="guide-library" class="guide-library" aria-labelledby="guide-library-title">
-            <div class="guide-library-shell">
-                <div class="guide-library-intro">
-                    <p class="guide-library-context">38 chemistry guides</p>
-                    <h2 id="guide-library-title">Explore the chemistry guide library</h2>
-                    <p class="guide-library-description">Explore every guide by reaction question, equation, bond, or visible observation.</p>
-                    <a class="guide-library-overview-link" href="{% url 'guide_library' %}">
-                        Explore all 38 chemistry guides
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-
-                <div class="guide-library-summary" aria-label="Guide library summary">
-                    <span class="guide-library-count" aria-hidden="true">37</span>
-                    <p>
-                        <strong>Questions in one dedicated library</strong>
-                        <span>Each guide connects the chemistry explanation to a supported virtual experiment.</span>
-                    </p>
-                </div>
-            </div>
-        </section>
-        {% endif %}
-
-        {% if user.is_authenticated %}
-        <nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% url 'guide_library' %}">Guides <span aria-hidden="true">&rarr;</span></a></nav>
-        {% endif %}
+        <nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% if user.is_authenticated %}{% url 'guide_library' %}{% else %}{% url 'sign_in' %}?next={% url 'guide_library' %}{% endif %}">Guides</a></nav>
 
     </main>
 
-    {% if not user.is_authenticated %}{% include "partials/site_footer.html" with footer_guides_login=True %}{% endif %}
 
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";
-        window.periodicElementsUrl = "{% static 'js/periodic-elements.json' %}";
+        window.lockedChemicalsUrl = "{% static 'js/locked-chemicals.json' %}";
         window.staticBaseUrl = "{% static '' %}";
         window.reactionDemo = {{ reaction_demo_json|safe }};
         window.firstExperiment = {{ first_experiment_json|safe }};
