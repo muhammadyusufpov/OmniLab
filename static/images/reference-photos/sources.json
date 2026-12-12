@@ -143,150 +143,6 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "photo": "images/reference-photos/common/filter-funnel.jpg"
   },
-  "measurement/thermometer": {
-    "title": "Laboratory digital thermometer.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_digital_thermometer.jpg",
-    "artist": "real name: Nadina Wiórkiewicz\npl.wiki: Nadine90\ncommons: Nadine90",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photo": "images/reference-photos/measurement/thermometer.jpg"
-  },
-  "measurement/probe": {
-    "title": "Industrial infrared thermometer with additional temperature probe.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Industrial_infrared_thermometer_with_additional_temperature_probe.jpg",
-    "artist": "KalWadin",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/measurement/probe.jpg"
-  },
-  "measurement/ph": {
-    "title": "Digital pH meter .jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Digital_pH_meter_.jpg",
-    "artist": "Pakideadithya",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0",
-    "photo": "images/reference-photos/measurement/ph.jpg"
-  },
-  "measurement/stopwatch": {
-    "title": "A digital stopwatch.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:A_digital_stopwatch.jpg",
-    "artist": "Stephanie cheks",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/measurement/stopwatch.jpg"
-  },
-  "measurement/pressure": {
-    "title": "Digital Pressure Sensor.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Digital_Pressure_Sensor.jpg",
-    "artist": "Medvedev",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photo": "images/reference-photos/measurement/pressure.jpg"
-  },
-  "measurement/manometer": {
-    "title": "Digital pressure gauge for oxygen service IMG 20210128 165821.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Digital_pressure_gauge_for_oxygen_service_IMG_20210128_165821.jpg",
-    "artist": "Pbsouthwood",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/measurement/manometer.jpg"
-  },
-  "experimental/burette": {
-    "title": "Burette stand.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Burette_stand.jpg",
-    "artist": "Dhivyabsk",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/experimental/burette.jpg"
-  },
-  "experimental/stand": {
-    "title": "Retort stand with a clamp.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Retort_stand_with_a_clamp.jpg",
-    "artist": "Tsaenmai",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/experimental/stand.jpg"
-  },
-  "experimental/stirrer": {
-    "title": "RCT basic IKAMAG® safety control magnetic stirrer.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:RCT_basic_IKAMAG%C2%AE_safety_control_magnetic_stirrer.jpg",
-    "artist": "Lucasbosch",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photo": "images/reference-photos/experimental/stirrer.jpg"
-  },
-  "experimental/hotplate": {
-    "title": "Laboratory hot plate.JPG",
-    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_hot_plate.JPG",
-    "artist": "Jeffrey M. Vinocur",
-    "license": "CC BY 2.5",
-    "license_url": "https://creativecommons.org/licenses/by/2.5",
-    "photo": "images/reference-photos/experimental/hotplate.jpg"
-  },
-  "experimental/centrifuge": {
-    "title": "Tabletop centrifuge.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Tabletop_centrifuge.jpg",
-    "artist": "Magnus Manske",
-    "license": "CC BY 1.0",
-    "license_url": "https://creativecommons.org/licenses/by/1.0",
-    "photo": "images/reference-photos/experimental/centrifuge.jpg"
-  },
-  "experimental/vacuum": {
-    "title": "Vacuum Filtration to obtain solid crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Vacuum_Filtration_to_obtain_solid_crystals.jpg",
-    "artist": "Suman6395",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/experimental/vacuum.jpg"
-  },
-  "experimental/waterbath": {
-    "title": "Digital laboratory water bath.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Digital_laboratory_water_bath.jpg",
-    "artist": "Confidence24",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/experimental/waterbath.jpg"
-  },
-  "experimental/icebath": {
-    "title": "Ice bath.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Ice_bath.jpg",
-    "artist": "Phu Son Nguyen from CA, USA",
-    "license": "CC BY 2.0",
-    "license_url": "https://creativecommons.org/licenses/by/2.0",
-    "photo": "images/reference-photos/experimental/icebath.jpg"
-  },
-  "experimental/electrophoresis": {
-    "title": "Gel Electrophoresis Chamber with Agarose gel inside.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Gel_Electrophoresis_Chamber_with_Agarose_gel_inside.jpg",
-    "artist": "Joseph Elsbernd",
-    "license": "CC BY 2.0",
-    "license_url": "https://creativecommons.org/licenses/by/2.0",
-    "photo": "images/reference-photos/experimental/electrophoresis.jpg"
-  },
-  "experimental/chromatography": {
-    "title": "Gravity liquid chromatography column-01.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Gravity_liquid_chromatography_column-01.jpg",
-    "artist": "Lilly_M",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photo": "images/reference-photos/experimental/chromatography.jpg"
-  },
-  "experimental/cell": {
-    "title": "Water Electrolysis Unit Hydrogen Fuel Cell.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Water_Electrolysis_Unit_Hydrogen_Fuel_Cell.jpg",
-    "artist": "D.S. Soriano",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0",
-    "photo": "images/reference-photos/experimental/cell.jpg"
-  },
-  "experimental/sensor": {
-    "title": "Gas Detector- Fixed Gas Monitor.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Gas_Detector-_Fixed_Gas_Monitor.jpg",
-    "artist": "Snwboarder45",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photo": "images/reference-photos/experimental/sensor.jpg"
-  },
   "chemical/na": {
     "title": "Fresh sodium metal.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Fresh_sodium_metal.jpg",
@@ -406,5 +262,189 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "artist": "Raimond Spekking",
     "photo": "images/reference-photos/chemical/calcite.jpg"
+  },
+  "chemical/hcl": {
+    "title": "Hydrochloric acid 03.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hydrochloric_acid_03.jpg",
+    "artist": "The original uploader was Walkerma at English Wikipedia.",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/hcl-commons.jpg"
+  },
+  "chemical/h2": {
+    "title": "Hydrogen discharge tube.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg",
+    "artist": "Alchemist-hp (talk) (www.pse-mendelejew.de)",
+    "license": "FAL",
+    "license_url": "http://artlibre.org/licence/lal/en",
+    "photo": "images/reference-photos/chemical/h2-commons.jpg"
+  },
+  "chemical/o2": {
+    "title": "Oxygen discharge tube resized.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Oxygen_discharge_tube_resized.jpg",
+    "artist": "Alchemist-hp",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "photo": "images/reference-photos/chemical/o2-commons.jpg"
+  },
+  "chemical/co2": {
+    "title": "Kohlenstoffdioxidflasche mit Druckminderer und Druckluftschnellkupplung.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kohlenstoffdioxidflasche_mit_Druckminderer_und_Druckluftschnellkupplung.jpg",
+    "artist": "Rotkaeppchen68",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/co2-commons.jpg"
+  },
+  "chemical/ca(oh)2": {
+    "title": "Calcium hydroxide.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Calcium_hydroxide.jpg",
+    "artist": "Picture taken by w:User:Walkerma in June 2005.",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/caoh2-commons.jpg"
+  },
+  "chemical/kmno4": {
+    "title": "Potassium permanganate sample.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Potassium_permanganate_sample.jpg",
+    "artist": "Adam Rędzikowski",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/kmno4-commons.jpg"
+  },
+  "chemical/hno3": {
+    "title": "Fuming nitric acid 40ml.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fuming_nitric_acid_40ml.jpg",
+    "artist": "W. Oelen",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/chemical/hno3-commons.jpg"
+  },
+  "chemical/ki": {
+    "title": "Potassium iodide.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Potassium_iodide.jpg",
+    "artist": "",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/ki-commons.jpg"
+  },
+  "chemical/na2co3": {
+    "title": "Uhličitan sodný.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Uhli%C4%8Ditan_sodn%C3%BD.JPG",
+    "artist": "Ondřej Mangl",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/na2co3-commons.jpg"
+  },
+  "chemical/bacl2": {
+    "title": "Barium chloride.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Barium_chloride.jpg",
+    "artist": "First uploaded on english wikipedia by en:User:Walkerma transfered from english wikipedia.",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/bacl2-commons.jpg"
+  },
+  "chemical/cl2": {
+    "title": "Liquid and gaseous chlorine.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Liquid_and_gaseous_chlorine.jpg",
+    "artist": "Jurii.\n\nLanthanum-138 at en.wikipedia",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "photo": "images/reference-photos/chemical/cl2-commons.jpg"
+  },
+  "chemical/hf": {
+    "title": "Hydro fluric acid bottle.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hydro_fluric_acid_bottle.jpg",
+    "artist": "Manojkumar Subramani",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/hf-commons.jpg"
+  },
+  "chemical/mgso4": {
+    "title": "Magnesium sulfate anhydrous.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Magnesium_sulfate_anhydrous.jpg",
+    "artist": "",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/mgso4-commons.jpg"
+  },
+  "chemical/hbr": {
+    "title": "Hydrobromic acid.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hydrobromic_acid.jpg",
+    "artist": "MDaxo",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/hbr-commons.jpg"
+  },
+  "chemical/no2": {
+    "title": "Nitrogen dioxide gas.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Nitrogen_dioxide_gas.jpg",
+    "artist": "W. Oelen",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photo": "images/reference-photos/chemical/no2-commons.jpg"
+  },
+  "chemical/hi": {
+    "title": "Jodovodíková kyselina.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jodovod%C3%ADkov%C3%A1_kyselina.jpg",
+    "artist": "Milda 444",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photo": "images/reference-photos/chemical/hi-commons.jpg"
+  },
+  "chemical/alcl3": {
+    "title": "Aluminium chloride anhydrous image.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aluminium_chloride_anhydrous_image.jpg",
+    "artist": "Aadhunik Industries",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photo": "images/reference-photos/chemical/alcl3-commons.jpg"
+  },
+  "chemical/nh3": {
+    "title": "Gas cylinder ammonia.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gas_cylinder_ammonia.jpg",
+    "artist": "Masur",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/nh3-commons.jpg"
+  },
+  "chemical/hgcl2": {
+    "title": "Mercury(II) chloride.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercury(II)_chloride.jpg",
+    "artist": "en:User:Splarka",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/hgcl2-commons.jpg"
+  },
+  "chemical/gly": {
+    "title": "Glycine crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Glycine_crystals.jpg",
+    "artist": "A. T. Cameron",
+    "license": "Public domain",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/gly-commons.jpg"
+  },
+  "chemical/co": {
+    "title": "CO representative apparatus illustration",
+    "source": "Generated for OmniLab",
+    "artist": "OmniLab",
+    "license": "Original illustration",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/co-illustration.jpg"
+  },
+  "chemical/h2s": {
+    "title": "H2S representative apparatus illustration",
+    "source": "Generated for OmniLab",
+    "artist": "OmniLab",
+    "license": "Original illustration",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/h2s-illustration.jpg"
+  },
+  "chemical/o3": {
+    "title": "O3 representative apparatus illustration",
+    "source": "Generated for OmniLab",
+    "artist": "OmniLab",
+    "license": "Original illustration",
+    "license_url": "",
+    "photo": "images/reference-photos/chemical/o3-illustration.jpg"
   }
 }

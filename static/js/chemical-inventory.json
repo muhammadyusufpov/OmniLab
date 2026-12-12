@@ -70,7 +70,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24526/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24526/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/cl2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24526#section=Safety-and-Hazards"
   },
   {
@@ -107,7 +107,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/783/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/h2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/783#section=Safety-and-Hazards"
   },
   {
@@ -144,7 +144,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/977/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/o2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/977#section=Safety-and-Hazards"
   },
   {
@@ -257,7 +257,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/280/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/280/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/co2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/280#section=Safety-and-Hazards"
   },
   {
@@ -295,7 +295,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hcl-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/313#section=Safety-and-Hazards"
   },
   {
@@ -481,7 +481,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/nh3-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/222#section=Safety-and-Hazards"
   },
   {
@@ -555,7 +555,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/944/PNG?image_size=300x300",
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/944/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hno3-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/944#section=Safety-and-Hazards"
   },
   {
@@ -667,7 +667,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6093208/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/caoh2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6093208#section=Safety-and-Hazards"
   },
   {
@@ -778,7 +778,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/4875/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/ki-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4875#section=Safety-and-Hazards"
   },
   {
@@ -815,7 +815,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/516875/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/kmno4-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516875#section=Safety-and-Hazards"
   },
   {
@@ -852,7 +852,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/10340/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/na2co3-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/10340#section=Safety-and-Hazards"
   },
   {
@@ -926,7 +926,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/25204/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/bacl2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/25204#section=Safety-and-Hazards"
   },
   {
@@ -1037,7 +1037,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/14917/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hf-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14917#section=Safety-and-Hazards"
   },
   {
@@ -1074,7 +1074,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/260/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hbr-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/260#section=Safety-and-Hazards"
   },
   {
@@ -1111,7 +1111,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24841/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hi-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24841#section=Safety-and-Hazards"
   },
   {
@@ -1185,7 +1185,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24012/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/alcl3-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24012#section=Safety-and-Hazards"
   },
   {
@@ -1222,7 +1222,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24083/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/mgso4-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24083#section=Safety-and-Hazards"
   },
   {
@@ -1259,7 +1259,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24085/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/hgcl2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24085#section=Safety-and-Hazards"
   },
   {
@@ -1297,8 +1297,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/281/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/281#section=Safety-and-Hazards"
+    "sample_image": "images/reference-photos/chemical/co-illustration.jpg",
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/281#section=Safety-and-Hazards",
+    "sample_image_kind": "illustration"
   },
   {
     "id": "NO2",
@@ -1335,7 +1336,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3032552/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/no2-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3032552#section=Safety-and-Hazards"
   },
   {
@@ -1372,8 +1373,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/402/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/402#section=Safety-and-Hazards"
+    "sample_image": "images/reference-photos/chemical/h2s-illustration.jpg",
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/402#section=Safety-and-Hazards",
+    "sample_image_kind": "illustration"
   },
   {
     "id": "O3",
@@ -1409,8 +1411,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24823/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": null,
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24823#section=Safety-and-Hazards"
+    "sample_image": "images/reference-photos/chemical/o3-illustration.jpg",
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24823#section=Safety-and-Hazards",
+    "sample_image_kind": "illustration"
   },
   {
     "id": "C12H22O11",
@@ -1703,7 +1706,7 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/750/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "Check hazards",
-    "sample_image": null,
+    "sample_image": "images/reference-photos/chemical/gly-commons.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/750#section=Safety-and-Hazards"
   }
 ]
