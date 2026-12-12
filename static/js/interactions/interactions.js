@@ -111,22 +111,35 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
             <section class="bond-change" aria-labelledby="bond-change-title">
                 <div class="bond-change-heading">
                     <span class="bond-change-kicker">HCl + NaOH · aqueous neutralization</span>
-                    <h3 id="bond-change-title">Which bonds change?</h3>
+                    <h3 id="bond-change-title">Review the structure change</h3>
                 </div>
                 <p class="bond-change-equation">H₃O⁺ + OH⁻ → 2H₂O</p>
-                <div class="bond-change-grid">
-                    <div class="bond-change-step">
-                        <span class="bond-change-step-label">Before · bond broken</span>
-                        <p>H₃O⁺ gives a proton to OH⁻.</p>
-                        <div class="bond-change-symbol" aria-label="One oxygen to hydrogen bond in hydronium breaks">H₃O⁺ <span class="bond-change-mark bond-change-broken">O–H</span></div>
+                <div class="bond-change-navigation" aria-label="Structure comparison steps">
+                    <button type="button" data-bond-step="0" aria-current="step">1 Before</button>
+                    <button type="button" data-bond-step="1">2 Compare bonds</button>
+                    <button type="button" data-bond-step="2">3 After</button>
+                </div>
+                <div class="bond-change-frame" aria-live="polite">
+                    <div data-bond-frame="0">
+                        <p class="bond-change-step-label">Before · dissolved reactants</p>
+                        <div class="bond-change-structure" aria-label="Hydronium with three oxygen to hydrogen bonds plus hydroxide with one oxygen to hydrogen bond">H–O⁺(–H)–H <span>+</span> H–O⁻</div>
+                        <p>Hydronium and hydroxide contain 2 oxygen atoms and 4 hydrogen atoms.</p>
                     </div>
-                    <div class="bond-change-step">
-                        <span class="bond-change-step-label">After · bond formed</span>
-                        <p>The receiving OH⁻ becomes H₂O.</p>
-                        <div class="bond-change-symbol" aria-label="One oxygen to hydrogen bond forms in water">H₂O <span class="bond-change-mark bond-change-formed">O–H</span></div>
+                    <div data-bond-frame="1" hidden>
+                        <p class="bond-change-step-label">Bond comparison · not an intermediate state</p>
+                        <div class="bond-change-grid">
+                            <div class="bond-change-step"><span class="bond-change-mark bond-change-broken">O–H bond breaks</span><p>Hydronium gives a proton.</p></div>
+                            <div class="bond-change-step"><span class="bond-change-mark bond-change-formed">O–H bond forms</span><p>Hydroxide accepts that proton.</p></div>
+                        </div>
+                    </div>
+                    <div data-bond-frame="2" hidden>
+                        <p class="bond-change-step-label">After · water products</p>
+                        <div class="bond-change-structure" aria-label="Two water molecules, each with two oxygen to hydrogen bonds">H–O–H <span>+</span> H–O–H</div>
+                        <p>Two water molecules still contain 2 oxygen atoms and 4 hydrogen atoms.</p>
                     </div>
                 </div>
-                <p class="bond-change-limit">This compares bonds before and after proton transfer. It does not show a timed mechanism or every water molecule. It is an educational aid, not a verified simulation or a replacement for supervision.</p>
+                <div class="bond-change-controls"><button type="button" data-bond-previous disabled>Previous</button><span data-bond-position>Step 1 of 3</span><button type="button" data-bond-next>Next</button></div>
+                <p class="bond-change-limit">These are before and after structures with a bond comparison, not timed reaction steps. This educational aid is not a verified simulation or a replacement for supervision.</p>
                 <a href="https://openstax.org/books/chemistry-2e/pages/14-1-bronsted-lowry-acids-and-bases" target="_blank" rel="noopener noreferrer">Source: OpenStax Chemistry 2e, section 14.1</a>
             </section>
         `
@@ -187,6 +200,34 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
     feedbackLink.href = buildFeedbackContactUrl();
     bindFeedbackOpenCapture(feedbackLink);
     captureFeedbackPromptViewed(feedbackLink);
+    const bondSection = panel.querySelector('.bond-change');
+    if (bondSection) {
+        const steps = Array.from(bondSection.querySelectorAll('[data-bond-step]'));
+        const frames = Array.from(bondSection.querySelectorAll('[data-bond-frame]'));
+        const previous = bondSection.querySelector('[data-bond-previous]');
+        const next = bondSection.querySelector('[data-bond-next]');
+        const position = bondSection.querySelector('[data-bond-position]');
+        let currentStep = 0;
+        const showStep = (index) => {
+            currentStep = Math.max(0, Math.min(frames.length - 1, index));
+            frames.forEach((frame, frameIndex) => { frame.hidden = frameIndex !== currentStep; });
+            steps.forEach((step, stepIndex) => {
+                if (stepIndex === currentStep)
+                    step.setAttribute('aria-current', 'step');
+                else
+                    step.removeAttribute('aria-current');
+            });
+            if (previous)
+                previous.disabled = currentStep === 0;
+            if (next)
+                next.disabled = currentStep === frames.length - 1;
+            if (position)
+                position.textContent = `Step ${currentStep + 1} of ${frames.length}`;
+        };
+        steps.forEach((step, index) => step.addEventListener('click', () => showStep(index)));
+        previous?.addEventListener('click', () => showStep(currentStep - 1));
+        next?.addEventListener('click', () => showStep(currentStep + 1));
+    }
     const safetyPoints = reaction.safety
         .split('|')
         .map(point => point.trim())
