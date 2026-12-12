@@ -30,6 +30,7 @@ import { liquidGlassware } from '../rendering/glassware.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
+import { renderReactionSpecies } from './reactionSpecies.js';
 
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
@@ -201,6 +202,8 @@ export function renderReactionResult(
     if (!equation || !explanation || !safetyList || !feedbackLink) return;
 
     equation.textContent = reaction.equation;
+    const species = renderReactionSpecies(reaction.equation);
+    if (species) equation.closest('.core-equation-block')?.insertAdjacentElement('afterend', species);
     explanation.textContent = reaction.explanation;
     feedbackLink.href = buildFeedbackContactUrl();
     bindFeedbackOpenCapture(feedbackLink);
