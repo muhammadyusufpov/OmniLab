@@ -45,8 +45,8 @@ document.addEventListener("DOMContentLoaded", function () {
             interactions.addChemicalToLab(name, color);
             firstExperiment.advanceFirstExperimentGuide();
         });
-        ui.buildPeriodicReference(window.periodicElementsUrl || '/static/js/periodic-elements.json')
-            .catch(error => console.error('Error loading periodic elements:', error));
+        ui.buildLockedChemicalReference(window.lockedChemicalsUrl || '/static/js/locked-chemicals.json')
+            .catch(error => console.error('Error loading locked chemicals:', error));
         firstExperiment.syncFirstExperimentGuide();
     })
         .catch((error) => console.error("Error loading json:", error));
@@ -435,16 +435,20 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             const startX = event.clientX;
             const startWidth = sidebar.getBoundingClientRect().width;
+            workspace.classList.add('is-resizing');
             analysisResize.setPointerCapture(event.pointerId);
             const move = (motion) => setWidth(startWidth + startX - motion.clientX);
             const end = () => {
+                workspace.classList.remove('is-resizing');
                 analysisResize.removeEventListener('pointermove', move);
                 analysisResize.removeEventListener('pointerup', end);
                 analysisResize.removeEventListener('pointercancel', end);
+                analysisResize.removeEventListener('lostpointercapture', end);
             };
             analysisResize.addEventListener('pointermove', move);
             analysisResize.addEventListener('pointerup', end);
             analysisResize.addEventListener('pointercancel', end);
+            analysisResize.addEventListener('lostpointercapture', end);
         });
         analysisResize.addEventListener('keydown', (event) => {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')

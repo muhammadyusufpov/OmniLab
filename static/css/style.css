@@ -33,9 +33,9 @@ body {
 
 .home-page {
     min-height: 100vh;
-    height: auto;
+    height: 100vh;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: hidden;
 }
 
 .home-page .excalidraw-floating-toolbar,
@@ -256,7 +256,7 @@ body {
     background: var(--bg-main);
     border: 1.5px solid var(--text-color);
     border-radius: 8px;
-    padding: 8px 8px 10px;
+    padding: 7px 8px 8px;
     text-align: center;
     cursor: grab;
     color: var(--text-color);
@@ -271,8 +271,8 @@ body {
 .chemical-card-photo {
     display: block;
     width: 100%;
-    height: 110px;
-    margin-bottom: 9px;
+    height: 92px;
+    margin-bottom: 7px;
     border-radius: 6px;
     background: #fff;
     object-fit: contain;
@@ -285,24 +285,29 @@ body {
     font-size: 11px;
     line-height: 1.35;
 }
+.chemical-card-illustration { position: relative; background-repeat: no-repeat; }
+.chemical-card-illustration::after { content: 'Illustration'; position: absolute; right: 3px; bottom: 3px; padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,.88); color: #566158; font-size: 8px; line-height: 1.3; }
 
-.periodic-reference { margin-top: 28px; }
-.periodic-reference h3 { margin: 0 0 14px; font-size: 18px; }
-.periodic-reference h3 span { color: #1c6c3b; font-size: 14px; }
-.periodic-element { cursor: default; border-color: color-mix(in srgb, var(--text-color) 28%, transparent); }
-.periodic-number { display: block; color: #637467; font-size: 11px; text-align: left; }
+.locked-chemical-reference { margin-top: 24px; }
+.locked-chemical-reference h3 { margin: 0 0 14px; font-size: 18px; }
+.locked-chemical-reference h3 span { color: #1c6c3b; font-size: 14px; }
+.locked-chemical { position: relative; cursor: default; border-color: #47745b; }
+.locked-chemical .chemical-symbol, .locked-chemical .chemical-lock { color: #47745b; }
+.chemical-lock { position: absolute; top: 8px; right: 8px; width: 17px; height: 17px; }
+.chemical-lock svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chemical-inventory-entry a span { display: inline; margin: 0; }
 
 .lab-guides-link-wrap {
-    width: min(1040px, calc(100% - 48px));
-    margin: 24px auto 32px;
-    text-align: left;
+    position: fixed;
+    left: 24px;
+    bottom: 18px;
+    z-index: 1010;
 }
 
 .lab-guides-link {
     color: #1c6c3b;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 500;
     text-decoration: none;
     text-underline-offset: 4px;
 }
@@ -315,7 +320,7 @@ body {
     box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
 }
 
-.chemical-card.periodic-element:hover { transform: none; box-shadow: none; }
+.chemical-card.locked-chemical:hover { transform: none; box-shadow: none; }
 
 .chemical-card[aria-pressed="true"] {
     box-shadow: inset 0 0 0 2px var(--text-color);
@@ -771,6 +776,7 @@ body {
 @media (min-width: 992px) {
     .lab-workspace #canvas-zone { flex: 1 1 0; width: auto; max-width: none; min-width: 420px; }
     .lab-workspace .ai-sidebar { flex: 0 0 var(--analysis-width, 30%); width: var(--analysis-width, 30%); max-width: 50%; transition: flex-basis .26s ease-in-out, width .26s ease-in-out, max-width .26s ease-in-out, padding .26s ease-in-out, opacity .2s ease-in-out; }
+    .lab-workspace.is-resizing .ai-sidebar { transition: none; }
     .lab-workspace.is-analysis-collapsed .ai-sidebar { flex-basis: 0; width: 0; max-width: 0; padding-left: 0; padding-right: 0; border-left: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 }
 

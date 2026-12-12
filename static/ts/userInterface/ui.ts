@@ -3,6 +3,25 @@ import { captureLabSetupStarted } from '../analytics/analytics.js';
 
 type ChemicalSelectionHandler = (name: string, color: string) => void;
 
+const illustratedSamples = new Map<string, number>([
+    ['H2O', 0], ['HCl', 1], ['NH3', 2], ['H2SO4', 3],
+    ['HNO3', 4], ['CH3COOH', 5], ['CuSO4', 6], ['AgNO3', 7],
+    ['H2O2', 8], ['HF', 9], ['HBr', 10], ['HI', 11],
+    ['HgCl2', 12], ['CO2', 13], ['Na', 14], ['Zn', 15],
+]);
+const illustratedGases = new Map<string, number>([['CO', 0], ['H2S', 1], ['O3', 2]]);
+
+function sampleIllustration(name: string, index: number, rows: number, file: string, columns = 4): HTMLElement {
+    const frame = document.createElement('span');
+    frame.className = 'chemical-card-photo chemical-card-illustration';
+    frame.setAttribute('role', 'img');
+    frame.setAttribute('aria-label', `Illustration of ${name} sample`);
+    frame.style.backgroundImage = `url("${window.staticBaseUrl || '/static/'}images/${file}")`;
+    frame.style.backgroundSize = `${columns * 100}% ${rows * 100}%`;
+    frame.style.backgroundPosition = `${(index % columns) * 100 / (columns - 1)}% ${rows > 1 ? Math.floor(index / columns) * 100 / (rows - 1) : 0}%`;
+    return frame;
+}
+
 export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): void {
     const container = document.getElementById('chem-matrix-target');
     if(!container) return;
@@ -51,7 +70,13 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
         status.setAttribute('aria-hidden', 'true');
         status.hidden = true;
 
-        if (chem.photo) {
+        const illustrationIndex = illustratedSamples.get(chem.id);
+        const gasIndex = illustratedGases.get(chem.id);
+        if (illustrationIndex !== undefined) {
+            card.appendChild(sampleIllustration(chem.name, illustrationIndex, 4, 'chemical-sample-illustrations.png'));
+        } else if (gasIndex !== undefined) {
+            card.appendChild(sampleIllustration(chem.name, gasIndex, 1, 'chemical-gas-illustrations.png', 3));
+        } else if (chem.photo) {
             const photo = document.createElement('img');
             photo.className = 'chemical-card-photo';
             photo.src = `${window.staticBaseUrl || '/static/'}${chem.photo}`;
@@ -71,25 +96,25 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
     refreshChemicalMenuGuidance();
 }
 
-export async function buildPeriodicReference(url: string): Promise<void> {
-    const container = document.getElementById('periodic-reference-grid');
+export async function buildLockedChemicalReference(url: string): Promise<void> {
+    const container = document.getElementById('locked-chemical-grid');
     if (!container) return;
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`Periodic elements unavailable: ${response.status}`);
-    const elements: {number: number; symbol: string; name: string}[] = await response.json();
-    const knownPhotos = new Map(config.getLabState().chemicalDatabase
-        .filter(chemical => chemical.photo)
-        .map(chemical => [chemical.id, chemical.photo]));
-    elements.forEach(element => {
+    if (!response.ok) throw new Error(`Locked chemicals unavailable: ${response.status}`);
+    const chemicals: {id: string; name: string; photo: string}[] = await response.json();
+    container.replaceChildren();
+    chemicals.forEach((chemical, index) => {
         const card = document.createElement('div');
-        card.className = 'chemical-card periodic-element';
-        card.dataset.name = `${element.symbol} ${element.name}`;
-        const photoPath = knownPhotos.get(element.symbol);
-        if (photoPath) {
+        card.className = 'chemical-card locked-chemical';
+        card.dataset.name = `${chemical.id} ${chemical.name}`;
+        card.setAttribute('aria-label', `${chemical.name} (${chemical.id}), unavailable in the lab`);
+        if (index < 8) {
+            card.appendChild(sampleIllustration(chemical.name, index, 2, 'locked-chemical-illustrations.png'));
+        } else if (chemical.photo) {
             const photo = document.createElement('img');
             photo.className = 'chemical-card-photo';
-            photo.src = `${window.staticBaseUrl || '/static/'}${photoPath}`;
-            photo.alt = `${element.name} sample`;
+            photo.src = `${window.staticBaseUrl || '/static/'}${chemical.photo}`;
+            photo.alt = `${chemical.name} sample`;
             photo.loading = 'lazy';
             card.appendChild(photo);
         } else {
@@ -98,16 +123,17 @@ export async function buildPeriodicReference(url: string): Promise<void> {
             missing.textContent = 'Photo unavailable';
             card.appendChild(missing);
         }
-        const number = document.createElement('span');
-        number.className = 'periodic-number';
-        number.textContent = String(element.number);
+        const lock = document.createElement('span');
+        lock.className = 'chemical-lock';
+        lock.setAttribute('aria-hidden', 'true');
+        lock.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
         const symbol = document.createElement('span');
         symbol.className = 'chemical-symbol';
-        symbol.textContent = element.symbol;
+        symbol.textContent = chemical.id;
         const name = document.createElement('span');
         name.className = 'chemical-name';
-        name.textContent = element.name;
-        card.append(number, symbol, name);
+        name.textContent = chemical.name;
+        card.append(lock, symbol, name);
         container.appendChild(card);
     });
 }
