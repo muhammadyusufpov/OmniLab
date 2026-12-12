@@ -432,6 +432,13 @@ body {
 .measured-glassware input, .measured-glassware select { width: 100%; min-height: 38px; padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-main); color: var(--text-color); font: inherit; }
 .measured-glassware button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--text-color); color: var(--bg-main); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .measured-glassware-heading button { min-height: 30px; background: transparent; color: var(--muted-text); }
+.measured-vessels:not([hidden]) { display: grid; gap: 8px; }
+.measured-vessels-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.measured-vessels-heading button { min-height: 30px; background: transparent; color: var(--text-color); }
+.measured-vessel-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.measured-glassware .measured-vessel-choice { min-height: 44px; text-align: left; background: var(--bg-main); color: var(--text-color); font-weight: 600; }
+.measured-glassware .measured-vessel-choice[aria-pressed="true"] { border-color: #287c58; box-shadow: inset 0 0 0 1px #287c58; }
+.measured-glassware .measured-vessel-choice[hidden] { display: none; }
 .measured-glassware button:disabled { opacity: .45; cursor: not-allowed; }
 .measured-glassware input:focus-visible, .measured-glassware select:focus-visible, .measured-glassware button:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 
