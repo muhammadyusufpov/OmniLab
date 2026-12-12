@@ -145,6 +145,11 @@ export function openCustomPopover(panelId, focusDefault = true) {
         return;
     closeAllPopovers();
     target.style.display = 'block';
+    if (panelId === 'chemicals') {
+        const backdrop = document.getElementById('lab-catalog-backdrop');
+        if (backdrop)
+            backdrop.hidden = false;
+    }
     trigger.classList.add('active');
     trigger.setAttribute('aria-expanded', 'true');
     if (focusDefault) {
@@ -164,6 +169,12 @@ export function openCustomPopover(panelId, focusDefault = true) {
     }
 }
 export function closeAllPopovers() {
+    const chemicalPanel = document.getElementById('sub-panel-chemicals');
+    if (chemicalPanel?.style.display === 'block') {
+        const backdrop = document.getElementById('lab-catalog-backdrop');
+        if (backdrop)
+            backdrop.hidden = true;
+    }
     document.querySelectorAll('.floating-popover-panel').forEach(p => {
         p.style.display = 'none';
     });
@@ -253,6 +264,10 @@ export function toggleTheme() {
     const html = document.documentElement;
     const newTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     html.setAttribute('data-theme', newTheme);
+    const themeButton = document.getElementById('trigger-theme');
+    const nextTheme = newTheme === 'light' ? 'dark' : 'light';
+    themeButton?.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+    themeButton?.setAttribute('title', `Switch to ${nextTheme} theme`);
     config.updateLabState({ theme: newTheme });
     closeAllPopovers();
 }
