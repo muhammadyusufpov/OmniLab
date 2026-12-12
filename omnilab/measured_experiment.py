@@ -14,6 +14,8 @@ SODIUM_CHLORIDE_MOLAR_MASS = Decimal("58.44")
 MAX_ADDITIONS = 12
 MAX_ACTIONS = 24
 GLASSWARE = {
+    "burette": {"label": "50 mL burette", "capacity_ml": Decimal("50")},
+    "graduated_cylinder": {"label": "100 mL graduated cylinder", "capacity_ml": Decimal("100")},
     "reagent_bottle": {"label": "Reagent bottle", "capacity_ml": Decimal("100")},
     "volumetric_flask": {"label": "100 mL volumetric flask", "capacity_ml": Decimal("100"), "fixed_volume_ml": Decimal("100")},
     "separatory_funnel": {"label": "Separatory funnel", "capacity_ml": Decimal("100")},
@@ -174,8 +176,12 @@ def calculate_measured_transfers(actions):
                 raise UnsupportedExperiment("Select a prepared solution or filled beaker.")
             if not isinstance(destination_id, str) or destination_id not in beakers or destination_id == source_id:
                 raise UnsupportedExperiment("Select a different receiving beaker.")
-            volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)", Decimal("1"), Decimal("100"))
             source = sources.get(source_id) or beakers[source_id]
+            is_burette = source_id in sources and source["vessel"] == "burette"
+            volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)",
+                                      Decimal("0.1") if is_burette else Decimal("1"), Decimal("100"))
+            if is_burette and (volume > 5 or volume * 10 != (volume * 10).to_integral_value()):
+                raise UnsupportedExperiment("The burette delivers 0.1 to 5.0 mL in 0.1 mL steps.")
             if source_id in sources and source["vessel"] == "dropping_funnel" and volume > 5:
                 raise UnsupportedExperiment("The dropping funnel supports portions of 1 to 5 mL.")
             available = source["remaining_ml"] if source_id in sources else source["volume_ml"]
