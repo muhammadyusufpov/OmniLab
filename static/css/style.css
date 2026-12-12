@@ -444,6 +444,11 @@ body {
 .measured-transfer-routes ol { display: grid; gap: 4px; margin: 0; padding-left: 20px; color: var(--muted-text); }
 .measured-transfer-routes li { padding-left: 2px; }
 .measured-transfer-routes li strong { margin-left: 8px; color: var(--text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.measured-observations { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.measured-observation { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); }
+.measured-observation.is-selected { border-color: #287c58; }
+.measured-observation strong { display: block; margin-bottom: 5px; font-size: 12px; }
+.measured-observation p { margin: 0; color: var(--muted-text); font-size: 11px; line-height: 1.5; }
 .measured-glassware button:disabled { opacity: .45; cursor: not-allowed; }
 .measured-glassware input:focus-visible, .measured-glassware select:focus-visible, .measured-glassware button:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 
