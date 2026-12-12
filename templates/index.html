@@ -233,6 +233,7 @@
                         <button type="button" id="measured-glassware-reset">Reset</button>
                     </div>
                     <p id="measured-glassware-tool" class="measured-glassware-tool"></p>
+                    <p id="measured-instrument-reading" class="measured-instrument-reading" role="status" aria-live="polite" hidden></p>
                     <div class="measured-vessels" id="measured-vessels" hidden>
                         <div class="measured-vessels-heading"><strong>Beakers in this experiment</strong><button type="button" id="measured-add-beaker">Add beaker</button></div>
                         <div class="measured-vessel-list" role="group" aria-label="Select a beaker">
@@ -257,6 +258,7 @@
                         <label>Prepared source<select id="measured-glassware-source"></select></label>
                         <label>Transfer to selected beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
                         <button type="button" id="measured-glassware-pour">Transfer</button>
+                        <p id="measured-delivery-progress" class="measured-delivery-progress" role="status" aria-live="polite" hidden></p>
                         <p id="measured-glassware-result" role="status" aria-live="polite"></p>
                     </div>
                     <section class="measured-sequence" id="measured-sequence" aria-labelledby="measured-sequence-title" hidden>
