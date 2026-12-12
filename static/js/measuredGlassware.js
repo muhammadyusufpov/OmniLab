@@ -1,5 +1,7 @@
 (() => {
   const vessels = {
+    'Burette': {id: 'burette', capacity: 50},
+    'Graduated Cylinder': {id: 'graduated_cylinder', capacity: 100},
     'Reagent Bottle': {id: 'reagent_bottle', capacity: 100},
     'Volumetric Flask': {id: 'volumetric_flask', capacity: 100, fixed: 100},
     'Separatory Funnel': {id: 'separatory_funnel', capacity: 100},
@@ -37,6 +39,7 @@
   let visibleBeakers = 1;
   let selectedBeaker = 'b1';
   let replayIndex = 0;
+  const instruments = new Set(['Burette', 'Graduated Cylinder']);
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
     [id, {volume_ml: '0', acid_mmol: '0', base_mmol: '0'}]))};
 
@@ -72,10 +75,10 @@
       const option = document.createElement('option');
       option.value = choice.id;
       option.textContent = choice.label;
-      option.disabled = choice.volume < 1 || choice.id === selectedBeaker;
+      option.disabled = choice.volume < (choice.id.startsWith('b') ? 1 : 0.1) || choice.id === selectedBeaker;
       sourceSelect.append(option);
     });
-    const available = choices.filter((choice) => choice.volume >= 1 && choice.id !== selectedBeaker);
+    const available = choices.filter((choice) => choice.volume >= (choice.id.startsWith('b') ? 1 : 0.1) && choice.id !== selectedBeaker);
     sourceSelect.value = available.some((choice) => choice.id === previous) ? previous : (available[0]?.id || '');
     const source = current.sources.find((item) => item.source_id === sourceSelect.value);
     window.omnilabMeasuredSource = source && selected
@@ -88,7 +91,32 @@
     byId('measured-glassware-pour').disabled = available.length === 0;
     const chosen = available.find((choice) => choice.id === sourceSelect.value);
     amountInput.max = String(Math.min(100, chosen?.volume || 100, source?.vessel === 'dropping_funnel' ? 5 : 100));
+    if (source?.vessel === 'burette') {
+      amountInput.min = '0.1';
+      amountInput.max = String(Math.min(5, chosen?.volume || 5));
+      amountInput.step = '0.1';
+      byId('measured-glassware-pour').textContent = 'Open stopcock';
+    } else {
+      amountInput.min = '1';
+      amountInput.step = '1';
+      byId('measured-glassware-pour').textContent = 'Transfer';
+    }
     if (Number(amountInput.value) > Number(amountInput.max)) amountInput.value = amountInput.max;
+    if (Number(amountInput.value) < Number(amountInput.min)) amountInput.value = amountInput.min;
+    const reading = byId('measured-instrument-reading');
+    const instrumentSource = current.sources.find((item) => item.source_id === sourceSelect.value && item.vessel === selected?.id)
+      || current.sources.filter((item) => item.vessel === selected?.id).slice(-1)[0];
+    reading.hidden = !instruments.has(selected?.label);
+    reading.textContent = instrumentSource
+      ? `${selected.label}: ${instrumentSource.remaining_ml} mL in the instrument · ${(Number(instrumentSource.initial_ml) - Number(instrumentSource.remaining_ml)).toFixed(1)} mL delivered`
+      : `${selected?.label || 'Instrument'}: empty · 0 mL`;
+  }
+
+  function selectLatestInstrumentSource() {
+    const source = current?.sources.filter((item) => item.vessel === selected?.id).slice(-1)[0];
+    if (!source) return;
+    sourceSelect.value = source.source_id;
+    updateSelection();
   }
 
   function renderBeakers(result) {
@@ -263,7 +291,23 @@
       if (!response.ok) throw new Error(result.error || 'The measured action could not run.');
       if (actionGeneration !== generation) return;
       actions.push(action);
+      const source = current?.sources.find((item) => item.source_id === action.source_id);
+      if (action.type === 'transfer' && source?.vessel === 'burette') {
+        const progress = byId('measured-delivery-progress');
+        progress.hidden = false;
+        const count = Math.round(Number(action.volume_ml) * 10);
+        for (let step = 1; step <= count; step += 1) {
+          if (actionGeneration !== generation) return;
+          progress.textContent = `Stopcock open · ${(step / 10).toFixed(1)} / ${Number(action.volume_ml).toFixed(1)} mL delivered`;
+          await new Promise((resolve) => setTimeout(resolve, 35));
+        }
+        progress.textContent = `Stopcock closed · ${Number(action.volume_ml).toFixed(1)} mL delivered`;
+      }
       render(result);
+      if (action.type === 'prepare') {
+        sourceSelect.value = `s${result.sources.length}`;
+        updateSelection();
+      }
       save();
     } catch (reason) {
       if (actionGeneration === generation) showError(reason.message || 'The measured action could not run.');
@@ -277,6 +321,22 @@
   }
 
   window.addEventListener('omnilab:glassware-selected', (event) => {
+    const next = vessels[event.detail.type] || null;
+    if (current && instruments.has(selected?.label) && instruments.has(event.detail.type)) {
+      selected = {...next, label: event.detail.type};
+      byId('measured-delivery-progress').hidden = true;
+      panel.hidden = false;
+      form.hidden = false;
+      byId('measured-vessels').hidden = false;
+      byId('measured-glassware-tool').textContent = `${selected.label} · calibrated model for HCl and NaOH only. Read the current volume below.`;
+      volumeInput.max = String(selected.capacity);
+      volumeInput.value = String(selected.capacity);
+      volumeInput.readOnly = false;
+      render(current);
+      selectLatestInstrumentSource();
+      save();
+      return;
+    }
     if (!restoring) forget();
     generation += 1;
     actions.length = 0;
@@ -292,10 +352,14 @@
     routes.hidden = true;
     routeList.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
+    byId('measured-instrument-reading').hidden = true;
+    byId('measured-delivery-progress').hidden = true;
     error.hidden = true;
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
-    selected = vessels[event.detail.type] || null;
+    selected = next;
     if (selected) selected.label = event.detail.type;
+    byId('measured-instrument-reading').hidden = !instruments.has(selected?.label);
+    if (instruments.has(selected?.label)) byId('measured-instrument-reading').textContent = `${selected.label}: empty · 0 mL`;
     panel.hidden = !event.detail.type || ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(event.detail.type);
     form.hidden = !selected;
     byId('measured-vessels').hidden = !selected;
@@ -366,6 +430,9 @@
     routeList.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     renderBeakers(emptyBeakers);
+    byId('measured-instrument-reading').hidden = !instruments.has(selected?.label);
+    if (instruments.has(selected?.label)) byId('measured-instrument-reading').textContent = `${selected.label}: empty · 0 mL`;
+    byId('measured-delivery-progress').hidden = true;
     if (selected) byId('current-mixture').textContent = `${selected.label} · empty`;
   });
 
@@ -415,6 +482,7 @@
       visibleBeakers = saved.visibleBeakers;
       selectedBeaker = saved.selectedBeaker;
       render(result);
+      selectLatestInstrumentSource();
       save();
     } catch (_) {
       if (restoreGeneration !== generation) return;
