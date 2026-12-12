@@ -215,6 +215,13 @@
                     </div>
                 </div>
 
+                <section class="molecular-atoms" id="molecular-atoms" aria-labelledby="molecular-atoms-title" hidden>
+                    <p class="molecular-atoms-kicker">MOLECULE COMPOSITION</p>
+                    <h3 id="molecular-atoms-title">Atoms in selected molecules</h3>
+                    <div id="molecular-atoms-list"></div>
+                    <p class="molecular-atoms-note">A composition view for learning. It does not show bond positions or a verified simulation. Follow instructor supervision.</p>
+                </section>
+
                 <section class="measured-glassware" id="measured-glassware" data-api-url="{% url 'measured_neutralization_result' %}" hidden aria-labelledby="measured-glassware-title">
                     <div class="measured-glassware-heading">
                         <div><span class="measured-glassware-kicker">BOUNDED EXERCISE</span><h2 id="measured-glassware-title">Measure a neutralization</h2></div>
@@ -354,6 +361,7 @@
         window.firstExperiment = {{ first_experiment_json|safe }};
         window.supportedReactionPairs = {{ supported_reaction_pairs_json|safe }};
     </script>
+    {{ molecular_atom_models|json_script:"molecular-atom-models-data" }}
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     <script src="{% static 'js/measuredGlassware.js' %}?v=20261212b" defer></script>
