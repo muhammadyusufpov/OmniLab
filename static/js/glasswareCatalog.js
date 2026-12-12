@@ -23,8 +23,7 @@
   const triggers = ['trigger-glassware', 'trigger-measurement', 'trigger-experimental', 'trigger-apparatus'];
   const grid = byId('glassware-grid');
   const atlas = grid.dataset.atlasUrl;
-  const photoRoot = grid.dataset.photoRoot;
-  const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
+  const commonAtlas = grid.dataset.commonAtlasUrl;
   let active = null;
   let returnFocus = null;
 
@@ -88,12 +87,12 @@
     ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.'],
     ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.'],
   ];
-  commonItems.forEach(([id, name, use]) => {
+  commonItems.forEach(([id, name, use], index) => {
     const button = byId(id);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
-    const photoName = id === 'tool-stir' ? 'stirring-rod' : slug(name);
-    photo.style.backgroundImage = `url("${photoRoot}common/${photoName}.jpg")`;
+    photo.style.backgroundImage = `url("${commonAtlas}")`;
+    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`;
     photo.setAttribute('role', 'img');
     photo.setAttribute('aria-label', name);
     const label = document.createElement('strong');
