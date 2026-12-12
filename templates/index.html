@@ -79,10 +79,15 @@
         <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}" aria-label="Save chemicals" title="Save chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14l3 3v15H3V3h1zm3 0v6h10V3M7 21v-8h10v8"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
         {% endif %}
         <div class="toolbar-divider"></div>
-        <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/></svg></button>
+        <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-sun-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.6A8.2 8.2 0 0 1 8.4 3.8 8.2 8.2 0 1 0 20.2 15.6Z"/></svg></button>
     </div>
 
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
+    <div class="analysis-result-backdrop" id="analysis-result-backdrop" hidden></div>
+    <section class="analysis-result-modal" id="analysis-result-modal" role="dialog" aria-modal="true" aria-labelledby="analysis-result-modal-title" hidden>
+        <header class="analysis-result-modal-heading"><h2 id="analysis-result-modal-title">Reaction result</h2><button type="button" id="btn-close-result" aria-label="Close reaction result">&times;</button></header>
+        <div class="analysis-result-modal-content" id="analysis-result-modal-content"></div>
+    </section>
     <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
         <header class="lab-catalog-heading"><h2 id="glassware-title">Glassware</h2><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
         <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}" data-common-atlas-url="{% static 'images/common-tools-atlas.png' %}"></div>
@@ -134,7 +139,7 @@
         </details>
     </section>
 
-    <div class="floating-popover-panel" id="sub-panel-chemicals">
+    <div class="floating-popover-panel" id="sub-panel-chemicals" role="dialog" aria-modal="true" aria-label="Chemicals">
         <div class="chemical-inventory-entry"><div><strong>Chemicals Inventory</strong><span>Properties, structures, sources, and safety profiles.</span></div><a href="{% url 'chemical_inventory' %}">View chemical cards <span aria-hidden="true">↗</span></a></div>
         <p class="chemical-partner-guidance" id="chemical-partner-guidance" aria-live="polite" aria-atomic="true">
             Select one chemical. OmniLab will mark every supported partner.
@@ -278,7 +283,7 @@
                     <button type="button" class="analysis-view-tab" id="analysis-tab-chat" role="tab" aria-selected="false" aria-controls="analysis-view-chat" tabindex="-1">Chatting</button>
                 </div>
                 <div class="analysis-view-result" id="analysis-view-result" role="tabpanel" aria-labelledby="analysis-tab-result">
-                <div class="analysis-section-heading analysis-result-heading"><span>Reaction result</span><span class="analysis-result-mark" aria-hidden="true">01 / 01</span></div>
+                <div class="analysis-section-heading analysis-result-heading"><span>Reaction result</span><button type="button" class="analysis-expand-result" id="btn-expand-result" aria-haspopup="dialog" aria-controls="analysis-result-modal" aria-label="View reaction result in a larger window" title="Expand result"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m0-5 7 7m6 11h5v-5m0 5-7-7M16 3h5v5m0-5-7 7M8 21H3v-5m0 5 7-7"/></svg></button></div>
                 <div class="response-container">
                     <div id="ai-response-content" style="color: var(--text-color);">
                         {% if reaction_demo %}
@@ -299,14 +304,7 @@
                     </div>
                 </div>
 
-                <p class="result-input-note" id="result-input-note">
-                    <span class="analysis-availability-message" id="analysis-availability-message">
-                        {% if reaction_demo %}Ready to analyze this supported reaction pair.{% else %}Add two chemicals from a supported reaction pair.{% endif %}
-                    </span>
-                    <span class="result-input-boundary"><strong>Analysis inputs:</strong> Selected chemicals only. Vessel and burner choices are visual setup aids. Analysis covers vessel A.</span>
-                </p>
-
-                <button class="btn action-btn-primary w-100 py-3" id="btn-fire-analysis" aria-describedby="result-input-note"{% if not reaction_demo %} disabled{% endif %}>
+                <button class="btn action-btn-primary w-100 py-3" id="btn-fire-analysis"{% if not reaction_demo %} disabled{% endif %}>
                     Analyze Chemical Reaction
                 </button>
                 </div>
