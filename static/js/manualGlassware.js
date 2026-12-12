@@ -36,6 +36,24 @@
   };
   let selected = null;
   let step = 0;
+  const storageKey = 'manualGlassware:v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && Object.hasOwn(lessons, saved.selected) && Number.isInteger(saved.step)
+        && saved.step >= 0 && saved.step <= lessons[saved.selected].actions.length) {
+      selected = saved.selected;
+      step = saved.step;
+      panel.hidden = false;
+      render();
+    }
+  } catch (_) { /* Ignore invalid or unavailable storage. */ }
+
+  function persist() {
+    try {
+      if (selected) localStorage.setItem(storageKey, JSON.stringify({selected, step}));
+      else localStorage.removeItem(storageKey);
+    } catch (_) { /* Storage may be unavailable. */ }
+  }
 
   function render() {
     if (!selected) return;
@@ -63,6 +81,7 @@
     next.textContent = step < lesson.actions.length ? lesson.actions[step][0] : 'Start again';
     next.addEventListener('click', () => {
       step = step < lesson.actions.length ? step + 1 : 0;
+      persist();
       render();
     });
     controls.append(next);
@@ -76,6 +95,7 @@
     selected = Object.hasOwn(lessons, event.detail.type) ? event.detail.type : null;
     step = 0;
     panel.hidden = !selected;
+    persist();
     if (selected) render();
   });
 })();
