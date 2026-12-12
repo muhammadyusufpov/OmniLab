@@ -2,172 +2,206 @@
   {
     "id": "Na",
     "name": "Sodium",
-    "color": "#e09f25"
+    "color": "#e09f25",
+    "photo": "images/reference-photos/chemical/na.jpg"
   },
   {
     "id": "Cl2",
     "name": "Chlorine",
-    "color": "#89a83b"
+    "color": "#89a83b",
+    "photo": "images/reference-photos/chemical/cl2-commons.jpg"
   },
   {
     "id": "H2",
     "name": "Hydrogen",
-    "color": "#3f7fbf"
+    "color": "#3f7fbf",
+    "photo": "images/reference-photos/chemical/h2-commons.jpg"
   },
   {
     "id": "O2",
     "name": "Oxygen",
-    "color": "#2f6fd0"
+    "color": "#2f6fd0",
+    "photo": "images/reference-photos/chemical/o2-commons.jpg"
   },
   {
     "id": "H2O",
     "name": "Water",
-    "color": "#2b9ed8"
+    "color": "#2b9ed8",
+    "photo": "images/reference-photos/chemical/h2o.jpg"
   },
   {
     "id": "C",
     "name": "Carbon",
-    "color": "#454545"
+    "color": "#454545",
+    "photo": "images/reference-photos/chemical/c.jpg"
   },
   {
     "id": "CO2",
     "name": "Carbon dioxide",
-    "color": "#6d7782"
+    "color": "#6d7782",
+    "photo": "images/reference-photos/chemical/co2-commons.jpg"
   },
   {
     "id": "HCl",
     "name": "Hydrochloric acid",
-    "color": "#d0a22f"
+    "color": "#d0a22f",
+    "photo": "images/reference-photos/chemical/hcl-commons.jpg"
   },
   {
     "id": "NaOH",
     "name": "Sodium hydroxide",
-    "color": "#7c55c7"
+    "color": "#7c55c7",
+    "photo": "images/reference-photos/chemical/naoh.jpg"
   },
   {
     "id": "NaCl",
     "name": "Sodium chloride",
-    "color": "#aab5bf"
+    "color": "#aab5bf",
+    "photo": "images/reference-photos/chemical/nacl.jpg"
   },
   {
     "id": "Fe",
     "name": "Iron",
-    "color": "#8b5b42"
+    "color": "#8b5b42",
+    "photo": "images/reference-photos/chemical/fe.jpg"
   },
   {
     "id": "Cu",
     "name": "Copper",
-    "color": "#b86938"
+    "color": "#b86938",
+    "photo": "images/reference-photos/chemical/cu.jpg"
   },
   {
     "id": "NH3",
     "name": "Ammonia",
-    "color": "#527ac7"
+    "color": "#527ac7",
+    "photo": "images/reference-photos/chemical/nh3-commons.jpg"
   },
   {
     "id": "H2SO4",
     "name": "Sulfuric acid",
-    "color": "#c88a24"
+    "color": "#c88a24",
+    "photo": "images/reference-photos/chemical/h2so4.jpg"
   },
   {
     "id": "HNO3",
     "name": "Nitric acid",
-    "color": "#d0b328"
+    "color": "#d0b328",
+    "photo": "images/reference-photos/chemical/hno3-commons.jpg"
   },
   {
     "id": "CH3COOH",
     "name": "Acetic acid",
-    "color": "#c56b7d"
+    "color": "#c56b7d",
+    "photo": "images/reference-photos/chemical/ch3cooh.jpg"
   },
   {
     "id": "KOH",
     "name": "Potassium hydroxide",
-    "color": "#8059c9"
+    "color": "#8059c9",
+    "photo": "images/reference-photos/chemical/koh.jpg"
   },
   {
     "id": "Ca(OH)2",
     "name": "Calcium hydroxide",
-    "color": "#7f91a3"
+    "color": "#7f91a3",
+    "photo": "images/reference-photos/chemical/caoh2-commons.jpg"
   },
   {
     "id": "CuSO4",
     "name": "Copper(II) sulfate",
-    "color": "#247bc1"
+    "color": "#247bc1",
+    "photo": "images/reference-photos/chemical/cuso4.jpg"
   },
   {
     "id": "AgNO3",
     "name": "Silver nitrate",
-    "color": "#98a4af"
+    "color": "#98a4af",
+    "photo": "images/reference-photos/chemical/agno3.jpg"
   },
   {
     "id": "KI",
     "name": "Potassium iodide",
-    "color": "#a77742"
+    "color": "#a77742",
+    "photo": "images/reference-photos/chemical/ki-commons.jpg"
   },
   {
     "id": "KMnO4",
     "name": "Potassium permanganate",
-    "color": "#7f3c98"
+    "color": "#7f3c98",
+    "photo": "images/reference-photos/chemical/kmno4-commons.jpg"
   },
   {
     "id": "Na2CO3",
     "name": "Sodium carbonate",
-    "color": "#a5b5c2"
+    "color": "#a5b5c2",
+    "photo": "images/reference-photos/chemical/na2co3-commons.jpg"
   },
   {
     "id": "NaHCO3",
     "name": "Sodium bicarbonate",
-    "color": "#b9c4cc"
+    "color": "#b9c4cc",
+    "photo": "images/reference-photos/chemical/nahco3.jpg"
   },
   {
     "id": "BaCl2",
     "name": "Barium chloride",
-    "color": "#8496a8"
+    "color": "#8496a8",
+    "photo": "images/reference-photos/chemical/bacl2-commons.jpg"
   },
   {
     "id": "H2O2",
     "name": "Hydrogen peroxide",
-    "color": "#55a5c7"
+    "color": "#55a5c7",
+    "photo": "images/reference-photos/chemical/h2o2.jpg"
   },
   {
     "id": "Zn",
     "name": "Zinc",
-    "color": "#8b949a"
+    "color": "#8b949a",
+    "photo": "images/reference-photos/chemical/zn.jpg"
   },
   {
     "id": "HF",
     "name": "Hydrofluoric acid",
-    "color": "#d4b43c"
+    "color": "#d4b43c",
+    "photo": "images/reference-photos/chemical/hf-commons.jpg"
   },
   {
     "id": "HBr",
     "name": "Hydrobromic acid",
-    "color": "#c48a34"
+    "color": "#c48a34",
+    "photo": "images/reference-photos/chemical/hbr-commons.jpg"
   },
   {
     "id": "HI",
     "name": "Hydroiodic acid",
-    "color": "#9c6c38"
+    "color": "#9c6c38",
+    "photo": "images/reference-photos/chemical/hi-commons.jpg"
   },
   {
     "id": "AgCl",
     "name": "Silver chloride",
-    "color": "#d9dde0"
+    "color": "#d9dde0",
+    "photo": "images/reference-photos/chemical/agcl.jpg"
   },
   {
     "id": "AlCl3",
     "name": "Aluminum chloride",
-    "color": "#b8c1ca"
+    "color": "#b8c1ca",
+    "photo": "images/reference-photos/chemical/alcl3-commons.jpg"
   },
   {
     "id": "MgSO4",
     "name": "Magnesium sulfate",
-    "color": "#a8b9c4"
+    "color": "#a8b9c4",
+    "photo": "images/reference-photos/chemical/mgso4-commons.jpg"
   },
   {
     "id": "HgCl2",
     "name": "Mercury(II) chloride",
-    "color": "#9aa4ad"
+    "color": "#9aa4ad",
+    "photo": "images/reference-photos/chemical/hgcl2-commons.jpg"
   },
   {
     "id": "CO",
@@ -177,7 +211,8 @@
   {
     "id": "NO2",
     "name": "Nitrogen dioxide",
-    "color": "#a85f32"
+    "color": "#a85f32",
+    "photo": "images/reference-photos/chemical/no2-commons.jpg"
   },
   {
     "id": "H2S",
