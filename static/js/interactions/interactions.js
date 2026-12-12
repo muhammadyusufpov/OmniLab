@@ -9,6 +9,7 @@ import { moveLiquid, pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { liquidGlassware } from '../rendering/glassware.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
+import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
@@ -46,6 +47,7 @@ function getAnalysisAvailabilityMessage(selectedChemicals) {
 }
 function updateAnalysisAvailability() {
     const selectedChemicals = config.getLabState().selectedChemicals;
+    syncMolecularAtoms(selectedChemicals);
     const setupIsSupported = config.isSupportedReactionSetup(selectedChemicals);
     const analyzeBtn = document.getElementById('btn-fire-analysis');
     const availabilityMessage = document.getElementById('analysis-availability-message');
