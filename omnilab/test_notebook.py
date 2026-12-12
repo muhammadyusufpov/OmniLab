@@ -30,7 +30,7 @@ class NotebookTests(TestCase):
         self.assertEqual(response.status_code, 201)
         notebook = ExperimentNotebook.objects.get(owner=self.student)
         self.assertEqual(notebook.actions, self.actions)
-        self.assertContains(self.client.get(reverse('dashboard')), 'Acid and base')
+        self.assertContains(self.client.get(reverse('dashboard')), 'Experiment Notebook')
         opened = self.client.get(reverse('open_notebook', args=[notebook.pk]))
         self.assertContains(opened, 'Saved notebook')
         self.assertContains(opened, 'Solution stayed clear.')
