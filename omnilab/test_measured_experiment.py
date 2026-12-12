@@ -40,6 +40,24 @@ class MeasuredExperimentTests(TestCase):
         with self.assertRaisesRegex(UnsupportedExperiment, "different receiving"):
             calculate_measured_transfers(actions + [{"type": "transfer", "source_id": "b2", "destination_id": "b2", "volume_ml": "1"}])
 
+    def test_each_action_records_the_state_after_that_step(self):
+        actions = [
+            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "10"},
+            {"type": "transfer", "source_id": "s2", "destination_id": "b1", "volume_ml": "5"},
+            {"type": "transfer", "source_id": "b1", "destination_id": "b2", "volume_ml": "5"},
+        ]
+        history = calculate_measured_transfers(actions)["actions"]
+        self.assertEqual([step["sources_remaining_ml"].get("s1") for step in history],
+                         ["20", "20", "10", "10", "10"])
+        self.assertEqual(history[2]["beakers"]["b1"]["volume_ml"], "10")
+        self.assertEqual(history[3]["beakers"]["b1"]["volume_ml"], "15")
+        self.assertEqual(Decimal(history[3]["beakers"]["b1"]["theoretical_nacl_g"]), Decimal("0.02922"))
+        self.assertEqual(history[4]["beakers"]["b2"]["volume_ml"], "5")
+        self.assertEqual(history[4]["beakers"]["b1"]["volume_ml"], "10")
+        self.assertContains(self.client.get(reverse("chemistry_lab")), 'id="measured-sequence-steps"')
+
     def test_special_glassware_tracks_capacity_contents_and_transfer(self):
         for vessel, volume in (("reagent_bottle", "25"), ("volumetric_flask", "100"),
                                ("separatory_funnel", "40"), ("distillation_flask", "30")):
