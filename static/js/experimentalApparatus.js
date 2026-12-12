@@ -74,6 +74,12 @@
     active = id;
     const item = tools.find(([key]) => key === id);
     grid.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.tool === id)));
+    if (id === 'burette') {
+      bench.hidden = true;
+      window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', {detail: {type: 'Burette'}}));
+      document.getElementById('measured-glassware').scrollIntoView({block:'nearest', behavior:'smooth'});
+      return;
+    }
     bench.hidden = false;
     const photo = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${item[1]}">`;
     bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;

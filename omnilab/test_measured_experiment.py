@@ -100,6 +100,25 @@ class MeasuredExperimentTests(TestCase):
                 {"type": "transfer", "source_id": "s1", "volume_ml": "6"},
             ])
 
+    def test_burette_and_cylinder_share_calibrated_beaker_state(self):
+        actions = [
+            {"type": "prepare", "vessel": "graduated_cylinder", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
+            {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "20"},
+            {"type": "prepare", "vessel": "burette", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "50"},
+            {"type": "transfer", "source_id": "s2", "destination_id": "b1", "volume_ml": "0.5"},
+        ]
+        result = calculate_measured_transfers(actions)
+        self.assertEqual(result["sources"][0]["remaining_ml"], "5")
+        self.assertEqual(result["sources"][1]["remaining_ml"], "49.5")
+        self.assertEqual(result["beakers"]["b1"]["volume_ml"], "20.5")
+        self.assertEqual(result["beakers"]["b1"]["acid_mmol"], "2.00")
+        self.assertEqual(result["beakers"]["b1"]["base_mmol"], "0.050")
+        for amount in ("0.05", "0.15", "5.1"):
+            with self.subTest(amount=amount), self.assertRaises(UnsupportedExperiment):
+                calculate_measured_transfers(actions[:-1] + [dict(actions[-1], volume_ml=amount)])
+        with self.assertRaises(UnsupportedExperiment):
+            calculate_measured_transfers([dict(actions[0], volume_ml="101")])
+
     def test_apparatus_actions_change_state_or_explain_limit(self):
         prepare = {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
         transfer = {"type": "transfer", "source_id": "s1", "volume_ml": "10"}
