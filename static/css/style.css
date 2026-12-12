@@ -1166,6 +1166,24 @@ body {
     line-height: 1.5;
 }
 
+.reaction-species { container-type: inline-size; margin: -4px 0 24px; padding: 18px; border: 1px solid color-mix(in srgb, var(--border-color) 22%, transparent); border-radius: 14px; background: var(--panel-bg); color: var(--text-color); }
+.reaction-species-heading p { margin: 0 0 4px; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--muted-text); }
+.reaction-species-heading h3 { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
+.reaction-species-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.reaction-species-side { min-width: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--border-color) 18%, transparent); border-radius: 10px; }
+.reaction-species-side h4 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.reaction-species-compound + .reaction-species-compound { margin-top: 14px; }
+.reaction-species-compound strong { display: block; margin-bottom: 6px; font-size: 13px; }
+.reaction-species-particles, .reaction-species-water { display: flex; align-items: center; gap: 5px; min-height: 36px; }
+.reaction-species-particles span, .reaction-species-water span { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 34px; padding: 0 4px; border-radius: 50%; background: #e9f7ee; color: #183c26; font-size: 12px; font-weight: 700; }
+.reaction-species-water span:nth-of-type(2) { background: #e8eef8; color: #183252; }
+.reaction-species-water i { width: 12px; height: 2px; background: currentColor; transform: rotate(-15deg); }
+.reaction-species-water i:last-of-type { transform: rotate(15deg); }
+.reaction-species-count { margin: 14px 0 0; font-size: 12px; font-weight: 700; }
+.reaction-species-note { margin: 7px 0; color: var(--muted-text); font-size: 11px; line-height: 1.5; }
+.reaction-species a { color: var(--text-color); font-size: 11px; text-underline-offset: 2px; }
+@container (max-width: 310px) { .reaction-species-sides { grid-template-columns: 1fr; } }
+
 .result-heading-mark,
 .safety-rule-mark {
     width: 1.1em;
