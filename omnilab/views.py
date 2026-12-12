@@ -5455,6 +5455,8 @@ CHEMICAL_CATEGORIES = (
 
 
 def chemical_inventory(request):
+    if not request.user.is_authenticated:
+        return redirect(f"{reverse('sign_in')}?next={request.path}")
     inventory_path = Path(settings.BASE_DIR) / "static" / "js" / "chemical-inventory.json"
     with inventory_path.open(encoding="utf-8") as inventory_file:
         chemicals = json.load(inventory_file)
