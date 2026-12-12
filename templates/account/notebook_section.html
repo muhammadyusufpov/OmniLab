@@ -1,0 +1,42 @@
+<div class="notebook-page">
+  <div class="dashboard-heading">
+    <div><p class="dashboard-eyebrow">YOUR WORKSPACE</p><h1>Experiment Notebook</h1><p>Your saved lab work, ready to continue.</p></div>
+    <a class="dashboard-primary" href="{% url 'chemistry_lab' %}">New experiment {% include "partials/icon_arrow_up_right.html" %}</a>
+  </div>
+  <div class="notebook-grid">
+    <section class="notebook-list" aria-label="Saved experiments">
+      <div class="section-heading"><h2>Saved experiments</h2><span>{{ lab_notebooks|length }} saved</span></div>
+      {% for item in lab_notebooks %}
+        <a class="notebook-list-item {% if selected_notebook.pk == item.pk %}selected{% endif %}" href="{% url 'dashboard' %}?notebook={{ item.pk }}">
+          <span class="notebook-list-icon" aria-hidden="true">▤</span>
+          <span><strong>{{ item.title }}</strong><small>{{ item.created_at|date:"M j, Y" }}</small></span>
+          <span class="notebook-list-chevron" aria-hidden="true">›</span>
+        </a>
+      {% empty %}
+        <div class="notebook-empty"><strong>No saved experiments yet</strong><p>Save your work in the chemistry lab to see it here.</p><a href="{% url 'chemistry_lab' %}">Open lab {% include "partials/icon_arrow_up_right.html" %}</a></div>
+      {% endfor %}
+    </section>
+    <section class="notebook-detail" aria-label="Experiment details">
+      {% if selected_notebook %}
+        <p class="dashboard-eyebrow">SAVED EXPERIMENT</p>
+        <h2>{{ selected_notebook.title }}</h2>
+        <p class="notebook-date">Saved {{ selected_notebook.created_at|date:"M j, Y" }}</p>
+        {% if selected_notebook.note %}<p class="notebook-note">{{ selected_notebook.note }}</p>{% endif %}
+        <div class="notebook-detail-actions">
+          <a class="dashboard-primary" href="{% url 'chemistry_lab' %}?notebook={{ selected_notebook.pk }}">Open in lab {% include "partials/icon_arrow_up_right.html" %}</a>
+          <button type="button" id="notebook-delete-trigger">Delete experiment</button>
+        </div>
+        <dialog id="notebook-delete-dialog" class="notebook-delete-dialog">
+          <form method="post" action="{% url 'delete_lab_notebook' selected_notebook.pk %}">
+            {% csrf_token %}<input type="hidden" name="confirm" value="delete">
+            <h3>Delete this experiment?</h3>
+            <p>“{{ selected_notebook.title }}” and its saved lab state will be removed. This cannot be undone.</p>
+            <div class="notebook-confirm-actions"><button type="button" id="notebook-delete-close">Keep experiment</button><button type="submit">Yes, delete it</button></div>
+          </form>
+        </dialog>
+      {% else %}
+        <div class="notebook-placeholder"><span class="notebook-list-icon" aria-hidden="true">▤</span><h2>Select an experiment</h2><p>See its note before you open it in the lab.</p></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
