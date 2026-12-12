@@ -254,6 +254,10 @@
                         <button type="button" id="measured-glassware-pour">Transfer</button>
                         <p id="measured-glassware-result" role="status" aria-live="polite"></p>
                     </div>
+                    <section class="measured-sequence" id="measured-sequence" aria-labelledby="measured-sequence-title" hidden>
+                        <div class="measured-sequence-heading"><span class="measured-glassware-kicker">EXPERIMENT SEQUENCE</span><h3 id="measured-sequence-title">Steps completed</h3></div>
+                        <ol id="measured-sequence-steps"></ol>
+                    </section>
                     <p id="measured-glassware-error" class="measured-glassware-error" role="alert" hidden></p>
                     <p class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
                 </section>
@@ -369,7 +373,7 @@
     {{ molecular_atom_models|json_script:"molecular-atom-models-data" }}
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
-    <script src="{% static 'js/measuredGlassware.js' %}?v=20261212c" defer></script>
+    <script src="{% static 'js/measuredGlassware.js' %}?v=20261212d" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
