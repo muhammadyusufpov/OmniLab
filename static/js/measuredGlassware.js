@@ -36,6 +36,7 @@
   let restoring = false;
   let visibleBeakers = 1;
   let selectedBeaker = 'b1';
+  let replayIndex = 0;
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
     [id, {volume_ml: '0', acid_mmol: '0', base_mmol: '0'}]))};
 
@@ -167,6 +168,11 @@
     list.replaceChildren();
     history.forEach((step, index) => {
       const item = document.createElement('li');
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'measured-sequence-choice';
+      choice.setAttribute('aria-pressed', String(index === replayIndex));
+      choice.addEventListener('click', () => showReplayStep(index));
       const number = document.createElement('span');
       number.className = 'measured-sequence-number';
       number.textContent = String(index + 1).padStart(2, '0');
@@ -185,13 +191,51 @@
         detail.textContent = 'The calculated chemical amounts stay the same.';
       }
       content.append(title, detail);
-      item.append(number, content);
+      choice.append(number, content);
+      item.append(choice);
       list.append(item);
     });
+    if (history.length) showReplayStep(Math.min(replayIndex, history.length - 1));
+  }
+
+  function showReplayStep(index) {
+    const history = current?.actions || [];
+    if (index < 0 || index >= history.length) return;
+    replayIndex = index;
+    const step = history[index];
+    byId('measured-replay-position').textContent = `Step ${index + 1} of ${history.length}`;
+    byId('measured-replay-previous').disabled = index === 0;
+    byId('measured-replay-next').disabled = index === history.length - 1;
+    byId('measured-sequence-steps').querySelectorAll('.measured-sequence-choice').forEach((button, stepIndex) => {
+      button.setAttribute('aria-pressed', String(stepIndex === index));
+    });
+
+    const action = byId('measured-replay-action');
+    if (step.type === 'prepare') {
+      action.textContent = `${step.chemical} source ${step.source_id} prepared. No beaker changed.`;
+    } else if (step.type === 'transfer') {
+      action.textContent = `${step.volume_ml} mL moved from ${step.source_id} to Beaker ${step.destination_id.slice(1)}. Calculated state after transfer:`;
+    } else {
+      action.textContent = 'Solution stirred. Calculated chemical amounts did not change.';
+    }
+    const state = byId('measured-replay-state');
+    state.replaceChildren();
+    Object.entries(step.beakers).forEach(([id, beaker]) => {
+      const line = document.createElement('p');
+      line.textContent = `Beaker ${id.slice(1)}: ${beaker.volume_ml} mL · HCl ${beaker.acid_mmol} mmol · NaOH ${beaker.base_mmol} mmol · theoretical NaCl ${beaker.theoretical_nacl_g} g`;
+      state.append(line);
+    });
+    const balances = Object.entries(step.sources_remaining_ml || {});
+    if (balances.length) {
+      const line = document.createElement('p');
+      line.textContent = `Sources left: ${balances.map(([id, volume]) => `${id} ${volume} mL`).join(' · ')}`;
+      state.append(line);
+    }
   }
 
   function render(result) {
     current = result;
+    replayIndex = (result.actions || []).length - 1;
     updateSelection();
     renderBeakers(result);
     renderRoutes(result);
@@ -227,6 +271,7 @@
       if (actionGeneration === generation) {
         for (const button of panel.querySelectorAll('button')) button.disabled = false;
         if (current) updateSelection();
+        if (current?.actions?.length) showReplayStep(replayIndex);
       }
     }
   }
@@ -236,6 +281,7 @@
     generation += 1;
     actions.length = 0;
     current = null;
+    replayIndex = 0;
     byId('measured-sequence').hidden = true;
     byId('measured-sequence-steps').replaceChildren();
     visibleBeakers = 1;
@@ -300,11 +346,14 @@
     }
     if (current) updateSelection();
   });
+  byId('measured-replay-previous').addEventListener('click', () => showReplayStep(replayIndex - 1));
+  byId('measured-replay-next').addEventListener('click', () => showReplayStep(replayIndex + 1));
   byId('measured-glassware-reset').addEventListener('click', () => {
     forget();
     generation += 1;
     actions.length = 0;
     current = null;
+    replayIndex = 0;
     byId('measured-sequence').hidden = true;
     byId('measured-sequence-steps').replaceChildren();
     visibleBeakers = 1;
