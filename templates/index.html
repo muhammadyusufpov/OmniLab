@@ -235,6 +235,10 @@
                             <button type="button" class="measured-vessel-choice" data-beaker="b2" aria-pressed="false" hidden>Beaker 2 · empty</button>
                             <button type="button" class="measured-vessel-choice" data-beaker="b3" aria-pressed="false" hidden>Beaker 3 · empty</button>
                         </div>
+                        <div class="measured-transfer-routes" id="measured-transfer-routes" aria-label="Completed transfer routes" hidden>
+                            <strong>Transfer route</strong>
+                            <ol id="measured-transfer-route-list"></ol>
+                        </div>
                     </div>
                     <form id="measured-glassware-prepare">
                         {% csrf_token %}
@@ -364,7 +368,7 @@
     {{ molecular_atom_models|json_script:"molecular-atom-models-data" }}
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
-    <script src="{% static 'js/measuredGlassware.js' %}?v=20261212b" defer></script>
+    <script src="{% static 'js/measuredGlassware.js' %}?v=20261212c" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
