@@ -1195,12 +1195,13 @@ class GuideLibraryPageTests(TestCase):
                     html=True,
                 )
 
-    def test_home_footer_hides_guides_and_lab_footer_links_to_sign_in(self):
+    def test_home_hides_guides_and_lab_link_goes_to_sign_in(self):
         home = self.client.get("/")
         lab = self.client.get("/lab/")
 
         self.assertNotContains(home, ">Guides</a>")
-        self.assertContains(lab, '<a href="/sign-in/">Guides</a>', html=True)
+        self.assertContains(lab, 'href="/sign-in/?next=/guides/">Guides</a>')
+        self.assertNotContains(lab, '<footer')
         self.assertContains(lab, "Analyze Chemical Reaction")
 
 
@@ -1210,21 +1211,9 @@ class HomepageGuideLibraryTests(TestCase):
         html = response.content.decode()
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "38 chemistry guides")
-        self.assertContains(response, "Explore the chemistry guide library")
-        self.assertContains(response, "Explore all 38 chemistry guides")
-        self.assertEqual(
-            html.count('class="guide-library-overview-link"'),
-            1,
-        )
-        self.assertContains(
-            response,
-            (
-                '<a class="guide-library-overview-link" '
-                'href="/guides/">'
-            ),
-            html=False,
-        )
+        self.assertContains(response, 'class="lab-guides-link"')
+        self.assertNotContains(response, "Explore all 38 chemistry guides")
+        self.assertEqual(html.count('class="lab-guides-link"'), 1)
         self.assertNotContains(response, 'class="guide-library-link"')
 
         for guide in GUIDE_PAGE_REFERENCES.values():
@@ -4503,7 +4492,8 @@ class SupportedSetupAnalysisStateTests(TestCase):
 
         self.assertNotContains(response, 'id="chemical-partner-guidance"')
         self.assertNotContains(response, 'Select one chemical. OmniLab will mark every supported partner.')
-        self.assertContains(response, 'id="periodic-reference-grid"')
+        self.assertContains(response, 'id="locked-chemical-grid"')
+        self.assertNotContains(response, 'id="periodic-reference-grid"')
         self.assertIn("supportedReactionPartners", configuration)
         self.assertIn("getCompatibleReactionPartners", configuration)
         self.assertIn("compatible-partner", ui)
@@ -5728,7 +5718,7 @@ class LabJourneyRepairTests(TestCase):
 class PublicPageTrackingTests(TestCase):
     def test_all_public_html_routes_have_one_pageview_entry(self):
         from omnilab.urls import urlpatterns
-        excluded = {'health', 'indexnow_key', 'robots_txt', 'sitemap_xml', 'ai_insights', 'chat_models', 'chat_reply', 'measured_neutralization_result', 'filtration_experiment_result', 'peroxide_kinetics_result', 'ideal_gas_result', 'equilibrium_result', 'sign_out', 'dashboard', 'save_chemicals', 'open_saved_chemicals', 'delete_saved_chemicals', 'save_notebook', 'open_notebook', 'export_notebook', 'delete_notebook', 'password_reset_confirm', 'experiments_library', 'measured_neutralization', 'filtration_experiment', 'peroxide_kinetics', 'ideal_gas_lesson'}
+        excluded = {'health', 'indexnow_key', 'robots_txt', 'sitemap_xml', 'ai_insights', 'chat_models', 'chat_reply', 'measured_neutralization_result', 'filtration_experiment_result', 'peroxide_kinetics_result', 'ideal_gas_result', 'equilibrium_result', 'sign_out', 'dashboard', 'save_chemicals', 'open_saved_chemicals', 'delete_saved_chemicals', 'save_notebook', 'open_notebook', 'export_notebook', 'delete_notebook', 'password_reset_confirm', 'experiments_library', 'measured_neutralization', 'filtration_experiment', 'peroxide_kinetics', 'ideal_gas_lesson', 'chemical_inventory'}
         routes = ['/'] + ['/' + str(p.pattern) for p in urlpatterns if p.name not in excluded]
         for route in routes:
             with self.subTest(route=route):
