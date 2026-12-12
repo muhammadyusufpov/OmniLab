@@ -10,6 +10,11 @@ interface MoleculeComposition {
     atoms: AtomCount[];
     description: string;
     source_url: string;
+    bond_source_url: string;
+    structure: {
+        atoms: { id: string; symbol: string; x: number; y: number }[];
+        bonds: { from: string; to: string; order: 'single' | 'double' }[];
+    };
 }
 
 let models: Record<string, MoleculeComposition> | null = null;
@@ -52,12 +57,65 @@ export function syncMolecularAtoms(selectedChemicals: string[]): void {
         const description = document.createElement('p');
         description.className = 'molecular-atoms-description';
         description.textContent = model.description;
+        const diagram = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        diagram.setAttribute('viewBox', '0 0 240 175');
+        diagram.setAttribute('role', 'img');
+        diagram.setAttribute('aria-label', `Bond diagram for ${model.name}. ${model.structure.bonds.map(bond => {
+            const from = model.structure.atoms.find(atom => atom.id === bond.from)!;
+            const to = model.structure.atoms.find(atom => atom.id === bond.to)!;
+            return `${from.symbol} to ${to.symbol} ${bond.order} covalent bond`;
+        }).join('. ')}.`);
+        const atomById = new Map(model.structure.atoms.map(atom => [atom.id, atom]));
+        for (const bond of model.structure.bonds) {
+            const from = atomById.get(bond.from)!;
+            const to = atomById.get(bond.to)!;
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const length = Math.hypot(dx, dy);
+            const offsets = bond.order === 'double' ? [-3, 3] : [0];
+            for (const offset of offsets) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                const ox = -dy / length * offset;
+                const oy = dx / length * offset;
+                line.setAttribute('x1', String(from.x + ox));
+                line.setAttribute('y1', String(from.y + oy));
+                line.setAttribute('x2', String(to.x + ox));
+                line.setAttribute('y2', String(to.y + oy));
+                line.setAttribute('class', 'molecular-bond-line');
+                diagram.append(line);
+            }
+        }
+        for (const atom of model.structure.atoms) {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', String(atom.x));
+            circle.setAttribute('cy', String(atom.y));
+            circle.setAttribute('r', '17');
+            circle.setAttribute('class', `molecular-bond-atom molecular-bond-atom-${atom.symbol.toLowerCase()}`);
+            const symbol = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            symbol.setAttribute('x', String(atom.x));
+            symbol.setAttribute('y', String(atom.y));
+            symbol.setAttribute('class', 'molecular-bond-symbol');
+            symbol.textContent = atom.symbol;
+            diagram.append(circle, symbol);
+        }
+        const bonds = document.createElement('p');
+        bonds.className = 'molecular-bond-description';
+        bonds.textContent = model.structure.bonds.map(bond => {
+            const from = atomById.get(bond.from)!;
+            const to = atomById.get(bond.to)!;
+            return `${from.symbol}–${to.symbol} ${bond.order} covalent bond`;
+        }).join(' · ');
         const source = document.createElement('a');
         source.href = model.source_url;
         source.target = '_blank';
         source.rel = 'noopener noreferrer';
         source.textContent = 'Source: PubChem';
-        card.append(title, atoms, description, source);
+        const bondSource = document.createElement('a');
+        bondSource.href = model.bond_source_url;
+        bondSource.target = '_blank';
+        bondSource.rel = 'noopener noreferrer';
+        bondSource.textContent = 'Bond source: OpenStax';
+        card.append(title, atoms, diagram, bonds, description, source, bondSource);
         list.append(card);
     }
 }

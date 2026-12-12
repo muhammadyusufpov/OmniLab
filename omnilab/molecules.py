@@ -17,8 +17,8 @@ WATER = {
     "source_url": "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity",
 }
 
-# Atom counts for a small set of discrete molecules in the lab catalog.
-# These are composition views, not bond, geometry, or reaction models.
+# Sourced static bond diagrams for three discrete molecules in the lab catalog.
+# Coordinates are illustrative. These are not reaction or motion models.
 MOLECULAR_ATOM_MODELS = {
     "H2O": {
         "name": "Water", "formula": "H₂O",
@@ -28,6 +28,18 @@ MOLECULAR_ATOM_MODELS = {
         ],
         "description": "One water molecule has two hydrogen atoms and one oxygen atom.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+        "bond_source_url": WATER["source_url"],
+        "structure": {
+            "atoms": [
+                {"id": "O", "symbol": "O", "x": 120, "y": 48},
+                {"id": "H1", "symbol": "H", "x": 55, "y": 105},
+                {"id": "H2", "symbol": "H", "x": 185, "y": 105},
+            ],
+            "bonds": [
+                {"from": "O", "to": "H1", "order": "single"},
+                {"from": "O", "to": "H2", "order": "single"},
+            ],
+        },
     },
     "CO2": {
         "name": "Carbon dioxide", "formula": "CO₂",
@@ -37,6 +49,18 @@ MOLECULAR_ATOM_MODELS = {
         ],
         "description": "One carbon dioxide molecule has one carbon atom and two oxygen atoms.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/280",
+        "bond_source_url": "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity",
+        "structure": {
+            "atoms": [
+                {"id": "O1", "symbol": "O", "x": 45, "y": 75},
+                {"id": "C", "symbol": "C", "x": 120, "y": 75},
+                {"id": "O2", "symbol": "O", "x": 195, "y": 75},
+            ],
+            "bonds": [
+                {"from": "O1", "to": "C", "order": "double"},
+                {"from": "C", "to": "O2", "order": "double"},
+            ],
+        },
     },
     "NH3": {
         "name": "Ammonia", "formula": "NH₃",
@@ -46,5 +70,19 @@ MOLECULAR_ATOM_MODELS = {
         ],
         "description": "One ammonia molecule has one nitrogen atom and three hydrogen atoms.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/222",
+        "bond_source_url": "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+        "structure": {
+            "atoms": [
+                {"id": "N", "symbol": "N", "x": 120, "y": 63},
+                {"id": "H1", "symbol": "H", "x": 45, "y": 105},
+                {"id": "H2", "symbol": "H", "x": 195, "y": 105},
+                {"id": "H3", "symbol": "H", "x": 120, "y": 140},
+            ],
+            "bonds": [
+                {"from": "N", "to": "H1", "order": "single"},
+                {"from": "N", "to": "H2", "order": "single"},
+                {"from": "N", "to": "H3", "order": "single"},
+            ],
+        },
     },
 }

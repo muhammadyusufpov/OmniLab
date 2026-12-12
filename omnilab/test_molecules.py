@@ -31,3 +31,27 @@ class LabMolecularAtomTests(TestCase):
 
     def test_no_unverified_catalog_compositions_are_exposed(self):
         self.assertEqual(set(MOLECULAR_ATOM_MODELS), {"H2O", "CO2", "NH3"})
+
+    def test_bond_diagrams_match_atoms_and_expected_orders(self):
+        expected = {
+            "H2O": [("O", "H1", "single"), ("O", "H2", "single")],
+            "CO2": [("O1", "C", "double"), ("C", "O2", "double")],
+            "NH3": [("N", "H1", "single"), ("N", "H2", "single"),
+                    ("N", "H3", "single")],
+        }
+        for identifier, expected_bonds in expected.items():
+            model = MOLECULAR_ATOM_MODELS[identifier]
+            structure = model["structure"]
+            ids = {atom["id"] for atom in structure["atoms"]}
+            counts = {atom["symbol"]: 0 for atom in model["atoms"]}
+            for atom in structure["atoms"]:
+                counts[atom["symbol"]] += 1
+            self.assertEqual(counts, {atom["symbol"]: atom["count"] for atom in model["atoms"]})
+            self.assertEqual(
+                [(bond["from"], bond["to"], bond["order"]) for bond in structure["bonds"]],
+                expected_bonds,
+            )
+            for bond in structure["bonds"]:
+                self.assertIn(bond["from"], ids)
+                self.assertIn(bond["to"], ids)
+            self.assertTrue(model["bond_source_url"].startswith("https://openstax.org/"))
