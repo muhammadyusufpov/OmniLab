@@ -439,6 +439,11 @@ body {
 .measured-glassware .measured-vessel-choice { min-height: 44px; text-align: left; background: var(--bg-main); color: var(--text-color); font-weight: 600; }
 .measured-glassware .measured-vessel-choice[aria-pressed="true"] { border-color: #287c58; box-shadow: inset 0 0 0 1px #287c58; }
 .measured-glassware .measured-vessel-choice[hidden] { display: none; }
+.measured-transfer-routes:not([hidden]) { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-color); font-size: 12px; }
+.measured-transfer-routes > strong { color: var(--text-color); }
+.measured-transfer-routes ol { display: grid; gap: 4px; margin: 0; padding-left: 20px; color: var(--muted-text); }
+.measured-transfer-routes li { padding-left: 2px; }
+.measured-transfer-routes li strong { margin-left: 8px; color: var(--text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .measured-glassware button:disabled { opacity: .45; cursor: not-allowed; }
 .measured-glassware input:focus-visible, .measured-glassware select:focus-visible, .measured-glassware button:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 
