@@ -154,6 +154,37 @@ export function renderReactionResult(
         `
         : '';
 
+    // This is the only supported pair with a sourced proton-transfer view.
+    // A balanced equation alone does not establish a bond-change mechanism.
+    const bondChangeMarkup = reaction.equation === 'HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)'
+        && selectedChemicals.length === 2
+        && selectedChemicals.includes('HCl')
+        && selectedChemicals.includes('NaOH')
+        ? `
+            <section class="bond-change" aria-labelledby="bond-change-title">
+                <div class="bond-change-heading">
+                    <span class="bond-change-kicker">HCl + NaOH · aqueous neutralization</span>
+                    <h3 id="bond-change-title">Which bonds change?</h3>
+                </div>
+                <p class="bond-change-equation">H₃O⁺ + OH⁻ → 2H₂O</p>
+                <div class="bond-change-grid">
+                    <div class="bond-change-step">
+                        <span class="bond-change-step-label">Before · bond broken</span>
+                        <p>H₃O⁺ gives a proton to OH⁻.</p>
+                        <div class="bond-change-symbol" aria-label="One oxygen to hydrogen bond in hydronium breaks">H₃O⁺ <span class="bond-change-mark bond-change-broken">O–H</span></div>
+                    </div>
+                    <div class="bond-change-step">
+                        <span class="bond-change-step-label">After · bond formed</span>
+                        <p>The receiving OH⁻ becomes H₂O.</p>
+                        <div class="bond-change-symbol" aria-label="One oxygen to hydrogen bond forms in water">H₂O <span class="bond-change-mark bond-change-formed">O–H</span></div>
+                    </div>
+                </div>
+                <p class="bond-change-limit">This compares bonds before and after proton transfer. It does not show a timed mechanism or every water molecule. It is an educational aid, not a verified simulation or a replacement for supervision.</p>
+                <a href="https://openstax.org/books/chemistry-2e/pages/14-1-bronsted-lowry-acids-and-bases" target="_blank" rel="noopener noreferrer">Source: OpenStax Chemistry 2e, section 14.1</a>
+            </section>
+        `
+        : '';
+
     panel.innerHTML = `
         <div class="lh-base spectrum-analysis-log animate__animated animate__fadeIn text-body-emphasis" style="font-size: 16px; line-height: 1.6; letter-spacing: 0.3px;">
 
@@ -165,6 +196,8 @@ export function renderReactionResult(
                     style="font-family: 'Fira Code', monospace; font-weight: 500; background-color: #1e1e24; letter-spacing: 1.5px;"></div>
                 <p class="reaction-result-boundary">This result is for learning. It can be incomplete or wrong and cannot replace instructor supervision.</p>
             </div>
+
+            ${bondChangeMarkup}
 
             <div class="mb-4 conceptual-breakdown px-2">
                 <h3 class="h6 text-body-secondary text-uppercase small fw-bold mb-2">
