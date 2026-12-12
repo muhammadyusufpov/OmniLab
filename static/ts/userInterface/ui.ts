@@ -51,6 +51,19 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
         status.setAttribute('aria-hidden', 'true');
         status.hidden = true;
 
+        if (chem.photo) {
+            const photo = document.createElement('img');
+            photo.className = 'chemical-card-photo';
+            photo.src = `${window.staticBaseUrl || '/static/'}${chem.photo}`;
+            photo.alt = `${chem.name} sample`;
+            photo.loading = 'lazy';
+            card.appendChild(photo);
+        } else {
+            const missing = document.createElement('span');
+            missing.className = 'chemical-card-photo chemical-card-photo-missing';
+            missing.textContent = 'Photo unavailable';
+            card.appendChild(missing);
+        }
         card.append(symbol, chemicalName, status);
         container.appendChild(card);
     });
@@ -58,38 +71,52 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
     refreshChemicalMenuGuidance();
 }
 
+export async function buildPeriodicReference(url: string): Promise<void> {
+    const container = document.getElementById('periodic-reference-grid');
+    if (!container) return;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Periodic elements unavailable: ${response.status}`);
+    const elements: {number: number; symbol: string; name: string}[] = await response.json();
+    const knownPhotos = new Map(config.getLabState().chemicalDatabase
+        .filter(chemical => chemical.photo)
+        .map(chemical => [chemical.id, chemical.photo]));
+    elements.forEach(element => {
+        const card = document.createElement('div');
+        card.className = 'chemical-card periodic-element';
+        card.dataset.name = `${element.symbol} ${element.name}`;
+        const photoPath = knownPhotos.get(element.symbol);
+        if (photoPath) {
+            const photo = document.createElement('img');
+            photo.className = 'chemical-card-photo';
+            photo.src = `${window.staticBaseUrl || '/static/'}${photoPath}`;
+            photo.alt = `${element.name} sample`;
+            photo.loading = 'lazy';
+            card.appendChild(photo);
+        } else {
+            const missing = document.createElement('span');
+            missing.className = 'chemical-card-photo chemical-card-photo-missing';
+            missing.textContent = 'Photo unavailable';
+            card.appendChild(missing);
+        }
+        const number = document.createElement('span');
+        number.className = 'periodic-number';
+        number.textContent = String(element.number);
+        const symbol = document.createElement('span');
+        symbol.className = 'chemical-symbol';
+        symbol.textContent = element.symbol;
+        const name = document.createElement('span');
+        name.className = 'chemical-name';
+        name.textContent = element.name;
+        card.append(number, symbol, name);
+        container.appendChild(card);
+    });
+}
+
 function chemicalDisplayName(chemicalId: string): string {
     const chemical = config.getLabState().chemicalDatabase.find(
         item => item.id === chemicalId
     );
     return chemical?.name || chemicalId;
-}
-
-function chemicalMenuMessage(selectedChemicals: string[]): string {
-    if (selectedChemicals.length === 0) {
-        return 'Select one chemical. OmniLab will mark every supported partner.';
-    }
-
-    if (selectedChemicals.length === 1) {
-        if (window.firstExperiment && selectedChemicals[0] === 'Na') {
-            return 'Choose Chlorine to continue this first experiment.';
-        }
-        const selectedName = chemicalDisplayName(selectedChemicals[0]);
-        const partnerCount = config.getCompatibleReactionPartners(
-            selectedChemicals[0]
-        ).length;
-        const optionLabel = partnerCount === 1 ? 'option is' : 'options are';
-        return `Choose a partner for ${selectedName}. ${partnerCount} supported ${optionLabel} marked below.`;
-    }
-
-    if (selectedChemicals.length === 2) {
-        if (config.isSupportedReactionSetup(selectedChemicals)) {
-            return 'This pair is supported and ready to analyze.';
-        }
-        return "This pair isn't in OmniLab's supported set. Reset and choose a marked partner. That doesn't mean the combination is chemically impossible.";
-    }
-
-    return 'OmniLab analyzes two chemicals at a time. Reset and choose one marked pair.';
 }
 
 export function refreshChemicalMenuGuidance(): void {
@@ -107,12 +134,7 @@ export function refreshChemicalMenuGuidance(): void {
         ? chemicalDisplayName(selectedChemical)
         : '';
 
-    const guidance = document.getElementById('chemical-partner-guidance');
-    if (guidance) {
-        guidance.textContent = chemicalMenuMessage(selectedChemicals);
-    }
-
-    document.querySelectorAll<HTMLButtonElement>('.chemical-card').forEach(card => {
+    document.querySelectorAll<HTMLButtonElement>('#chem-matrix-target .chemical-card').forEach(card => {
         const chemicalId = card.getAttribute('data-name') || '';
         const isSelected = selectedChemicals.includes(chemicalId);
         const isCompatible = compatiblePartners.has(chemicalId)
