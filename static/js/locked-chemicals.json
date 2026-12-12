@@ -1,0 +1,42 @@
+[
+  {
+    "id": "C12H22O11",
+    "name": "Sucrose",
+    "photo": "images/reference-photos/chemical/c12h22o11.jpg"
+  },
+  {
+    "id": "C6H12O6",
+    "name": "Glucose",
+    "photo": "images/reference-photos/chemical/c6h12o6.jpg"
+  },
+  {
+    "id": "C6H8O7",
+    "name": "Citric acid",
+    "photo": "images/reference-photos/chemical/c6h8o7.jpg"
+  },
+  {
+    "id": "C6H10O5",
+    "name": "Cornstarch",
+    "photo": "images/reference-photos/chemical/c6h10o5.jpg"
+  },
+  {
+    "id": "MIX-FOOD-COLOR",
+    "name": "Food coloring",
+    "photo": "images/reference-photos/chemical/mix-food-color.jpg"
+  },
+  {
+    "id": "BTB",
+    "name": "Bromothymol blue",
+    "photo": "images/reference-photos/chemical/btb.jpg"
+  },
+  {
+    "id": "CALCITE",
+    "name": "Calcite (calcium carbonate)",
+    "photo": "images/reference-photos/chemical/calcite.jpg"
+  },
+  {
+    "id": "GLY",
+    "name": "Glycine",
+    "photo": "images/reference-photos/chemical/gly-commons.jpg"
+  }
+]
