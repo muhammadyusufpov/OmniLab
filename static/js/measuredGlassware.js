@@ -28,13 +28,30 @@
   const routes = byId('measured-transfer-routes');
   const routeList = byId('measured-transfer-route-list');
   const actions = [];
+  const storageKey = 'measuredGlassware:v1';
+  const canRestore = !window.reactionDemo && !window.firstExperiment;
   let selected = null;
   let current = null;
   let generation = 0;
+  let restoring = false;
   let visibleBeakers = 1;
   let selectedBeaker = 'b1';
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
     [id, {volume_ml: '0', acid_mmol: '0', base_mmol: '0'}]))};
+
+  function save() {
+    if (!canRestore || !selected) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        tool: selected.label, actions, visibleBeakers, selectedBeaker,
+      }));
+    } catch (_) { /* The lab remains usable when browser storage is blocked. */ }
+  }
+
+  function forget() {
+    if (!canRestore) return;
+    try { localStorage.removeItem(storageKey); } catch (_) { /* Storage may be blocked. */ }
+  }
 
   function sourceChoices(result) {
     return [
@@ -146,6 +163,7 @@
       if (actionGeneration !== generation) return;
       actions.push(action);
       render(result);
+      save();
     } catch (reason) {
       if (actionGeneration === generation) showError(reason.message || 'The measured action could not run.');
     } finally {
@@ -157,6 +175,7 @@
   }
 
   window.addEventListener('omnilab:glassware-selected', (event) => {
+    if (!restoring) forget();
     generation += 1;
     actions.length = 0;
     current = null;
@@ -206,11 +225,13 @@
     visibleBeakers += 1;
     selectedBeaker = `b${visibleBeakers}`;
     renderBeakers(current || emptyBeakers);
+    save();
   });
   panel.querySelectorAll('[data-beaker]').forEach((button) => button.addEventListener('click', () => {
     selectedBeaker = button.dataset.beaker;
     renderBeakers(current || emptyBeakers);
     if (current) updateSelection();
+    save();
   }));
   sourceSelect.addEventListener('change', () => {
     const source = current?.sources.find((item) => item.source_id === sourceSelect.value);
@@ -221,6 +242,7 @@
     if (current) updateSelection();
   });
   byId('measured-glassware-reset').addEventListener('click', () => {
+    forget();
     generation += 1;
     actions.length = 0;
     current = null;
@@ -235,5 +257,58 @@
     byId('measured-glassware-transfer').hidden = true;
     renderBeakers(emptyBeakers);
     if (selected) byId('current-mixture').textContent = `${selected.label} · empty`;
+  });
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!canRestore) return;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); }
+    catch (_) { forget(); return; }
+    if (!saved) return;
+    if (!saved.tool || !vessels[saved.tool] || !Array.isArray(saved.actions)
+        || saved.actions.length > 24 || !Number.isInteger(saved.visibleBeakers)
+        || saved.visibleBeakers < 1 || saved.visibleBeakers > 3
+        || !['b1', 'b2', 'b3'].slice(0, saved.visibleBeakers).includes(saved.selectedBeaker)) {
+      forget();
+      return;
+    }
+    const initialGeneration = generation;
+    for (let attempt = 0; attempt < 50 && typeof window.selectGlassware !== 'function'; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (generation !== initialGeneration) return;
+    if (typeof window.selectGlassware !== 'function') {
+      showError('This saved experiment could not be reopened. Reload the lab.');
+      return;
+    }
+    restoring = true;
+    try { window.selectGlassware(saved.tool); }
+    finally { restoring = false; }
+    if (!selected) return;
+    const restoreGeneration = generation;
+    try {
+      const response = await fetch(panel.dataset.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({actions: saved.actions}),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 400) forget();
+        throw new Error(result.error || 'Saved experiment could not be reopened.');
+      }
+      if (restoreGeneration !== generation || actions.length) return;
+      actions.push(...saved.actions);
+      visibleBeakers = saved.visibleBeakers;
+      selectedBeaker = saved.selectedBeaker;
+      render(result);
+      save();
+    } catch (_) {
+      if (restoreGeneration !== generation) return;
+      showError('This saved experiment could not be reopened. Reload the lab or reset to start again.');
+    }
   });
 })();
