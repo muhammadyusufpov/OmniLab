@@ -304,11 +304,11 @@
     "photo": "images/reference-photos/chemical/caoh2-commons.jpg"
   },
   "chemical/kmno4": {
-    "title": "Potassium permanganate sample.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Potassium_permanganate_sample.jpg",
-    "artist": "Adam Rędzikowski",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Manganistan draselný.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Manganistan_draselný.JPG",
+    "artist": "Ondřej Mangl",
+    "license": "Public domain",
+    "license_url": "",
     "photo": "images/reference-photos/chemical/kmno4-commons.jpg"
   },
   "chemical/hno3": {
@@ -320,9 +320,9 @@
     "photo": "images/reference-photos/chemical/hno3-commons.jpg"
   },
   "chemical/ki": {
-    "title": "Potassium iodide.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Potassium_iodide.jpg",
-    "artist": "",
+    "title": "Jodid draselný.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jodid_draselný.jpg",
+    "artist": "Ondřej Mangl",
     "license": "Public domain",
     "license_url": "",
     "photo": "images/reference-photos/chemical/ki-commons.jpg"
