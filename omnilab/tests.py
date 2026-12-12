@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
 from django.core.cache import cache
@@ -4311,26 +4312,27 @@ class ShareableReactionDemoTests(TestCase):
 
 
 class PredictionInputClarityTests(TestCase):
-    def test_normal_lab_and_demo_explain_prediction_inputs_before_analysis(self):
+    def test_normal_lab_and_demo_hide_old_input_note(self):
         for path in ("/lab/", "/demo/sodium-chlorine/"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 html = response.content.decode()
 
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(
-                    response,
-                    "Selected chemicals only. Vessel and burner choices are "
-                    "visual setup aids.",
-                )
-                self.assertContains(
-                    response,
-                    'aria-describedby="result-input-note"',
-                )
-                self.assertLess(
-                    html.index('id="result-input-note"'),
-                    html.index('id="btn-fire-analysis"'),
-                )
+                self.assertNotIn('id="result-input-note"', html)
+                self.assertNotIn('aria-describedby="result-input-note"', html)
+                self.assertIn('id="btn-expand-result"', html)
+                self.assertIn('id="analysis-result-modal"', html)
+
+    def test_signed_in_lab_has_the_same_result_controls(self):
+        user = get_user_model().objects.create_user(
+            username="result-viewer", password="test-password"
+        )
+        self.client.force_login(user)
+        html = self.client.get("/lab/").content.decode()
+        self.assertNotIn('id="result-input-note"', html)
+        self.assertIn('id="btn-expand-result"', html)
+        self.assertIn('id="analysis-result-modal"', html)
 
 
 class AccessibleLabSetupTests(TestCase):
@@ -4456,13 +4458,10 @@ class SupportedSetupAnalysisStateTests(TestCase):
         response = self.client.get("/lab/")
 
         self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Add two chemicals from a supported reaction pair.")
         self.assertContains(
             response,
-            "Add two chemicals from a supported reaction pair.",
-        )
-        self.assertContains(
-            response,
-            'id="btn-fire-analysis" aria-describedby="result-input-note" disabled',
+            'id="btn-fire-analysis" disabled',
         )
 
     def test_prepared_demo_starts_ready_to_analyze(self):
@@ -4471,10 +4470,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
         button = html.split('id="btn-fire-analysis"', 1)[1].split(">", 1)[0]
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            "Ready to analyze this supported reaction pair.",
-        )
+        self.assertNotContains(response, "Ready to analyze this supported reaction pair.")
         self.assertNotIn("disabled", button)
 
     def test_browser_uses_one_exact_order_independent_support_rule(self):
