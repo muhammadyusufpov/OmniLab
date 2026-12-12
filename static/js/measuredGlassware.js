@@ -25,6 +25,8 @@
   const sourceSelect = byId('measured-glassware-source');
   const amountInput = byId('measured-glassware-amount');
   const error = byId('measured-glassware-error');
+  const routes = byId('measured-transfer-routes');
+  const routeList = byId('measured-transfer-route-list');
   const actions = [];
   let selected = null;
   let current = null;
@@ -87,6 +89,29 @@
       : `Beaker ${selectedBeaker.slice(1)}: empty. Prepare and transfer a solution.`;
   }
 
+  function renderRoutes(result) {
+    const transfers = (result.actions || []).filter((action) => action.type === 'transfer');
+    routes.hidden = transfers.length === 0;
+    routeList.replaceChildren();
+    const sourceNames = new Map((result.sources || []).map((source) => [
+      source.source_id, `${source.vessel_label} · ${source.chemical}`,
+    ]));
+    const name = (id) => id?.startsWith('b') ? `Beaker ${id.slice(1)}` : sourceNames.get(id);
+    transfers.forEach((transfer) => {
+      const from = name(transfer.source_id);
+      const to = name(transfer.destination_id);
+      if (!from || !to) return;
+      const item = document.createElement('li');
+      const path = document.createElement('span');
+      path.textContent = `${from} → ${to}`;
+      const amount = document.createElement('strong');
+      amount.textContent = ` · ${transfer.volume_ml} mL`;
+      item.append(path, amount);
+      routeList.append(item);
+    });
+    routes.hidden = routeList.childElementCount === 0;
+  }
+
   function showError(message) {
     error.textContent = message;
     error.hidden = false;
@@ -96,6 +121,7 @@
     current = result;
     updateSelection();
     renderBeakers(result);
+    renderRoutes(result);
   }
 
   async function act(action) {
@@ -139,6 +165,8 @@
     window.omnilabMeasuredSource = null;
     window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: null}));
     sourceSelect.replaceChildren();
+    routes.hidden = true;
+    routeList.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     error.hidden = true;
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
@@ -202,6 +230,8 @@
     window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: null}));
     error.hidden = true;
     sourceSelect.replaceChildren();
+    routes.hidden = true;
+    routeList.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     renderBeakers(emptyBeakers);
     if (selected) byId('current-mixture').textContent = `${selected.label} · empty`;
