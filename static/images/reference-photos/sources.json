@@ -8,11 +8,11 @@
     "photo": "images/reference-photos/chemical/h2o.jpg"
   },
   "chemical/nacl": {
-    "title": "Sodium chloride crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Sodium_chloride_crystals.jpg",
-    "artist": "Stanislav.nevyhosteny",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Chlorid sodný.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChlorid_sodn%C3%BD.JPG",
+    "artist": "Ondřej Mangl",
+    "license": "Public domain",
+    "license_url": "",
     "photo": "images/reference-photos/chemical/nacl.jpg"
   },
   "chemical/nahco3": {
@@ -24,9 +24,9 @@
     "photo": "images/reference-photos/chemical/nahco3.jpg"
   },
   "chemical/c12h22o11": {
-    "title": "Sucrose crystals.JPG",
-    "source": "https://commons.wikimedia.org/wiki/File:Sucrose_crystals.JPG",
-    "artist": "Nachovfranco",
+    "title": "Granulated White Sugar with Large Crystals, Bright Front Light.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGranulated_White_Sugar_with_Large_Crystals%2C_Bright_Front_Light.jpg",
+    "artist": "Tobias Erbsland",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "photo": "images/reference-photos/chemical/c12h22o11.jpg"
@@ -160,11 +160,11 @@
     "photo": "images/reference-photos/chemical/c.jpg"
   },
   "chemical/naoh": {
-    "title": "SodiumHydroxide.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:SodiumHydroxide.jpg",
-    "license": "Public domain",
-    "license_url": "",
-    "artist": "Walkerma",
+    "title": "Sodium hydroxide sample.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASodium_hydroxide_sample.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "artist": "Nefronus",
     "photo": "images/reference-photos/chemical/naoh.jpg"
   },
   "chemical/fe": {
@@ -176,11 +176,11 @@
     "photo": "images/reference-photos/chemical/fe.jpg"
   },
   "chemical/cu": {
-    "title": "Electrolytic copper metal crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Electrolytic_copper_metal_crystals.jpg",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "artist": "Frey Saori",
+    "title": "Sample of copper 100g.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASample_of_copper_100g.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Leiem",
     "photo": "images/reference-photos/chemical/cu.jpg"
   },
   "chemical/h2so4": {
@@ -240,11 +240,11 @@
     "photo": "images/reference-photos/chemical/zn.jpg"
   },
   "chemical/agcl": {
-    "title": "Silver chloride (AgCl).jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Silver_chloride_(AgCl).jpg",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "artist": "Luisbrudna",
+    "title": "AgCl crystalline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAgCl_crystalline.jpg",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "artist": "Igor M Olekhnovitch",
     "photo": "images/reference-photos/chemical/agcl.jpg"
   },
   "chemical/btb": {
@@ -256,11 +256,11 @@
     "photo": "images/reference-photos/chemical/btb.jpg"
   },
   "chemical/calcite": {
-    "title": "Calcite, Mexico-8827.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Calcite,_Mexico-8827.jpg",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "artist": "Raimond Spekking",
+    "title": "Calcite-sample2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACalcite-sample2.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "artist": "Jarno from Rotterdam, Netherlands",
     "photo": "images/reference-photos/chemical/calcite.jpg"
   },
   "chemical/hcl": {
