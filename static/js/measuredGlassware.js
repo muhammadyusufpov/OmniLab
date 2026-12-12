@@ -97,8 +97,33 @@
       const beaker = result.beakers[id];
       button.hidden = index >= visibleBeakers;
       button.setAttribute('aria-pressed', String(id === selectedBeaker));
-      button.textContent = `Beaker ${index + 1} · ${beaker.volume_ml} mL · HCl ${beaker.acid_mmol} mmol · NaOH ${beaker.base_mmol} mmol`;
+      button.textContent = `Beaker ${index + 1} · ${beaker.volume_ml} mL`;
     });
+    const observations = byId('measured-observations');
+    observations.replaceChildren();
+    for (let index = 0; index < visibleBeakers; index += 1) {
+      const id = `b${index + 1}`;
+      const beakerState = result.beakers[id];
+      const volume = Number(beakerState.volume_ml);
+      const card = document.createElement('section');
+      card.className = 'measured-observation';
+      card.setAttribute('aria-label', `Beaker ${index + 1} observations`);
+      if (id === selectedBeaker) card.classList.add('is-selected');
+      const heading = document.createElement('strong');
+      heading.textContent = `Beaker ${index + 1}`;
+      card.append(heading);
+      const details = document.createElement('p');
+      details.textContent = volume > 0
+        ? `${beakerState.volume_ml} mL · HCl ${beakerState.acid_mmol} mmol · NaOH ${beakerState.base_mmol} mmol`
+        : 'Empty · 0 mL';
+      card.append(details);
+      if (volume > 0) {
+        const outcome = document.createElement('p');
+        outcome.textContent = `Theoretical NaCl: ${beakerState.theoretical_nacl_g} g`;
+        card.append(outcome);
+      }
+      observations.append(card);
+    }
     const beaker = result.beakers[selectedBeaker];
     window.dispatchEvent(new CustomEvent('omnilab:measured-beaker', {detail: beaker}));
     byId('measured-glassware-result').textContent = Number(beaker.volume_ml) > 0
