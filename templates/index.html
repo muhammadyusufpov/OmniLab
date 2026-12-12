@@ -140,15 +140,17 @@
     </section>
 
     <div class="floating-popover-panel" id="sub-panel-chemicals" role="dialog" aria-modal="true" aria-label="Chemicals">
+        <header class="lab-catalog-heading"><h2>Chemicals</h2><button type="button" class="lab-catalog-close" aria-label="Close chemicals">&times;</button></header>
         <div class="chemical-inventory-entry"><div><strong>Chemicals Inventory</strong><span>Properties, structures, sources, and safety profiles.</span></div><a href="{% url 'chemical_inventory' %}">View chemical cards <span aria-hidden="true">↗</span></a></div>
-        <p class="chemical-partner-guidance" id="chemical-partner-guidance" aria-live="polite" aria-atomic="true">
-            Select one chemical. OmniLab will mark every supported partner.
-        </p>
         <div style="margin-bottom: 12px; position: relative; width: 100%;">
             <input type="text" id="chem-search-input" placeholder="Search chemicals" 
                    style="width: 100%; padding: 10px 14px; border: 2px solid var(--text-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 14px; box-sizing: border-box; outline: none;">
         </div>
         <div class="chemical-grid" id="chem-matrix-target"></div>
+        <section class="periodic-reference" aria-labelledby="periodic-reference-title">
+            <h3 id="periodic-reference-title">Periodic elements <span>118 · reference only</span></h3>
+            <div class="chemical-grid" id="periodic-reference-grid"></div>
+        </section>
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-apparatus" role="dialog" aria-modal="true" aria-labelledby="common-tools-title">
@@ -345,7 +347,7 @@
 
         </section>
 
-        {% if not reaction_demo and not first_experiment %}
+        {% if not user.is_authenticated and not reaction_demo and not first_experiment %}
         <section id="guide-library" class="guide-library" aria-labelledby="guide-library-title">
             <div class="guide-library-shell">
                 <div class="guide-library-intro">
@@ -369,12 +371,18 @@
         </section>
         {% endif %}
 
+        {% if user.is_authenticated %}
+        <nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% url 'guide_library' %}">Guides <span aria-hidden="true">&rarr;</span></a></nav>
+        {% endif %}
+
     </main>
 
-    {% include "partials/site_footer.html" with footer_guides_login=True %}
+    {% if not user.is_authenticated %}{% include "partials/site_footer.html" with footer_guides_login=True %}{% endif %}
 
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";
+        window.periodicElementsUrl = "{% static 'js/periodic-elements.json' %}";
+        window.staticBaseUrl = "{% static '' %}";
         window.reactionDemo = {{ reaction_demo_json|safe }};
         window.firstExperiment = {{ first_experiment_json|safe }};
         window.supportedReactionPairs = {{ supported_reaction_pairs_json|safe }};

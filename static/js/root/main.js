@@ -45,6 +45,8 @@ document.addEventListener("DOMContentLoaded", function () {
             interactions.addChemicalToLab(name, color);
             firstExperiment.advanceFirstExperimentGuide();
         });
+        ui.buildPeriodicReference(window.periodicElementsUrl || '/static/js/periodic-elements.json')
+            .catch(error => console.error('Error loading periodic elements:', error));
         firstExperiment.syncFirstExperimentGuide();
     })
         .catch((error) => console.error("Error loading json:", error));
@@ -57,6 +59,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const themeBtn = document.getElementById('trigger-theme');
     const chemicalPanel = document.getElementById('sub-panel-chemicals');
     chemicalPanel?.addEventListener('click', (event) => event.stopPropagation());
+    chemicalPanel?.querySelector('.lab-catalog-close')?.addEventListener('click', () => {
+        ui.closeAllPopovers();
+        chemBtn?.focus();
+    });
     document.getElementById('lab-catalog-backdrop')?.addEventListener('click', () => {
         ui.closeAllPopovers();
         chemBtn?.focus();

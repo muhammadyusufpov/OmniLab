@@ -5,6 +5,7 @@ export interface Chemical {
     id: string;
     name: string;
     color: string;
+    photo?: string;
 }
 
 export interface Particle {

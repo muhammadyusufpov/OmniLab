@@ -231,7 +231,7 @@ test('all 34 reaction families have only their exact matching study guides', () 
     }
 });
 
-test('a first selection marks every partner and announces the next step', () => {
+test('a first selection marks every compatible partner', () => {
     class FakeClassList {
         values = new Set();
 
@@ -272,21 +272,14 @@ test('a first selection marks every partner and announces the next step', () => 
         { id: 'Cu', name: 'Copper', color: '#b86938' }
     ];
     const cards = catalog.map(chemical => new FakeCard(chemical.id));
-    const guidance = { textContent: '' };
-    globalThis.document.getElementById = id => (
-        id === 'chemical-partner-guidance' ? guidance : null
-    );
+    globalThis.document.getElementById = () => null;
     globalThis.document.querySelectorAll = selector => (
-        selector === '.chemical-card' ? cards : []
+        selector === '#chem-matrix-target .chemical-card' ? cards : []
     );
 
     updateLabState({ chemicalDatabase: catalog, selectedChemicals: ['Na'] });
     refreshChemicalMenuGuidance();
 
-    assert.equal(
-        guidance.textContent,
-        'Choose a partner for Sodium. 2 supported options are marked below.'
-    );
     assert.deepEqual(
         cards
             .filter(card => card.classList.contains('compatible-partner'))
