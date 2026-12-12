@@ -844,6 +844,25 @@ body {
 
 .analysis-mixture-row h3 { min-width: 0; }
 
+.molecular-atoms {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+    border-radius: 12px;
+    background: var(--bg-canvas);
+    color: var(--text-color);
+}
+.molecular-atoms[hidden] { display: none; }
+.molecular-atoms-kicker { margin: 0 0 5px; color: var(--muted-text); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.molecular-atoms h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.molecular-atoms-card + .molecular-atoms-card { border-top: 1px solid var(--border-color); margin-top: 12px; padding-top: 12px; }
+.molecular-atoms-card h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+.molecular-atoms-card ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.molecular-atoms-card li { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+.molecular-atom-symbol { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--text-color) 9%, var(--bg-canvas)); border: 1px solid var(--border-color); font-weight: 800; }
+.molecular-atoms-description, .molecular-atoms-note { margin: 10px 0 0; color: var(--muted-text); font-size: 11px; line-height: 1.5; }
+.molecular-atoms-card a { display: inline-block; margin-top: 7px; color: var(--text-color); font-size: 11px; text-underline-offset: 2px; }
+
 .analysis-save-button {
     flex: 0 0 auto;
     min-height: 32px;
