@@ -1,14 +1,18 @@
 (() => {
-  // Readings use the same bounded server models as the lesson. No arbitrary
-  // chemical in the free-form canvas is assigned a numeric reading.
+  // Readings use bounded lesson state. No arbitrary chemical in the free-form
+  // canvas is assigned a numeric reading.
   const grid = document.getElementById('measurement-grid');
   const bench = document.getElementById('measurement-workbench');
   if (!grid || !bench) return;
   const photoRoot = grid.dataset.photoRoot;
   const script = document.currentScript;
+  // balance.jpg: Stan Zurek, "Waga elektroniczna", CC BY-SA 3.0.
+  // https://commons.wikimedia.org/wiki/File:Waga_elektroniczna.jpg
+  // https://creativecommons.org/licenses/by-sa/3.0/ (resized to 500px).
   const instruments = [
-    ['thermometer', 'Digital Thermometer', 'Read a supported H₂O₂ temperature', 'thermometer'],
-    ['probe', 'Temperature Probe', 'Track a supported H₂O₂ temperature', 'activity'],
+    ['thermometer', 'Digital Thermometer', 'Read the current modeled water sample', 'thermometer'],
+    ['probe', 'Temperature Probe', 'Track the current modeled water sample', 'activity'],
+    ['balance', 'Digital Balance', 'Weigh retained sand from filtration', 'balance'],
     ['ph', 'pH Meter', 'Read the measured HCl and NaOH beaker', 'droplet'],
     ['stopwatch', 'Stopwatch', 'Time a real interval', 'clock'],
     ['pressure', 'Pressure Sensor', 'Track ideal-gas pressure', 'gauge'],
@@ -20,9 +24,12 @@
     droplet: '<path d="M12 3c-3 4-7 8-7 12a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/>',
     clock: '<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6"/>',
     gauge: '<path d="M5 18a9 9 0 1 1 14 0H5Z"/><path d="m12 13 4-4"/>',
+    balance: '<path d="M4 20h16M6 16h12l1 4H5l1-4ZM8 16V7h8v9M9 4h6v3H9z"/>',
   };
   let active = null;
   let currentBeaker = null;
+  let waterSample = null;
+  let retainedSand = null;
   let timerStart = null;
   let timerElapsed = 0;
   let ticker = null;
@@ -54,10 +61,11 @@
     let note = '';
     let source = '';
     if (id === 'thermometer' || id === 'probe') {
-      controls = label('Temperature (°C)', number('instrument-temperature', 40, 50, 40, '0.1')) +
-        label('Elapsed lesson time (min)', number('instrument-time', 0, 1200, 0));
-      note = 'H₂O₂ lesson: 40–50 °C only. The temperature is a model input, not ambient air.';
-      source = 'https://www.chem.wilkes.edu/~mencer/pdf_docs/Chm116_KINETICS_Key.pdf';
+      note = 'Reads the ideal 100 g water sample after Hotplate, Water Bath, or Ice Bath acts. Range: 0–80 °C. Other mixtures have no modeled temperature.';
+      source = 'https://openstax.org/books/college-physics/pages/14-2-temperature-change-and-heat-capacity';
+    } else if (id === 'balance') {
+      note = 'Weighs 1–20 g dry sand retained by the Vacuum Filtration Apparatus. The model assumes complete capture; it does not measure real yield.';
+      source = 'https://openbooks.lib.msu.edu/orgchemlabmanual/chapter/filtration-2/';
     } else if (gas) {
       controls = label('Gas volume (L)', number('instrument-volume', 0.5, 2, 1, '0.1')) +
         label('Gas temperature (°C)', number('instrument-temperature', 0, 50, 25, '0.1'));
@@ -70,17 +78,17 @@
       note = 'The clock measures elapsed wall time. It does not change the reaction model.';
     }
     bench.innerHTML = `<div class="measurement-workbench-head">${icon(item[3])}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div>` +
-      (controls ? `<form id="instrument-form"><div class="measurement-fields">${controls}</div><button type="submit">${id === 'probe' || id === 'pressure' ? 'Start reading' : 'Take reading'}</button></form>` : '') +
+      (controls ? `<form id="instrument-form"><div class="measurement-fields">${controls}</div><button type="submit">${id === 'pressure' ? 'Start reading' : 'Take reading'}</button></form>` : '') +
       (id === 'stopwatch' ? '<div class="measurement-timer-controls"><button type="button" id="timer-toggle">Start</button><button type="button" id="timer-reset">Reset</button></div>' : '') +
-      (id === 'ph' ? '<button type="button" id="ph-read">Take reading</button>' : '') +
+      (id === 'ph' || id === 'thermometer' || id === 'probe' || id === 'balance' ? '<button type="button" id="sample-read">Take reading</button>' : '') +
       '<output id="measurement-reading" aria-live="polite">Ready</output>' +
       `<p class="measurement-note">${note} Educational aid only. Follow trained supervision. ${source ? `<a href="${source}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p>`;
     bench.querySelector('form')?.addEventListener('submit', (event) => { event.preventDefault(); takeReading(); });
-    bench.querySelector('#ph-read')?.addEventListener('click', readPh);
+    bench.querySelector('#sample-read')?.addEventListener('click', readSample);
     bench.querySelector('#timer-toggle')?.addEventListener('click', toggleTimer);
     bench.querySelector('#timer-reset')?.addEventListener('click', resetTimer);
     if (id === 'stopwatch') showTime();
-    if (id === 'ph') readPh();
+    if (['ph', 'thermometer', 'probe', 'balance'].includes(id)) readSample();
     bench.scrollIntoView({block: 'nearest', behavior: 'smooth'});
   }
   async function model(url, payload) {
@@ -97,23 +105,33 @@
     const temperature = Number(document.getElementById('instrument-temperature')?.value);
     setReading('Reading…');
     try {
-      if (selected === 'thermometer' || selected === 'probe') {
-        const time = Number(document.getElementById('instrument-time').value);
-        const result = await model(script.dataset.kineticsUrl, {temperature_c: temperature, elapsed_min: time});
-        if (sequence !== requestNumber || active !== selected) return;
-        setReading(`${Number(result.temperature_c).toFixed(1)} °C · H₂O₂ ${result.current.h2o2_mol_l} mol/L at ${result.elapsed_min} min`);
-      } else {
-        const volume = Number(document.getElementById('instrument-volume').value);
-        const result = await model(script.dataset.gasUrl, {volume_l: volume, temperature_c: temperature});
-        if (sequence !== requestNumber || active !== selected) return;
-        setReading(`${Number(result.current.pressure_atm).toFixed(3)} atm · ${result.current.volume_l} L · ${result.temperature_c} °C`);
-      }
-      if (selected === 'probe' || selected === 'pressure') {
+      const volume = Number(document.getElementById('instrument-volume').value);
+      const result = await model(script.dataset.gasUrl, {volume_l: volume, temperature_c: temperature});
+      if (sequence !== requestNumber || active !== selected) return;
+      setReading(`${Number(result.current.pressure_atm).toFixed(3)} atm · ${result.current.volume_l} L · ${result.temperature_c} °C`);
+      if (selected === 'pressure') {
         stopTicker();
         ticker = setInterval(takeReading, 1000);
       }
     } catch (error) {
       if (sequence === requestNumber && active === selected) { stopTicker(); setReading(error.message, true); }
+    }
+  }
+  function readSample() {
+    if (active === 'ph') return readPh();
+    if (active === 'thermometer' || active === 'probe') {
+      const value = Number(waterSample?.temperature_c);
+      if (!waterSample || !Number.isFinite(value) || value < 0 || value > 80) {
+        return setReading('No supported water sample. Use Hotplate, Water Bath, or Ice Bath first.', true);
+      }
+      return setReading(`${value.toFixed(1)} °C · ideal 100 g water sample`);
+    }
+    if (active === 'balance') {
+      const value = Number(retainedSand?.mass_g);
+      if (!retainedSand || !Number.isFinite(value) || value <= 0 || value > 20) {
+        return setReading('No supported solid sample. Run Vacuum Filtration first.', true);
+      }
+      return setReading(`${value.toFixed(1)} g · dry sand retained on filter paper`);
     }
   }
   function readPh() {
@@ -167,6 +185,14 @@
   window.addEventListener('omnilab:measured-beaker', (event) => {
     currentBeaker = event.detail;
     if (active === 'ph') readPh();
+  });
+  window.addEventListener('omnilab:supported-water-temperature', (event) => {
+    waterSample = event.detail;
+    if (active === 'thermometer' || active === 'probe') readSample();
+  });
+  window.addEventListener('omnilab:retained-sand', (event) => {
+    retainedSand = event.detail;
+    if (active === 'balance') readSample();
   });
   document.getElementById('measurement-dialog').addEventListener('click', (event) => event.stopPropagation());
   document.getElementById('lab-catalog-backdrop').addEventListener('click', stopTicker);
