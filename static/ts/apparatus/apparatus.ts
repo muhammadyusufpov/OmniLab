@@ -61,7 +61,8 @@ function toggleAccessory(type: 'clamp' | 'watch-glass'): void {
 function syncPipetteButton(loaded: boolean): void {
     const button = document.getElementById('tool-pipette');
     if (!button) return;
-    button.textContent = loaded ? 'Return pipette sample' : 'Pipette sample';
+    const label = button.querySelector<HTMLElement>('.apparatus-card-name');
+    if (label) label.textContent = loaded ? 'Return pipette sample' : 'Pipette';
     button.setAttribute('aria-pressed', String(loaded));
 }
 
