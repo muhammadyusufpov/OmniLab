@@ -74,6 +74,17 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const chemBtn = document.getElementById('trigger-chemicals');
     const appBtn = document.getElementById('trigger-apparatus');
     const themeBtn = document.getElementById('trigger-theme');
+    const chemicalPanel = document.getElementById('sub-panel-chemicals');
+    chemicalPanel?.addEventListener('click', (event) => event.stopPropagation());
+    document.getElementById('lab-catalog-backdrop')?.addEventListener('click', () => {
+        ui.closeAllPopovers();
+        chemBtn?.focus();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || (chemicalPanel as HTMLElement | null)?.style.display !== 'block') return;
+        ui.closeAllPopovers();
+        chemBtn?.focus();
+    });
     const resetBtn = document.getElementById('btn-reset-lab');
     const analyzeBtn = document.getElementById('btn-fire-analysis');
     const workspace = document.getElementById('lab-workspace');
@@ -83,6 +94,43 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const resultTab = document.getElementById('analysis-tab-result') as HTMLButtonElement | null;
     const chatTab = document.getElementById('analysis-tab-chat') as HTMLButtonElement | null;
     const resultView = document.getElementById('analysis-view-result');
+    const resultContent = document.getElementById('ai-response-content');
+    const resultPanel = document.querySelector('#analysis-view-result .response-container');
+    const resultModal = document.getElementById('analysis-result-modal');
+    const resultModalContent = document.getElementById('analysis-result-modal-content');
+    const resultBackdrop = document.getElementById('analysis-result-backdrop');
+    const expandResultBtn = document.getElementById('btn-expand-result') as HTMLButtonElement | null;
+    const closeResultBtn = document.getElementById('btn-close-result') as HTMLButtonElement | null;
+    function closeResultModal(): void {
+        if (!resultModal || resultModal.hidden) return;
+        if (resultContent && resultPanel) resultPanel.appendChild(resultContent);
+        resultModal.hidden = true;
+        if (resultBackdrop) resultBackdrop.hidden = true;
+        document.body.style.overflow = '';
+        expandResultBtn?.focus();
+    }
+    expandResultBtn?.addEventListener('click', () => {
+        if (!resultModal || !resultModalContent || !resultContent) return;
+        ui.closeAllPopovers();
+        resultModalContent.appendChild(resultContent);
+        resultModal.hidden = false;
+        if (resultBackdrop) resultBackdrop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        closeResultBtn?.focus();
+    });
+    closeResultBtn?.addEventListener('click', closeResultModal);
+    resultBackdrop?.addEventListener('click', closeResultModal);
+    document.addEventListener('keydown', (event) => {
+        if (!resultModal || resultModal.hidden) return;
+        if (event.key === 'Escape') closeResultModal();
+        if (event.key !== 'Tab' || !closeResultBtn) return;
+        const focusable = Array.from(resultModal.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
     const chatView = document.getElementById('analysis-view-chat');
     const chatForm = document.getElementById('chat-preview-form') as HTMLFormElement | null;
     const chatInput = document.getElementById('chat-preview-input') as HTMLTextAreaElement | null;
