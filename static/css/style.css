@@ -164,7 +164,8 @@ body {
 .lab-catalog-card:hover, .lab-catalog-card:focus-visible { transform: translateY(-3px); border-color: #398ac6; box-shadow: 0 6px 18px rgba(41, 112, 160, .15); }
 .lab-catalog-card:focus-visible, .lab-catalog-close:focus-visible { outline: 3px solid #00b0ff; outline-offset: 2px; }
 .lab-catalog-card strong { display: block; padding: 8px 3px 3px; font-size: 12px; line-height: 1.35; }
-.lab-catalog-photo { display: block; background-size: 500% 300%; background-repeat: no-repeat; background-color: #f7f8f6; aspect-ratio: 1; border-radius: 8px; }
+.lab-catalog-photo { display: block; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #f7f8f6; aspect-ratio: 1; border-radius: 8px; }
+.lab-catalog-photo-unavailable { display: grid; place-items: center; padding: 12px; color: #53655a; text-align: center; font-size: .78rem; }
 .lab-catalog-use { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: calc(100% - 8px); display: block; padding: 8px 10px; border-radius: 8px; background: #244f70; color: white; font-size: 11px; line-height: 1.4; box-shadow: 0 5px 14px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
 .lab-catalog-card:hover .lab-catalog-use, .lab-catalog-card:focus-visible .lab-catalog-use { opacity: 1; visibility: visible; transform: translateY(0); }
 .lab-catalog-empty { padding: 48px 16px; text-align: center; color: var(--muted-text); }
@@ -172,6 +173,10 @@ body {
 .measurement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .measurement-grid button { min-height: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-color); text-align: left; font: inherit; cursor: pointer; }
 .measurement-grid button:hover, .measurement-grid button[aria-pressed="true"] { border-color: #398ac6; background: color-mix(in srgb, #398ac6 7%, var(--bg-main)); }
+.tool-reference-photo { display: block; width: 100%; height: 78px; object-fit: cover; border-radius: 7px; background: #f3f5f1; }
+.tool-reference-unavailable { display: grid; place-items: center; width: 100%; height: 78px; border-radius: 7px; background: #f3f5f1; color: #53655a; font-size: 11px; text-align: center; }
+.experimental-workbench-head .tool-reference-photo, .experimental-workbench-head .tool-reference-unavailable { width: 52px; height: 52px; flex: none; }
+.experimental-stage .tool-reference-photo, .experimental-stage .tool-reference-unavailable { width: 100%; height: 180px; object-fit: contain; }
 .measurement-grid svg, .measurement-workbench-head svg { width: 24px; height: 24px; flex: none; color: #398ac6; }
 .measurement-grid strong { font-size: 13px; }
 .measurement-grid small { color: var(--muted-text); font-size: 11px; }
@@ -359,7 +364,7 @@ body {
     display: contents;
 }
 
-.apparatus-option-card .lab-catalog-photo { background-size: 500% 200%; }
+.apparatus-option-card .lab-catalog-photo { background-size: cover; }
 .apparatus-option-card .apparatus-card-name { display: block; min-height: 36px; padding: 8px 3px 3px; font-size: 12px; line-height: 1.35; }
 .apparatus-help, .two-vessel-controls { grid-column: 1 / -1; }
 @media (max-width: 760px) {
