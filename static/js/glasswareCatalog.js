@@ -22,7 +22,8 @@
   const common = byId('sub-panel-apparatus');
   const triggers = ['trigger-glassware', 'trigger-measurement', 'trigger-experimental', 'trigger-apparatus'];
   const grid = byId('glassware-grid');
-  const atlas = grid.dataset.atlasUrl;
+  const photoRoot = grid.dataset.photoRoot;
+  const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
   let active = null;
   let returnFocus = null;
 
@@ -54,15 +55,19 @@
       (dialog.querySelector('button') || dialog).focus();
     }
   }
-  items.forEach(([name, use], index) => {
+  items.forEach(([name, use]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'lab-catalog-card';
     button.setAttribute('aria-label', `Place ${name} in the lab workspace`);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
-    photo.style.backgroundImage = `url(${atlas})`;
-    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 50}%`;
+    if (name === 'Gas Collection Jar') {
+      photo.classList.add('lab-catalog-photo-unavailable');
+      photo.textContent = 'Photo unavailable';
+    } else {
+      photo.style.backgroundImage = `url("${photoRoot}glassware/${slug(name)}.jpg")`;
+    }
     photo.setAttribute('role', 'img');
     photo.setAttribute('aria-label', name);
     const label = document.createElement('strong');
@@ -86,13 +91,12 @@
     ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.'],
     ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.'],
   ];
-  const commonAtlas = atlas.replace('glassware-atlas.png', 'common-tools-atlas.png');
-  commonItems.forEach(([id, name, use], index) => {
+  commonItems.forEach(([id, name, use]) => {
     const button = byId(id);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
-    photo.style.backgroundImage = `url(${commonAtlas})`;
-    photo.style.backgroundPosition = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`;
+    const photoName = id === 'tool-stir' ? 'stirring-rod' : slug(name);
+    photo.style.backgroundImage = `url("${photoRoot}common/${photoName}.jpg")`;
     photo.setAttribute('role', 'img');
     photo.setAttribute('aria-label', name);
     const label = document.createElement('strong');
