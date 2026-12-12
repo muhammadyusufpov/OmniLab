@@ -1202,7 +1202,19 @@ body {
 .bond-change-kicker { display: block; margin-bottom: 4px; color: var(--muted-text); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .bond-change h3 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
 .bond-change-equation { margin: 0 0 14px; font-size: 16px; font-weight: 700; letter-spacing: .01em; }
-.bond-change-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bond-change-navigation { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.bond-change-navigation button, .bond-change-controls button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--panel-bg); color: var(--text-color); cursor: pointer; font: inherit; font-size: 12px; }
+.bond-change-navigation button[aria-current="step"] { border-color: #2a8050; background: #e4f4e9; color: #124a2d; font-weight: 700; }
+.bond-change-navigation button:focus-visible, .bond-change-controls button:focus-visible { outline: 2px solid #2a8050; outline-offset: 2px; }
+.bond-change-controls button:disabled { opacity: .45; cursor: default; }
+.bond-change-frame { min-height: 128px; padding: 14px; border: 1px solid color-mix(in srgb, var(--border-color) 18%, transparent); border-radius: 10px; }
+.bond-change-frame [hidden] { display: none; }
+.bond-change-frame p:last-child { margin: 8px 0 0; font-size: 12px; line-height: 1.45; }
+.bond-change-structure { margin: 14px 0; font-size: clamp(16px, 3vw, 22px); font-weight: 700; letter-spacing: .02em; }
+.bond-change-structure span { margin: 0 8px; color: var(--muted-text); }
+.bond-change-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.bond-change-controls span { color: var(--muted-text); font-size: 11px; }
+.bond-change-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .bond-change-step { min-width: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--border-color) 18%, transparent); border-radius: 10px; }
 .bond-change-step-label { color: var(--muted-text); font-size: 11px; font-weight: 700; }
 .bond-change-step p { margin: 7px 0 12px; font-size: 12px; line-height: 1.45; }
