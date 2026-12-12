@@ -221,6 +221,14 @@
                         <button type="button" id="measured-glassware-reset">Reset</button>
                     </div>
                     <p id="measured-glassware-tool" class="measured-glassware-tool"></p>
+                    <div class="measured-vessels" id="measured-vessels" hidden>
+                        <div class="measured-vessels-heading"><strong>Beakers in this experiment</strong><button type="button" id="measured-add-beaker">Add beaker</button></div>
+                        <div class="measured-vessel-list" role="group" aria-label="Select a beaker">
+                            <button type="button" class="measured-vessel-choice" data-beaker="b1" aria-pressed="true">Beaker 1 · empty</button>
+                            <button type="button" class="measured-vessel-choice" data-beaker="b2" aria-pressed="false" hidden>Beaker 2 · empty</button>
+                            <button type="button" class="measured-vessel-choice" data-beaker="b3" aria-pressed="false" hidden>Beaker 3 · empty</button>
+                        </div>
+                    </div>
                     <form id="measured-glassware-prepare">
                         {% csrf_token %}
                         <label>Solution<select name="chemical"><option value="HCl">HCl(aq)</option><option value="NaOH">NaOH(aq)</option></select></label>
@@ -230,7 +238,7 @@
                     </form>
                     <div class="measured-glassware-transfer" id="measured-glassware-transfer" hidden>
                         <label>Prepared source<select id="measured-glassware-source"></select></label>
-                        <label>Transfer to 250 mL beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
+                        <label>Transfer to selected beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
                         <button type="button" id="measured-glassware-pour">Transfer</button>
                         <p id="measured-glassware-result" role="status" aria-live="polite"></p>
                     </div>
@@ -348,7 +356,7 @@
     </script>
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
-    <script src="{% static 'js/measuredGlassware.js' %}" defer></script>
+    <script src="{% static 'js/measuredGlassware.js' %}?v=20261212b" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
