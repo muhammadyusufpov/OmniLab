@@ -450,6 +450,13 @@ body {
 .measured-observation strong { display: block; margin-bottom: 5px; font-size: 12px; }
 .measured-observation p { margin: 0; color: var(--muted-text); font-size: 11px; line-height: 1.5; }
 .measured-glassware button:disabled { opacity: .45; cursor: not-allowed; }
+.measured-sequence:not([hidden]) { display: grid; gap: 9px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+.measured-sequence-heading h3 { margin: 3px 0 0; color: var(--text-color); font-size: 13px; font-weight: 750; }
+.measured-sequence ol { display: grid; gap: 0; max-height: 340px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.measured-sequence li { display: grid; grid-template-columns: 25px minmax(0, 1fr); gap: 7px; padding: 9px 0; border-top: 1px solid var(--border-color); }
+.measured-sequence-number { color: #287c58; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.measured-sequence li strong { display: block; color: var(--text-color); font-size: 11px; }
+.measured-sequence li p { margin: 3px 0 0; color: var(--muted-text); font-size: 11px; line-height: 1.45; }
 .measured-glassware input:focus-visible, .measured-glassware select:focus-visible, .measured-glassware button:focus-visible { outline: 2px solid #398ac6; outline-offset: 2px; }
 
 .two-vessel-controls {
