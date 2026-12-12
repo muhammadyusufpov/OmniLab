@@ -29,11 +29,12 @@ MOLECULAR_ATOM_MODELS = {
         "description": "One water molecule has two hydrogen atoms and one oxygen atom.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
         "bond_source_url": WATER["source_url"],
+        "geometry": {"name": "Bent", "angle": "104.5°", "explanation": "Two O–H bonds form a bent shape around oxygen.", "source_url": WATER["source_url"]},
         "structure": {
             "atoms": [
                 {"id": "O", "symbol": "O", "x": 120, "y": 48},
-                {"id": "H1", "symbol": "H", "x": 55, "y": 105},
-                {"id": "H2", "symbol": "H", "x": 185, "y": 105},
+                {"id": "H1", "symbol": "H", "x": 50, "y": 102},
+                {"id": "H2", "symbol": "H", "x": 190, "y": 102},
             ],
             "bonds": [
                 {"from": "O", "to": "H1", "order": "single"},
@@ -50,6 +51,7 @@ MOLECULAR_ATOM_MODELS = {
         "description": "One carbon dioxide molecule has one carbon atom and two oxygen atoms.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/280",
         "bond_source_url": "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity",
+        "geometry": {"name": "Linear", "angle": "180°", "explanation": "The two O=C bonds point in opposite directions.", "source_url": WATER["source_url"]},
         "structure": {
             "atoms": [
                 {"id": "O1", "symbol": "O", "x": 45, "y": 75},
@@ -71,6 +73,7 @@ MOLECULAR_ATOM_MODELS = {
         "description": "One ammonia molecule has one nitrogen atom and three hydrogen atoms.",
         "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/222",
         "bond_source_url": "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+        "geometry": {"name": "Trigonal pyramidal", "angle": "106.8°", "explanation": "Three N–H bonds form a pyramid around nitrogen. One lone pair sits above nitrogen.", "source_url": WATER["source_url"]},
         "structure": {
             "atoms": [
                 {"id": "N", "symbol": "N", "x": 120, "y": 63},
@@ -80,8 +83,8 @@ MOLECULAR_ATOM_MODELS = {
             ],
             "bonds": [
                 {"from": "N", "to": "H1", "order": "single"},
-                {"from": "N", "to": "H2", "order": "single"},
-                {"from": "N", "to": "H3", "order": "single"},
+                {"from": "N", "to": "H2", "order": "single", "perspective": "wedge"},
+                {"from": "N", "to": "H3", "order": "single", "perspective": "dash"},
             ],
         },
     },

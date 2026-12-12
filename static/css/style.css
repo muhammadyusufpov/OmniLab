@@ -898,9 +898,14 @@ body {
 .molecular-atoms-card a + a { margin-left: 12px; }
 .molecular-atoms-card svg { display: block; width: min(100%, 240px); height: auto; margin: 8px 0; background: var(--surface-color, #fff); border: 1px solid var(--border-color); border-radius: 10px; }
 .molecular-bond-line { stroke: var(--text-color); stroke-width: 3; }
+.molecular-bond-wedge { stroke-width: 8; stroke-linecap: round; }
+.molecular-bond-dash { stroke-dasharray: 3 5; stroke-linecap: round; }
 .molecular-bond-atom { fill: var(--surface-color, #fff); stroke: var(--text-color); stroke-width: 1.5; }
 .molecular-bond-symbol { fill: var(--text-color); font: 700 15px 'Plus Jakarta Sans', sans-serif; text-anchor: middle; dominant-baseline: central; }
 .molecular-bond-description { margin: 6px 0; font-size: 11px; font-weight: 700; line-height: 1.5; }
+.molecular-geometry { margin: 9px 0 0; font-size: 12px; line-height: 1.5; }
+.molecular-geometry strong { display: block; font-size: 13px; }
+.molecular-geometry-limit { margin: 4px 0 0; color: var(--muted-text); font-size: 11px; line-height: 1.5; }
 
 .analysis-save-button {
     flex: 0 0 auto;

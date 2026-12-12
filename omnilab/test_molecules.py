@@ -32,6 +32,23 @@ class LabMolecularAtomTests(TestCase):
     def test_no_unverified_catalog_compositions_are_exposed(self):
         self.assertEqual(set(MOLECULAR_ATOM_MODELS), {"H2O", "CO2", "NH3"})
 
+    def test_sourced_geometry_matches_supported_bond_diagrams(self):
+        expected = {
+            "H2O": ("Bent", "104.5°", 2),
+            "CO2": ("Linear", "180°", 2),
+            "NH3": ("Trigonal pyramidal", "106.8°", 3),
+        }
+        for identifier, (name, angle, bond_count) in expected.items():
+            model = MOLECULAR_ATOM_MODELS[identifier]
+            geometry = model["geometry"]
+            self.assertEqual((geometry["name"], geometry["angle"]), (name, angle))
+            self.assertEqual(len(model["structure"]["bonds"]), bond_count)
+            self.assertEqual(geometry["source_url"],
+                             "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity")
+        ammonia_bonds = MOLECULAR_ATOM_MODELS["NH3"]["structure"]["bonds"]
+        self.assertEqual({bond.get("perspective") for bond in ammonia_bonds},
+                         {None, "wedge", "dash"})
+
     def test_bond_diagrams_match_atoms_and_expected_orders(self):
         expected = {
             "H2O": [("O", "H1", "single"), ("O", "H2", "single")],
