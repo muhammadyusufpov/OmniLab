@@ -4501,8 +4501,9 @@ class SupportedSetupAnalysisStateTests(TestCase):
             "export function addChemicalToLab(", 1
         )[1].split("\n}\n\nexport function drop", 1)[0]
 
-        self.assertContains(response, 'id="chemical-partner-guidance"')
-        self.assertContains(response, 'aria-live="polite"')
+        self.assertNotContains(response, 'id="chemical-partner-guidance"')
+        self.assertNotContains(response, 'Select one chemical. OmniLab will mark every supported partner.')
+        self.assertContains(response, 'id="periodic-reference-grid"')
         self.assertIn("supportedReactionPartners", configuration)
         self.assertIn("getCompatibleReactionPartners", configuration)
         self.assertIn("compatible-partner", ui)
@@ -4522,8 +4523,8 @@ class SupportedSetupAnalysisStateTests(TestCase):
             settings.BASE_DIR / "static/ts/interactions/interactions.ts"
         ).read_text()
 
-        self.assertIn("isn't in OmniLab's supported set", ui)
-        self.assertIn("doesn't mean the combination is chemically impossible", ui)
+        self.assertNotIn("isn't in OmniLab's supported set", ui)
+        self.assertNotIn("doesn't mean the combination is chemically impossible", ui)
         self.assertIn("not supported in OmniLab", interactions)
         self.assertIn("marked compatible pair", interactions)
 
