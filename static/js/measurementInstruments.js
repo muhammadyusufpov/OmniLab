@@ -26,14 +26,27 @@
     gauge: '<path d="M5 18a9 9 0 1 1 14 0H5Z"/><path d="m12 13 4-4"/>',
     balance: '<path d="M4 20h16M6 16h12l1 4H5l1-4ZM8 16V7h8v9M9 4h6v3H9z"/>',
   };
+  const storageKey = 'measurementInstruments:v1';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (_) {}
   let active = null;
   let currentBeaker = null;
   let waterSample = null;
   let retainedSand = null;
   let timerStart = null;
-  let timerElapsed = 0;
+  let timerElapsed = Number.isFinite(saved?.timerElapsed) && saved.timerElapsed >= 0 ? saved.timerElapsed : 0;
   let ticker = null;
   let requestNumber = 0;
+  function persist() {
+    const elapsed = timerElapsed + (timerStart === null ? 0 : performance.now() - timerStart);
+    const gasForm = bench.querySelector('#instrument-form');
+    const gas = gasForm ? {
+      volume: gasForm.querySelector('#instrument-volume')?.value,
+      temperature: gasForm.querySelector('#instrument-temperature')?.value,
+    } : saved?.gas;
+    saved = {active, timerElapsed: elapsed, gas};
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+  }
   const csrf = () => document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
   const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const label = (text, field) => `<label>${text}${field}</label>`;
@@ -49,7 +62,7 @@
     if (ticker) clearInterval(ticker);
     ticker = null;
   }
-  function select(id) {
+  function select(id, scroll = true) {
     stopTicker();
     active = id;
     requestNumber++;
@@ -84,12 +97,20 @@
       '<output id="measurement-reading" aria-live="polite">Ready</output>' +
       `<p class="measurement-note">${note} Educational aid only. Follow trained supervision. ${source ? `<a href="${source}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p>`;
     bench.querySelector('form')?.addEventListener('submit', (event) => { event.preventDefault(); takeReading(); });
+    if (gas && saved?.gas) {
+      const volume = bench.querySelector('#instrument-volume');
+      const temperature = bench.querySelector('#instrument-temperature');
+      if (volume && saved.gas.volume !== undefined) volume.value = saved.gas.volume;
+      if (temperature && saved.gas.temperature !== undefined) temperature.value = saved.gas.temperature;
+    }
+    bench.querySelector('form')?.addEventListener('input', persist);
     bench.querySelector('#sample-read')?.addEventListener('click', readSample);
     bench.querySelector('#timer-toggle')?.addEventListener('click', toggleTimer);
     bench.querySelector('#timer-reset')?.addEventListener('click', resetTimer);
     if (id === 'stopwatch') showTime();
     if (['ph', 'thermometer', 'probe', 'balance'].includes(id)) readSample();
-    bench.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    persist();
+    if (scroll) bench.scrollIntoView({block: 'nearest', behavior: 'smooth'});
   }
   async function model(url, payload) {
     const response = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf()}, body: JSON.stringify(payload)});
@@ -165,6 +186,7 @@
       stopTicker();
       showTime();
     }
+    persist();
   }
   function resetTimer() {
     stopTicker();
@@ -172,6 +194,7 @@
     timerElapsed = 0;
     document.getElementById('timer-toggle').textContent = 'Start';
     showTime();
+    persist();
   }
   instruments.forEach(([id, name, use, shape]) => {
     const button = document.createElement('button');
@@ -182,6 +205,8 @@
     button.addEventListener('click', () => select(id));
     grid.append(button);
   });
+  window.addEventListener('omnilab:before-save', persist);
+  if (instruments.some(([id]) => id === saved?.active)) select(saved.active, false);
   window.addEventListener('omnilab:measured-beaker', (event) => {
     currentBeaker = event.detail;
     if (active === 'ph') readPh();
