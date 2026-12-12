@@ -133,6 +133,9 @@ def calculate_measured_transfers(actions):
                             "base_mmol": str(v["base_mmol"]), "theoretical_nacl_g": str(min(v["acid_mmol"], v["base_mmol"]) * SODIUM_CHLORIDE_MOLAR_MASS / 1000)}
                 for vessel_id, v in beakers.items()}
 
+    def source_snapshot():
+        return {source_id: str(source["remaining_ml"]) for source_id, source in sources.items()}
+
     def summary(vessel):
         acid, base, volume = vessel["acid_mmol"], vessel["base_mmol"], vessel["volume_ml"]
         neutralized = min(acid, base)
@@ -161,7 +164,9 @@ def calculate_measured_transfers(actions):
                 raise UnsupportedExperiment("The volumetric flask supports only its 100 mL mark.")
             source_id = f"s{len(sources) + 1}"
             sources[source_id] = {"chemical": action["chemical"], "molarity": molarity, "vessel": vessel, "initial_ml": volume, "remaining_ml": volume}
-            history.append({"type": "prepare", "source_id": source_id, "vessel": vessel, "volume_ml": str(volume), "beakers": snapshot()})
+            history.append({"type": "prepare", "source_id": source_id, "vessel": vessel,
+                            "chemical": action["chemical"], "volume_ml": str(volume),
+                            "beakers": snapshot(), "sources_remaining_ml": source_snapshot()})
         elif kind == "transfer":
             source_id = action.get("source_id")
             destination_id = action.get("destination_id", "b1")
@@ -194,7 +199,8 @@ def calculate_measured_transfers(actions):
             destination["volume_ml"] += volume
             stirred = False
             history.append({"type": "transfer", "source_id": source_id, "destination_id": destination_id,
-                            "volume_ml": str(volume), "beakers": snapshot()})
+                            "volume_ml": str(volume), "beakers": snapshot(),
+                            "sources_remaining_ml": source_snapshot()})
             if destination_id == "b1" or source_id == "b1":
                 step = summary(beakers["b1"])
                 step.update({"step": len(steps) + 1, "source_id": source_id, "destination_id": destination_id,
@@ -205,7 +211,8 @@ def calculate_measured_transfers(actions):
             if not any(v["volume_ml"] for v in beakers.values()):
                 raise UnsupportedExperiment("Transfer a solution before using the stirring rod.")
             stirred = True
-            history.append({"type": "stir", "beakers": snapshot()})
+            history.append({"type": "stir", "beakers": snapshot(),
+                            "sources_remaining_ml": source_snapshot()})
         elif kind == "heat":
             raise UnsupportedExperiment("Burner heating is not modeled for this experiment. The burner cannot change this result.")
         elif kind == "filter":
