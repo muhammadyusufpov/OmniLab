@@ -25,3 +25,14 @@ class ExperimentNotebook(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class LabNotebook(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lab_notebooks")
+    title = models.CharField(max_length=100)
+    note = models.CharField(max_length=280, blank=True)
+    snapshot = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
