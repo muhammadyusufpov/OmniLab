@@ -85,8 +85,7 @@
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
     <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
         <header class="lab-catalog-heading"><h2 id="glassware-title">Glassware</h2><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
-        <div class="lab-catalog-grid" id="glassware-grid" data-photo-root="{% static 'images/reference-photos/' %}"></div>
-        <p><a href="{% static 'images/reference-photos/credits.html' %}" target="_blank" rel="noopener noreferrer">Photo credits</a></p>
+        <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}" data-photo-root="{% static 'images/reference-photos/' %}"></div>
     </section>
     <section class="lab-catalog-dialog" id="measurement-dialog" role="dialog" aria-modal="true" aria-labelledby="measurement-title" hidden>
         <header class="lab-catalog-heading"><h2 id="measurement-title">Measurement Instruments</h2><button type="button" class="lab-catalog-close" aria-label="Close measurement instruments">&times;</button></header>
