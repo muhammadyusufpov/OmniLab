@@ -39,7 +39,7 @@ export function syncMolecularAtoms(selectedChemicals) {
         const diagram = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         diagram.setAttribute('viewBox', '0 0 240 175');
         diagram.setAttribute('role', 'img');
-        diagram.setAttribute('aria-label', `Bond diagram for ${model.name}. ${model.structure.bonds.map(bond => {
+        diagram.setAttribute('aria-label', `${model.name} has ${model.geometry.name.toLowerCase()} molecular geometry and a ${model.geometry.angle} bond angle. ${model.structure.bonds.map(bond => {
             const from = model.structure.atoms.find(atom => atom.id === bond.from);
             const to = model.structure.atoms.find(atom => atom.id === bond.to);
             return `${from.symbol} to ${to.symbol} ${bond.order} covalent bond`;
@@ -60,7 +60,7 @@ export function syncMolecularAtoms(selectedChemicals) {
                 line.setAttribute('y1', String(from.y + oy));
                 line.setAttribute('x2', String(to.x + ox));
                 line.setAttribute('y2', String(to.y + oy));
-                line.setAttribute('class', 'molecular-bond-line');
+                line.setAttribute('class', `molecular-bond-line${bond.perspective === 'dash' ? ' molecular-bond-dash' : ''}${bond.perspective === 'wedge' ? ' molecular-bond-wedge' : ''}`);
                 diagram.append(line);
             }
         }
@@ -84,6 +84,16 @@ export function syncMolecularAtoms(selectedChemicals) {
             const to = atomById.get(bond.to);
             return `${from.symbol}–${to.symbol} ${bond.order} covalent bond`;
         }).join(' · ');
+        const geometry = document.createElement('p');
+        geometry.className = 'molecular-geometry';
+        const shape = document.createElement('strong');
+        shape.textContent = `${model.geometry.name} · ${model.geometry.angle}`;
+        geometry.append(shape, document.createTextNode(` ${model.geometry.explanation}`));
+        const geometryLimit = document.createElement('p');
+        geometryLimit.className = 'molecular-geometry-limit';
+        geometryLimit.textContent = model.name === 'Ammonia'
+            ? 'Wide bond comes toward you; dashed bond goes away. Flat teaching view, not a measured 3D model.'
+            : 'Flat teaching view. Atom sizes and distances are illustrative, not measured.';
         const source = document.createElement('a');
         source.href = model.source_url;
         source.target = '_blank';
@@ -93,8 +103,16 @@ export function syncMolecularAtoms(selectedChemicals) {
         bondSource.href = model.bond_source_url;
         bondSource.target = '_blank';
         bondSource.rel = 'noopener noreferrer';
-        bondSource.textContent = 'Bond source: OpenStax';
-        card.append(title, atoms, diagram, bonds, description, source, bondSource);
+        bondSource.textContent = model.geometry.source_url === model.bond_source_url
+            ? 'Bonds and shape: OpenStax' : 'Bond source: OpenStax';
+        const geometrySource = document.createElement('a');
+        geometrySource.href = model.geometry.source_url;
+        geometrySource.target = '_blank';
+        geometrySource.rel = 'noopener noreferrer';
+        geometrySource.textContent = 'Shape source: OpenStax';
+        card.append(title, atoms, diagram, geometry, geometryLimit, bonds, description, source, bondSource);
+        if (model.geometry.source_url !== model.bond_source_url)
+            card.append(geometrySource);
         list.append(card);
     }
 }
