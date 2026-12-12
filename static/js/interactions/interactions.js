@@ -10,6 +10,7 @@ import { liquidGlassware } from '../rendering/glassware.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
+import { renderReactionSpecies } from './reactionSpecies.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
@@ -147,6 +148,9 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
     if (!equation || !explanation || !safetyList || !feedbackLink)
         return;
     equation.textContent = reaction.equation;
+    const species = renderReactionSpecies(reaction.equation);
+    if (species)
+        equation.closest('.core-equation-block')?.insertAdjacentElement('afterend', species);
     explanation.textContent = reaction.explanation;
     feedbackLink.href = buildFeedbackContactUrl();
     bindFeedbackOpenCapture(feedbackLink);
