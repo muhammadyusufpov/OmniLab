@@ -12,7 +12,7 @@ import { liquidGlassware } from '../rendering/glassware.js';
 declare global {
     interface Window {
         chemicalDataUrl?: string;
-        periodicElementsUrl?: string;
+        lockedChemicalsUrl?: string;
         staticBaseUrl?: string;
         toggleCustomPopover: typeof ui.toggleCustomPopover;
         selectVessel: typeof ui.selectVessel;
@@ -64,8 +64,8 @@ document.addEventListener("DOMContentLoaded", function(): void {
                 interactions.addChemicalToLab(name, color);
                 firstExperiment.advanceFirstExperimentGuide();
             });
-            ui.buildPeriodicReference(window.periodicElementsUrl || '/static/js/periodic-elements.json')
-                .catch(error => console.error('Error loading periodic elements:', error));
+            ui.buildLockedChemicalReference(window.lockedChemicalsUrl || '/static/js/locked-chemicals.json')
+                .catch(error => console.error('Error loading locked chemicals:', error));
             firstExperiment.syncFirstExperimentGuide();
         })
         .catch((error: any) => console.error("Error loading json:", error));
@@ -415,16 +415,20 @@ document.addEventListener("DOMContentLoaded", function(): void {
             }
             const startX = event.clientX;
             const startWidth = sidebar.getBoundingClientRect().width;
+            workspace.classList.add('is-resizing');
             analysisResize.setPointerCapture(event.pointerId);
             const move = (motion: PointerEvent): void => setWidth(startWidth + startX - motion.clientX);
             const end = (): void => {
+                workspace.classList.remove('is-resizing');
                 analysisResize.removeEventListener('pointermove', move);
                 analysisResize.removeEventListener('pointerup', end);
                 analysisResize.removeEventListener('pointercancel', end);
+                analysisResize.removeEventListener('lostpointercapture', end);
             };
             analysisResize.addEventListener('pointermove', move);
             analysisResize.addEventListener('pointerup', end);
             analysisResize.addEventListener('pointercancel', end);
+            analysisResize.addEventListener('lostpointercapture', end);
         });
         analysisResize.addEventListener('keydown', (event: KeyboardEvent) => {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
