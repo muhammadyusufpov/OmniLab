@@ -257,6 +257,15 @@
                     <section class="measured-sequence" id="measured-sequence" aria-labelledby="measured-sequence-title" hidden>
                         <div class="measured-sequence-heading"><span class="measured-glassware-kicker">EXPERIMENT SEQUENCE</span><h3 id="measured-sequence-title">Steps completed</h3></div>
                         <ol id="measured-sequence-steps"></ol>
+                        <div class="measured-replay" aria-label="Review experiment steps">
+                            <div class="measured-replay-nav">
+                                <button type="button" id="measured-replay-previous">Previous</button>
+                                <span id="measured-replay-position" aria-live="polite"></span>
+                                <button type="button" id="measured-replay-next">Next</button>
+                            </div>
+                            <p id="measured-replay-action"></p>
+                            <div id="measured-replay-state"></div>
+                        </div>
                     </section>
                     <p id="measured-glassware-error" class="measured-glassware-error" role="alert" hidden></p>
                     <p class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
