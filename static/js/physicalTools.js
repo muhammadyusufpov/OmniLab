@@ -1,0 +1,135 @@
+(() => {
+  const api = window.omnilabPhysicalTools;
+  const panel = document.getElementById('physical-tool');
+  const storageKey = 'physicalTools:v1';
+  if (!api || !panel) return;
+  let selected = null;
+  let currentResult = null;
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const clear = () => {
+    try { window.omnilabLabStorage.removeItem(storageKey); } catch (_) { /* Page still works. */ }
+  };
+  function draw(tool, saved) {
+    const lesson = api.lessons[tool];
+    selected = lesson ? tool : null;
+    currentResult = saved?.result || null;
+    window.omnilabPhysicalView = currentResult ? {type: tool, fraction: currentResult.fraction} : null;
+    panel.hidden = !lesson;
+    panel.replaceChildren();
+    if (!lesson) return;
+    panel.append(el('span', 'measured-glassware-kicker', 'BOUNDED EXERCISE'));
+    panel.append(el('h2', '', lesson.title));
+    panel.append(el('p', '', lesson.material));
+    const form = el('form');
+    form.id = 'physical-tool-form';
+    for (const field of lesson.fields) {
+      const label = el('label', '', field.label);
+      const input = el('input');
+      input.type = 'number';
+      input.name = field.name;
+      input.min = String(field.min);
+      input.max = String(field.max);
+      input.step = String(field.step);
+      input.value = String(saved?.input?.[field.name] ?? field.value);
+      input.required = true;
+      label.append(input);
+      form.append(label);
+    }
+    const button = el('button', '', lesson.action);
+    button.type = 'submit';
+    form.append(button);
+    panel.append(form);
+    const error = el('p', 'physical-tool-error');
+    error.id = 'physical-tool-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    const stage = el('div', 'physical-tool-stage');
+    stage.setAttribute('role', 'img');
+    const fill = el('span', 'physical-tool-fill');
+    stage.append(fill);
+    const result = el('p', 'physical-tool-result');
+    result.setAttribute('role', 'status');
+    result.setAttribute('aria-live', 'polite');
+    const detail = el('p', 'physical-tool-detail');
+    stage.hidden = result.hidden = detail.hidden = !currentResult;
+    if (currentResult) {
+      fill.style.width = `${Math.min(100, Math.max(0, currentResult.fraction * 100))}%`;
+      stage.setAttribute('aria-label', currentResult.result);
+      result.textContent = currentResult.result;
+      detail.textContent = currentResult.detail;
+    }
+    panel.append(error, stage, result, detail);
+    panel.append(el('p', 'physical-tool-boundary', lesson.safety));
+    const sources = el('p', 'physical-tool-boundary', 'Calculated learning aid. Use only for this stated sample and setup. It is not a verified simulation or a replacement for supervision.');
+    panel.append(sources);
+    const source = el('a', 'physical-tool-source', 'Model source: OpenStax');
+    source.href = lesson.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    panel.append(source);
+    if (lesson.extraSource) {
+      const extra = el('a', 'physical-tool-source', 'Water vapor table: OpenStax');
+      extra.href = lesson.extraSource;
+      extra.target = '_blank';
+      extra.rel = 'noopener noreferrer';
+      panel.append(extra);
+    }
+    if (lesson.lawSource) {
+      const law = el('a', 'physical-tool-source', 'Gas law: OpenStax');
+      law.href = lesson.lawSource;
+      law.target = '_blank';
+      law.rel = 'noopener noreferrer';
+      panel.append(law);
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      if (!form.reportValidity()) return;
+      const input = Object.fromEntries(new FormData(form));
+      const next = api.calculate(tool, input);
+      if (next.error) {
+        error.textContent = next.error;
+        error.hidden = false;
+        stage.hidden = result.hidden = detail.hidden = true;
+        currentResult = null;
+        window.omnilabPhysicalView = null;
+        clear();
+        return;
+      }
+      currentResult = next;
+      window.omnilabPhysicalView = {type: tool, fraction: next.fraction};
+      fill.style.width = `${Math.min(100, Math.max(0, next.fraction * 100))}%`;
+      stage.setAttribute('aria-label', next.result);
+      result.textContent = next.result;
+      detail.textContent = next.detail;
+      stage.hidden = result.hidden = detail.hidden = false;
+      const mixture = document.getElementById('current-mixture');
+      if (mixture) mixture.textContent = `${tool} · ${next.result}`;
+      try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next})); } catch (_) { /* Page still works. */ }
+      window.omnilabMarkLabDirty?.();
+    });
+  }
+  window.addEventListener('omnilab:glassware-selected', (event) => {
+    if (event.detail.type !== selected) clear();
+    draw(event.detail.type);
+  });
+  document.addEventListener('DOMContentLoaded', async () => {
+    let saved;
+    try { saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null'); } catch (_) { clear(); return; }
+    if (!saved || !api.lessons[saved.tool] || !saved.input || !saved.result) return;
+    const checked = api.calculate(saved.tool, saved.input);
+    if (checked.error) { clear(); return; }
+    for (let attempt = 0; attempt < 50 && typeof window.selectGlassware !== 'function'; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (typeof window.selectGlassware !== 'function') return;
+    window.selectGlassware(saved.tool);
+    draw(saved.tool, {input: saved.input, result: checked});
+    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool: saved.tool, input: saved.input, result: checked})); } catch (_) { /* Page still works. */ }
+  });
+})();
