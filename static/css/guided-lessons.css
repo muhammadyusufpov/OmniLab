@@ -1,0 +1,57 @@
+.guided-lessons-open { border: 0; background: none; cursor: pointer; font: inherit; }
+.guided-lessons {
+  width: min(900px, calc(100vw - 32px)); max-height: min(780px, calc(100vh - 32px));
+  padding: 0; border: 1px solid #dce9df; border-radius: 20px;
+  color: #12241e; background: #f7f9f6; box-shadow: 0 24px 70px #0c271b40;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.guided-lessons::backdrop { background: #07120dcc; }
+.guided-lessons-heading { display: flex; justify-content: space-between; align-items: start; padding: 22px 28px; background: #12241e; color: white; }
+.guided-lessons-heading p { margin: 0 0 4px; color: #8be0ad; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.guided-lessons-heading h2 { margin: 0; font-size: 23px; font-weight: 700; }
+.guided-lessons-heading button { border: 0; background: none; color: white; font-size: 28px; line-height: 1; cursor: pointer; }
+.guided-lessons-layout { display: grid; grid-template-columns: minmax(190px, 240px) 1fr; min-height: 480px; }
+.guided-lessons-sidebar { padding: 16px; border-right: 1px solid #dce9df; background: #eff5f0; }
+.guided-lessons-list { margin: 0 0 12px; }
+.guided-lessons-sidebar > a { margin: 10px 12px; color: #1c6c3b; font-size: 12px; }
+.guided-lessons-list button { display: block; width: 100%; margin: 0 0 6px; padding: 11px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #12241e; text-align: left; cursor: pointer; }
+.guided-lessons-list button[aria-current="true"] { border-color: #9accaa; background: white; box-shadow: 0 2px 10px #12241e0c; }
+.guided-lessons-list span, .guided-lessons-type, .guided-lessons-step span { display: block; color: #397450; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.guided-lessons-list strong { display: block; margin-top: 3px; font-size: 13px; }
+.guided-lessons-detail { padding: 24px 30px 30px; overflow: auto; }
+.guided-lessons-detail h3 { margin: 5px 0 8px; color: #12241e; font-size: 25px; }
+.guided-lessons-goal { font-size: 15px; font-weight: 600; }
+.guided-lessons-facts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 20px 0; }
+.guided-lessons-facts div { padding: 12px; background: #eaf2eb; border-radius: 10px; }
+.guided-lessons-facts dt { margin-bottom: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.guided-lessons-facts dd { margin: 0; font-size: 13px; }
+.guided-lessons-step { padding: 18px; border: 1px solid #b6d8bf; border-radius: 12px; background: white; }
+.guided-lessons-step p { margin: 8px 0 15px; font-size: 16px; font-weight: 600; }
+.guided-lessons-controls { display: flex; gap: 8px; }
+.guided-lessons-controls button, .guided-lessons-action, #guided-kinetics-form button { border: 0; border-radius: 8px; padding: 9px 14px; background: #12241e; color: white; cursor: pointer; }
+.guided-lessons-controls button:disabled { opacity: .4; cursor: default; }
+.guided-lessons-explain { margin-top: 20px; font-size: 12px; line-height: 1.55; }
+.guided-lessons-explain p { margin: 0 0 8px; }
+.guided-lessons-explain a { color: #1c6c3b; }
+.guided-lessons-action { margin-top: 18px; background: #267a48; font-weight: 700; }
+#guided-kinetics-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 18px; }
+#guided-kinetics-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; }
+#guided-kinetics-form input { width: 130px; padding: 8px; border: 1px solid #9accaa; border-radius: 7px; }
+#guided-kinetics-result { width: 100%; min-height: 20px; font-size: 13px; }
+html[data-theme="dark"] .guided-lessons { color: #eaf2eb; background: #15271f; border-color: #376047; }
+html[data-theme="dark"] .guided-lessons-detail h3 { color: #fff; }
+html[data-theme="dark"] .guided-lessons-sidebar { background: #1b3025; border-color: #376047; }
+html[data-theme="dark"] .guided-lessons-sidebar > a { color: #8be0ad; }
+html[data-theme="dark"] .guided-lessons-list button { color: #eaf2eb; }
+html[data-theme="dark"] .guided-lessons-list button[aria-current="true"], html[data-theme="dark"] .guided-lessons-step { color: #eaf2eb; background: #264333; }
+html[data-theme="dark"] .guided-lessons-facts div { background: #264333; }
+html[data-theme="dark"] .guided-lessons-type, html[data-theme="dark"] .guided-lessons-step span, html[data-theme="dark"] .guided-lessons-list span { color: #8be0ad; }
+html[data-theme="dark"] .guided-lessons-explain a { color: #8be0ad; }
+@media (max-width: 660px) {
+  .guided-lessons-layout { grid-template-columns: 1fr; }
+  .guided-lessons-sidebar { border-right: 0; border-bottom: 1px solid #dce9df; }
+  .guided-lessons-list { display: flex; gap: 6px; overflow-x: auto; }
+  .guided-lessons-list button { flex: 0 0 155px; }
+  .guided-lessons-detail { padding: 18px; }
+  .guided-lessons-facts { grid-template-columns: 1fr; }
+}
