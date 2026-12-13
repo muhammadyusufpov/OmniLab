@@ -32,6 +32,7 @@ urlpatterns = [
     ), name='password_reset_confirm'),
     path('sign-out/', accounts.sign_out, name='sign_out'),
     path('dashboard/', accounts.dashboard, name='dashboard'),
+    path('dashboard/settings/', accounts.update_account_settings, name='update_account_settings'),
     path('api/lab-notebooks/', accounts.save_lab_notebook, name='save_lab_notebook'),
     path('lab-notebooks/<int:pk>/delete/', accounts.delete_lab_notebook, name='delete_lab_notebook'),
     path('api/saved-work/', accounts.save_chemicals, name='save_chemicals'),

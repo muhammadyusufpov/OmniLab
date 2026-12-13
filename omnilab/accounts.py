@@ -1,20 +1,24 @@
 import json
+import os
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.http import HttpResponse
+from PIL import Image, UnidentifiedImageError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db import transaction
 from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
 
-from .models import SavedExperiment, ExperimentNotebook, LabNotebook
+from .models import SavedExperiment, ExperimentNotebook, LabNotebook, UserProfile
 from .measured_experiment import calculate_measured_transfers, UnsupportedExperiment, GLASSWARE, REACTION_EQUATION
 from datetime import date
 
@@ -100,16 +104,99 @@ def sign_out(request):
 
 @login_required(login_url="sign_in")
 def dashboard(request):
+    return render(request, "account/dashboard.html", _dashboard_context(request))
+
+
+def _dashboard_context(request, **extra):
     selected = None
-    if request.GET.get("notebook", "").isdecimal():
+    if request.GET.get("section") != "settings" and request.GET.get("notebook", "").isdecimal():
         selected = get_object_or_404(LabNotebook, pk=request.GET["notebook"], owner=request.user)
-    return render(request, "account/dashboard.html", {
+    profile = UserProfile.objects.filter(user=request.user).first()
+    context = {
         "saved_work": SavedExperiment.objects.filter(owner=request.user)[:30],
         "notebooks": ExperimentNotebook.objects.filter(owner=request.user)[:30],
         "lab_notebooks": LabNotebook.objects.filter(owner=request.user),
         "selected_notebook": selected,
         "notebook_section": request.GET.get("section") == "notebook" or selected is not None,
-    })
+        "settings_section": request.GET.get("section") == "settings",
+        "profile": profile,
+        "display_name": request.user.get_full_name() or request.user.email or request.user.username,
+        "password_form": PasswordChangeForm(request.user) if request.user.has_usable_password() else SetPasswordForm(request.user),
+    }
+    context.update(extra)
+    return context
+
+
+@login_required(login_url="sign_in")
+@require_POST
+def update_account_settings(request):
+    action = request.POST.get("action")
+    user = request.user
+    error = None
+    if action == "name":
+        full_name = " ".join(request.POST.get("full_name", "").split())
+        if not full_name or len(full_name) > 150:
+            error = "Enter a name of up to 150 characters."
+        else:
+            user.first_name, _, user.last_name = full_name.partition(" ")
+            user.save(update_fields=["first_name", "last_name"])
+    elif action == "email":
+        email = request.POST.get("email", "").strip().lower()
+        if not user.has_usable_password():
+            error = "Set a password before changing your email."
+        elif not user.check_password(request.POST.get("current_password", "")):
+            error = "Enter your current password to change your email."
+        else:
+            try:
+                validate_email(email)
+            except ValidationError:
+                error = "Enter a valid email address."
+            if not error and (len(email) > 150 or get_user_model().objects.exclude(pk=user.pk).filter(username__iexact=email).exists()):
+                error = "This email is unavailable."
+            if not error:
+                with transaction.atomic():
+                    user.username = email
+                    user.email = email
+                    user.save(update_fields=["username", "email"])
+    elif action == "avatar":
+        upload = request.FILES.get("avatar")
+        if not upload:
+            error = "Choose an image."
+        elif upload.size > 5 * 1024 * 1024:
+            error = "Image must be 5 MB or smaller."
+        else:
+            try:
+                image = Image.open(upload)
+                image.verify()
+                if image.format not in {"JPEG", "PNG", "WEBP"}:
+                    error = "Choose a JPEG, PNG, or WebP image."
+            except (UnidentifiedImageError, OSError, ValueError):
+                error = "Choose a valid image."
+            finally:
+                upload.seek(0)
+            if not error:
+                if not all(os.getenv(key) for key in ("IMAGEKIT_URL_ENDPOINT", "IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY")):
+                    error = "Avatar storage is unavailable. Try again later."
+                else:
+                    try:
+                        profile, _ = UserProfile.objects.get_or_create(user=user)
+                        profile.avatar.save(upload.name, upload, save=True)
+                    except Exception:
+                        error = "Avatar upload failed. Try again later."
+    elif action == "password":
+        form = PasswordChangeForm(user, request.POST) if user.has_usable_password() else SetPasswordForm(user, request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, user)
+        else:
+            error = " ".join(message for errors in form.errors.values() for message in errors)
+    else:
+        return HttpResponseBadRequest("Unknown account action.")
+    if error:
+        request.GET = request.GET.copy()
+        request.GET["section"] = "settings"
+        return render(request, "account/dashboard.html", _dashboard_context(request, settings_error=error, settings_error_action=action), status=400)
+    return redirect(reverse("dashboard") + "?section=settings&saved=" + action)
 
 
 LAB_SNAPSHOT_KEYS = frozenset({

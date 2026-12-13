@@ -1,8 +1,11 @@
 import json
 import re
+from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from types import SimpleNamespace
@@ -10,7 +13,74 @@ from types import SimpleNamespace
 from allauth.core.exceptions import ImmediateHttpResponse
 from .oauth import OmniLabSocialAccountAdapter
 
-from .models import SavedExperiment
+from .models import SavedExperiment, UserProfile
+
+
+@override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
+class AccountSettingsTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="profile@example.com", email="profile@example.com", password="Good-password-2026",
+        )
+        self.client.force_login(self.user)
+
+    def test_settings_navigation_and_profile_updates(self):
+        page = self.client.get(reverse("dashboard") + "?section=settings")
+        self.assertContains(page, 'id="profile"')
+        self.assertContains(page, 'href="#security"')
+        self.assertContains(page, 'enctype="multipart/form-data"')
+        self.assertContains(page, 'class="avatar-placeholder"')
+        self.assertNotContains(page, "Workspace /")
+        self.assertNotContains(page, "Introducing Sandboxes")
+        self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.get_full_name(), "Ada Lovelace")
+        denied = self.client.post(reverse("update_account_settings"), {
+            "action": "email", "email": "new@example.com", "current_password": "wrong",
+        })
+        self.assertEqual(denied.status_code, 400)
+        self.client.post(reverse("update_account_settings"), {
+            "action": "email", "email": "new@example.com", "current_password": "Good-password-2026",
+        })
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+        self.assertEqual(self.user.username, "new@example.com")
+
+    def test_password_change_keeps_session(self):
+        response = self.client.post(reverse("update_account_settings"), {
+            "action": "password", "old_password": "Good-password-2026",
+            "new_password1": "Better-password-2026", "new_password2": "Better-password-2026",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Better-password-2026"))
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_avatar_rejects_non_image_and_large_file(self):
+        for upload in [
+            SimpleUploadedFile("avatar.png", b"not an image", content_type="image/png"),
+            SimpleUploadedFile("avatar.png", b"x" * (5 * 1024 * 1024 + 1), content_type="image/png"),
+        ]:
+            with self.subTest(upload=upload.size):
+                response = self.client.post(reverse("update_account_settings"), {"action": "avatar", "avatar": upload})
+                self.assertEqual(response.status_code, 400)
+        self.assertFalse(UserProfile.objects.filter(user=self.user).exists())
+
+    def test_avatar_upload_uses_imagekit_storage(self):
+        from PIL import Image
+
+        buffer = BytesIO()
+        Image.new("RGB", (16, 16), "green").save(buffer, format="PNG")
+        upload = SimpleUploadedFile("avatar.png", buffer.getvalue(), content_type="image/png")
+        with patch.dict("os.environ", {
+            "IMAGEKIT_URL_ENDPOINT": "https://ik.example.test/demo",
+            "IMAGEKIT_PUBLIC_KEY": "public-test", "IMAGEKIT_PRIVATE_KEY": "private-test",
+        }), patch("config.storage_backends.ImageKit.upload_file") as send:
+            send.return_value.file_path = "/avatars/unique-avatar.png"
+            response = self.client.post(reverse("update_account_settings"), {"action": "avatar", "avatar": upload})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.user.omnilab_profile.avatar.name, "avatars/unique-avatar.png")
+        self.assertTrue(send.called)
 
 
 @override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
