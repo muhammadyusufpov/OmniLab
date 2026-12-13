@@ -161,3 +161,40 @@ html[data-dashboard-theme="dark"] .dashboard-menu-popover a:hover,html[data-dash
 html[data-dashboard-theme="dark"] .settings-avatar-popover .settings-reset{color:#ff8b8b}
 html[data-dashboard-theme="dark"] .settings-row,html[data-dashboard-theme="dark"] .settings-card-heading,html[data-dashboard-theme="dark"] .dashboard-menu-identity,html[data-dashboard-theme="dark"] .dashboard-menu-popover form{border-color:#344438}
 html[data-dashboard-theme="dark"] .settings-dialog{background:#202a23;color:#e6eee8;border-color:#465a4a}html[data-dashboard-theme="dark"] .settings-dialog header,html[data-dashboard-theme="dark"] .settings-dialog footer{border-color:#344438}html[data-dashboard-theme="dark"] .settings-dialog-body input{background:#263429;color:#e6eee8;border-color:#465a4a}html[data-dashboard-theme="dark"] .settings-dialog-cancel{background:#263429;color:#e6eee8;border-color:#465a4a}html[data-dashboard-theme="dark"] .settings-danger-card>p,html[data-dashboard-theme="dark"] .settings-dialog-body p:not(.settings-field-error){color:#adbbaf}
+
+/* Settings layout follows the account reference. */
+.settings-layout{grid-template-columns:minmax(0,1fr) 220px;gap:40px}
+.settings-index{padding-left:20px;gap:0}
+.settings-index a{font-size:18px;line-height:1.4;padding:9px 0;color:#5c625e}
+.settings-index a:hover{color:#111}
+.settings-delete-action{padding:30px 0 4px;scroll-margin-top:92px}
+.settings-delete-action .settings-danger-button{min-height:50px;padding:0 17px;border-radius:0;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+.settings-delete-action svg{width:16px;height:16px;fill:currentColor}
+.settings-avatar-menu summary{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#222;font-weight:500}
+.settings-avatar-menu summary svg{width:14px;height:14px;fill:currentColor}
+.settings-dialog{width:min(720px,calc(100vw - 32px));border-radius:0}
+.settings-dialog header,.settings-dialog footer{padding:27px 30px}
+.settings-dialog header h2{font-size:32px;font-weight:500}
+.settings-dialog-body{padding:30px;gap:10px}
+.settings-dialog-body label{font-size:15px;font-weight:500}
+.settings-dialog-body input{min-height:52px;margin-bottom:17px;border-radius:0;background:#fff;font-size:15px}
+.settings-dialog-cancel,.settings-dialog-primary{min-height:50px;border-radius:0;padding:0 16px;font-size:15px;font-weight:500}
+.settings-control input:focus,.settings-dialog-body input:focus{outline:none;box-shadow:none;border:2px solid #1684d8}
+.settings-save,.settings-file-button,.settings-dialog-cancel{background:#fff;color:#111;border-color:#c9d0ca}
+.settings-save:hover,.settings-file-button:hover,.settings-dialog-cancel:hover{background:#111;color:#fff;border-color:#111}
+.settings-dialog-primary{background:#111;color:#fff;border-color:#111}
+.settings-dialog-primary:hover{background:#238b4d;color:#fff;border-color:#238b4d}
+.settings-monogram-body{padding:48px 30px 50px;display:flex;align-items:center;flex-direction:column;gap:42px}
+.settings-monogram-preview{width:80px;height:80px;display:grid;place-items:center;border-radius:50%;font-size:40px;color:#492293}
+.settings-monogram-fields{width:min(344px,100%);display:flex;flex-direction:column;gap:9px}
+.settings-monogram-fields label,.settings-color-label{font-size:15px;color:#222}
+.settings-monogram-fields input:not([type=hidden]){height:52px;border:1px solid #bfc7c1;border-radius:0;padding:10px 15px;font:inherit}
+.settings-monogram-fields input:focus{border:2px solid #1684d8;outline:none;box-shadow:none}
+.settings-color-label{margin-top:32px}
+.settings-monogram-colors{display:flex;gap:8px;flex-wrap:wrap}
+.settings-monogram-colors button{width:36px;height:36px;border:1px solid transparent;cursor:pointer}
+.settings-monogram-colors button[aria-pressed="true"]{outline:2px solid #7034ff;outline-offset:2px}
+@media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-index{padding-left:0}.settings-index a{font-size:15px}}
+@media(max-width:620px){.settings-dialog header h2{font-size:26px}.settings-dialog header,.settings-dialog footer{padding:20px}.settings-dialog-body{padding:20px}.settings-monogram-body{padding:35px 20px}}
+
+:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#1684d8!important;box-shadow:none!important;outline:none!important}
