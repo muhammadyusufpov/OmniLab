@@ -134,11 +134,15 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#b7f9d4">M</span>')
         self.assertContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
+        self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "", "monogram_color": "#cefaad"}).status_code, 302)
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#cefaad">M</span>')
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "12"}).status_code, 400)
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "B", "monogram_color": "red"}).status_code, 400)
         self.client.post(reverse("update_account_settings"), {"action": "avatar_reset"})
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your initial">A</span>')
         self.assertNotContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
+        self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "", "monogram_color": "#f7ddc9"}).status_code, 302)
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#f7ddc9">A</span>')
 
     def test_social_avatar_and_name_are_fallbacks(self):
         SocialAccount.objects.create(
