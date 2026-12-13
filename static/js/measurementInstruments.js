@@ -28,7 +28,7 @@
   };
   const storageKey = 'measurementInstruments:v1';
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (_) {}
+  try { saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null'); } catch (_) {}
   let active = null;
   let currentBeaker = null;
   let waterSample = null;
@@ -45,7 +45,7 @@
       temperature: gasForm.querySelector('#instrument-temperature')?.value,
     } : saved?.gas;
     saved = {active, timerElapsed: elapsed, gas};
-    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
   }
   const csrf = () => document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
   const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
