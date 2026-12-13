@@ -129,12 +129,16 @@ class AccountSettingsTests(TestCase):
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
         page = self.client.get(reverse("dashboard") + "?section=settings")
         self.assertContains(page, 'aria-label="Your initial">A</span>')
-        response = self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "m"})
+        self.assertNotContains(page, "Reset to default")
+        response = self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "m", "monogram_color": "#b7f9d4"})
         self.assertEqual(response.status_code, 302)
-        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram">M</span>')
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#b7f9d4">M</span>')
+        self.assertContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "12"}).status_code, 400)
+        self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "B", "monogram_color": "red"}).status_code, 400)
         self.client.post(reverse("update_account_settings"), {"action": "avatar_reset"})
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your initial">A</span>')
+        self.assertNotContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
 
     def test_social_avatar_and_name_are_fallbacks(self):
         SocialAccount.objects.create(
@@ -146,7 +150,7 @@ class AccountSettingsTests(TestCase):
         self.assertContains(page, 'src="https://example.test/avatar.png"')
         self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "Q"})
         page = self.client.get(reverse("dashboard"))
-        self.assertContains(page, 'aria-label="Your monogram">Q</span>')
+        self.assertContains(page, 'aria-label="Your monogram" style="background:#e8dcff">Q</span>')
         self.assertNotContains(page, 'src="https://example.test/avatar.png"')
 
 
