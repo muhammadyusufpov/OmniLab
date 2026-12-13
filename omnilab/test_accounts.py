@@ -142,7 +142,7 @@ class AccountFlowTests(TestCase):
             "email": "student@example.com", "password": "Good-password-2026",
         })
         self.assertRedirects(response, reverse("dashboard"))
-        self.assertContains(self.client.get(reverse("dashboard")), "No saved chemical sets yet")
+        self.assertContains(self.client.get(reverse("dashboard")), "Experiment Notebook")
         response = self.client.post(
             reverse("save_chemicals"),
             data=json.dumps({"chemicals": ["Na", "Cl2"]}),
@@ -151,7 +151,6 @@ class AccountFlowTests(TestCase):
         self.assertEqual(response.status_code, 201)
         experiment = SavedExperiment.objects.get()
         self.assertEqual(experiment.chemicals, ["Na", "Cl2"])
-        self.assertContains(self.client.get(reverse("dashboard")), "Na + Cl2")
         self.assertContains(self.client.get(reverse("open_saved_chemicals", kwargs={"pk": experiment.pk})), "savedChemicals")
         self.client.post(reverse("sign_out"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 302)

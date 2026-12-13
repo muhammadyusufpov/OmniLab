@@ -31,6 +31,23 @@
   const initialState = () => ({mounted: null, electrodes: false, buretteMl: 0, refluxMl: 20, stirTurns: 0, cellCharge: 0, fractionMl: 0, waterTemp: 25, waterMass: 100, filterSandMass: null});
   let state = initialState();
   let active = null;
+  const storageKey = 'experimentalApparatus:v1';
+  let results = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && saved.state && typeof saved.state === 'object') {
+      for (const key of Object.keys(initialState())) {
+        if (Object.hasOwn(saved.state, key) && ['number', 'boolean', 'string'].includes(typeof saved.state[key])) state[key] = saved.state[key];
+      }
+      if (typeof saved.state.waterSampleActive === 'boolean') state.waterSampleActive = saved.state.waterSampleActive;
+      if (saved.results && typeof saved.results === 'object') results = saved.results;
+      if (tools.some(([id]) => id === saved.active)) active = saved.active;
+    }
+  } catch (_) { /* Ignore invalid or unavailable storage. */ }
+  const persist = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify({state, results, active})); }
+    catch (_) { /* Storage may be unavailable. */ }
+  };
   const publishSamples = () => {
     window.dispatchEvent(new CustomEvent('omnilab:supported-water-temperature', {
       detail: state.waterSampleActive ? {temperature_c: state.waterTemp, mass_g: state.waterMass} : null,
@@ -80,6 +97,7 @@
   const num = (v, key) => Number(v[key]);
   function show(id) {
     active = id;
+    persist();
     const item = tools.find(([key]) => key === id);
     grid.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.tool === id)));
     if (id === 'burette') {
@@ -92,7 +110,8 @@
     const photo = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${item[1]}">`;
     bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
     bench.querySelector('form').addEventListener('submit', run);
-    bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); publishSamples(); show(id); });
+    bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); results = {}; persist(); publishSamples(); show(id); });
+    if (typeof results[id] === 'string') bench.querySelector('#experimental-result').textContent = results[id];
     bench.scrollIntoView({block:'nearest', behavior:'smooth'});
   }
   async function run(event) {
@@ -184,6 +203,8 @@
       }
       out.classList.remove('is-error');
       out.textContent = result;
+      results[active] = result;
+      persist();
       publishSamples();
     } catch (error) {
       out.classList.add('is-error');
@@ -197,4 +218,6 @@
     button.addEventListener('click', () => show(id));
     grid.append(button);
   });
+  publishSamples();
+  if (active) show(active);
 })();

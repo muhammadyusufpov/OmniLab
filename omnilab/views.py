@@ -11,7 +11,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import EmailMessage
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
@@ -5481,7 +5481,14 @@ def water_molecule(request):
 
 @ensure_csrf_cookie
 def chemistry_lab(request):
-    return render(request, "index.html", homepage_context())
+    context = homepage_context()
+    if request.GET.get("notebook") and request.user.is_authenticated:
+        from .models import LabNotebook
+        context["lab_notebook"] = get_object_or_404(
+            LabNotebook, pk=request.GET["notebook"], owner=request.user,
+        )
+        context["lab_notebook_state"] = context["lab_notebook"].snapshot
+    return render(request, "index.html", context)
 
 
 @require_POST

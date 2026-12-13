@@ -76,7 +76,7 @@
         <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false" aria-label="Experimental Apparatus" title="Experimental Apparatus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></button>
         <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false" aria-label="Common tools" title="Common tools"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg></button>
         {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-        <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_chemicals' %}" aria-label="Save chemicals" title="Save chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14l3 3v15H3V3h1zm3 0v6h10V3M7 21v-8h10v8"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
+        <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_lab_notebook' %}" aria-label="Save experiment" title="Save experiment"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l3 3v15H4V3h1Z"/><path d="M7 3v6h9V3M7 21v-8h10v8M9 16h6"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
         {% endif %}
         <div class="toolbar-divider"></div>
         <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-sun-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.6A8.2 8.2 0 0 1 8.4 3.8 8.2 8.2 0 1 0 20.2 15.6Z"/></svg></button>
@@ -352,6 +352,32 @@
     </main>
 
 
+    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+    <dialog id="save-experiment-dialog" class="save-experiment-dialog" aria-labelledby="save-experiment-title">
+      <form id="save-experiment-form">
+        <div class="save-experiment-heading"><div><p>EXPERIMENT NOTEBOOK</p><h2 id="save-experiment-title">Save your experiment</h2></div><button type="button" id="save-experiment-close" aria-label="Close">×</button></div>
+        <p class="save-experiment-intro">Keep this lab state and return to it from your dashboard.</p>
+        <label for="save-experiment-name">Experiment name <span>Optional</span></label>
+        <input id="save-experiment-name" type="text" maxlength="100" placeholder="Untitled" autocomplete="off">
+        <label for="save-experiment-note">Short note <span>Optional</span></label>
+        <textarea id="save-experiment-note" rows="3" placeholder="What did you explore?"></textarea>
+        <p id="save-experiment-error" class="save-experiment-error" role="alert" hidden></p>
+        <div class="save-experiment-actions"><button type="button" id="save-experiment-cancel">Cancel</button><button type="submit" id="save-experiment-submit">Save experiment</button></div>
+      </form>
+    </dialog>
+    {% endif %}
+    {% if lab_notebook_state %}
+      {{ lab_notebook_state|json_script:"lab-notebook-state" }}
+      <script>
+        (() => {
+          const snapshot = JSON.parse(document.getElementById('lab-notebook-state').textContent);
+          const keys = ['savedChemicals','savedLiquidColor','savedReaction','twoVessels','measuredGlassware:v1','manualGlassware:v1','experimentalApparatus:v1','measurementInstruments:v1'];
+          if (snapshot.version !== 1 || !snapshot.storage) return;
+          keys.forEach(key => localStorage.removeItem(key));
+          keys.forEach(key => { if (typeof snapshot.storage[key] === 'string') localStorage.setItem(key, snapshot.storage[key]); });
+        })();
+      </script>
+    {% endif %}
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";
         window.lockedChemicalsUrl = "{% static 'js/locked-chemicals.json' %}";
@@ -363,11 +389,11 @@
     {{ molecular_atom_models|json_script:"molecular-atom-models-data" }}
     <script type="module" src="{% static 'js/root/main.js' %}"></script>
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
+    <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     <script src="{% static 'js/measuredGlassware.js' %}?v=20261212d" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
-    <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
