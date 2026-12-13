@@ -4307,4 +4307,4 @@ h1,h2,h3{word-spacing:.025em}
 html[data-theme="dark"] .lab-guides-link { color: #fff; }
 
 /* Form focus uses a clear border without a glow. */
-:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#1684d8!important;box-shadow:none!important;outline:none!important}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#398454!important;box-shadow:none!important;outline:none!important}
