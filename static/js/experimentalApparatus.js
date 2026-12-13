@@ -34,7 +34,7 @@
   const storageKey = 'experimentalApparatus:v1';
   let results = {};
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
     if (saved && saved.state && typeof saved.state === 'object') {
       for (const key of Object.keys(initialState())) {
         if (Object.hasOwn(saved.state, key) && ['number', 'boolean', 'string'].includes(typeof saved.state[key])) state[key] = saved.state[key];
@@ -45,7 +45,7 @@
     }
   } catch (_) { /* Ignore invalid or unavailable storage. */ }
   const persist = () => {
-    try { localStorage.setItem(storageKey, JSON.stringify({state, results, active})); }
+    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({state, results, active})); }
     catch (_) { /* Storage may be unavailable. */ }
   };
   const publishSamples = () => {

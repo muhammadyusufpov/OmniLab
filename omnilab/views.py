@@ -5482,6 +5482,15 @@ def water_molecule(request):
 @ensure_csrf_cookie
 def chemistry_lab(request):
     context = homepage_context()
+    if request.GET.get("saved_chemicals") and request.user.is_authenticated:
+        from .models import SavedExperiment
+        saved = get_object_or_404(
+            SavedExperiment, pk=request.GET["saved_chemicals"], owner=request.user,
+        )
+        context["lab_notebook_state"] = {
+            "version": 1,
+            "storage": {"savedChemicals": json.dumps(saved.chemicals)},
+        }
     if request.GET.get("notebook") and request.user.is_authenticated:
         from .models import LabNotebook
         context["lab_notebook"] = get_object_or_404(

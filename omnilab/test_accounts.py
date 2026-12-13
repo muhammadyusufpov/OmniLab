@@ -151,7 +151,9 @@ class AccountFlowTests(TestCase):
         self.assertEqual(response.status_code, 201)
         experiment = SavedExperiment.objects.get()
         self.assertEqual(experiment.chemicals, ["Na", "Cl2"])
-        self.assertContains(self.client.get(reverse("open_saved_chemicals", kwargs={"pk": experiment.pk})), "savedChemicals")
+        open_response = self.client.get(reverse("open_saved_chemicals", kwargs={"pk": experiment.pk}))
+        self.assertRedirects(open_response, f"{reverse('chemistry_lab')}?saved_chemicals={experiment.pk}")
+        self.assertContains(self.client.get(open_response.url), 'lab-notebook-state')
         self.client.post(reverse("sign_out"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 302)
         self.assertRedirects(self.client.post(reverse("sign_in"), {

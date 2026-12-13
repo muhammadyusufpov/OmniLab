@@ -1,6 +1,12 @@
+declare global {
+    interface Window {
+        omnilabLabStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+    }
+}
+
 export function readStorageValue(key: string): string | null {
     try {
-        return window.localStorage.getItem(key);
+        return window.omnilabLabStorage.getItem(key);
     } catch {
         return null;
     }
@@ -8,7 +14,7 @@ export function readStorageValue(key: string): string | null {
 
 export function writeStorageValue(key: string, value: string): void {
     try {
-        window.localStorage.setItem(key, value);
+        window.omnilabLabStorage.setItem(key, value);
     } catch {
         // Persistence is optional. Keep the in-memory lab session usable.
     }
@@ -16,7 +22,7 @@ export function writeStorageValue(key: string, value: string): void {
 
 export function removeStorageValue(key: string): void {
     try {
-        window.localStorage.removeItem(key);
+        window.omnilabLabStorage.removeItem(key);
     } catch {
         // Persistence is optional. Keep the in-memory lab session usable.
     }

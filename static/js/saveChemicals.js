@@ -35,7 +35,7 @@ form?.addEventListener('submit', async event => {
     window.dispatchEvent(new Event('omnilab:before-save'));
     const storage = {};
     for (const key of keys) {
-        const value = localStorage.getItem(key);
+        const value = window.omnilabLabStorage.getItem(key);
         if (value !== null) storage[key] = value;
     }
     const csrf = document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.slice(10) || '';
@@ -51,6 +51,7 @@ form?.addEventListener('submit', async event => {
         if (!response.ok) throw new Error(result.error || 'Could not save your experiment.');
         dialog.close();
         status.textContent = result.title + ' saved.';
+        window.omnilabMarkLabSaved();
         nameInput.value = '';
         noteInput.value = '';
     } catch (exc) {

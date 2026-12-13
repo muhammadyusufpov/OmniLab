@@ -4670,9 +4670,9 @@ class OptionalBrowserStorageTests(TestCase):
         ).read_text()
 
     def test_storage_helpers_turn_browser_failures_into_safe_defaults(self):
-        self.assertIn("return window.localStorage.getItem(key);", self.storage)
-        self.assertIn("window.localStorage.setItem(key, value);", self.storage)
-        self.assertIn("window.localStorage.removeItem(key);", self.storage)
+        self.assertIn("return window.omnilabLabStorage.getItem(key);", self.storage)
+        self.assertIn("window.omnilabLabStorage.setItem(key, value);", self.storage)
+        self.assertIn("window.omnilabLabStorage.removeItem(key);", self.storage)
         self.assertEqual(self.storage.count("try {"), 3)
         self.assertEqual(self.storage.count("catch {"), 3)
         self.assertIn("return null;", self.storage)

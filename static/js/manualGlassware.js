@@ -38,7 +38,7 @@
   let step = 0;
   const storageKey = 'manualGlassware:v1';
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
     if (saved && Object.hasOwn(lessons, saved.selected) && Number.isInteger(saved.step)
         && saved.step >= 0 && saved.step <= lessons[saved.selected].actions.length) {
       selected = saved.selected;
@@ -50,8 +50,8 @@
 
   function persist() {
     try {
-      if (selected) localStorage.setItem(storageKey, JSON.stringify({selected, step}));
-      else localStorage.removeItem(storageKey);
+      if (selected) window.omnilabLabStorage.setItem(storageKey, JSON.stringify({selected, step}));
+      else window.omnilabLabStorage.removeItem(storageKey);
     } catch (_) { /* Storage may be unavailable. */ }
   }
 
