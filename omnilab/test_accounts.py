@@ -11,6 +11,7 @@ from django.urls import reverse
 from types import SimpleNamespace
 
 from allauth.core.exceptions import ImmediateHttpResponse
+from allauth.socialaccount.models import SocialAccount
 from .oauth import OmniLabSocialAccountAdapter
 
 from .models import SavedExperiment, UserProfile
@@ -29,7 +30,7 @@ class AccountSettingsTests(TestCase):
         self.assertContains(page, 'id="profile"')
         self.assertContains(page, 'href="#security"')
         self.assertContains(page, 'enctype="multipart/form-data"')
-        self.assertContains(page, 'class="avatar-placeholder"')
+        self.assertContains(page, 'class="avatar-monogram"')
         self.assertNotContains(page, "Workspace /")
         self.assertNotContains(page, "Introducing Sandboxes")
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
@@ -81,6 +82,30 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.user.omnilab_profile.avatar.name, "avatars/unique-avatar.png")
         self.assertTrue(send.called)
+
+    def test_monogram_and_reset_follow_name(self):
+        self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
+        page = self.client.get(reverse("dashboard") + "?section=settings")
+        self.assertContains(page, 'aria-label="Your initial">A</span>')
+        response = self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "m"})
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram">M</span>')
+        self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "12"}).status_code, 400)
+        self.client.post(reverse("update_account_settings"), {"action": "avatar_reset"})
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your initial">A</span>')
+
+    def test_social_avatar_and_name_are_fallbacks(self):
+        SocialAccount.objects.create(
+            user=self.user, provider="google", uid="profile-test",
+            extra_data={"name": "Ada Lovelace", "picture": "https://example.test/avatar.png"},
+        )
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, "Ada Lovelace")
+        self.assertContains(page, 'src="https://example.test/avatar.png"')
+        self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "Q"})
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, 'aria-label="Your monogram">Q</span>')
+        self.assertNotContains(page, 'src="https://example.test/avatar.png"')
 
 
 @override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
