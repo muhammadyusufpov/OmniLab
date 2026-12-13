@@ -5460,6 +5460,11 @@ def chemical_inventory(request):
     inventory_path = Path(settings.BASE_DIR) / "static" / "js" / "chemical-inventory.json"
     with inventory_path.open(encoding="utf-8") as inventory_file:
         chemicals = json.load(inventory_file)
+    pairs = supported_reaction_pairs()
+    for chemical in chemicals:
+        chemical["supported_pairs"] = [
+            " + ".join(pair) for pair in pairs if chemical["id"] in pair
+        ] if chemical["lab_supported"] else []
     category_counts = [
         {"name": name, "count": sum(name in chemical["categories"] for chemical in chemicals)}
         for name in CHEMICAL_CATEGORIES
