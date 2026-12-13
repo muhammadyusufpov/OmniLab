@@ -448,7 +448,8 @@ export function triggerThermalBlast(): void {
                 clearInterval(thermalBlastTimer);
                 thermalBlastTimer = null;
             }
-            config.updateLabState({ liquidColor: '#424242' });
+            // The pair lookup does not calculate residue or a color change.
+            // Keep the selected material's display color after the brief cue.
             drawVesselAndFluid();
         }
     }, 80);
