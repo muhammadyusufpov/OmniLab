@@ -87,10 +87,11 @@ class ChemicalInventoryTests(TestCase):
 
 
 class LabAudienceTests(TestCase):
-    def test_guest_sees_guides_without_footer_and_inventory_redirects(self):
+    def test_guest_sees_guides_and_footer_and_inventory_redirects(self):
         response = self.client.get(reverse("chemistry_lab"))
-        self.assertNotContains(response, 'class="site-footer"')
-        self.assertContains(response, 'class="lab-guides-link-wrap"')
+        self.assertContains(response, 'id="guide-library"')
+        self.assertContains(response, 'class="site-footer"')
+        self.assertNotContains(response, 'class="lab-guides-link-wrap"')
         self.assertContains(response, f"{reverse('sign_in')}?next={reverse('chemical_inventory')}")
         inventory = self.client.get(reverse("chemical_inventory"))
         self.assertEqual(inventory.status_code, 302)
