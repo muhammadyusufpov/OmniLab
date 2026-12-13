@@ -35,7 +35,7 @@
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
-<body class="home-page">
+<body class="home-page{% if not user.is_authenticated and not reaction_demo and not first_experiment %} lab-page--guest{% endif %}">
     {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
         <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></a>
@@ -348,9 +348,28 @@
 
         </section>
 
-        <nav class="lab-guides-link-wrap" aria-label="Lab guides">{% if user.is_authenticated %}<button type="button" class="lab-guides-link guided-lessons-open" id="guided-lessons-open">Guides</button>{% else %}<a class="lab-guides-link" href="{% url 'sign_in' %}?next={% url 'guide_library' %}">Guides</a>{% endif %}</nav>
+        {% if not user.is_authenticated and not reaction_demo and not first_experiment %}
+        <section id="guide-library" class="guide-library" aria-labelledby="guide-library-title">
+            <div class="guide-library-shell">
+                <div class="guide-library-intro">
+                    <p class="guide-library-context">Chemistry guides</p>
+                    <h2 id="guide-library-title">Explore the chemistry guide library</h2>
+                    <p class="guide-library-description">Explore every guide by reaction question, equation, bond, or visible observation.</p>
+                    <a class="guide-library-overview-link" href="{% url 'sign_in' %}?next={% url 'guide_library' %}">Explore all chemistry guides <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="guide-library-summary" aria-label="Guide library summary">
+                    <span class="guide-library-count" aria-hidden="true">34</span>
+                    <p><strong>Questions in one dedicated library</strong><span>Each guide connects the chemistry explanation to a supported virtual experiment.</span></p>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if user.is_authenticated %}<nav class="lab-guides-link-wrap" aria-label="Lab guides"><button type="button" class="lab-guides-link guided-lessons-open" id="guided-lessons-open">Guides</button></nav>{% endif %}
 
     </main>
+
+    {% if not user.is_authenticated and not reaction_demo and not first_experiment %}{% include "partials/site_footer.html" with footer_guides_login=True %}{% endif %}
 
     <dialog id="guided-lessons" class="guided-lessons" aria-labelledby="guided-lessons-title">
       <div class="guided-lessons-heading"><div><p>CHEMISTRY PRACTICE</p><h2 id="guided-lessons-title">Choose a lesson</h2></div><button type="button" id="guided-lessons-close" aria-label="Close guides">×</button></div>
