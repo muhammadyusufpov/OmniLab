@@ -38,6 +38,11 @@ body {
     overflow-y: hidden;
 }
 
+.home-page.lab-page--guest {
+    height: auto;
+    overflow-y: auto;
+}
+
 .home-page .excalidraw-floating-toolbar,
 .home-page .floating-popover-panel {
     position: absolute;

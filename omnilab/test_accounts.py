@@ -113,7 +113,11 @@ class AccountFlowTests(TestCase):
         self.assertIn("Start for free", home)
         self.assertIn("Learn more", home)
         self.assertIn("Get Started", home)
-        self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}?next={reverse("chemistry_lab")}"', home)
+        self.assertIn(f'class="landing-primary" href="{reverse("sign_in")}"', home)
+        guest_lab = self.client.get(reverse("chemistry_lab"))
+        self.assertContains(guest_lab, 'id="guide-library-title"')
+        self.assertContains(guest_lab, 'class="site-footer"')
+        self.assertContains(guest_lab, f'class="guide-library-overview-link" href="{reverse("sign_in")}?next={reverse("guide_library")}"')
 
     def test_signed_in_lab_hides_guest_intro_and_keeps_controls_clear(self):
         guest_lab = self.client.get(reverse("chemistry_lab"))
@@ -135,7 +139,10 @@ class AccountFlowTests(TestCase):
         self.assertContains(lab, 'class="two-vessel-controls"')
         self.assertLess(lab.content.index(b'class="two-vessel-controls"'), lab.content.index(b'id="canvas-zone"'))
         self.assertContains(lab, '>Chatting</button>')
-        self.assertContains(self.client.get(reverse("index")), f'class="landing-primary" href="{reverse("chemistry_lab")}"')
+        self.assertNotContains(lab, 'id="guide-library-title"')
+        self.assertNotContains(lab, 'class="site-footer"')
+        self.assertContains(self.client.get(reverse("index")), f'class="landing-primary" href="{reverse("dashboard")}"')
+        self.assertContains(self.client.get(reverse("dashboard")), '<title>OmniLab Dashboard</title>')
 
     def test_signup_login_and_saved_chemical_set(self):
         response = self.client.post(reverse("sign_up"), {
@@ -174,15 +181,18 @@ class AccountFlowTests(TestCase):
         self.assertContains(self.client.get(reverse('dashboard')), "capture('signup_completed');", count=1)
         self.assertNotContains(self.client.get(reverse('dashboard')), "capture('signup_completed');")
 
-    def test_home_lab_cta_returns_to_lab_after_sign_in(self):
+    def test_home_cta_signs_in_to_dashboard(self):
         lab = reverse("chemistry_lab")
         sign_in = reverse("sign_in")
         home = self.client.get(reverse("index"))
-        self.assertContains(home, f'href="{sign_in}?next={lab}"')
+        self.assertContains(home, f'class="landing-primary" href="{sign_in}"')
         self.assertContains(self.client.get(f"{sign_in}?next={lab}"), f'name="next" value="{lab}"')
         user = get_user_model().objects.create_user(
             username="student@example.com", email="student@example.com", password="Good-password-2026"
         )
+        self.assertRedirects(self.client.post(sign_in, {
+            "email": user.email, "password": "Good-password-2026",
+        }), reverse("dashboard"))
         self.assertRedirects(self.client.post(sign_in, {
             "email": user.email, "password": "Good-password-2026", "next": lab,
         }), lab)

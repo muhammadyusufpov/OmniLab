@@ -39,7 +39,7 @@
                 <p class="landing-eyebrow">LEARNING BY EXPERIMENTING</p>
                 <h1 id="landing-title">A virtual lab for <span>STEM learning.</span></h1>
                 <p class="landing-intro">OmniLab makes subject-specific labs you can explore in your device.</p>
-                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'chemistry_lab' %}{% else %}{% url 'sign_in' %}?next={% url 'chemistry_lab' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#about-omnilab">Learn more</a></div>
+                <div class="landing-hero-actions"><a class="landing-primary" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'sign_in' %}{% endif %}"><span>Start for free</span>{% include 'partials/icon_arrow_up_right.html' %}</a><a class="landing-secondary" href="#about-omnilab">Learn more</a></div>
             </div>
             <figure class="landing-hero-visual">
                 <div class="landing-preview-head"><span class="landing-live-dot" aria-hidden="true"></span> CHEMISTRY LAB · AVAILABLE NOW</div>
