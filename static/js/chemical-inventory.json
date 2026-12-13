@@ -13,7 +13,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Metals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Water-reactive; can ignite and release flammable hydrogen.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -24,7 +24,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "Na",
     "molar_mass": "22.9897693",
@@ -34,7 +34,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/na.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5360545#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5360545#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Cl2",
@@ -50,7 +51,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Nonmetals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Toxic gas; inhalation can cause severe lung injury.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -61,7 +62,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "Cl2",
     "molar_mass": "70.90",
@@ -71,7 +72,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24526/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/cl2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24526#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24526#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "H2",
@@ -87,7 +89,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Nonmetals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Extremely flammable gas; ignition and explosion risk.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -98,7 +100,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "H2",
     "molar_mass": "2.016",
@@ -108,7 +110,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/h2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/783#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/783#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "O2",
@@ -124,7 +127,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Nonmetals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Oxygen enrichment greatly increases fire risk.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -135,7 +138,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "O2",
     "molar_mass": "31.999",
@@ -145,7 +148,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/o2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/977#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/977#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "H2O",
@@ -162,7 +166,7 @@
     "physical_state": "liquid",
     "solubility": "Miscible with water",
     "density": "0.997 g/mL at 25 °C",
-    "chemical_properties": "Polar solvent; participates in dissolution and acid–base reactions.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "A clean virtual sample is not a guarantee of safe physical handling.",
     "teaching_note": "A clean virtual sample is not a guarantee of safe physical handling.",
     "hazard_tier": "review",
@@ -173,7 +177,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "H2O",
     "molar_mass": "18.015",
@@ -183,7 +187,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/962/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/h2o.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/962#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "C",
@@ -199,7 +204,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Nonmetals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Fine dust may irritate airways and can be combustible.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -210,7 +215,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "C",
     "molar_mass": "12.011",
@@ -220,7 +225,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/c.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5462310#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5462310#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "CO2",
@@ -237,7 +243,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "High concentrations displace oxygen in enclosed areas.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -248,7 +254,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "CO2",
     "molar_mass": "44.009",
@@ -258,7 +264,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/280/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/co2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/280#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/280#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HCl",
@@ -275,7 +282,7 @@
     "physical_state": "gas as pure compound; often aqueous solution in labs",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive; acid solutions can cause severe burns.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -286,7 +293,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "HCl",
     "molar_mass": "36.46",
@@ -296,7 +303,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/313/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hcl-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/313#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/313#section=Safety-and-Hazards",
+    "concentration_boundary": "The measured neutralization lesson accepts 0.01 to 1.00 mol/L aqueous solution. Other lab reactions have no concentration model. This is not a safe range for physical work."
   },
   {
     "id": "NaOH",
@@ -313,7 +321,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Bases; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive; can cause severe skin and eye burns.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -324,7 +332,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaOH",
     "molar_mass": "39.997",
@@ -334,7 +342,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/naoh.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14798#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14798#section=Safety-and-Hazards",
+    "concentration_boundary": "The measured neutralization lesson accepts 0.01 to 1.00 mol/L aqueous solution. Other lab reactions have no concentration model. This is not a safe range for physical work."
   },
   {
     "id": "NaCl",
@@ -350,7 +359,7 @@
     "physical_state": "solid",
     "solubility": "Soluble in water",
     "density": "2.16 g/cm³ at 25 °C",
-    "chemical_properties": "Ionic salt; dissociates into sodium and chloride ions in water.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Avoid inhaling dust and avoid any unapproved physical experiment.",
     "teaching_note": "Avoid inhaling dust and avoid any unapproved physical experiment.",
     "hazard_tier": "review",
@@ -361,7 +370,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaCl",
     "molar_mass": "58.44",
@@ -371,7 +380,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/nacl.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Fe",
@@ -387,7 +397,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Metals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Dust or heated fumes can be hazardous.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -398,7 +408,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "Fe",
     "molar_mass": "55.84",
@@ -408,7 +418,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/fe.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23925#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23925#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Cu",
@@ -424,7 +435,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Metals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Dust or heated fumes can be hazardous.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -435,7 +446,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "Cu",
     "molar_mass": "63.55",
@@ -445,7 +456,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/cu.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23978#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23978#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "NH3",
@@ -461,7 +473,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Bases; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Irritating or corrosive gas; inhalation risk.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -472,7 +484,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "NH3",
     "molar_mass": "17.031",
@@ -482,7 +494,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/222/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/nh3-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/222#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/222#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "H2SO4",
@@ -498,7 +511,7 @@
     "physical_state": "liquid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Strongly corrosive; dilution can release heat.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -509,7 +522,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "H2SO4",
     "molar_mass": "98.08",
@@ -519,7 +532,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/h2so4.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1118#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1118#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HNO3",
@@ -535,7 +549,7 @@
     "physical_state": "liquid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive oxidizing acid; severe burns and reactive mixtures.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -546,7 +560,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "HNO3",
     "molar_mass": "63.013",
@@ -556,7 +570,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/944/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hno3-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/944#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/944#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "CH3COOH",
@@ -573,7 +588,7 @@
     "physical_state": "liquid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Concentrated acetic acid is corrosive; diluted vinegar differs.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -584,7 +599,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "CH3COOH",
     "molar_mass": "60.05",
@@ -594,7 +609,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/176/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/ch3cooh.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/176#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/176#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "KOH",
@@ -610,7 +626,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Bases; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive; severe skin and eye burns.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -621,7 +637,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "KOH",
     "molar_mass": "56.106",
@@ -631,7 +647,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/koh.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14797#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14797#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Ca(OH)2",
@@ -647,7 +664,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Bases; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Alkaline dust or solution can irritate or damage eyes.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -658,7 +675,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "Ca(OH)2",
     "molar_mass": "74.09",
@@ -668,7 +685,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/caoh2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6093208#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6093208#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "CuSO4",
@@ -684,7 +702,7 @@
     "physical_state": "solid; hydrate form varies",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Harmful if swallowed; environmental hazard.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -695,7 +713,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "CuSO4",
     "molar_mass": "159.61",
@@ -705,7 +723,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/cuso4.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24462#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24462#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "AgNO3",
@@ -721,7 +740,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Oxidizer; can damage skin and eyes.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -732,7 +751,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "AgNO3",
     "molar_mass": "169.873",
@@ -742,7 +761,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/agno3.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24470#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24470#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "KI",
@@ -758,7 +778,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Excess intake may affect thyroid function.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -769,7 +789,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "KI",
     "molar_mass": "166.0028",
@@ -779,7 +799,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/ki-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4875#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4875#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "KMnO4",
@@ -795,7 +816,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Strong oxidizer; hazardous with organic material.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -806,7 +827,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "KMnO4",
     "molar_mass": "158.034",
@@ -816,7 +837,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/kmno4-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516875#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516875#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Na2CO3",
@@ -832,7 +854,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Dust and solution may irritate eyes and skin.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -843,7 +865,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "Na2CO3",
     "molar_mass": "105.988",
@@ -853,7 +875,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/na2co3-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/10340#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/10340#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "NaHCO3",
@@ -869,7 +892,7 @@
     "physical_state": "solid",
     "solubility": "Soluble in water",
     "density": "2.20 g/cm³ at 20 °C",
-    "chemical_properties": "Bicarbonate salt; reacts with acids to release carbon dioxide.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Powder may irritate eyes or airways.",
     "teaching_note": "Powder may irritate eyes or airways.",
     "hazard_tier": "review",
@@ -880,7 +903,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaHCO3",
     "molar_mass": "84.007",
@@ -890,7 +913,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/nahco3.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "BaCl2",
@@ -906,7 +930,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Toxic if swallowed; soluble barium salts need strict controls.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -917,7 +941,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "BaCl2",
     "molar_mass": "208.23",
@@ -927,7 +951,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/bacl2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/25204#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/25204#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "H2O2",
@@ -943,7 +968,7 @@
     "physical_state": "liquid; usually sold as solution",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Concentrated solutions are oxidizing and can burn skin; strength matters.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -954,7 +979,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "H2O2",
     "molar_mass": "34.015",
@@ -964,7 +989,8 @@
     "structure_3d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/784/PNG?record_type=3d&image_size=300x300",
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/h2o2.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/784#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/784#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "Zn",
@@ -980,7 +1006,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Metals; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Dust or heated fumes can be hazardous.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -991,7 +1017,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "Zn",
     "molar_mass": "65.4",
@@ -1001,7 +1027,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/zn.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23994#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/23994#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HF",
@@ -1017,7 +1044,7 @@
     "physical_state": "gas as pure compound; often aqueous solution",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Highly toxic and corrosive; exposure can cause systemic injury, even with delayed symptoms.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1028,7 +1055,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "HF",
     "molar_mass": "20.0064",
@@ -1038,7 +1065,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hf-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14917#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/14917#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HBr",
@@ -1054,7 +1082,7 @@
     "physical_state": "gas as pure compound; often aqueous solution",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive acid; severe skin and eye burns.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1065,7 +1093,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "HBr",
     "molar_mass": "80.91",
@@ -1075,7 +1103,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hbr-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/260#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/260#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HI",
@@ -1091,7 +1120,7 @@
     "physical_state": "gas as pure compound; often aqueous solution",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Acids; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Corrosive acid; severe skin and eye burns.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1102,7 +1131,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "HI",
     "molar_mass": "127.9124",
@@ -1112,7 +1141,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hi-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24841#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24841#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "AgCl",
@@ -1128,7 +1158,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Avoid ingestion and release to the environment.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -1139,7 +1169,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "AgCl",
     "molar_mass": "143.32",
@@ -1149,7 +1179,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/agcl.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24561#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24561#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "AlCl3",
@@ -1165,7 +1196,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Moisture reactive; can release corrosive fumes.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1176,7 +1207,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "AlCl3",
     "molar_mass": "133.34",
@@ -1186,7 +1217,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/alcl3-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24012#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24012#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "MgSO4",
@@ -1202,7 +1234,7 @@
     "physical_state": "solid; hydrate form varies",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Dust may irritate eyes or airways.",
     "teaching_note": null,
     "hazard_tier": "caution",
@@ -1213,7 +1245,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "MgSO4",
     "molar_mass": "120.37",
@@ -1223,7 +1255,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/mgso4-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24083#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24083#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "HgCl2",
@@ -1239,7 +1272,7 @@
     "physical_state": "solid",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Salts; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Highly toxic mercury compound; ingestion, skin and environmental hazard.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1250,7 +1283,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "HgCl2",
     "molar_mass": "271.50",
@@ -1260,7 +1293,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/hgcl2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24085#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24085#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "CO",
@@ -1277,7 +1311,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Poisonous gas; can cause fatal oxygen deprivation without odor warning.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1288,7 +1322,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "CO",
     "molar_mass": "28.010",
@@ -1299,7 +1333,8 @@
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/co-illustration.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/281#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration"
+    "sample_image_kind": "illustration",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "NO2",
@@ -1316,7 +1351,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Toxic inhalation hazard; delayed lung injury is possible.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1327,7 +1362,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "NO2",
     "molar_mass": "46.006",
@@ -1337,7 +1372,8 @@
     "structure_3d": null,
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/no2-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3032552#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3032552#section=Safety-and-Hazards",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "H2S",
@@ -1353,7 +1389,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Highly toxic gas; smell is not a reliable warning.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1364,7 +1400,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "H2S",
     "molar_mass": "34.08",
@@ -1375,7 +1411,8 @@
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/h2s-illustration.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/402#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration"
+    "sample_image_kind": "illustration",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "O3",
@@ -1391,7 +1428,7 @@
     "physical_state": "gas",
     "solubility": null,
     "density": null,
-    "chemical_properties": "Inorganic Compounds; consult the linked source for concentration-specific reactivity.",
+    "chemical_properties": "Virtual pair behavior only. Physical reactivity depends on form, concentration, and conditions; see the source and exact product SDS.",
     "safety_note": "Strong oxidant and harmful gas; inhalation risk.",
     "teaching_note": null,
     "hazard_tier": "high",
@@ -1402,7 +1439,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Identity and molecular weight checked against PubChem where applicable. Other fields need source-specific review.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
     "reaction_reference": null,
     "formula": "O3",
     "molar_mass": "47.998",
@@ -1413,7 +1450,8 @@
     "hazard_label": "High hazard alert",
     "sample_image": "images/reference-photos/chemical/o3-illustration.jpg",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24823#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration"
+    "sample_image_kind": "illustration",
+    "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
     "id": "C12H22O11",
