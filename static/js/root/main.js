@@ -424,8 +424,12 @@ document.addEventListener("DOMContentLoaded", function () {
             analysisResize.setAttribute('aria-valuemax', String(Math.round(max)));
             requestAnimationFrame(ui.resizeCanvas);
         };
-        if (sidebar)
-            setWidth(sidebar.getBoundingClientRect().width);
+        if (sidebar) {
+            const initialWidth = workspace.classList.contains('is-analysis-collapsed')
+                ? workspace.getBoundingClientRect().width / 3
+                : sidebar.getBoundingClientRect().width;
+            setWidth(initialWidth);
+        }
         analysisResize.addEventListener('pointerdown', (event) => {
             if (window.matchMedia('(max-width: 991.98px)').matches || !sidebar)
                 return;
@@ -460,8 +464,12 @@ document.addEventListener("DOMContentLoaded", function () {
             setWidth((sidebar?.getBoundingClientRect().width || 320) + (event.key === 'ArrowLeft' ? 20 : -20));
         });
         window.addEventListener('resize', () => {
-            if (workspace.style.getPropertyValue('--analysis-width') && sidebar)
-                setWidth(sidebar.getBoundingClientRect().width);
+            if (workspace.style.getPropertyValue('--analysis-width') && sidebar) {
+                const currentWidth = workspace.classList.contains('is-analysis-collapsed')
+                    ? parseFloat(workspace.style.getPropertyValue('--analysis-width'))
+                    : sidebar.getBoundingClientRect().width;
+                setWidth(currentWidth);
+            }
             requestAnimationFrame(() => {
                 if (!canvas)
                     return;
