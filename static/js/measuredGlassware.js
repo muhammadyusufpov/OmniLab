@@ -46,7 +46,7 @@
   function save() {
     if (!canRestore || !selected) return;
     try {
-      localStorage.setItem(storageKey, JSON.stringify({
+      window.omnilabLabStorage.setItem(storageKey, JSON.stringify({
         tool: selected.label, actions, visibleBeakers, selectedBeaker,
       }));
     } catch (_) { /* The lab remains usable when browser storage is blocked. */ }
@@ -54,7 +54,7 @@
 
   function forget() {
     if (!canRestore) return;
-    try { localStorage.removeItem(storageKey); } catch (_) { /* Storage may be blocked. */ }
+    try { window.omnilabLabStorage.removeItem(storageKey); } catch (_) { /* Storage may be blocked. */ }
   }
 
   function sourceChoices(result) {
@@ -439,7 +439,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     if (!canRestore) return;
     let saved;
-    try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); }
+    try { saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null'); }
     catch (_) { forget(); return; }
     if (!saved) return;
     if (!saved.tool || !vessels[saved.tool] || !Array.isArray(saved.actions)
