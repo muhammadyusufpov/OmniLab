@@ -7,6 +7,7 @@ from django.core.files.storage import Storage
 from django.utils.deconstruct import deconstructible
 from imagekitio import ImageKit
 from imagekitio.models.UploadFileRequestOptions import UploadFileRequestOptions
+from imagekitio.models.ListAndSearchFileRequestOptions import ListAndSearchFileRequestOptions
 
 
 @deconstructible
@@ -41,3 +42,22 @@ class ImageKitStorage(Storage):
 
     def exists(self, name):
         return False
+
+    def delete(self, name):
+        if not name:
+            return
+        path = "/" + name.lstrip("/")
+        folder = path.rpartition("/")[0] or "/"
+        skip = 0
+        while True:
+            result = self.imagekit.list_files(
+                options=ListAndSearchFileRequestOptions(path=folder, limit=100, skip=skip)
+            )
+            files = result.list or []
+            for file in files:
+                if file.file_path == path:
+                    self.imagekit.delete_file(file_id=file.file_id)
+                    return
+            if len(files) < 100:
+                return
+            skip += len(files)
