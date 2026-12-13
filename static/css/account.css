@@ -123,3 +123,38 @@
 .notebook-delete-dialog{width:min(440px,calc(100% - 32px));border:1px solid #e1e9e2;border-radius:14px;padding:28px;box-shadow:0 22px 70px #1d35202b}.notebook-delete-dialog::backdrop{background:#17271d99}.notebook-delete-dialog h3{font-size:20px;margin:0 0 12px}.notebook-delete-dialog p{font-size:13px;line-height:1.6;color:#5c6b5f}.notebook-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:25px}.notebook-confirm-actions button{padding:10px 14px;border-radius:7px;border:1px solid #dce5de;background:#fff;color:#304b36;cursor:pointer}.notebook-confirm-actions button[type=submit]{border-color:#a43936;background:#a43936;color:#fff}
 @media(max-width:800px){.notebook-grid{grid-template-columns:1fr}.notebook-list,.notebook-detail{min-height:0}}@media(max-width:620px){.notebook-detail-actions{flex-wrap:wrap}.notebook-overview-link{flex-wrap:wrap}.notebook-overview-link b{margin-left:52px}}
 .sidebar-link .notebook-icon,.feature-icon .notebook-icon{fill:currentColor;stroke:none}
+/* Account menu and avatar controls */
+.dashboard-account-menu summary{padding:4px;border-radius:50%;background:transparent}
+.dashboard-account-menu .menu-chevron{display:none}
+.menu-avatar .avatar-monogram,.settings-avatar .avatar-monogram{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:#e9ddff;color:#5b2ca6;font-weight:700;line-height:1}
+.menu-avatar .avatar-monogram{font-size:14px}.settings-avatar .avatar-monogram{font-size:29px}
+.dashboard-account-menu{height:72px;display:flex;align-items:center}
+.dashboard-menu-popover{top:72px;right:-34px;border-radius:0 0 3px 3px;padding:14px;box-shadow:0 8px 18px #15371e1c}
+.dashboard-menu-popover [hidden],.settings-avatar-control [hidden]{display:none!important}
+.dashboard-menu-identity{padding:8px 5px 14px}.dashboard-menu-identity strong{font-size:13px}
+.dashboard-menu-popover .menu-next{margin-left:auto;font-size:22px;font-weight:400;line-height:12px}
+.dashboard-theme-panel button[aria-pressed="true"]{background:#eaf3ec;color:#2c6941}
+.dashboard-theme-panel .theme-check{margin-left:auto;visibility:hidden}
+.dashboard-theme-panel button[aria-pressed="true"] .theme-check{visibility:visible}
+.dashboard-theme-panel #dashboard-theme-back{color:#6c7b70;border-bottom:1px solid #edf1ed;border-radius:0;margin-bottom:5px}
+.settings-card-heading{gap:0}.settings-card-mark,.settings-card-heading p{display:none}
+.settings-avatar-control{position:relative}.settings-avatar-menu{position:relative}
+.settings-avatar-menu summary{cursor:pointer;list-style:none;color:#2a6940;font-size:11px;font-weight:800;padding:4px 0}
+.settings-avatar-menu summary::-webkit-details-marker{display:none}
+.settings-avatar-popover{position:absolute;left:0;top:26px;z-index:5;width:196px;padding:7px;background:#fff;border:1px solid #dce6de;box-shadow:0 9px 24px #15371e20;border-radius:6px}
+.settings-avatar-popover button{width:100%;padding:10px 11px;text-align:left;border:0;background:transparent;color:#3b5040;font-size:12px;cursor:pointer}
+.settings-avatar-popover button:hover{background:#eff6f0}.settings-avatar-popover form{border-top:1px solid #edf1ed;margin-top:4px;padding-top:4px}
+.settings-avatar-popover .settings-reset{color:#b1262b}.settings-avatar-popover .settings-reset:hover{background:#fff0f0}
+#avatar-upload-form{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.settings-monogram-form{width:100%;margin-top:6px}.settings-monogram-form label{font-size:11px;color:#627769}.settings-monogram-form>div{display:flex;gap:8px;margin-top:6px}.settings-monogram-form input{width:58px!important;text-align:center;text-transform:uppercase}.settings-monogram-form button{cursor:pointer}
+@media(max-width:850px){.dashboard-account-menu{height:72px}.dashboard-menu-popover{right:-20px}}
+@media(max-width:620px){.dashboard-account-menu{height:60px}.dashboard-menu-popover{top:60px}}
+/* The theme choice applies to the Dashboard only. */
+html[data-dashboard-theme="dark"] .dashboard-page{background:#151b17;color:#e6eee8}
+html[data-dashboard-theme="dark"] .dashboard-sidebar,html[data-dashboard-theme="dark"] .dashboard-top,html[data-dashboard-theme="dark"] .dashboard-menu-popover,html[data-dashboard-theme="dark"] .settings-card,html[data-dashboard-theme="dark"] .feature-card,html[data-dashboard-theme="dark"] .saved-panel,html[data-dashboard-theme="dark"] .guide-links a,html[data-dashboard-theme="dark"] .settings-avatar-popover{background:#202a23;color:#e6eee8;border-color:#344438}
+html[data-dashboard-theme="dark"] .dashboard-location,html[data-dashboard-theme="dark"] .settings-card-heading h2,html[data-dashboard-theme="dark"] .settings-row-label h3,html[data-dashboard-theme="dark"] .dashboard-menu-identity strong{color:#e6eee8}
+html[data-dashboard-theme="dark"] .dashboard-account-menu summary,html[data-dashboard-theme="dark"] .settings-control input:not([type=file]){background:#263429;color:#e6eee8;border-color:#465a4a}
+html[data-dashboard-theme="dark"] .dashboard-menu-popover a,html[data-dashboard-theme="dark"] .dashboard-menu-popover button,html[data-dashboard-theme="dark"] .settings-avatar-popover button{color:#d7e7db}
+html[data-dashboard-theme="dark"] .dashboard-menu-popover a:hover,html[data-dashboard-theme="dark"] .dashboard-menu-popover button:hover,html[data-dashboard-theme="dark"] .settings-avatar-popover button:hover,html[data-dashboard-theme="dark"] .dashboard-theme-panel button[aria-pressed="true"]{background:#344b3a;color:#d5f3dc}
+html[data-dashboard-theme="dark"] .settings-avatar-popover .settings-reset{color:#ff8b8b}
+html[data-dashboard-theme="dark"] .settings-row,html[data-dashboard-theme="dark"] .settings-card-heading,html[data-dashboard-theme="dark"] .dashboard-menu-identity,html[data-dashboard-theme="dark"] .dashboard-menu-popover form{border-color:#344438}
