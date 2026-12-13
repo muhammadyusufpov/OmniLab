@@ -310,8 +310,8 @@ def save_chemicals(request):
 
 @login_required(login_url="sign_in")
 def open_saved_chemicals(request, pk):
-    experiment = get_object_or_404(SavedExperiment, pk=pk, owner=request.user)
-    return render(request, "account/open_saved.html", {"chemicals": experiment.chemicals})
+    get_object_or_404(SavedExperiment, pk=pk, owner=request.user)
+    return redirect(f"{reverse('chemistry_lab')}?saved_chemicals={pk}")
 
 
 @login_required(login_url="sign_in")
