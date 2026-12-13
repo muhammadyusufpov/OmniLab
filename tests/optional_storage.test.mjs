@@ -14,7 +14,7 @@ const workingStorage = {
     }
 };
 
-globalThis.window = { localStorage: workingStorage };
+globalThis.window = { omnilabLabStorage: workingStorage };
 
 const {
     readStorageValue,
@@ -22,7 +22,7 @@ const {
     writeStorageValue
 } = await import('../static/js/storage/storage.js');
 
-test('storage helpers preserve normal browser persistence', () => {
+test('storage helpers preserve state within the current lab page', () => {
     writeStorageValue('savedChemicals', '["Na","Cl2"]');
     assert.equal(readStorageValue('savedChemicals'), '["Na","Cl2"]');
 
@@ -31,7 +31,7 @@ test('storage helpers preserve normal browser persistence', () => {
 });
 
 test('blocked storage reads behave like missing saved state', () => {
-    window.localStorage = {
+    window.omnilabLabStorage = {
         getItem() {
             throw new DOMException('Storage blocked', 'SecurityError');
         }
@@ -43,7 +43,7 @@ test('blocked storage reads behave like missing saved state', () => {
 });
 
 test('blocked storage writes and removals do not interrupt the session', () => {
-    window.localStorage = {
+    window.omnilabLabStorage = {
         setItem() {
             throw new DOMException('Storage blocked', 'SecurityError');
         },
@@ -59,7 +59,7 @@ test('blocked storage writes and removals do not interrupt the session', () => {
 });
 
 test('accessing browser storage may fail before a method can run', () => {
-    Object.defineProperty(window, 'localStorage', {
+    Object.defineProperty(window, 'omnilabLabStorage', {
         configurable: true,
         get() {
             throw new DOMException('Storage unavailable', 'SecurityError');
