@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .views import CHEMICAL_CATEGORIES
+from .reactions import supported_reaction_pairs
 
 
 class ChemicalInventoryTests(TestCase):
@@ -40,6 +41,21 @@ class ChemicalInventoryTests(TestCase):
                 if item["hazard_tier"] == "high":
                     self.assertTrue(item["safety_source_url"])
 
+    def test_lab_cards_record_concentration_scope_and_actual_pairs(self):
+        lab_cards = [item for item in self.inventory if item["lab_supported"]]
+        self.assertEqual(len(lab_cards), len(self.lab_chemicals))
+        self.assertEqual({item["id"] for item in lab_cards}, {item["id"] for item in self.lab_chemicals})
+        pairs = supported_reaction_pairs()
+        for item in lab_cards:
+            with self.subTest(chemical=item["id"]):
+                self.assertTrue(item["formula"])
+                self.assertTrue(item["physical_state"])
+                self.assertTrue(item["concentration_boundary"])
+                self.assertTrue(item["safety_note"])
+                self.assertTrue(item["source_url"])
+                self.assertTrue(item["safety_source_url"])
+                self.assertTrue(any(item["id"] in pair for pair in pairs))
+
     def test_reference_is_linked_from_lab_for_signed_in_users(self):
         user = get_user_model().objects.create_user(username="chemical-reader", password="test-password-123")
         self.client.force_login(user)
@@ -48,6 +64,9 @@ class ChemicalInventoryTests(TestCase):
         self.assertContains(response, "Virtual learning only")
         self.assertContains(response, "Bromothymol blue")
         self.assertContains(response, "GHS hazard class")
+        self.assertContains(response, "Concentration scope")
+        self.assertContains(response, "Virtual reaction pairs")
+        self.assertContains(response, "The measured neutralization lesson accepts 0.01 to 1.00 mol/L")
         self.assertEqual(response.context["chemical_count"], len(self.inventory))
         lab_response = self.client.get(reverse("chemistry_lab"))
         self.assertContains(lab_response, reverse("chemical_inventory"))
