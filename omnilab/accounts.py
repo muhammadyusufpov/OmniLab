@@ -201,6 +201,8 @@ def update_account_settings(request):
     elif action == "monogram":
         monogram = request.POST.get("monogram", "").strip().upper()
         color = request.POST.get("monogram_color", "#e8dcff")
+        if not monogram:
+            monogram = _dashboard_context(request)["avatar_initial"]
         if len(monogram) != 1 or not monogram.isalpha():
             error = "Enter one letter for your monogram."
         elif color not in ("#c9edff", "#b7f9d4", "#cefaad", "#f7ddc9", "#f5c5ff", "#e8dcff", "#f8d2d7", "#fff3ac"):
