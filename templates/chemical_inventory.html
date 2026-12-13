@@ -71,13 +71,14 @@
                 <div><dt>CAS identifier</dt><dd>{{ chemical.cas|default:"No single CAS for this mixture" }}</dd></div>
                 <div><dt>Classification</dt><dd>{{ chemical.categories|join:", "|default:"Product mixture; composition varies" }}</dd></div>
                 <div><dt>Physical state</dt><dd>{{ chemical.physical_state|default:"Not verified" }}</dd></div>
+                {% if chemical.lab_supported %}<div><dt>Concentration scope</dt><dd>{{ chemical.concentration_boundary }}</dd></div>{% endif %}
                 <div><dt>Molar mass</dt><dd>{% if chemical.molar_mass %}{{ chemical.molar_mass }} g/mol{% else %}No single molar mass{% endif %}</dd></div>
                 <div><dt>Solubility</dt><dd>{{ chemical.solubility|default:"Not verified" }}</dd></div>
                 <div><dt>Density</dt><dd>{{ chemical.density|default:"Not verified" }}</dd></div>
                 <div><dt>Chemical properties</dt><dd>{{ chemical.chemical_properties }}</dd></div>
                 <div><dt>Molecular geometry</dt><dd>{{ chemical.geometry|default:"Not verified or not applicable" }}</dd></div>
                 <div><dt>GHS hazard class</dt><dd>{{ chemical.ghs_classification }}</dd></div>
-                <div><dt>Education reaction</dt><dd>{% if chemical.reaction_reference %}<a href="{{ chemical.reaction_reference }}">Browse supported reaction references</a>{% elif chemical.lab_supported %}No verified reaction reference on this card{% else %}Reference only; no reaction in the lab{% endif %}</dd></div>
+                <div><dt>Virtual reaction pairs</dt><dd>{% if chemical.supported_pairs %}{{ chemical.supported_pairs|join:", " }}. <a href="{% url 'reaction_pair_index' %}">Browse pair guides</a>{% else %}Reference only; no reaction in the lab{% endif %}</dd></div>
                 <div><dt>Verification status</dt><dd>{{ chemical.verification_status }}</dd></div>
               </dl>
               <div class="structure-grid"><div><h4>2D structure</h4>{% if chemical.structure_2d %}<img data-structure-image src="{{ chemical.structure_2d }}" alt="2D structural diagram for {{ chemical.display_name }}" loading="lazy"><p class="structure-fallback" hidden>Image unavailable. Open the PubChem record below.</p><span>PubChem structure image</span>{% else %}<p>No single 2D structure for this sample.</p>{% endif %}</div><div><h4>3D structure</h4>{% if chemical.structure_3d %}<img data-structure-image src="{{ chemical.structure_3d }}" alt="3D conformer illustration for {{ chemical.display_name }}" loading="lazy"><p class="structure-fallback" hidden>Image unavailable. Open the PubChem record below.</p><span>PubChem conformer illustration</span>{% else %}<p>No verified single 3D model is available for this entry.</p>{% endif %}</div></div>
