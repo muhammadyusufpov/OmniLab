@@ -386,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
 
     hideAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(true));
     showAnalysisBtn?.addEventListener('click', () => setAnalysisCollapsed(false));
-    if (workspace?.dataset.authenticated === 'true') setAnalysisCollapsed(true, false);
+    if (workspace?.classList.contains('is-analysis-collapsed')) setAnalysisCollapsed(true, false);
     document.getElementById('reaction-analysis')?.addEventListener('transitionend', (event) => {
         if (event.propertyName === 'flex-basis') ui.resizeCanvas();
     });
