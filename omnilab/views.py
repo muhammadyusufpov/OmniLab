@@ -5545,6 +5545,19 @@ def equilibrium_result(request):
 
 
 @require_POST
+def water_energy_result(request):
+    from .water_energy import UnsupportedWaterEnergy, calculate_water_heating
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise UnsupportedWaterEnergy("Enter water temperature, power, and time.")
+        result = calculate_water_heating(payload.get("start_c"), payload.get("power_w"), payload.get("duration_s"))
+    except (UnsupportedWaterEnergy, ValueError, UnicodeDecodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse(result)
+
+
+@require_POST
 def measured_neutralization_result(request):
     try:
         payload = json.loads(request.body)
