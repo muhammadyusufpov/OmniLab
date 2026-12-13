@@ -4,9 +4,10 @@
   if (!grid || !bench) return;
   const photoRoot = grid.dataset.photoRoot;
   const gasUrl = document.currentScript.dataset.gasUrl;
+  const energyUrl = document.currentScript.dataset.energyUrl;
   const sources = {
     titration: 'https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations',
-    heat: 'https://openstax.org/books/college-physics/pages/14-2-temperature-change-and-heat-capacity',
+    heat: 'https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry',
     fusion: 'https://openstax.org/books/college-physics/pages/14-3-phase-change-and-latent-heat',
     electrolysis: 'https://openstax.org/books/chemistry-2e/pages/17-7-electrolysis',
     gas: 'https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law',
@@ -80,7 +81,7 @@
     burette:'25.0 mL of 0.100 M HCl and 0.100 M NaOH. The 50 mL burette tracks delivered volume and ideal pH at 25 °C.',
     stand:'The clamp supports one named apparatus. It does not produce a chemical result.',
     stirrer:'A bar rotates in 100 mL of water. Rotation count is calculated; mixing quality and reactions are not inferred.',
-    hotplate:'Ideal water sample starts at 100 g and 25 °C. All stated power enters water. No boiling or losses are modeled.',
+    hotplate:'Ideal 100 g water sample starts at 25 °C. Power × time gives heat; q = mcΔT gives temperature. Range: 0–80 °C, 1–100 W, 1–120 s. No chemical mixture, boiling, or heat loss is modeled.',
     centrifuge:'Teaching sample: 2 g inert sand and 20 mL water. Spinning sediments sand. Separation efficiency is not modeled.',
     vacuum:'Ideal 1–20 g inert sand and measured water. Filter retains sand; collected water uses a no-loss teaching balance.',
     reflux:'Closed 20 mL water demonstration. A chosen condensate volume returns to the flask; vapor rate and temperature are not modeled.',
@@ -108,7 +109,7 @@
     }
     bench.hidden = false;
     const photo = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${item[1]}">`;
-    bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output><p class="experimental-note">${notes[id]} Educational aid only. Follow trained supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
+    bench.innerHTML = `<div class="experimental-workbench-head">${photo}<div><h3>${item[1]}</h3><p>${item[2]}</p></div></div><div class="experimental-stage" aria-hidden="true">${photo}</div><form id="experimental-form"><div class="experimental-fields">${controls[id]}</div><button type="submit">${actions[id]}</button></form><output id="experimental-result" role="status" aria-live="polite">Ready</output>${id === 'hotplate' ? '<div id="water-energy-chart" class="water-energy-chart" hidden></div>' : ''}<p class="experimental-note">${notes[id]} Educational aid only. This is not a verified simulation or a replacement for supervision. ${item[3] ? `<a href="${sources[item[3]]}" target="_blank" rel="noopener noreferrer">Model source</a>` : ''}</p><button type="button" class="experimental-reset">Reset lesson</button>`;
     bench.querySelector('form').addEventListener('submit', run);
     bench.querySelector('.experimental-reset').addEventListener('click', () => { state = initialState(); results = {}; persist(); publishSamples(); show(id); });
     if (typeof results[id] === 'string') bench.querySelector('#experimental-result').textContent = results[id];
@@ -140,12 +141,23 @@
           result = `Bar ran ${format(turns,1)} turns in ${v.seconds} s · ${format(state.stirTurns,1)} turns in this sample. No reaction result changed.`; break;
         }
         case 'hotplate': {
-          const joules = num(v,'watts') * num(v,'seconds');
-          const temp = state.waterTemp + joules / (state.waterMass * 4.186);
-          if (temp > 80) throw Error('This ideal water lesson stops at 80 °C. Lower power or time.');
-          state.waterTemp = temp;
+          const csrf = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
+          const response = await fetch(energyUrl, {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':csrf}, body:JSON.stringify({start_c:state.waterTemp,power_w:num(v,'watts'),duration_s:num(v,'seconds')})});
+          const data = await response.json();
+          if (!response.ok) throw Error(data.error || 'Outside the supported water model.');
+          state.waterTemp = data.temperature_c;
           state.waterSampleActive = true;
-          result = `${format(joules,0)} J delivered · ideal water temperature ${format(temp,1)} °C.`; break;
+          result = `${format(data.energy_j,0)} J delivered · ideal water temperature ${format(data.temperature_c,1)} °C.`;
+          const chart = document.getElementById('water-energy-chart');
+          if (chart) {
+            const low = Math.floor(data.start_c);
+            const high = Math.ceil(data.temperature_c + 1);
+            const height = Math.max(1, high - low);
+            const points = data.points.map((point) => `${24 + 292 * point.time_s / data.duration_s},${122 - 92 * (point.temperature_c - low) / height}`).join(' ');
+            chart.innerHTML = `<strong>Water temperature during this heating step</strong><svg viewBox="0 0 340 145" role="img" aria-label="Ideal water temperature rises from ${format(data.start_c,1)} to ${format(data.temperature_c,1)} degrees Celsius in ${format(data.duration_s,0)} seconds"><path d="M24 20V122H316" fill="none" stroke="currentColor" opacity=".35"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>0 s · ${format(data.start_c,1)} °C</span><span>${format(data.duration_s,0)} s · ${format(data.temperature_c,1)} °C</span>`;
+            chart.hidden = false;
+          }
+          break;
         }
         case 'centrifuge': state.centrifuged = true; result = `Rotor ran at ${v.rpm} rpm for ${v.seconds} s. The 2 g sand sample is at the bottom; 20 mL water remains above it. No separation yield is claimed.`; break;
         case 'vacuum': {
@@ -209,6 +221,8 @@
     } catch (error) {
       out.classList.add('is-error');
       out.textContent = error.message;
+      const chart = document.getElementById('water-energy-chart');
+      if (chart) chart.hidden = true;
     }
   }
   tools.forEach(([id,name,use,,path]) => {

@@ -412,7 +412,7 @@
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/guidedLessons.js' %}" defer data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
-    <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
+    <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-energy-url="{% url 'water_energy_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
