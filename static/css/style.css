@@ -4280,3 +4280,5 @@ h1,h2,h3{word-spacing:.025em}
 .save-experiment-dialog input,.save-experiment-dialog textarea{width:100%;margin:0 0 20px;padding:11px 13px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-main);color:var(--text-color);font:inherit;font-size:13px}.save-experiment-dialog textarea{resize:vertical;min-height:80px}.save-experiment-dialog [aria-invalid=true]{border-color:#bd3038}
 .save-experiment-error{margin:-10px 0 15px;color:#bd3038;font-size:12px}.save-experiment-error[hidden]{display:none}
 .save-experiment-actions{display:flex;justify-content:flex-end;gap:10px}.save-experiment-actions button{border:1px solid var(--border-color);border-radius:8px;padding:10px 14px;background:transparent;color:var(--text-color);font-size:12px;cursor:pointer}.save-experiment-actions button[type=submit]{background:#28623d;border-color:#28623d;color:#fff}.save-experiment-actions button:disabled{opacity:.6}
+
+html[data-theme="dark"] .lab-guides-link { color: #fff; }
