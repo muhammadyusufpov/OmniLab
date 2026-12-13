@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
@@ -112,6 +113,19 @@ def _dashboard_context(request, **extra):
     if request.GET.get("section") != "settings" and request.GET.get("notebook", "").isdecimal():
         selected = get_object_or_404(LabNotebook, pk=request.GET["notebook"], owner=request.user)
     profile = UserProfile.objects.filter(user=request.user).first()
+    social_avatar_url = ""
+    social_name = ""
+    for account in request.user.socialaccount_set.filter(provider__in=("google", "github")):
+        data = account.extra_data or {}
+        candidate = data.get("picture") if account.provider == "google" else data.get("avatar_url")
+        if not social_name:
+            social_name = (data.get("name") or data.get("login") or "").strip()
+        if isinstance(candidate, str) and urlparse(candidate).scheme == "https" and urlparse(candidate).netloc:
+            social_avatar_url = candidate
+            break
+    full_name = request.user.get_full_name().strip()
+    display_name = full_name or social_name or (request.user.email or request.user.username).split("@")[0]
+    initial = (profile.monogram if profile and profile.monogram else (full_name or display_name)[:1]).upper()
     context = {
         "saved_work": SavedExperiment.objects.filter(owner=request.user)[:30],
         "notebooks": ExperimentNotebook.objects.filter(owner=request.user)[:30],
@@ -120,7 +134,9 @@ def _dashboard_context(request, **extra):
         "notebook_section": request.GET.get("section") == "notebook" or selected is not None,
         "settings_section": request.GET.get("section") == "settings",
         "profile": profile,
-        "display_name": request.user.get_full_name() or request.user.email or request.user.username,
+        "display_name": display_name,
+        "avatar_initial": initial or "?",
+        "social_avatar_url": social_avatar_url,
         "password_form": PasswordChangeForm(request.user) if request.user.has_usable_password() else SetPasswordForm(request.user),
     }
     context.update(extra)
@@ -183,6 +199,20 @@ def update_account_settings(request):
                         profile.avatar.save(upload.name, upload, save=True)
                     except Exception:
                         error = "Avatar upload failed. Try again later."
+    elif action == "monogram":
+        monogram = request.POST.get("monogram", "").strip().upper()
+        if len(monogram) != 1 or not monogram.isalpha():
+            error = "Enter one letter for your monogram."
+        else:
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            profile.monogram = monogram
+            profile.avatar = None
+            profile.save(update_fields=["monogram", "avatar"])
+    elif action == "avatar_reset":
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.avatar = None
+        profile.monogram = ""
+        profile.save(update_fields=["avatar", "monogram"])
     elif action == "password":
         form = PasswordChangeForm(user, request.POST) if user.has_usable_password() else SetPasswordForm(user, request.POST)
         if form.is_valid():
