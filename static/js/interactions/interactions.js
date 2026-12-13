@@ -361,6 +361,7 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
         const resultPanel = document.getElementById('ai-response-content');
         if (resultPanel)
             resultPanel.innerHTML = getDefaultReactionInstruction();
+        setAnalysisPending(false);
         const updatedChemicals = [...state.selectedChemicals, name];
         const targetVol = Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
         config.updateLabState({
