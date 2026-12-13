@@ -118,12 +118,13 @@ def _dashboard_context(request, **extra):
     for account in request.user.socialaccount_set.filter(provider__in=("google", "github")):
         data = account.extra_data or {}
         candidate = data.get("picture") if account.provider == "google" else data.get("avatar_url")
-        if not social_name:
-            social_name = (data.get("name") or data.get("login") or "").strip()
-        if isinstance(candidate, str) and urlparse(candidate).scheme == "https" and urlparse(candidate).netloc:
+        name = data.get("name")
+        if not social_name and isinstance(name, str):
+            social_name = name.strip()
+        if not social_avatar_url and isinstance(candidate, str) and urlparse(candidate).scheme == "https" and urlparse(candidate).netloc:
             social_avatar_url = candidate
-            break
     full_name = request.user.get_full_name().strip()
+    profile_full_name = full_name or social_name
     display_name = full_name or social_name or (request.user.email or request.user.username).split("@")[0]
     initial = (profile.monogram if profile and profile.monogram else (full_name or display_name)[:1]).upper()
     context = {
@@ -135,6 +136,7 @@ def _dashboard_context(request, **extra):
         "settings_section": request.GET.get("section") == "settings",
         "profile": profile,
         "display_name": display_name,
+        "profile_full_name": profile_full_name,
         "avatar_initial": initial or "?",
         "social_avatar_url": social_avatar_url,
         "password_form": PasswordChangeForm(request.user) if request.user.has_usable_password() else SetPasswordForm(request.user),
@@ -158,22 +160,17 @@ def update_account_settings(request):
             user.save(update_fields=["first_name", "last_name"])
     elif action == "email":
         email = request.POST.get("email", "").strip().lower()
-        if not user.has_usable_password():
-            error = "Set a password before changing your email."
-        elif not user.check_password(request.POST.get("current_password", "")):
-            error = "Enter your current password to change your email."
-        else:
-            try:
-                validate_email(email)
-            except ValidationError:
-                error = "Enter a valid email address."
-            if not error and (len(email) > 150 or get_user_model().objects.exclude(pk=user.pk).filter(username__iexact=email).exists()):
-                error = "This email is unavailable."
-            if not error:
-                with transaction.atomic():
-                    user.username = email
-                    user.email = email
-                    user.save(update_fields=["username", "email"])
+        try:
+            validate_email(email)
+        except ValidationError:
+            error = "Enter a valid email address."
+        if not error and (len(email) > 150 or get_user_model().objects.exclude(pk=user.pk).filter(username__iexact=email).exists()):
+            error = "This email is unavailable."
+        if not error:
+            with transaction.atomic():
+                user.username = email
+                user.email = email
+                user.save(update_fields=["username", "email"])
     elif action == "avatar":
         upload = request.FILES.get("avatar")
         if not upload:
@@ -214,12 +211,29 @@ def update_account_settings(request):
         profile.monogram = ""
         profile.save(update_fields=["avatar", "monogram"])
     elif action == "password":
-        form = PasswordChangeForm(user, request.POST) if user.has_usable_password() else SetPasswordForm(user, request.POST)
-        if form.is_valid():
-            form.save()
-            update_session_auth_hash(request, user)
+        if len(request.POST.get("new_password1", "")) < 8:
+            error = "Use at least 8 characters."
         else:
-            error = " ".join(message for errors in form.errors.values() for message in errors)
+            form = PasswordChangeForm(user, request.POST) if user.has_usable_password() else SetPasswordForm(user, request.POST)
+            if form.is_valid():
+                form.save()
+                update_session_auth_hash(request, user)
+            else:
+                error = " ".join(message for errors in form.errors.values() for message in errors)
+    elif action == "delete_account":
+        if request.POST.get("confirmation", "") != "delete my account":
+            error = "Type delete my account to confirm."
+        else:
+            profile = UserProfile.objects.filter(user=user).first()
+            try:
+                if profile and profile.avatar:
+                    profile.avatar.delete(save=False)
+            except Exception:
+                error = "Account deletion is unavailable. Try again later."
+            if not error:
+                user.delete()
+                logout(request)
+                return redirect("index")
     else:
         return HttpResponseBadRequest("Unknown account action.")
     if error:
