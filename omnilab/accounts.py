@@ -138,6 +138,8 @@ def _dashboard_context(request, **extra):
         "display_name": display_name,
         "profile_full_name": profile_full_name,
         "avatar_initial": initial or "?",
+        "avatar_can_reset": bool(profile and (profile.avatar or profile.monogram)),
+        "monogram_color": (profile.monogram_color if profile and profile.monogram_color else "#e8dcff"),
         "social_avatar_url": social_avatar_url,
         "password_form": PasswordChangeForm(request.user) if request.user.has_usable_password() else SetPasswordForm(request.user),
     }
@@ -198,18 +200,23 @@ def update_account_settings(request):
                         error = "Avatar upload failed. Try again later."
     elif action == "monogram":
         monogram = request.POST.get("monogram", "").strip().upper()
+        color = request.POST.get("monogram_color", "#e8dcff")
         if len(monogram) != 1 or not monogram.isalpha():
             error = "Enter one letter for your monogram."
+        elif color not in ("#c9edff", "#b7f9d4", "#cefaad", "#f7ddc9", "#f5c5ff", "#e8dcff", "#f8d2d7", "#fff3ac"):
+            error = "Choose a monogram color."
         else:
             profile, _ = UserProfile.objects.get_or_create(user=user)
             profile.monogram = monogram
+            profile.monogram_color = color
             profile.avatar = None
-            profile.save(update_fields=["monogram", "avatar"])
+            profile.save(update_fields=["monogram", "monogram_color", "avatar"])
     elif action == "avatar_reset":
         profile, _ = UserProfile.objects.get_or_create(user=user)
         profile.avatar = None
         profile.monogram = ""
-        profile.save(update_fields=["avatar", "monogram"])
+        profile.monogram_color = "#e8dcff"
+        profile.save(update_fields=["avatar", "monogram", "monogram_color"])
     elif action == "password":
         if len(request.POST.get("new_password1", "")) < 8:
             error = "Use at least 8 characters."

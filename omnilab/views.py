@@ -5441,12 +5441,6 @@ def chemistry_product(request):
     })
 
 
-def student_session(request):
-    return render(request, "student_session.html", {
-        "canonical_url": f"{PRODUCTION_BASE_URL}/student-session/",
-    })
-
-
 CHEMICAL_CATEGORIES = (
     "Acids", "Bases", "Salts", "Indicators", "Solvents", "Sugars",
     "Organic Compounds", "Inorganic Compounds", "Metals", "Nonmetals",

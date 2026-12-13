@@ -4305,3 +4305,6 @@ h1,h2,h3{word-spacing:.025em}
 .save-experiment-actions{display:flex;justify-content:flex-end;gap:10px}.save-experiment-actions button{border:1px solid var(--border-color);border-radius:8px;padding:10px 14px;background:transparent;color:var(--text-color);font-size:12px;cursor:pointer}.save-experiment-actions button[type=submit]{background:#28623d;border-color:#28623d;color:#fff}.save-experiment-actions button:disabled{opacity:.6}
 
 html[data-theme="dark"] .lab-guides-link { color: #fff; }
+
+/* Form focus uses a clear border without a glow. */
+:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#1684d8!important;box-shadow:none!important;outline:none!important}

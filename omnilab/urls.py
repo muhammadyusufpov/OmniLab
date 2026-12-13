@@ -58,7 +58,6 @@ urlpatterns = [
     path('api/lab/equilibrium/', views.equilibrium_result, name='equilibrium_result'),
     path('api/lab/water-energy/', views.water_energy_result, name='water_energy_result'),
     path('products/chemistry/', views.chemistry_product, name='chemistry_product'),
-    path('student-session/', views.student_session, name='student_session'),
     path('products/chemistry/molecules/water/', views.water_molecule, name='water_molecule'),
     path('guides/ammonia-with-nitric-acid/', views.observation_guide,
          {'guide_key': 'ammonia-nitric-acid'}, name='guide_ammonia_nitric_acid'),
