@@ -184,7 +184,7 @@
     </div>
 
     <main class="container-fluid p-0">
-        <section class="lab-workspace row g-0{% if user.is_authenticated %} is-analysis-collapsed{% endif %}" id="lab-workspace" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" aria-label="Virtual chemistry lab">
+        <section class="lab-workspace row g-0{% if user.is_authenticated or not reaction_demo and not first_experiment %} is-analysis-collapsed{% endif %}" id="lab-workspace" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" aria-label="Virtual chemistry lab">
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
@@ -195,7 +195,7 @@
                 </div>
             </div>
 
-            <button type="button" class="analysis-reopen" id="btn-show-analysis" aria-controls="reaction-analysis" aria-expanded="false" aria-label="Show reaction analysis" title="Show analysis"{% if not user.is_authenticated %} hidden{% endif %}>
+            <button type="button" class="analysis-reopen" id="btn-show-analysis" aria-controls="reaction-analysis" aria-expanded="false" aria-label="Show reaction analysis" title="Show analysis"{% if not user.is_authenticated and reaction_demo or not user.is_authenticated and first_experiment %} hidden{% endif %}>
                 {% include 'partials/icon_analysis_panel.html' with action='open' %}
             </button>
 
@@ -207,7 +207,7 @@
                         <h2>Reaction Analytics</h2>
                         <p class="analysis-header-note">Your setup, reaction analysis, and chat</p>
                     </div>
-                    <button type="button" class="analysis-collapse" id="btn-hide-analysis" aria-controls="reaction-analysis" aria-expanded="true" aria-label="Hide reaction analysis and expand lab" title="Expand lab">
+                    <button type="button" class="analysis-collapse" id="btn-hide-analysis" aria-controls="reaction-analysis" aria-expanded="{% if user.is_authenticated or not reaction_demo and not first_experiment %}false{% else %}true{% endif %}" aria-label="Hide reaction analysis and expand lab" title="Expand lab">
                         {% include 'partials/icon_analysis_panel.html' with action='close' %}
                     </button>
                 </div>
