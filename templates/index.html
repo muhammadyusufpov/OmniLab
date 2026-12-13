@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/equilibrium.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guided-lessons.css' %}">
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
@@ -347,9 +348,17 @@
 
         </section>
 
-        <nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% if user.is_authenticated %}{% url 'guide_library' %}{% else %}{% url 'sign_in' %}?next={% url 'guide_library' %}{% endif %}">Guides</a></nav>
+        <nav class="lab-guides-link-wrap" aria-label="Lab guides">{% if user.is_authenticated %}<button type="button" class="lab-guides-link guided-lessons-open" id="guided-lessons-open">Guides</button>{% else %}<a class="lab-guides-link" href="{% url 'sign_in' %}?next={% url 'guide_library' %}">Guides</a>{% endif %}</nav>
 
     </main>
+
+    <dialog id="guided-lessons" class="guided-lessons" aria-labelledby="guided-lessons-title">
+      <div class="guided-lessons-heading"><div><p>CHEMISTRY PRACTICE</p><h2 id="guided-lessons-title">Choose a lesson</h2></div><button type="button" id="guided-lessons-close" aria-label="Close guides">×</button></div>
+      <div class="guided-lessons-layout">
+        <div class="guided-lessons-sidebar"><nav id="guided-lessons-list" class="guided-lessons-list" aria-label="Supported lessons"></nav><a href="{% url 'guide_library' %}">All chemistry guides</a></div>
+        <section id="guided-lessons-detail" class="guided-lessons-detail" aria-live="polite"></section>
+      </div>
+    </dialog>
 
 
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}
@@ -383,6 +392,7 @@
     <script src="{% static 'js/measuredGlassware.js' %}?v=20261212d" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
+    <script src="{% static 'js/guidedLessons.js' %}" defer data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}"></script>
     {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
