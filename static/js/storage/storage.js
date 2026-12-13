@@ -1,6 +1,6 @@
 export function readStorageValue(key) {
     try {
-        return window.localStorage.getItem(key);
+        return window.omnilabLabStorage.getItem(key);
     }
     catch {
         return null;
@@ -8,7 +8,7 @@ export function readStorageValue(key) {
 }
 export function writeStorageValue(key, value) {
     try {
-        window.localStorage.setItem(key, value);
+        window.omnilabLabStorage.setItem(key, value);
     }
     catch {
         // Persistence is optional. Keep the in-memory lab session usable.
@@ -16,7 +16,7 @@ export function writeStorageValue(key, value) {
 }
 export function removeStorageValue(key) {
     try {
-        window.localStorage.removeItem(key);
+        window.omnilabLabStorage.removeItem(key);
     }
     catch {
         // Persistence is optional. Keep the in-memory lab session usable.
