@@ -423,6 +423,17 @@ export function addChemicalToLab(
     }
 
     if (!state.selectedChemicals.includes(name)) {
+        // A result belongs to the exact setup that produced it. Clear its cues
+        // before the new chemical enters the vessel, including any running effect.
+        currentAnalysisRunId += 1;
+        activeAnalysisController?.abort();
+        activeAnalysisController = null;
+        removeStorageValue(config.getLabStorageKey('savedReaction'));
+        cancelReactionEffects();
+        config.updateLabState({ isBubbling: false, precipitateColor: null });
+        const resultPanel = document.getElementById('ai-response-content');
+        if (resultPanel) resultPanel.innerHTML = getDefaultReactionInstruction();
+        setAnalysisPending(false);
         const updatedChemicals = [...state.selectedChemicals, name];
         const targetVol = Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
 
@@ -673,11 +684,9 @@ export function fireAIAnalysis(): void {
                 triggerThermalBlast();
             }
             else if (reaction.effect === 'bubble') {
-                const currentState = config.getLabState();
-                config.updateLabState({
-                    isBubbling: true,
-                    targetLiquidVol: Math.min(currentState.targetLiquidVol + 40, 210)
-                });
+                // Gas is a qualitative cue. The pair lookup does not calculate
+                // gas volume, so it must not raise the liquid level.
+                config.updateLabState({ isBubbling: true });
             }
 
         } else {
