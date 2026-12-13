@@ -2,6 +2,14 @@ from django.db import models
 from django.conf import settings
 
 
+class UserProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="omnilab_profile")
+    avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
+
+    def __str__(self):
+        return f"Profile for {self.user_id}"
+
+
 class SavedExperiment(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_experiments")
     title = models.CharField(max_length=100)

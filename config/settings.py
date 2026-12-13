@@ -257,6 +257,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STORAGES = {
+    'default': {'BACKEND': 'config.storage_backends.ImageKitStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 STATIC_ROOT = Path(
     os.getenv("OMNILAB_STATIC_ROOT", BASE_DIR / "staticfiles")
 ).expanduser()
