@@ -1200,21 +1200,23 @@ class GuideLibraryPageTests(TestCase):
         lab = self.client.get("/lab/")
 
         self.assertNotContains(home, ">Guides</a>")
-        self.assertContains(lab, 'href="/sign-in/?next=/guides/">Guides</a>')
-        self.assertNotContains(lab, '<footer')
+        self.assertContains(lab, 'href="/sign-in/?next=/guides/">Explore all chemistry guides')
+        self.assertContains(lab, 'class="site-footer"')
         self.assertContains(lab, "Analyze Chemical Reaction")
 
 
 class HomepageGuideLibraryTests(TestCase):
-    def test_homepage_uses_one_compact_route_to_the_complete_library(self):
+    def test_homepage_shows_guest_guide_promo_and_footer(self):
         response = self.client.get("/lab/")
-        html = response.content.decode()
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="lab-guides-link"')
-        self.assertNotContains(response, "Explore all 38 chemistry guides")
-        self.assertEqual(html.count('class="lab-guides-link"'), 1)
+        self.assertContains(response, 'id="guide-library"')
+        self.assertContains(response, 'class="guide-library-overview-link"')
+        self.assertContains(response, 'class="site-footer"')
+        self.assertNotContains(response, 'class="lab-guides-link"')
         self.assertNotContains(response, 'class="guide-library-link"')
+
+        html = response.content.decode()
 
         for guide in GUIDE_PAGE_REFERENCES.values():
             with self.subTest(guide=guide["title"]):
