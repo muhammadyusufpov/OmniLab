@@ -360,7 +360,7 @@
     if (selected) selected.label = event.detail.type;
     byId('measured-instrument-reading').hidden = !instruments.has(selected?.label);
     if (instruments.has(selected?.label)) byId('measured-instrument-reading').textContent = `${selected.label}: empty · 0 mL`;
-    panel.hidden = !event.detail.type || ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(event.detail.type);
+    panel.hidden = !event.detail.type || ['Mortar and Pestle', 'Petri Dish', 'Desiccator', 'Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(event.detail.type);
     form.hidden = !selected;
     byId('measured-vessels').hidden = !selected;
     if (selected) renderBeakers(emptyBeakers);
