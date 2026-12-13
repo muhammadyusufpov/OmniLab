@@ -36,18 +36,19 @@ class AccountSettingsTests(TestCase):
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
         self.user.refresh_from_db()
         self.assertEqual(self.user.get_full_name(), "Ada Lovelace")
-        denied = self.client.post(reverse("update_account_settings"), {
-            "action": "email", "email": "new@example.com", "current_password": "wrong",
+        self.assertNotContains(page, 'id="email-current-password"')
+        self.assertContains(page, 'Settings</a>')
+        response = self.client.post(reverse("update_account_settings"), {
+            "action": "email", "email": "new@example.com",
         })
-        self.assertEqual(denied.status_code, 400)
-        self.client.post(reverse("update_account_settings"), {
-            "action": "email", "email": "new@example.com", "current_password": "Good-password-2026",
-        })
+        self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "new@example.com")
         self.assertEqual(self.user.username, "new@example.com")
 
     def test_password_change_keeps_session(self):
+        page = self.client.get(reverse("dashboard") + "?section=settings")
+        self.assertContains(page, 'data-open-dialog="password-dialog">Update Password</button>')
         response = self.client.post(reverse("update_account_settings"), {
             "action": "password", "old_password": "Good-password-2026",
             "new_password1": "Better-password-2026", "new_password2": "Better-password-2026",
@@ -56,6 +57,47 @@ class AccountSettingsTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Better-password-2026"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_oauth_account_creates_first_password_in_modal(self):
+        self.user.set_unusable_password()
+        self.user.save(update_fields=["password"])
+        self.client.force_login(self.user)
+        SocialAccount.objects.create(user=self.user, provider="google", uid="new-oauth", extra_data={"name": "Ada Lovelace"})
+        page = self.client.get(reverse("dashboard") + "?section=settings")
+        self.assertContains(page, 'data-open-dialog="password-dialog">Create Password</button>')
+        self.assertContains(page, 'value="Ada Lovelace"')
+        self.assertNotContains(page, 'id="old-password"')
+        short = self.client.post(reverse("update_account_settings"), {"action": "password", "new_password1": "short", "new_password2": "short"})
+        self.assertEqual(short.status_code, 400)
+        self.assertContains(short, 'id="password-error" class="settings-field-error" role="alert"', status_code=400)
+        self.assertContains(short, "Use at least 8 characters.", status_code=400)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.has_usable_password())
+        response = self.client.post(reverse("update_account_settings"), {"action": "password", "new_password1": "Good-password-2027", "new_password2": "Good-password-2027"})
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Good-password-2027"))
+        self.assertContains(self.client.get(reverse("dashboard") + "?section=settings"), 'data-open-dialog="password-dialog">Update Password</button>')
+
+    def test_delete_account_requires_exact_phrase_and_removes_saved_work(self):
+        SavedExperiment.objects.create(owner=self.user, title="Test experiment", chemicals=[])
+        denied = self.client.post(reverse("update_account_settings"), {"action": "delete_account", "confirmation": "sudo delete my account"})
+        self.assertEqual(denied.status_code, 400)
+        self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
+        response = self.client.post(reverse("update_account_settings"), {"action": "delete_account", "confirmation": "delete my account"})
+        self.assertRedirects(response, reverse("index"))
+        self.assertFalse(get_user_model().objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(SavedExperiment.objects.filter(title="Test experiment").exists())
+        self.assertRedirects(self.client.get(reverse("dashboard")), "/sign-in/?next=/dashboard/")
+
+    def test_delete_account_removes_uploaded_avatar_first(self):
+        profile = UserProfile.objects.create(user=self.user, avatar="avatars/test.png")
+        with patch("config.storage_backends.ImageKit.list_files") as listed, patch("config.storage_backends.ImageKit.delete_file") as deleted:
+            listed.return_value.list = [SimpleNamespace(file_path="/avatars/test.png", file_id="test-id")]
+            response = self.client.post(reverse("update_account_settings"), {"action": "delete_account", "confirmation": "delete my account"})
+        self.assertEqual(response.status_code, 302)
+        deleted.assert_called_once_with(file_id="test-id")
+        self.assertFalse(UserProfile.objects.filter(pk=profile.pk).exists())
 
     def test_avatar_rejects_non_image_and_large_file(self):
         for upload in [
