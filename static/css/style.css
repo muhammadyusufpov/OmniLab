@@ -4312,3 +4312,12 @@ html[data-theme="dark"] .lab-guides-link { color: #fff; }
 
 /* Form focus uses a clear border without a glow. */
 :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#398454!important;box-shadow:none!important;outline:none!important}
+
+/* Keep lab controls clear of the first experiment action on small phones. */
+@media(max-width:620px){
+  #canvas-zone{height:clamp(360px,52dvh,440px)}
+}
+@media(max-width:360px){
+  .home-page .excalidraw-floating-toolbar{width:calc(100vw - 16px);max-width:none;flex-wrap:nowrap;gap:2px;padding:4px}
+  .home-page .excalidraw-floating-toolbar .toolbar-trigger-btn{width:44px;min-width:44px;flex:0 0 44px}
+}
