@@ -282,6 +282,7 @@
                 </section>
 
                 <section class="manual-tool" id="manual-tool" hidden aria-live="polite"></section>
+                <section class="physical-tool" id="physical-tool" hidden aria-live="polite"></section>
 
                 <div class="analysis-view-switch" role="tablist" aria-label="Reaction panel views">
                     <button type="button" class="analysis-view-tab is-active" id="analysis-tab-result" role="tab" aria-selected="true" aria-controls="analysis-view-result">Reaction analysis</button>
@@ -410,6 +411,8 @@
     <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     <script src="{% static 'js/measuredGlassware.js' %}?v=20261212d" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
+    <script src="{% static 'js/physicalToolsModel.js' %}" defer></script>
+    <script src="{% static 'js/physicalTools.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/guidedLessons.js' %}" defer data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-energy-url="{% url 'water_energy_result' %}"></script>

@@ -18,6 +18,7 @@ class LabNotebookTests(TestCase):
             "twoVessels": json.dumps({"vessels": [{"id": "a", "volume_ml": 25}]}),
             "measuredGlassware:v1": json.dumps({"actions": [{"type": "transfer", "volume_ml": 5}]}),
             "manualGlassware:v1": json.dumps({"selected": "Test Tube", "step": 1}),
+            "physicalTools:v1": json.dumps({"tool": "Crucible", "input": {"mass": "5", "energy": "50"}}),
             "experimentalApparatus:v1": json.dumps({"active": "hotplate"}),
         }}
 

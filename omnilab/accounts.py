@@ -201,7 +201,7 @@ def update_account_settings(request):
 
 LAB_SNAPSHOT_KEYS = frozenset({
     "savedChemicals", "savedLiquidColor", "savedReaction", "twoVessels",
-    "measuredGlassware:v1", "manualGlassware:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
+    "measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
 })
 
 

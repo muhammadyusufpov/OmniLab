@@ -27,6 +27,8 @@ export function drawGlassware(ctx, cx, cy, state) {
     const type = state.glasswareType || '';
     const measured = window.omnilabMeasuredSource;
     const shownSource = measured?.type === type ? measured : null;
+    const physical = window.omnilabPhysicalView;
+    const shownPhysical = physical?.type === type ? physical : null;
     const outline = outlines[type];
     if (!outline)
         return;
@@ -47,6 +49,30 @@ export function drawGlassware(ctx, cx, cy, state) {
     ctx.fillStyle = glass;
     ctx.fill(body);
     ctx.shadowColor = 'transparent';
+    if (shownPhysical) {
+        const fraction = Math.min(1, Math.max(0, shownPhysical.fraction));
+        ctx.save();
+        ctx.clip(body);
+        if (type === 'Evaporating Dish') {
+            ctx.fillStyle = 'rgba(105, 190, 226, .72)';
+            ctx.fillRect(-95, 85 - (1 - fraction) * 52, 190, 55);
+        }
+        else if (type === 'Crucible') {
+            ctx.fillStyle = `rgba(180, 105, 70, ${.55 + fraction * .4})`;
+            ctx.fillRect(-55, 49, 110, 44);
+        }
+        else if (type === 'Condenser') {
+            ctx.fillStyle = 'rgba(105, 190, 226, .8)';
+            ctx.fillRect(-99, -7, 198 * fraction, 14);
+        }
+        else if (type === 'Gas Collection Jar') {
+            ctx.fillStyle = 'rgba(160, 211, 233, .6)';
+            ctx.fillRect(-58, -94, 116, 192 * fraction);
+            ctx.fillStyle = 'rgba(105, 190, 226, .7)';
+            ctx.fillRect(-58, -94 + 192 * fraction, 116, 192 * (1 - fraction));
+        }
+        ctx.restore();
+    }
     if (liquidGlassware.has(type) && ((state.selectedChemicals.length && state.currentLiquidVol > 0) || (shownSource && shownSource.volume_ml > 0))) {
         ctx.save();
         ctx.clip(body);

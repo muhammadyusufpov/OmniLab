@@ -580,8 +580,8 @@ window.selectGlassware = (type) => {
     if (status)
         status.textContent = ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(type)
             ? `${type} selected. Use the handling steps in the panel. Chemistry results do not change.`
-            : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
-                ? `${type} selected. Its physical process needs a validated model and cannot change chemistry results yet.`
+        : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
+            ? `${type} selected. Use its bounded exercise in the panel.`
                 : liquidGlassware.has(type)
                     ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
                     : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
