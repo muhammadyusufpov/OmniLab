@@ -121,9 +121,12 @@ class AccountSettingsTests(TestCase):
         }), patch("config.storage_backends.ImageKit.upload_file") as send:
             send.return_value.file_path = "/avatars/unique-avatar.png"
             response = self.client.post(reverse("update_account_settings"), {"action": "avatar", "avatar": upload})
+            page = self.client.get(reverse("dashboard") + "?section=settings")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.user.omnilab_profile.avatar.name, "avatars/unique-avatar.png")
         self.assertTrue(send.called)
+        self.assertContains(page, 'class="avatar-photo"', count=3)
+        self.assertContains(page, 'class="avatar-photo-backdrop"', count=3)
 
     def test_monogram_and_reset_follow_name(self):
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
