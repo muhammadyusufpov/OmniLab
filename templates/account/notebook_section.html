@@ -31,7 +31,7 @@
             {% csrf_token %}<input type="hidden" name="confirm" value="delete">
             <h3>Delete this experiment?</h3>
             <p>“{{ selected_notebook.title }}” and its saved lab state will be removed. This cannot be undone.</p>
-            <div class="notebook-confirm-actions"><button type="button" id="notebook-delete-close">Keep experiment</button><button type="submit">Yes, delete it</button></div>
+            <div class="notebook-confirm-actions"><button type="button" id="notebook-delete-close">Cancel</button><button type="submit">Yes, delete it</button></div>
           </form>
         </dialog>
       {% else %}

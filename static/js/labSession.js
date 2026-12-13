@@ -15,8 +15,6 @@
   let dirty = false;
   const markDirty = () => {
     dirty = true;
-    const status = document.getElementById('save-chemicals-status');
-    if (status && !status.textContent) status.textContent = 'Unsaved work. Save before leaving.';
   };
   let trackStorage = false;
   window.addEventListener('load', () => { trackStorage = true; }, {once: true});

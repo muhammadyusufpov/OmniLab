@@ -323,7 +323,7 @@ body {
     text-underline-offset: 4px;
 }
 
-.lab-guides-link:hover { text-decoration: underline; }
+.lab-guides-link:hover { text-decoration: none; }
 .lab-guides-link:focus-visible { outline: 3px solid #1c6c3b; outline-offset: 4px; }
 
 .chemical-card:hover {
@@ -458,6 +458,10 @@ body {
     line-height: 1.45;
 }
 #glassware-status:empty { display: none; }
+#lab-workspace[data-authenticated="true"] #glassware-status { bottom: 72px; }
+
+[data-theme="dark"] .ai-sidebar .text-body-emphasis { color: var(--text-color) !important; }
+[data-theme="dark"] .ai-sidebar .text-body-secondary { color: var(--muted-text) !important; }
 .manual-tool:not([hidden]){display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-main)}
 .manual-tool h2{margin:0;color:var(--text-color);font-size:16px}.manual-tool p{margin:0;color:var(--text-color);font-size:12px;line-height:1.5}.manual-tool .manual-tool-boundary{color:var(--muted-text)}
 .manual-tool-actions button{min-height:44px;padding:8px 14px;border:1px solid var(--border-color);border-radius:8px;background:var(--text-color);color:var(--bg-main);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.manual-tool-actions button:focus-visible{outline:2px solid #398ac6;outline-offset:2px}
