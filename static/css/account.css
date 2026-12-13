@@ -206,3 +206,20 @@ html[data-dashboard-theme="dark"] .settings-dialog{background:#202a23;color:#e6e
 @media(max-width:620px){#password-dialog header h2,#monogram-dialog header h2{font-size:26px}#password-dialog header,#password-dialog footer,#monogram-dialog header,#monogram-dialog footer{padding:20px}#password-dialog .settings-dialog-body{padding:20px}}
 
 :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select):focus{border-color:#398454!important;box-shadow:none!important;outline:none!important}
+
+/* Keep every dashboard destination visible on narrow screens. */
+@media(max-width:620px){
+  .dashboard-sidebar{display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow:visible;padding:12px 16px 8px}
+  .dashboard-sidebar .account-brand{padding:0 4px}
+  .sidebar-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+  .sidebar-link{min-width:0;min-height:54px;margin:0;padding:7px 3px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center;white-space:normal;font-size:10px;line-height:1.2}
+  .sidebar-link svg{width:18px;height:18px}
+  .settings-index{display:flex;flex-wrap:wrap;column-gap:16px;row-gap:0;justify-content:flex-start}
+  .settings-index a{display:inline-flex;white-space:nowrap}
+}
+@media(min-width:621px) and (max-width:850px){
+  .dashboard-sidebar{flex-direction:column;align-items:stretch;gap:10px;overflow:visible}
+  .dashboard-sidebar .account-brand{padding:0 10px}
+  .sidebar-group{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+  .sidebar-link{min-width:0;margin:0;justify-content:center;padding:10px 5px;font-size:11px}
+}
