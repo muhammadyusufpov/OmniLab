@@ -757,12 +757,16 @@ class HomepageResponsiveLayoutTests(SimpleTestCase):
 
         self.assertContains(
             homepage,
-            '<a class="home-first-experiment-entry" href="/first-experiment/">',
+            '<button class="home-first-experiment-entry" id="start-lab-experiment" type="button">',
         )
         self.assertEqual(
-            homepage.content.decode().count("Run your first experiment"),
+            homepage.content.decode().count("Choose chemicals"),
             1,
         )
+        self.assertNotContains(homepage, 'href="/first-experiment/"')
+        entry = (settings.BASE_DIR / "static/ts/root/main.ts").read_text()
+        self.assertIn("document.getElementById('start-lab-experiment')?.addEventListener('click'", entry)
+        self.assertIn("ui.openCustomPopover('chemicals')", entry)
         self.assertRegex(
             self.css,
             re.compile(
