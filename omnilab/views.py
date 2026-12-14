@@ -4987,6 +4987,15 @@ PRODUCT_FAQS = [
         ),
     },
     {
+        "question": "Is OmniLab only for chemistry?",
+        "answer": (
+            "No. OmniLab builds virtual labs for learning across science, "
+            "technology, engineering, and mathematics. Chemistry is the first "
+            "lab you can use today. We aim to develop labs for other STEM "
+            "subjects, with tools and activities suited to each field."
+        ),
+    },
+    {
         "question": "Which labs can I use now?",
         "answer": (
             "The chemistry lab is available now. It includes supported reaction "
