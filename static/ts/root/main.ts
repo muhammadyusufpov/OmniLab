@@ -465,6 +465,11 @@ document.addEventListener("DOMContentLoaded", function(): void {
         ui.toggleCustomPopover(e, 'chemicals');
         firstExperiment.syncFirstExperimentGuide();
     });
+    document.getElementById('start-lab-experiment')?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        ui.openCustomPopover('chemicals');
+        firstExperiment.syncFirstExperimentGuide();
+    });
     if (appBtn) appBtn.addEventListener('click', (e: MouseEvent) => {
         ui.toggleCustomPopover(e, 'apparatus');
         firstExperiment.syncFirstExperimentGuide();
