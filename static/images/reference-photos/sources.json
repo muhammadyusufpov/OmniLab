@@ -1,10 +1,10 @@
 {
   "chemical/h2o": {
-    "title": "Distilled water (8782694759).jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Distilled_water_(8782694759).jpg",
-    "artist": "UCL Mathematical & Physical Sciences from London, UK",
-    "license": "CC BY 2.0",
-    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "title": "Drink, Water, Glass",
+    "source": "https://pixabay.com/photos/drink-water-glass-healthy-liquid-6966052/",
+    "artist": "Pixabay contributor",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
     "photo": "images/reference-photos/chemical/h2o.jpg"
   },
   "chemical/nacl": {
@@ -208,11 +208,11 @@
     "photo": "images/reference-photos/chemical/koh.jpg"
   },
   "chemical/cuso4": {
-    "title": "Copper sulfate pentahydrate crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Copper_sulfate_pentahydrate_crystals.jpg",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "artist": "W. Oelen",
+    "title": "Copper Sulfate Crystals.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Copper_Sulfate_Crystals.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Crystal Titan",
     "photo": "images/reference-photos/chemical/cuso4.jpg"
   },
   "chemical/agno3": {
@@ -248,11 +248,11 @@
     "photo": "images/reference-photos/chemical/agcl.jpg"
   },
   "chemical/btb": {
-    "title": "Bromothymol blue solution in a measuring flask.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Bromothymol_blue_solution_in_a_measuring_flask.jpg",
-    "license": "CC0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "artist": "Haidar.fg",
+    "title": "Bromothymol blue colors.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bromothymol_blue_colors.jpg",
+    "license": "Public domain",
+    "license_url": "",
+    "artist": "bfesser",
     "photo": "images/reference-photos/chemical/btb.jpg"
   },
   "chemical/calcite": {
@@ -325,7 +325,7 @@
     "artist": "Ondřej Mangl",
     "license": "Public domain",
     "license_url": "",
-    "photo": "images/reference-photos/chemical/ki-commons.jpg"
+    "photo": "images/reference-photos/chemical/ki.jpg"
   },
   "chemical/na2co3": {
     "title": "Uhličitan sodný.JPG",
