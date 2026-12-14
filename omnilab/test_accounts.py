@@ -15,6 +15,7 @@ from allauth.socialaccount.models import SocialAccount
 from .oauth import OmniLabSocialAccountAdapter
 
 from .models import SavedExperiment, UserProfile
+from .accounts import _workspace_id, _account_id
 
 
 @override_settings(OMNILAB_ACCOUNTS_ENABLED=True)
@@ -25,8 +26,27 @@ class AccountSettingsTests(TestCase):
         )
         self.client.force_login(self.user)
 
+    def test_workspace_and_account_routes_share_identity_and_block_other_users(self):
+        workspace_id = _workspace_id(self.user)
+        account_id = _account_id(self.user)
+        self.assertTrue(workspace_id.startswith("wsp-"))
+        self.assertEqual(workspace_id.removeprefix("wsp-"), account_id.removeprefix("usr-"))
+        workspace_url = reverse("workspace_settings", args=[workspace_id])
+        account_url = reverse("account_settings", args=[account_id])
+        self.assertTrue(workspace_url.startswith("/w/"))
+        self.assertTrue(account_url.startswith("/u/usr-"))
+        workspace = self.client.get(workspace_url)
+        self.assertContains(workspace, workspace_id)
+        self.assertContains(workspace, f'href="{workspace_url}"')
+        self.assertContains(workspace, f'href="{account_url}"')
+        self.assertContains(self.client.get(account_url), 'id="profile"')
+        self.assertRedirects(self.client.get(reverse("dashboard") + "?section=settings"), account_url)
+        other = get_user_model().objects.create_user(username="other@example.com", email="other@example.com", password="Good-password-2026")
+        self.assertEqual(self.client.get(reverse("workspace_settings", args=[_workspace_id(other)])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("account_settings", args=[_account_id(other)])).status_code, 404)
+
     def test_settings_navigation_and_profile_updates(self):
-        page = self.client.get(reverse("dashboard") + "?section=settings")
+        page = self.client.get(reverse("account_settings", args=[_account_id(self.user)]))
         self.assertContains(page, 'id="profile"')
         self.assertContains(page, 'href="#security"')
         self.assertContains(page, 'enctype="multipart/form-data"')
@@ -47,7 +67,7 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(self.user.username, "new@example.com")
 
     def test_password_change_keeps_session(self):
-        page = self.client.get(reverse("dashboard") + "?section=settings")
+        page = self.client.get(reverse("account_settings", args=[_account_id(self.user)]))
         self.assertContains(page, 'data-open-dialog="password-dialog">Update Password</button>')
         response = self.client.post(reverse("update_account_settings"), {
             "action": "password", "old_password": "Good-password-2026",
@@ -63,7 +83,7 @@ class AccountSettingsTests(TestCase):
         self.user.save(update_fields=["password"])
         self.client.force_login(self.user)
         SocialAccount.objects.create(user=self.user, provider="google", uid="new-oauth", extra_data={"name": "Ada Lovelace"})
-        page = self.client.get(reverse("dashboard") + "?section=settings")
+        page = self.client.get(reverse("account_settings", args=[_account_id(self.user)]))
         self.assertContains(page, 'data-open-dialog="password-dialog">Create Password</button>')
         self.assertContains(page, 'value="Ada Lovelace"')
         self.assertNotContains(page, 'id="old-password"')
@@ -77,7 +97,7 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Good-password-2027"))
-        self.assertContains(self.client.get(reverse("dashboard") + "?section=settings"), 'data-open-dialog="password-dialog">Update Password</button>')
+        self.assertContains(self.client.get(reverse("account_settings", args=[_account_id(self.user)])), 'data-open-dialog="password-dialog">Update Password</button>')
 
     def test_delete_account_requires_exact_phrase_and_removes_saved_work(self):
         SavedExperiment.objects.create(owner=self.user, title="Test experiment", chemicals=[])
@@ -121,29 +141,29 @@ class AccountSettingsTests(TestCase):
         }), patch("config.storage_backends.ImageKit.upload_file") as send:
             send.return_value.file_path = "/avatars/unique-avatar.png"
             response = self.client.post(reverse("update_account_settings"), {"action": "avatar", "avatar": upload})
-            page = self.client.get(reverse("dashboard") + "?section=settings")
+            page = self.client.get(reverse("account_settings", args=[_account_id(self.user)]))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.user.omnilab_profile.avatar.name, "avatars/unique-avatar.png")
         self.assertTrue(send.called)
-        self.assertContains(page, 'class="avatar-photo"', count=3)
-        self.assertContains(page, 'class="avatar-photo-backdrop"', count=3)
+        self.assertContains(page, 'class="avatar-photo"', count=4)
+        self.assertContains(page, 'class="avatar-photo-backdrop"', count=4)
 
     def test_monogram_and_reset_follow_name(self):
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
-        page = self.client.get(reverse("dashboard") + "?section=settings")
+        page = self.client.get(reverse("account_settings", args=[_account_id(self.user)]))
         self.assertContains(page, 'aria-label="Your initial">A</span>')
         self.assertNotContains(page, "Reset to default")
         response = self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "m", "monogram_color": "#b7f9d4"})
         self.assertEqual(response.status_code, 302)
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#b7f9d4">M</span>')
-        self.assertContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
+        self.assertContains(self.client.get(reverse("account_settings", args=[_account_id(self.user)])), "Reset to default")
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "", "monogram_color": "#cefaad"}).status_code, 302)
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#cefaad">M</span>')
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "12"}).status_code, 400)
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "B", "monogram_color": "red"}).status_code, 400)
         self.client.post(reverse("update_account_settings"), {"action": "avatar_reset"})
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your initial">A</span>')
-        self.assertNotContains(self.client.get(reverse("dashboard") + "?section=settings"), "Reset to default")
+        self.assertNotContains(self.client.get(reverse("account_settings", args=[_account_id(self.user)])), "Reset to default")
         self.assertEqual(self.client.post(reverse("update_account_settings"), {"action": "monogram", "monogram": "", "monogram_color": "#f7ddc9"}).status_code, 302)
         self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="Your monogram" style="background:#f7ddc9">A</span>')
 
