@@ -1,5 +1,7 @@
 import json
 import os
+import hashlib
+import hmac
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -11,7 +13,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, Http404, JsonResponse
 from django.http import HttpResponse
 from PIL import Image, UnidentifiedImageError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -105,7 +107,35 @@ def sign_out(request):
 
 @login_required(login_url="sign_in")
 def dashboard(request):
+    if request.GET.get("section") == "settings":
+        return redirect("account_settings", account_id=_account_id(request.user))
     return render(request, "account/dashboard.html", _dashboard_context(request))
+
+
+def _identity_suffix(user):
+    return hmac.new(settings.SECRET_KEY.encode(), f"omnilab-settings:{user.pk}".encode(), hashlib.sha256).hexdigest()[:20]
+
+
+def _workspace_id(user):
+    return f"wsp-{_identity_suffix(user)}"
+
+
+def _account_id(user):
+    return f"usr-{_identity_suffix(user)}"
+
+
+@login_required(login_url="sign_in")
+def workspace_settings(request, workspace_id):
+    if workspace_id != _workspace_id(request.user):
+        raise Http404("Workspace not found.")
+    return render(request, "account/dashboard.html", _dashboard_context(request, workspace_settings_section=True))
+
+
+@login_required(login_url="sign_in")
+def account_settings(request, account_id):
+    if account_id != _account_id(request.user):
+        raise Http404("Account not found.")
+    return render(request, "account/dashboard.html", _dashboard_context(request, settings_section=True))
 
 
 def _dashboard_context(request, **extra):
@@ -133,7 +163,10 @@ def _dashboard_context(request, **extra):
         "lab_notebooks": LabNotebook.objects.filter(owner=request.user),
         "selected_notebook": selected,
         "notebook_section": request.GET.get("section") == "notebook" or selected is not None,
-        "settings_section": request.GET.get("section") == "settings",
+        "settings_section": False,
+        "workspace_settings_section": False,
+        "workspace_id": _workspace_id(request.user),
+        "account_id": _account_id(request.user),
         "profile": profile,
         "display_name": display_name,
         "profile_full_name": profile_full_name,
@@ -246,10 +279,8 @@ def update_account_settings(request):
     else:
         return HttpResponseBadRequest("Unknown account action.")
     if error:
-        request.GET = request.GET.copy()
-        request.GET["section"] = "settings"
-        return render(request, "account/dashboard.html", _dashboard_context(request, settings_error=error, settings_error_action=action), status=400)
-    return redirect(reverse("dashboard") + "?section=settings&saved=" + action)
+        return render(request, "account/dashboard.html", _dashboard_context(request, settings_section=True, settings_error=error, settings_error_action=action), status=400)
+    return redirect(reverse("account_settings", kwargs={"account_id": _account_id(user)}) + "?saved=" + action)
 
 
 LAB_SNAPSHOT_KEYS = frozenset({
