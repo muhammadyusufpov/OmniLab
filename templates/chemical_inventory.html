@@ -35,7 +35,7 @@
       <div class="sample-grid">
       {% for chemical in beginner_chemicals %}
         <a class="sample-card" href="#chemical-{{ chemical.id|slugify }}">
-          <img src="{% static chemical.sample_image %}" alt="Photograph of {{ chemical.display_name }}" loading="lazy">
+          <img src="{% static chemical.sample_image %}" alt="Reference photograph for {{ chemical.display_name }}" loading="lazy">
           <span class="sample-card-body"><strong>{{ chemical.display_name }}</strong><small>{{ chemical.formula|default:"Mixture" }} · View card</small></span>
         </a>
       {% endfor %}
