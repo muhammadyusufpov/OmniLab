@@ -7,6 +7,9 @@ class UserProfile(models.Model):
     avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
     monogram = models.CharField(max_length=1, blank=True)
     monogram_color = models.CharField(max_length=7, blank=True, default="#e8dcff")
+    workspace_name = models.CharField(max_length=80, default="My Workspace")
+    workspace_email = models.EmailField(blank=True)
+    workspace_avatar = models.ImageField(upload_to="workspace_avatars/", blank=True, null=True)
 
     def __str__(self):
         return f"Profile for {self.user_id}"

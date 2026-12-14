@@ -128,6 +128,58 @@ def _account_id(user):
 def workspace_settings(request, workspace_id):
     if workspace_id != _workspace_id(request.user):
         raise Http404("Workspace not found.")
+    if request.method == "POST":
+        action = request.POST.get("action")
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        error = None
+        if action == "name":
+            name = " ".join(request.POST.get("workspace_name", "").split())
+            if not name or len(name) > 80:
+                error = "Enter a workspace name of 80 characters or fewer."
+            else:
+                profile.workspace_name = name
+                profile.save(update_fields=["workspace_name"])
+        elif action == "email":
+            email = request.POST.get("workspace_email", "").strip()
+            try:
+                validate_email(email)
+            except ValidationError:
+                error = "Enter a valid email address."
+            if not error:
+                profile.workspace_email = email
+                profile.save(update_fields=["workspace_email"])
+        elif action == "avatar":
+            upload = request.FILES.get("workspace_avatar")
+            if not upload:
+                error = "Choose an image."
+            elif upload.size > 5 * 1024 * 1024:
+                error = "Image must be 5 MB or smaller."
+            else:
+                try:
+                    image = Image.open(upload)
+                    image.verify()
+                    if image.format not in {"JPEG", "PNG", "WEBP"}:
+                        error = "Choose a JPEG, PNG, or WebP image."
+                except (UnidentifiedImageError, OSError, ValueError):
+                    error = "Choose a valid image."
+                finally:
+                    upload.seek(0)
+            if not error:
+                if not all(os.getenv(key) for key in ("IMAGEKIT_URL_ENDPOINT", "IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY")):
+                    error = "Avatar storage is unavailable. Try again later."
+                else:
+                    try:
+                        profile.workspace_avatar.save(upload.name, upload, save=True)
+                    except Exception:
+                        error = "Avatar upload failed. Try again later."
+        elif action == "avatar_reset":
+            if profile.workspace_avatar:
+                profile.workspace_avatar.delete(save=True)
+        else:
+            return HttpResponseBadRequest("Unknown workspace action.")
+        if error:
+            return render(request, "account/dashboard.html", _dashboard_context(request, workspace_settings_section=True, workspace_error=error), status=400)
+        return redirect(reverse("workspace_settings", kwargs={"workspace_id": workspace_id}) + "?saved=1")
     return render(request, "account/dashboard.html", _dashboard_context(request, workspace_settings_section=True))
 
 
@@ -166,6 +218,9 @@ def _dashboard_context(request, **extra):
         "settings_section": False,
         "workspace_settings_section": False,
         "workspace_id": _workspace_id(request.user),
+        "workspace_name": profile.workspace_name if profile else "My Workspace",
+        "workspace_email": (profile.workspace_email if profile and profile.workspace_email else request.user.email),
+        "workspace_avatar_url": profile.workspace_avatar.url if profile and profile.workspace_avatar else "",
         "account_id": _account_id(request.user),
         "profile": profile,
         "display_name": display_name,
@@ -270,6 +325,8 @@ def update_account_settings(request):
             try:
                 if profile and profile.avatar:
                     profile.avatar.delete(save=False)
+                if profile and profile.workspace_avatar:
+                    profile.workspace_avatar.delete(save=False)
             except Exception:
                 error = "Account deletion is unavailable. Try again later."
             if not error:
