@@ -147,6 +147,8 @@ class AccountSettingsTests(TestCase):
         self.assertTrue(send.called)
         self.assertContains(page, 'class="avatar-photo"', count=4)
         self.assertNotContains(page, 'class="avatar-photo-backdrop"')
+        self.assertContains(page, 'https://ik.example.test/demo/tr:w-400/avatars/unique-avatar.png')
+        self.assertNotContains(page, 'fo-face')
 
     def test_workspace_identity_is_saved_and_kept_separate_from_account(self):
         workspace_url = reverse("workspace_settings", args=[_workspace_id(self.user)])
