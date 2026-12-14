@@ -38,7 +38,7 @@ class ImageKitStorage(Storage):
             return ""
         if name.startswith("http"):
             return name
-        return f"{self.url_endpoint}/tr:w-400,h-400,fo-face/{name.lstrip('/')}"
+        return f"{self.url_endpoint}/tr:w-400/{name.lstrip('/')}"
 
     def exists(self, name):
         return False
