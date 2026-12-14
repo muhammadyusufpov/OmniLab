@@ -146,7 +146,52 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(self.user.omnilab_profile.avatar.name, "avatars/unique-avatar.png")
         self.assertTrue(send.called)
         self.assertContains(page, 'class="avatar-photo"', count=4)
-        self.assertContains(page, 'class="avatar-photo-backdrop"', count=4)
+        self.assertNotContains(page, 'class="avatar-photo-backdrop"')
+
+    def test_workspace_identity_is_saved_and_kept_separate_from_account(self):
+        workspace_url = reverse("workspace_settings", args=[_workspace_id(self.user)])
+        self.assertEqual(self.client.post(workspace_url, {"action": "name", "workspace_name": "  Chemistry   Team  "}).status_code, 302)
+        self.assertEqual(self.client.post(workspace_url, {"action": "email", "workspace_email": "updates@example.com"}).status_code, 302)
+        self.user.refresh_from_db()
+        profile = self.user.omnilab_profile
+        self.assertEqual(profile.workspace_name, "Chemistry Team")
+        self.assertEqual(profile.workspace_email, "updates@example.com")
+        self.assertEqual(self.user.email, "profile@example.com")
+        self.assertContains(self.client.get(reverse("dashboard")), "Chemistry Team")
+        self.assertContains(self.client.get(workspace_url), "updates@example.com")
+        other = get_user_model().objects.create_user(username="other@example.com", email="other@example.com", password="Good-password-2026")
+        self.assertEqual(self.client.post(reverse("workspace_settings", args=[_workspace_id(other)]), {"action": "name", "workspace_name": "Other"}).status_code, 404)
+
+    def test_workspace_settings_reject_invalid_identity(self):
+        workspace_url = reverse("workspace_settings", args=[_workspace_id(self.user)])
+        self.assertEqual(self.client.post(workspace_url, {"action": "name", "workspace_name": " "}).status_code, 400)
+        self.assertEqual(self.client.post(workspace_url, {"action": "email", "workspace_email": "not-an-email"}).status_code, 400)
+        self.assertEqual(self.client.post(workspace_url, {"action": "avatar", "workspace_avatar": SimpleUploadedFile("x.png", b"not an image", content_type="image/png")}).status_code, 400)
+
+    def test_workspace_avatar_upload_and_reset(self):
+        from PIL import Image
+
+        workspace_url = reverse("workspace_settings", args=[_workspace_id(self.user)])
+        buffer = BytesIO()
+        Image.new("RGB", (16, 16), "green").save(buffer, format="PNG")
+        upload = SimpleUploadedFile("workspace.png", buffer.getvalue(), content_type="image/png")
+        with patch.dict("os.environ", {
+            "IMAGEKIT_URL_ENDPOINT": "https://ik.example.test/demo",
+            "IMAGEKIT_PUBLIC_KEY": "public-test", "IMAGEKIT_PRIVATE_KEY": "private-test",
+        }), patch("config.storage_backends.ImageKit.upload_file") as send:
+            send.return_value.file_path = "/workspace_avatars/unique-workspace.png"
+            response = self.client.post(workspace_url, {"action": "avatar", "workspace_avatar": upload})
+        self.assertEqual(response.status_code, 302)
+        self.user.omnilab_profile.refresh_from_db()
+        self.assertEqual(self.user.omnilab_profile.workspace_avatar.name, "workspace_avatars/unique-workspace.png")
+        self.assertContains(self.client.get(workspace_url), "unique-workspace.png")
+        with patch("config.storage_backends.ImageKit.list_files") as listed, patch("config.storage_backends.ImageKit.delete_file") as deleted:
+            listed.return_value.list = [SimpleNamespace(file_path="/workspace_avatars/unique-workspace.png", file_id="test-id")]
+            response = self.client.post(workspace_url, {"action": "avatar_reset"})
+        self.assertEqual(response.status_code, 302)
+        deleted.assert_called_once_with(file_id="test-id")
+        self.user.omnilab_profile.refresh_from_db()
+        self.assertFalse(self.user.omnilab_profile.workspace_avatar)
 
     def test_monogram_and_reset_follow_name(self):
         self.client.post(reverse("update_account_settings"), {"action": "name", "full_name": "Ada Lovelace"})
