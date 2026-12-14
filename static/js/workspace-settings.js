@@ -10,4 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
       status.textContent = 'Copy unavailable';
     }
   });
+  const avatarInput = document.getElementById('workspace-avatar-input');
+  avatarInput?.addEventListener('change', () => {
+    if (avatarInput.files.length) document.getElementById('workspace-avatar-form').requestSubmit();
+  });
 });
