@@ -1155,6 +1155,8 @@ body {
 .chat-picker-trigger:hover, .chat-picker-trigger[aria-expanded="true"] { background: var(--bg-canvas); }
 .chat-picker-trigger:focus-visible, .chat-picker-option:focus-visible { outline: 2px solid #1683ee; outline-offset: 2px; }
 .chat-picker-icon { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; color: #7856eb; font-size: 17px; line-height: 1; }
+.chat-model-logo { display: block; width: 20px; height: 20px; object-fit: contain; }
+[data-theme="dark"] .chat-model-logo-openai { filter: invert(1); }
 .chat-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-picker-icon svg { width: 20px; height: 20px; display: block; }
 .chat-picker-chevron { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin-left: auto; color: var(--muted-text); }

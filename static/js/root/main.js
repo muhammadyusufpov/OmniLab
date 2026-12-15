@@ -226,7 +226,16 @@ document.addEventListener("DOMContentLoaded", function () {
         renderChatPickers();
         syncChatSend();
     }
-    const modelIcons = { DeepSeek: '✦', Qwen: '✥', 'OpenAI OSS': '◈' };
+    const modelLogos = { DeepSeek: '/static/images/chat-models/deepseek.svg', Qwen: '/static/images/chat-models/qwen.png', 'OpenAI OSS': '/static/images/chat-models/openai.svg' };
+    function appendModelLogo(container, family) {
+        const source = modelLogos[family];
+        if (!source) return;
+        const logo = document.createElement('img');
+        logo.src = source;
+        logo.alt = '';
+        logo.className = family === 'OpenAI OSS' ? 'chat-model-logo chat-model-logo-openai' : 'chat-model-logo';
+        container.append(logo);
+    }
     function closeChatPickers() {
         for (const picker of [modelPicker, versionPicker]) {
             const trigger = picker?.querySelector('.chat-picker-trigger');
@@ -248,7 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
         glyph.className = 'chat-picker-icon';
         glyph.setAttribute('aria-hidden', 'true');
         if (family)
-            glyph.textContent = modelIcons[select.value] || '✦';
+            appendModelLogo(glyph, select.value);
         else
             glyph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 15.5c-.8-1.1-2.5-2.8-2.5-5.5a6 6 0 0 1 12 0c0 2.7-1.7 4.4-2.5 5.5-.4.5-.5 1-.5 1.5h-6c0-.5-.1-1-.5-1.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const name = document.createElement('span');
@@ -273,7 +282,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const itemIcon = document.createElement('span');
             itemIcon.className = 'chat-picker-icon';
             itemIcon.setAttribute('aria-hidden', 'true');
-            itemIcon.textContent = modelIcons[option.value] || '✦';
+            if (family)
+                appendModelLogo(itemIcon, option.value);
             const label = document.createElement('span');
             label.textContent = option.textContent;
             if (family)

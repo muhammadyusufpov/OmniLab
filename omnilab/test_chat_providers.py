@@ -36,6 +36,9 @@ class ChatProviderTests(TestCase):
         self.assertEqual(models["Qwen"][1]["provider"], "OpenRouter")
         self.assertEqual(models["DeepSeek"][0]["id"], "deepseek/deepseek-r1:free")
         self.assertEqual(models["DeepSeek"][1]["id"], "deepseek/deepseek-chat:free")
+        self.assertEqual([item["label"] for item in models["Qwen"]], ["Qwen 3.8", "Qwen 2.5"])
+        self.assertEqual([item["label"] for item in models["OpenAI OSS"]], ["GPT OSS 120B", "GPT OSS 20B"])
+        self.assertEqual([item["label"] for item in models["DeepSeek"]], ["DeepSeek R1", "DeepSeek Chat"])
 
     def test_each_key_works_alone_and_both_missing_returns_503(self):
         for provider, variable, expected in (("groq", "OPENROUTER_API_KEY", 3), ("openrouter", "GROQ_API_KEY", 3)):
