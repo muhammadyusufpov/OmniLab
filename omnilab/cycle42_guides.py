@@ -21,7 +21,7 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
   'pair': [('Sulfuric acid', 'H2SO4'), ('Potassium hydroxide', 'KOH')],
   'direct_answer': 'Complete neutralization forms potassium sulfate and water. One mole '
                    'of sulfuric acid needs two moles of potassium hydroxide.',
-  'opening_boundary': 'This equation assumes complete neutralization. OmniLab does not '
+  'opening_boundary': 'This equation assumes complete neutralization. The chemistry lab does not '
                       'measure amounts, temperature, or the final pH.',
   'student_job': 'Explain the coefficient 2 before KOH, then distinguish a balanced '
                  'equation from a measured endpoint.',
@@ -29,7 +29,7 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
                  'that still contains acid or alkali.',
   'observation_title': 'A clear solution can still undergo a reaction',
   'observation': 'Dilute solutions can stay colorless while neutralization releases '
-                 'heat. No gas or precipitate belongs in this equation. OmniLab gives a '
+                 'heat. No gas or precipitate belongs in this equation. The chemistry lab gives a '
                  'text result and does not display a measured temperature change.',
   'observation_class': 'observation-clear',
   'observation_label': 'Text-only neutralization result',
@@ -43,7 +43,7 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
                            'change amounts, not chemical formulas.'},
                   {'title': 'Keep amount and pH separate',
                    'body': 'Equal volumes need not contain the required mole ratio. The '
-                           'final pH depends on amounts and solution equilibria; OmniLab '
+                           'final pH depends on amounts and solution equilibria; the chemistry lab '
                            'calculates neither.'}],
   'common_questions': [{'question': 'Why is there a 2 before KOH?',
                         'answer': 'Each KOH supplies one hydroxide ion. Two are needed '
@@ -54,14 +54,14 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
                                   'appropriate concentration ratio.'},
                        {'question': 'Can potassium hydrogen sulfate form instead?',
                         'answer': 'Partial neutralization can be represented using '
-                                  'KHSO4. OmniLab returns only the '
+                                  'KHSO4. The chemistry lab returns only the '
                                   'complete-neutralization equation and does not track '
                                   'sulfate speciation.'},
                        {'question': 'Does the reaction produce bubbles or a solid?',
                         'answer': 'Neither is a product of this dilute aqueous equation. '
                                   'Dissolved potassium sulfate remains in solution, and '
                                   'heat release need not cause a visible change.'}],
-  'boundary': 'OmniLab returns the complete-neutralization equation without calculating '
+  'boundary': 'The chemistry lab returns the complete-neutralization equation without calculating '
               'reagent amounts, excess acid, excess alkali, heat release, or pH.',
 },
  {'key': 'aluminium-chloride-sodium-hydroxide',
@@ -75,13 +75,13 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
   'direct_answer': 'Aqueous aluminium chloride and sodium hydroxide can form a white '
                    'aluminium hydroxide precipitate. Excess hydroxide can dissolve that '
                    'solid.',
-  'opening_boundary': 'OmniLab shows the precipitation stage only. Adding more sodium '
+  'opening_boundary': 'The chemistry lab shows the precipitation stage only. Adding more sodium '
                       'hydroxide in the browser does not model redissolving the solid.',
   'student_job': 'Separate the first white precipitate from its later behavior in excess '
                  'alkali.',
   'observation_title': 'A white solid, with an important excess-alkali limit',
   'observation': 'The initial precipitate can look white and gelatinous. In a real '
-                 'solution, sufficient excess hydroxide can dissolve it. OmniLab keeps a '
+                 'solution, sufficient excess hydroxide can dissolve it. The chemistry lab keeps a '
                  'simplified white precipitate cue and does not model that second stage.',
   'observation_class': 'observation-cloudy',
   'observation_label': 'White aluminium hydroxide',
@@ -112,12 +112,12 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
                        {'question': 'What equation describes excess hydroxide?',
                         'answer': 'A common aqueous summary is Al(OH)3(s) + OH-(aq) -> '
                                   '[Al(OH)4]-(aq). This is a separate stage, not '
-                                  "OmniLab's returned equation."},
+                                  "The chemistry lab's returned equation."},
                        {'question': 'Will the browser solid disappear in excess alkali?',
                         'answer': 'No. The model recognizes the selected pair, but it '
                                   'does not calculate amounts or complex-ion '
                                   'equilibria.'}],
-  'boundary': 'OmniLab predicts the initial precipitate without calculating '
+  'boundary': 'The chemistry lab predicts the initial precipitate without calculating '
               'concentration, pH, precipitation yield, or dissolution in excess '
               'hydroxide. Aluminium is also spelled aluminum.',
 },
@@ -131,7 +131,7 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
   'pair': [('Magnesium sulfate', 'MgSO4'), ('Sodium hydroxide', 'NaOH')],
   'direct_answer': 'Aqueous magnesium sulfate and sodium hydroxide form a white '
                    'magnesium hydroxide precipitate. Sodium sulfate stays dissolved.',
-  'opening_boundary': 'This is a simplified precipitation result. OmniLab does not '
+  'opening_boundary': 'This is a simplified precipitation result. The chemistry lab does not '
                       'calculate concentration thresholds or how much solid forms.',
   'student_job': 'Identify the insoluble product and explain why two hydroxide ions are '
                  'needed per magnesium ion.',
@@ -173,8 +173,8 @@ _GUIDE_CONTENT = [{'key': 'sulfuric-acid-potassium-hydroxide',
                                     'solid?',
                         'answer': 'No. Concentrations and solubility equilibria affect '
                                   'whether precipitation occurs and how much forms. '
-                                  'OmniLab does not calculate those quantities.'}],
-  'boundary': 'OmniLab predicts a simplified white precipitate without calculating '
+                                  'The chemistry lab does not calculate those quantities.'}],
+  'boundary': 'The chemistry lab predicts a simplified white precipitate without calculating '
               'solubility equilibrium, pH, solid mass, particle size, or settling time.',
 }]
 
