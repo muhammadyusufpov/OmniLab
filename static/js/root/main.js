@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const modelPicker = document.getElementById('chat-model-picker');
     const versionPicker = document.getElementById('chat-version-picker');
     const chatOutput = document.getElementById('chat-preview-output');
-    const availableVersions = { DeepSeek: [], Qwen: [] };
+    const availableVersions = { Qwen: [], 'OpenAI OSS': [], DeepSeek: [] };
     let sendingChat = false;
     let chatHistory = [];
     let historyModel = '';
@@ -208,33 +208,25 @@ document.addEventListener("DOMContentLoaded", function () {
         event.preventDefault();
         event.returnValue = '';
     });
-    function modelDisplayName(modelId, includeSize = false) {
-        const slug = modelId.split('/').pop() || modelId;
-        return slug.replace(/^(qwen|deepseek)(?=\d)/i, '$1 ')
-            .replace(/[_-]+/g, ' ')
-            .replace(/\b(qwen|deepseek|llama|distill|coder|chat)\b/gi, (word) => word.toLowerCase() === 'deepseek' ? 'DeepSeek' : word[0].toUpperCase() + word.slice(1).toLowerCase())
-            .replace(/\br(\d+)\b/gi, 'R$1')
-            .replace(/\b(\d+)b\b/gi, '$1B')
-            .replace(/\s+A\d+B\b/gi, '')
-            .replace(/\s+\d+B\b/gi, (size) => includeSize ? size : '')
-            .trim();
+    function modelDisplayName(modelId) {
+        for (const versions of Object.values(availableVersions)) {
+            const entry = versions.find((version) => version.id === modelId);
+            if (entry) return entry.label;
+        }
+        return modelId;
     }
     function syncChatVersions() {
         if (!chatModel || !chatVersion)
             return;
         const versions = availableVersions[chatModel.value] || [];
-        const names = versions.map((version) => modelDisplayName(version));
         chatVersion.replaceChildren(...(versions.length
-            ? versions.map((version, index) => new Option(
-                names.filter((name) => name === names[index]).length > 1 ? modelDisplayName(version, true) : names[index],
-                version
-            ))
+            ? versions.map((version) => new Option(version.label, version.id))
             : [new Option(modelsError || 'Loading models…', '')]));
         chatVersion.disabled = !versions.length;
         renderChatPickers();
         syncChatSend();
     }
-    const modelIcons = { DeepSeek: '✦', Qwen: '✥' };
+    const modelIcons = { DeepSeek: '✦', Qwen: '✥', 'OpenAI OSS': '◈' };
     function closeChatPickers() {
         for (const picker of [modelPicker, versionPicker]) {
             const trigger = picker?.querySelector('.chat-picker-trigger');
@@ -370,7 +362,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const result = await response.json();
             if (!response.ok)
                 throw new Error(result.message || 'Models are unavailable.');
-            for (const family of ['DeepSeek', 'Qwen']) {
+            for (const family of ['Qwen', 'OpenAI OSS', 'DeepSeek']) {
                 availableVersions[family] = Array.isArray(result.models?.[family]) ? result.models[family] : [];
             }
             if (chatModel)
@@ -379,11 +371,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             modelsError = 'No active models available';
             if (chatModel && !availableVersions[chatModel.value]?.length) {
-                chatModel.value = availableVersions.DeepSeek.length ? 'DeepSeek' : 'Qwen';
+                chatModel.value = ['Qwen', 'OpenAI OSS', 'DeepSeek'].find((family) => availableVersions[family].length) || 'Qwen';
             }
             syncChatVersions();
             if (restoredModel && chatModel && chatVersion) {
-                const family = Object.keys(availableVersions).find((name) => availableVersions[name].includes(restoredModel));
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].some((entry) => entry.id === restoredModel));
                 if (family) {
                     chatModel.value = family;
                     syncChatVersions();
@@ -392,13 +384,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
                 restoredModel = '';
             }
-            if (!availableVersions.DeepSeek.length && !availableVersions.Qwen.length) {
-                showChatMessage('No DeepSeek or Qwen models are available in this Groq account.', 'chat-preview-response');
+            if (!Object.values(availableVersions).some((versions) => versions.length)) {
+                showChatMessage('No chat models are available yet.', 'chat-preview-response');
             }
         }
         catch (error) {
             modelsError = error instanceof Error && error.message === 'Chat is not configured yet.'
-                ? 'Groq key required'
+                ? 'Chat setup required'
                 : 'Models unavailable';
             syncChatVersions();
             showChatMessage(error instanceof Error ? error.message : 'Models are unavailable.', 'chat-preview-response');
@@ -433,9 +425,9 @@ document.addEventListener("DOMContentLoaded", function () {
             };
             let { response, result } = await requestAnswer(model);
             let fallbackUsed = false;
-            if (response.status === 429 && result.error_code === 'groq_rate_limited' && result.fallback_model) {
-                const fallbackName = modelDisplayName(result.fallback_model, true);
-                const approved = window.confirm(`${modelDisplayName(model, true)} has reached a Groq limit. Try ${fallbackName} instead?`);
+            if (response.status === 429 && result.error_code === 'provider_rate_limited' && result.fallback_model) {
+                const fallbackName = modelDisplayName(result.fallback_model);
+                const approved = window.confirm(`${modelDisplayName(model)} is busy. Try ${fallbackName} instead?`);
                 if (!approved) {
                     pending.textContent = 'Model switch cancelled. Your question was not sent again.';
                     return;
@@ -448,7 +440,7 @@ document.addEventListener("DOMContentLoaded", function () {
             pending?.remove();
             showChatMessage(question, 'chat-preview-question');
             if (fallbackUsed) {
-                const family = Object.keys(availableVersions).find((name) => availableVersions[name].includes(result.model));
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].some((entry) => entry.id === result.model));
                 if (family && chatModel && chatVersion) {
                     chatModel.value = family;
                     syncChatVersions();
@@ -456,7 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     renderChatPickers();
                 }
                 historyModel = result.model;
-                showChatMessage(`Switched to ${modelDisplayName(result.model, true)}.`, 'chat-preview-response');
+                showChatMessage(`Switched to ${modelDisplayName(result.model)}.`, 'chat-preview-response');
             }
             showChatMessage(result.answer, 'chat-preview-response');
             chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: result.answer.slice(0, 4000) });

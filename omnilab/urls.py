@@ -4,7 +4,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import reverse_lazy
 
 from . import views
-from . import groq_chat
+from . import chat_providers
 from . import accounts
 
 INDEXNOW_KEY = (
@@ -44,8 +44,8 @@ urlpatterns = [
     path('notebooks/<int:pk>/', accounts.open_notebook, name='open_notebook'),
     path('notebooks/<int:pk>/export/', accounts.export_notebook, name='export_notebook'),
     path('notebooks/<int:pk>/delete/', accounts.delete_notebook, name='delete_notebook'),
-    path('api/chat/models/', groq_chat.chat_models, name='chat_models'),
-    path('api/chat/', groq_chat.chat_reply, name='chat_reply'),
+    path('api/chat/models/', chat_providers.chat_models, name='chat_models'),
+    path('api/chat/', chat_providers.chat_reply, name='chat_reply'),
     path('lab/', views.chemistry_lab, name='chemistry_lab'),
     path('chemicals/', views.chemical_inventory, name='chemical_inventory'),
     path('lab/experiments/', RedirectView.as_view(pattern_name='chemistry_lab', permanent=False), name='experiments_library'),

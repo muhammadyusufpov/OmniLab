@@ -148,24 +148,82 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const modelPicker = document.getElementById('chat-model-picker');
     const versionPicker = document.getElementById('chat-version-picker');
     const chatOutput = document.getElementById('chat-preview-output');
-    const availableVersions: Record<string, string[]> = { DeepSeek: [], Qwen: [] };
+    const availableVersions: Record<string, Array<{ id: string; label: string; provider: string }>> = { Qwen: [], "OpenAI OSS": [], DeepSeek: [] };
     let sendingChat = false;
     let chatHistory: Array<{ role: 'user' | 'assistant'; content: string }> = [];
     let historyModel = '';
 
     let modelsError = '';
+    const chatStorageKey = 'omnilab.lab.chat.v1';
+    const chatUser = workspace?.dataset.authenticated === 'true' ? workspace.dataset.chatUser : '';
+    const isReload = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+    let restoredModel = '';
+    function clearStoredChat(): void {
+        try { sessionStorage.removeItem(chatStorageKey); } catch (_) { /* Storage may be blocked. */ }
+    }
+    function storeChat(): void {
+        if (!chatUser || !chatOutput || !chatHistory.length) return;
+        const messages = Array.from(chatOutput.children).map((element) => ({
+            content: element.textContent,
+            className: element.className
+        })).filter((message) => ['chat-preview-question', 'chat-preview-response'].includes(message.className));
+        try { sessionStorage.setItem(chatStorageKey, JSON.stringify({ user: chatUser, model: historyModel, history: chatHistory, messages })); }
+        catch (_) { /* Chat still works if storage is unavailable. */ }
+    }
+    function restoreChat(): void {
+        if (!chatUser || !isReload) { clearStoredChat(); return; }
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(chatStorageKey) || 'null');
+            if (saved?.user !== chatUser || !Array.isArray(saved.history) || !Array.isArray(saved.messages)) {
+                clearStoredChat();
+                return;
+            }
+            chatHistory = saved.history.filter((item: { role?: string; content?: unknown }) =>
+                ['user', 'assistant'].includes(item?.role || '') && typeof item.content === 'string'
+            ).slice(-8);
+            historyModel = typeof saved.model === 'string' ? saved.model : '';
+            restoredModel = historyModel;
+            for (const message of saved.messages) {
+                if (typeof message?.content === 'string' && message.content.length <= 4000 &&
+                    ['chat-preview-question', 'chat-preview-response'].includes(message.className)) {
+                    showChatMessage(message.content, message.className);
+                }
+            }
+        } catch (_) { clearStoredChat(); }
+    }
+    restoreChat();
+    window.addEventListener('pageshow', (event: PageTransitionEvent) => {
+        if (!event.persisted) return;
+        chatHistory = [];
+        historyModel = '';
+        restoredModel = '';
+        chatOutput?.replaceChildren();
+        clearStoredChat();
+    });
+    window.addEventListener('beforeunload', (event: BeforeUnloadEvent) => {
+        if (!chatUser || !chatHistory.length) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
+    function modelDisplayName(modelId: string): string {
+        for (const versions of Object.values(availableVersions)) {
+            const entry = versions.find((version) => version.id === modelId);
+            if (entry) return entry.label;
+        }
+        return modelId;
+    }
     function syncChatVersions(): void {
         if (!chatModel || !chatVersion) return;
         const versions = availableVersions[chatModel.value] || [];
         chatVersion.replaceChildren(...(versions.length
-            ? versions.map((version) => new Option(version, version))
+            ? versions.map((version) => new Option(version.label, version.id))
             : [new Option(modelsError || 'Loading models…', '')]));
         chatVersion.disabled = !versions.length;
         renderChatPickers();
         syncChatSend();
     }
 
-    const modelIcons: Record<string, string> = { DeepSeek: '✦', Qwen: '✥' };
+    const modelIcons: Record<string, string> = { DeepSeek: '✦', Qwen: '✥', 'OpenAI OSS': '◈' };
     function closeChatPickers(): void {
         for (const picker of [modelPicker, versionPicker]) {
             const trigger = picker?.querySelector<HTMLButtonElement>('.chat-picker-trigger');
@@ -287,7 +345,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
             const response = await fetch('/api/chat/models/', { credentials: 'same-origin' });
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || 'Models are unavailable.');
-            for (const family of ['DeepSeek', 'Qwen']) {
+            for (const family of ['Qwen', 'OpenAI OSS', 'DeepSeek']) {
                 availableVersions[family] = Array.isArray(result.models?.[family]) ? result.models[family] : [];
             }
             if (chatModel) Array.from(chatModel.options).forEach((option) => {
@@ -295,15 +353,25 @@ document.addEventListener("DOMContentLoaded", function(): void {
             });
             modelsError = 'No active models available';
             if (chatModel && !availableVersions[chatModel.value]?.length) {
-                chatModel.value = availableVersions.DeepSeek.length ? 'DeepSeek' : 'Qwen';
+                chatModel.value = ['Qwen', 'OpenAI OSS', 'DeepSeek'].find((family) => availableVersions[family].length) || 'Qwen';
             }
             syncChatVersions();
-            if (!availableVersions.DeepSeek.length && !availableVersions.Qwen.length) {
-                showChatMessage('No DeepSeek or Qwen models are available in this Groq account.', 'chat-preview-response');
+            if (restoredModel && chatModel && chatVersion) {
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].some((entry) => entry.id === restoredModel));
+                if (family) {
+                    chatModel.value = family;
+                    syncChatVersions();
+                    chatVersion.value = restoredModel;
+                    renderChatPickers();
+                }
+                restoredModel = '';
+            }
+            if (!Object.values(availableVersions).some((versions) => versions.length)) {
+                showChatMessage('No chat models are available yet.', 'chat-preview-response');
             }
         } catch (error) {
             modelsError = error instanceof Error && error.message === 'Chat is not configured yet.'
-                ? 'Groq key required'
+                ? 'Chat setup required'
                 : 'Models unavailable';
             syncChatVersions();
             showChatMessage(error instanceof Error ? error.message : 'Models are unavailable.', 'chat-preview-response');
@@ -315,25 +383,50 @@ document.addEventListener("DOMContentLoaded", function(): void {
         const question = chatInput.value.trim();
         if (!question) return;
         const model = chatVersion.value;
-        if (historyModel !== model) { chatHistory = []; chatOutput.replaceChildren(); historyModel = model; }
+        if (historyModel !== model) { chatHistory = []; chatOutput.replaceChildren(); historyModel = model; clearStoredChat(); }
         sendingChat = true;
         syncChatSend();
         const pending = showChatMessage('Thinking…', 'chat-preview-response');
         try {
             const csrf = document.cookie.split('; ').find((part) => part.startsWith('csrftoken='))?.split('=')[1] || '';
-            const response = await fetch('/api/chat/', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf) },
-                body: JSON.stringify({ model, question, history: chatHistory.slice(-10) })
-            });
-            const result = await response.json();
+            const requestAnswer = async (selectedModel: string): Promise<{ response: Response; result: any }> => {
+                const response = await fetch('/api/chat/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf) },
+                    body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8) })
+                });
+                return { response, result: await response.json() };
+            };
+            let { response, result } = await requestAnswer(model);
+            let fallbackUsed = false;
+            if (response.status === 429 && result.error_code === 'provider_rate_limited' && result.fallback_model) {
+                const approved = window.confirm(`${modelDisplayName(model)} is busy. Try ${modelDisplayName(result.fallback_model)} instead?`);
+                if (!approved) {
+                    if (pending) pending.textContent = 'Model switch cancelled. Your question was not sent again.';
+                    return;
+                }
+                ({ response, result } = await requestAnswer(result.fallback_model));
+                fallbackUsed = response.ok;
+            }
             if (!response.ok) throw new Error(result.message || 'Chat is unavailable.');
             pending?.remove();
             showChatMessage(question, 'chat-preview-question');
+            if (fallbackUsed) {
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].some((entry) => entry.id === result.model));
+                if (family && chatModel && chatVersion) {
+                    chatModel.value = family;
+                    syncChatVersions();
+                    chatVersion.value = result.model;
+                    renderChatPickers();
+                }
+                historyModel = result.model;
+                showChatMessage(`Switched to ${modelDisplayName(result.model)}.`, 'chat-preview-response');
+            }
             showChatMessage(result.answer, 'chat-preview-response');
             chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: result.answer.slice(0, 4000) });
-            chatHistory = chatHistory.slice(-10);
+            chatHistory = chatHistory.slice(-8);
+            storeChat();
             chatInput.value = '';
             chatInput.focus();
         } catch (error) {
