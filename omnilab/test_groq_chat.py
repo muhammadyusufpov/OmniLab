@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 from urllib import error
 from unittest.mock import patch
 
@@ -37,6 +38,47 @@ class GroqChatTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["models"]["Qwen"], ["qwen/example"])
         upstream.assert_called_once_with("/models", "test-key")
+
+    def test_key_with_nested_quotes_is_normalized(self):
+        with patch.dict("os.environ", {"GROQ_API_KEY": "  '\"test-key\"'  "}):
+            self.assertEqual(groq_chat.configured_key(), "test-key")
+
+    @patch.object(groq_chat.urlrequest, "urlopen")
+    def test_requests_send_required_headers_and_log_upstream_reason(self, urlopen):
+        response = BytesIO(b'{"data": []}')
+        urlopen.return_value = response
+        groq_chat.groq_request("/models", "test-key")
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_method(), "GET")
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+        self.assertEqual(request.get_header("User-agent"), "OmniLab/1.0")
+
+        urlopen.reset_mock()
+        urlopen.return_value = BytesIO(b'{"choices": []}')
+        groq_chat.groq_request("/chat/completions", "test-key", {"model": "qwen-v"})
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+
+        urlopen.side_effect = error.HTTPError(
+            "https://api.groq.com/openai/v1/models", 401, "Unauthorized", {},
+            BytesIO(b'{"error":{"message":"Invalid API key test-key"}}'),
+        )
+        with self.assertLogs(groq_chat.logger, level="WARNING") as logs:
+            with self.assertRaises(error.HTTPError):
+                groq_chat.groq_request("/models", "test-key")
+        self.assertIn("Groq /models HTTP 401: Invalid API key [REDACTED]", logs.output[0])
+
+        urlopen.side_effect = error.HTTPError(
+            "https://api.groq.com/openai/v1/chat/completions", 403, "Forbidden", {},
+            BytesIO(b'{"error":{"message":"Permission denied"}}'),
+        )
+        with self.assertLogs(groq_chat.logger, level="WARNING") as logs:
+            with self.assertRaises(error.HTTPError):
+                groq_chat.groq_request("/chat/completions", "test-key", {"model": "qwen-v"})
+        self.assertIn("Groq /chat/completions HTTP 403: Permission denied", logs.output[0])
 
     @patch.object(groq_chat, "groq_request")
     def test_model_list_reports_rejected_key_without_provider_body(self, upstream):
