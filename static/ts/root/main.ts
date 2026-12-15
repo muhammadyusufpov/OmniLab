@@ -198,8 +198,10 @@ document.addEventListener("DOMContentLoaded", function(): void {
             const item = document.createElement('button');
             item.type = 'button';
             item.className = 'chat-picker-option';
+            item.disabled = option.disabled;
             item.setAttribute('role', 'option');
             item.setAttribute('aria-selected', String(option.value === select.value));
+            if (option.disabled) item.setAttribute('aria-label', `${option.textContent} unavailable`);
             const itemIcon = document.createElement('span');
             itemIcon.className = 'chat-picker-icon';
             itemIcon.setAttribute('aria-hidden', 'true');
@@ -208,6 +210,13 @@ document.addEventListener("DOMContentLoaded", function(): void {
             label.textContent = option.textContent;
             if (family) item.append(itemIcon);
             item.append(label);
+            if (option.disabled) {
+                const lock = document.createElement('span');
+                lock.className = 'chat-picker-lock';
+                lock.setAttribute('aria-hidden', 'true');
+                lock.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+                item.append(lock);
+            }
             if (option.value === select.value) {
                 const check = document.createElement('span');
                 check.className = 'chat-picker-check';
@@ -281,6 +290,9 @@ document.addEventListener("DOMContentLoaded", function(): void {
             for (const family of ['DeepSeek', 'Qwen']) {
                 availableVersions[family] = Array.isArray(result.models?.[family]) ? result.models[family] : [];
             }
+            if (chatModel) Array.from(chatModel.options).forEach((option) => {
+                option.disabled = !availableVersions[option.value]?.length;
+            });
             modelsError = 'No active models available';
             if (chatModel && !availableVersions[chatModel.value]?.length) {
                 chatModel.value = availableVersions.DeepSeek.length ? 'DeepSeek' : 'Qwen';

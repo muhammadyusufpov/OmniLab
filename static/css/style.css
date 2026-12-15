@@ -1185,6 +1185,10 @@ body {
     cursor: pointer;
 }
 .chat-picker-option:hover, .chat-picker-option:focus-visible { background: var(--bg-canvas); }
+.chat-picker-option:disabled { color: var(--muted-text); cursor: not-allowed; opacity: .6; }
+.chat-picker-option:disabled:hover { background: transparent; }
+.chat-picker-lock { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: auto; }
+.chat-picker-lock svg { width: 16px; height: 16px; }
 .chat-picker-option .chat-picker-check { margin-left: auto; color: #087df0; font-size: 20px; line-height: 1; }
 .chat-send-button {
     flex: 0 0 36px;
