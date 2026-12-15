@@ -148,6 +148,66 @@ document.addEventListener("DOMContentLoaded", function () {
     let chatHistory = [];
     let historyModel = '';
     let modelsError = '';
+    const chatStorageKey = 'omnilab.lab.chat.v1';
+    const chatUser = workspace?.dataset.authenticated === 'true' ? workspace.dataset.chatUser : '';
+    const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    let restoredModel = '';
+    function clearStoredChat() {
+        try { sessionStorage.removeItem(chatStorageKey); } catch (_) { /* Storage may be blocked. */ }
+    }
+    function storeChat() {
+        if (!chatUser || !chatOutput || !chatHistory.length)
+            return;
+        const messages = Array.from(chatOutput.children).map((element) => ({
+            content: element.textContent,
+            className: element.className
+        })).filter((message) => ['chat-preview-question', 'chat-preview-response'].includes(message.className));
+        try {
+            sessionStorage.setItem(chatStorageKey, JSON.stringify({ user: chatUser, model: historyModel, history: chatHistory, messages }));
+        }
+        catch (_) { /* Chat still works if storage is unavailable. */ }
+    }
+    function restoreChat() {
+        if (!chatUser || !isReload) {
+            clearStoredChat();
+            return;
+        }
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(chatStorageKey) || 'null');
+            if (saved?.user !== chatUser || !Array.isArray(saved.history) || !Array.isArray(saved.messages)) {
+                clearStoredChat();
+                return;
+            }
+            chatHistory = saved.history.filter((item) =>
+                ['user', 'assistant'].includes(item?.role) && typeof item.content === 'string'
+            ).slice(-8);
+            historyModel = typeof saved.model === 'string' ? saved.model : '';
+            restoredModel = historyModel;
+            for (const message of saved.messages) {
+                if (typeof message?.content === 'string' && message.content.length <= 4000 &&
+                    ['chat-preview-question', 'chat-preview-response'].includes(message.className)) {
+                    showChatMessage(message.content, message.className);
+                }
+            }
+        }
+        catch (_) { clearStoredChat(); }
+    }
+    restoreChat();
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted)
+            return;
+        chatHistory = [];
+        historyModel = '';
+        restoredModel = '';
+        chatOutput?.replaceChildren();
+        clearStoredChat();
+    });
+    window.addEventListener('beforeunload', (event) => {
+        if (!chatUser || !chatHistory.length)
+            return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
     function modelDisplayName(modelId, includeSize = false) {
         const slug = modelId.split('/').pop() || modelId;
         return slug.replace(/^(qwen|deepseek)(?=\d)/i, '$1 ')
@@ -322,6 +382,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 chatModel.value = availableVersions.DeepSeek.length ? 'DeepSeek' : 'Qwen';
             }
             syncChatVersions();
+            if (restoredModel && chatModel && chatVersion) {
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].includes(restoredModel));
+                if (family) {
+                    chatModel.value = family;
+                    syncChatVersions();
+                    chatVersion.value = restoredModel;
+                    renderChatPickers();
+                }
+                restoredModel = '';
+            }
             if (!availableVersions.DeepSeek.length && !availableVersions.Qwen.length) {
                 showChatMessage('No DeepSeek or Qwen models are available in this Groq account.', 'chat-preview-response');
             }
@@ -345,6 +415,7 @@ document.addEventListener("DOMContentLoaded", function () {
             chatHistory = [];
             chatOutput.replaceChildren();
             historyModel = model;
+            clearStoredChat();
         }
         sendingChat = true;
         syncChatSend();
@@ -390,6 +461,7 @@ document.addEventListener("DOMContentLoaded", function () {
             showChatMessage(result.answer, 'chat-preview-response');
             chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: result.answer.slice(0, 4000) });
             chatHistory = chatHistory.slice(-8);
+            storeChat();
             chatInput.value = '';
             chatInput.focus();
         }
