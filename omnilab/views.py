@@ -628,7 +628,7 @@ GUIDED_EXPERIMENT_PAGES = {
         "page_title": "Sodium and chlorine reaction | OmniLab student guide",
         "description": (
             "See what sodium and chlorine form, read the balanced equation, "
-            "and open the supported reaction in OmniLab's virtual lab."
+            "and open the supported reaction in the chemistry lab."
         ),
         "context": "Reaction guide",
         "reading_time": "4 minute read",
@@ -669,7 +669,7 @@ GUIDED_EXPERIMENT_PAGES = {
                 ),
             },
         ],
-        "notice_title": "What to notice in OmniLab",
+        "notice_title": "What to notice in the chemistry lab",
         "notice_points": [
             "The prepared setup selects Sodium and Chlorine.",
             "The result uses those selected chemicals only.",
@@ -684,7 +684,7 @@ GUIDED_EXPERIMENT_PAGES = {
         "page_title": "Sodium and chlorine formula | OmniLab student guide",
         "description": (
             "Learn why sodium and chlorine form NaCl, connect the ion charges "
-            "to the 1:1 formula, and try the supported setup in OmniLab."
+            "to the 1:1 formula, and try the supported setup in the chemistry lab."
         ),
         "context": "Formula guide",
         "reading_time": "3 minute read",
@@ -741,7 +741,7 @@ GUIDED_EXPERIMENT_PAGES = {
         "page_title": "Sodium and chlorine ionic bond | OmniLab student guide",
         "description": (
             "Follow the electron transfer from sodium to chlorine, see how "
-            "Na⁺ and Cl⁻ form an ionic solid, and explore it in OmniLab."
+            "Na⁺ and Cl⁻ form an ionic solid, and explore it in the chemistry lab."
         ),
         "context": "Bonding guide",
         "reading_time": "4 minute read",
@@ -822,7 +822,7 @@ OBSERVATION_GUIDE_PAGES = {
                     'reactants combine in a one-to-one ratio.',
      'observation_title': 'A white carbonate precipitate',
      'observation': 'The expected solid is barium carbonate. Fine suspended particles can '
-                    'make the mixture look cloudy. OmniLab represents this with a white '
+                    'make the mixture look cloudy. The chemistry lab represents this with a white '
                     'precipitate cue. Its appearance does not measure particle size, '
                     'settling time, or the amount of solid.',
      'observation_class': 'observation-cloudy',
@@ -874,7 +874,7 @@ OBSERVATION_GUIDE_PAGES = {
                                      'stated reactants. Appearance alone cannot identify '
                                      'an unknown sample.'},
                           {'question': 'Does the model calculate the precipitate yield?',
-                           'answer': 'No. OmniLab matches this supported pair to a fixed '
+                           'answer': 'No. The chemistry lab matches this supported pair to a fixed '
                                      'educational result. It does not calculate '
                                      'concentrations, limiting reagents, equilibrium, or '
                                      'residual dissolved barium. A displayed solid does '
@@ -897,7 +897,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "description": (
             "See why carbon dioxide turns limewater cloudy, read the balanced "
-            "equation, and open the exact supported setup in OmniLab."
+            "equation, and open the exact supported setup in the chemistry lab."
         ),
         "reading_time": "4 minute read",
         "direct_answer": (
@@ -924,7 +924,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A cloudy white precipitate",
         "observation": (
-            "OmniLab shows a bounded white precipitate cue inside the beaker "
+            "The chemistry lab shows a bounded white precipitate cue inside the beaker "
             "to represent the expected calcium carbonate solid."
         ),
         "observation_class": "observation-cloudy",
@@ -963,7 +963,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Work with carbon dioxide in a well-ventilated area.",
         ],
         "boundary": (
-            "OmniLab shows this simplified limewater test. It does not "
+            "The chemistry lab shows this simplified limewater test. It does not "
             "simulate gas delivery, concentration, rate, yield, or the further "
             "chemistry that excess carbon dioxide can cause."
         ),
@@ -979,7 +979,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "description": (
             "See why sodium carbonate fizzes with hydrochloric acid, read the "
-            "balanced equation, and try the exact supported setup in OmniLab."
+            "balanced equation, and try the exact supported setup in the chemistry lab."
         ),
         "reading_time": "4 minute read",
         "direct_answer": (
@@ -1008,7 +1008,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Carbon dioxide bubbles",
         "observation": (
-            "OmniLab shows a bounded bubble cue inside the beaker to represent "
+            "The chemistry lab shows a bounded bubble cue inside the beaker to represent "
             "the expected gas evolution."
         ),
         "observation_class": "observation-bubbles",
@@ -1063,7 +1063,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "description": (
             "Identify the precipitate from silver nitrate and potassium "
-            "iodide, read the equation, and try the supported setup in OmniLab."
+            "iodide, read the equation, and try the supported setup in the chemistry lab."
         ),
         "reading_time": "4 minute read",
         "direct_answer": (
@@ -1089,7 +1089,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A yellow silver iodide precipitate",
         "observation": (
-            "OmniLab shows a bounded yellow precipitate cue inside the beaker "
+            "The chemistry lab shows a bounded yellow precipitate cue inside the beaker "
             "to represent the expected silver iodide solid."
         ),
         "observation_class": "observation-yellow",
@@ -1124,7 +1124,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Collect silver-containing waste for approved disposal.",
         ],
         "boundary": (
-            "The yellow cue is a simplified expected observation. OmniLab does "
+            "The yellow cue is a simplified expected observation. The chemistry lab does "
             "not model concentration, yield, particle size, light-driven "
             "decomposition, or waste handling."
         ),
@@ -1144,7 +1144,7 @@ OBSERVATION_GUIDE_PAGES = {
         "description": (
             "Identify the blue precipitate from copper(II) sulfate and "
             "potassium hydroxide, read the ionic equation, and try it in "
-            "OmniLab."
+            "the chemistry lab."
         ),
         "reading_time": "5 minute read",
         "direct_answer": (
@@ -1172,7 +1172,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A blue copper(II) hydroxide precipitate",
         "observation": (
-            "OmniLab shows a bounded blue precipitate cue inside the beaker "
+            "The chemistry lab shows a bounded blue precipitate cue inside the beaker "
             "to represent the expected copper(II) hydroxide solid."
         ),
         "observation_class": "observation-blue",
@@ -1219,7 +1219,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Collect copper-containing waste for proper disposal.",
         ],
         "boundary": (
-            "The blue cue is a simplified expected observation. OmniLab does "
+            "The blue cue is a simplified expected observation. The chemistry lab does "
             "not model concentration, yield, particle size, temperature, "
             "addition order, or waste handling. Vessel and burner choices do "
             "not affect the result."
@@ -1237,7 +1237,7 @@ OBSERVATION_GUIDE_PAGES = {
         "description": (
             "Sodium and water form sodium hydroxide and hydrogen gas. See "
             "the balanced equation, heat warning, and educational result "
-            "in OmniLab."
+            "in the chemistry lab."
         ),
         "reading_time": "6 minute read",
         "direct_answer": (
@@ -1264,7 +1264,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Hydrogen bubbles and released heat",
         "observation": (
-            "OmniLab shows a bounded bubble cue inside the beaker to represent "
+            "The chemistry lab shows a bounded bubble cue inside the beaker to represent "
             "hydrogen gas forming. It does not reproduce the speed, surface "
             "motion, flame, or heat of a physical demonstration."
         ),
@@ -1302,7 +1302,7 @@ OBSERVATION_GUIDE_PAGES = {
                     "The reaction heats the metal, which may melt into a ball, "
                     "while uneven hydrogen release can push it across the "
                     "surface. Those physical effects are not part of "
-                    "OmniLab's simplified bubble cue."
+                    "the chemistry lab's simplified bubble cue."
                 ),
             },
             {
@@ -1311,7 +1311,7 @@ OBSERVATION_GUIDE_PAGES = {
                     "The reaction is strongly exothermic and creates flammable "
                     "hydrogen. In some demonstrations, enough heat can ignite "
                     "the hydrogen. A yellow-orange color may also appear from "
-                    "excited sodium atoms. OmniLab does not show ignition."
+                    "excited sodium atoms. The chemistry lab does not show ignition."
                 ),
             },
             {
@@ -1361,7 +1361,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Use face protection and trained supervision.",
         ],
         "boundary": (
-            "OmniLab shows the balanced products and shows a simplified "
+            "The chemistry lab shows the balanced products and shows a simplified "
             "bubble cue. It does not model sodium mass, water volume, reaction "
             "rate, temperature, motion, ignition, or a physical procedure."
         ),
@@ -1428,7 +1428,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Hydrogen bubbles as zinc is consumed",
         "observation": (
-            "OmniLab shows a bounded bubble cue inside the beaker to represent "
+            "The chemistry lab shows a bounded bubble cue inside the beaker to represent "
             "hydrogen gas forming. It does not reproduce the reaction rate, "
             "temperature change, or gradual loss of the zinc surface."
         ),
@@ -1493,7 +1493,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear acid-resistant gloves and splash goggles.",
         ],
         "boundary": (
-            "OmniLab shows the products and shows a simplified bubble cue. "
+            "The chemistry lab shows the products and shows a simplified bubble cue. "
             "It does not model reagent concentration, zinc surface area, gas "
             "volume, temperature, reaction rate, or a physical procedure."
         ),
@@ -1511,7 +1511,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "description": (
             "Acetic acid and sodium bicarbonate form sodium acetate, water, "
-            "and carbon dioxide. See why it fizzes and try OmniLab's "
+            "and carbon dioxide. See why it fizzes and try the chemistry lab's "
             "educational result."
         ),
         "reading_time": "5 minute read",
@@ -1552,7 +1552,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Carbon dioxide bubbles and visible fizzing",
         "observation": (
-            "OmniLab shows a bounded bubble cue inside the beaker to represent "
+            "The chemistry lab shows a bounded bubble cue inside the beaker to represent "
             "carbon dioxide leaving the mixture. It does not reproduce foam "
             "height, reaction rate, cooling, or spillover."
         ),
@@ -1623,7 +1623,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Add the bicarbonate in small portions to control foaming.",
         ],
         "boundary": (
-            "OmniLab shows the products and shows a simplified bubble cue. "
+            "The chemistry lab shows the products and shows a simplified bubble cue. "
             "It does not model reagent concentration, foam height, gas volume, "
             "temperature change, reaction rate, or a physical procedure."
         ),
@@ -1643,7 +1643,7 @@ OBSERVATION_GUIDE_PAGES = {
         "direct_answer": (
             "Hydrogen reacts with oxygen to form water when the mixture is "
             "initiated. The reaction releases substantial energy, and "
-            "OmniLab shows the product without simulating ignition."
+            "The chemistry lab shows the product without simulating ignition."
         ),
         "opening_boundary": (
             "The equation shows the two-to-one molecular ratio and water "
@@ -1672,7 +1672,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Water forms in a strongly exothermic reaction",
         "observation": (
-            "The supported result identifies water as the product. OmniLab "
+            "The supported result identifies water as the product. The chemistry lab "
             "does not add a flame, blast, or motion cue for this pair because "
             "its visual effects are simplified, not a physical simulation."
         ),
@@ -1742,7 +1742,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear splash goggles and protective clothing.",
         ],
         "boundary": (
-            "OmniLab shows water as the product without simulating ignition, "
+            "The chemistry lab shows water as the product without simulating ignition, "
             "flame, pressure, temperature, gas ratio, reaction rate, or a "
             "physical procedure."
         ),
@@ -1763,7 +1763,7 @@ OBSERVATION_GUIDE_PAGES = {
         "reading_time": "6 minute read",
         "direct_answer": (
             "Iron reacts with oxygen to form iron oxide. In the simplified "
-            "model used by OmniLab, the product is iron(III) oxide, Fe2O3. "
+            "model used by the chemistry lab, the product is iron(III) oxide, Fe2O3. "
             "The balanced equation uses coefficients 4, 3, and 2. Different "
             "conditions can produce other iron oxides."
         ),
@@ -1795,7 +1795,7 @@ OBSERVATION_GUIDE_PAGES = {
         "observation": (
             "This guide uses a simple solid-product diagram for Fe2O3. A real "
             "heated iron sample may glow or spark and leave a dark oxide, while "
-            "slow corrosion can produce reddish-brown rust. OmniLab returns "
+            "slow corrosion can produce reddish-brown rust. The chemistry lab returns "
             "text for this pair and does not render those physical effects."
         ),
         "observation_class": "observation-oxide",
@@ -1848,7 +1848,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "answer": (
                     "Iron can form FeO, Fe2O3, Fe3O4, or mixtures of oxides. "
                     "Temperature, oxygen availability, particle size, and other "
-                    "conditions affect the product. OmniLab deliberately uses "
+                    "conditions affect the product. The chemistry lab deliberately uses "
                     "the simplified Fe2O3 equation for its supported pair."
                 ),
             },
@@ -1884,7 +1884,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear eye protection and avoid oxide dust.",
         ],
         "boundary": (
-            "OmniLab uses one simplified Fe2O3 product model. It does not "
+            "The chemistry lab uses one simplified Fe2O3 product model. It does not "
             "simulate temperature, oxygen supply, moisture, particle size, "
             "reaction rate, sparks, oxide mixtures, or a physical procedure."
         ),
@@ -1956,7 +1956,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A clear solution that can warm",
         "observation": (
-            "OmniLab returns the equation and explanation without a dramatic "
+            "The chemistry lab returns the equation and explanation without a dramatic "
             "visual effect for this pair. In a physical reaction, both "
             "solutions can remain clear while the temperature rises."
         ),
@@ -2006,7 +2006,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "answer": (
                     "The simplified products are aqueous sodium chloride and "
                     "water. The final pH still depends on the starting amounts "
-                    "and concentrations, which OmniLab does not model."
+                    "and concentrations, which the chemistry lab does not model."
                 ),
             },
             {
@@ -2024,7 +2024,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Rinse acid or alkali splashes with plenty of water.",
         ],
         "boundary": (
-            "OmniLab shows one simplified neutralization path. It does not "
+            "The chemistry lab shows one simplified neutralization path. It does not "
             "model concentration, volume, pH, temperature rise, addition "
             "order, titration endpoints, or a physical procedure."
         ),
@@ -2092,7 +2092,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A white silver chloride precipitate",
         "observation": (
-            "OmniLab shows a bounded cloudy-white precipitate cue inside the "
+            "The chemistry lab shows a bounded cloudy-white precipitate cue inside the "
             "beaker to represent the expected silver chloride solid. The cue "
             "does not model how quickly particles appear or settle."
         ),
@@ -2168,7 +2168,7 @@ OBSERVATION_GUIDE_PAGES = {
             ),
         ],
         "boundary": (
-            "The white cue is a simplified expected observation. OmniLab does "
+            "The white cue is a simplified expected observation. The chemistry lab does "
             "not model concentration, yield, particle size, light-driven "
             "changes, temperature, addition order, or waste handling. Vessel "
             "and burner choices do not affect the result."
@@ -2224,7 +2224,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "No simulated flame or ignition cue",
         "observation": (
-            "OmniLab returns the equation and explanation without a visual "
+            "The chemistry lab returns the equation and explanation without a visual "
             "effect for this pair. A physical reaction needs activation and "
             "can release substantial heat, but the virtual beaker does not "
             "represent ignition, flame, temperature, or gas pressure."
@@ -2275,7 +2275,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "question": "Does carbon monoxide react with oxygen by itself?",
                 "answer": (
                     "The reaction needs ignition or catalytic activation. "
-                    "OmniLab identifies the supported net change but does not "
+                    "The chemistry lab identifies the supported net change but does not "
                     "show when or how activation occurs."
                 ),
             },
@@ -2300,7 +2300,7 @@ OBSERVATION_GUIDE_PAGES = {
             ),
         ],
         "boundary": (
-            "OmniLab shows the simplified carbon dioxide product. It does "
+            "The chemistry lab shows the simplified carbon dioxide product. It does "
             "not simulate ignition, catalysts, concentration, gas ratio, "
             "pressure, temperature, reaction rate, flame, or a physical "
             "procedure."
@@ -2321,7 +2321,7 @@ OBSERVATION_GUIDE_PAGES = {
         "reading_time": "5 minute read",
         "direct_answer": (
             "When carbon dioxide contacts water, it dissolves and a small "
-            "fraction reacts reversibly to form carbonic acid. OmniLab "
+            "fraction reacts reversibly to form carbonic acid. The chemistry lab "
             "represents the simplified change as CO2(g) + H2O(l) -> H2CO3(aq)."
         ),
         "opening_boundary": (
@@ -2358,7 +2358,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "A clear solution with no dramatic color change",
         "observation": (
-            "OmniLab returns a text-only result for this pair. In a physical "
+            "The chemistry lab returns a text-only result for this pair. In a physical "
             "setup, bubbles can show carbon dioxide entering the water, but "
             "they are not a carbonic acid product. The dissolved solution "
             "usually remains clear while its pH can decrease."
@@ -2392,7 +2392,7 @@ OBSERVATION_GUIDE_PAGES = {
             {
                 "question": "What is the equation for carbon dioxide and water?",
                 "answer": (
-                    "OmniLab uses CO2(g) + H2O(l) -> H2CO3(aq). In real water, "
+                    "The chemistry lab uses CO2(g) + H2O(l) -> H2CO3(aq). In real water, "
                     "the process is reversible and most dissolved carbon "
                     "dioxide is not present as H2CO3."
                 ),
@@ -2426,7 +2426,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear eye protection when handling the solution.",
         ],
         "boundary": (
-            "OmniLab shows one simplified hydration equation. It does not "
+            "The chemistry lab shows one simplified hydration equation. It does not "
             "model gas pressure, dissolved concentration, equilibrium "
             "composition, pH, temperature, gas-flow rate, bubbles, or a "
             "physical procedure."
@@ -2484,7 +2484,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "Hydrogen bubbles at the iron surface",
         "observation": (
-            "OmniLab shows a bounded bubble cue inside the beaker to "
+            "The chemistry lab shows a bounded bubble cue inside the beaker to "
             "represent hydrogen gas leaving the mixture. The cue does not "
             "model bubble rate, acid concentration, heat, or the condition "
             "of the iron surface."
@@ -2542,7 +2542,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "answer": (
                     "An oxide coating, a smooth iron surface, dilute acid, or "
                     "a lower temperature can reduce the observed rate. "
-                    "OmniLab does not model those factors."
+                    "The chemistry lab does not model those factors."
                 ),
             },
         ],
@@ -2552,7 +2552,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear acid-resistant gloves and splash goggles.",
         ],
         "boundary": (
-            "OmniLab shows one simplified iron and hydrochloric acid "
+            "The chemistry lab shows one simplified iron and hydrochloric acid "
             "reaction. It does not model acid concentration, iron purity, "
             "surface area, oxide layers, temperature, rate, gas volume, heat, "
             "or a physical procedure."
@@ -2580,7 +2580,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "opening_boundary": (
             "Heating is an important condition for the classroom reaction. "
-            "OmniLab models CuO as the product, but temperature, oxygen "
+            "The chemistry lab models CuO as the product, but temperature, oxygen "
             "availability, and surface conditions can affect the rate and "
             "oxide that forms."
         ),
@@ -2612,7 +2612,7 @@ OBSERVATION_GUIDE_PAGES = {
         "observation_title": "A black copper(II) oxide coating",
         "observation": (
             "A clean copper surface can develop a black copper(II) oxide "
-            "coating when heated in oxygen. OmniLab returns a text-only "
+            "coating when heated in oxygen. The chemistry lab returns a text-only "
             "result for this pair and does not render heating, glow, or the "
             "physical color change."
         ),
@@ -2640,7 +2640,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "body": (
                     "Copper usually needs heating for the classroom reaction "
                     "to proceed at an observable rate. A burner setting in "
-                    "OmniLab does not change its fixed result."
+                    "the chemistry lab does not change its fixed result."
                 ),
             },
         ],
@@ -2671,7 +2671,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "question": "Can copper form a different oxide?",
                 "answer": (
                     "Copper can also form copper(I) oxide, Cu2O, under some "
-                    "conditions. OmniLab deliberately uses the simplified "
+                    "conditions. The chemistry lab deliberately uses the simplified "
                     "CuO result for its supported pair."
                 ),
             },
@@ -2690,7 +2690,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Wear eye protection during heating.",
         ],
         "boundary": (
-            "OmniLab shows one simplified CuO product. It does not model "
+            "The chemistry lab shows one simplified CuO product. It does not model "
             "temperature, heating time, oxygen supply, copper shape, surface "
             "condition, reaction rate, oxide mixtures, color change, mass "
             "change, or a physical procedure."
@@ -2721,7 +2721,7 @@ OBSERVATION_GUIDE_PAGES = {
             "2MnO2(s) + 3O2(g) + 2KOH(aq) + 2H2O(l)."
         ),
         "opening_boundary": (
-            "The products depend on acidity. This guide and OmniLab use the "
+            "The products depend on acidity. This guide and the chemistry lab use the "
             "neutral-or-alkaline pathway; acidic conditions can produce "
             "manganese(II) ions instead of manganese dioxide."
         ),
@@ -2757,7 +2757,7 @@ OBSERVATION_GUIDE_PAGES = {
         "observation_title": "Oxygen bubbles and brown manganese dioxide",
         "observation": (
             "Oxygen evolution produces bubbles while the purple permanganate "
-            "color fades and brown manganese dioxide appears. OmniLab renders "
+            "color fades and brown manganese dioxide appears. The chemistry lab renders "
             "the bubbling cue for this supported pair, but it does not render "
             "the brown solid or reproduce the rate or intensity of a physical "
             "reaction."
@@ -2842,7 +2842,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Do not seal the vessel because oxygen gas is produced.",
         ],
         "boundary": (
-            "OmniLab shows one simplified neutral-or-alkaline result. It "
+            "The chemistry lab shows one simplified neutral-or-alkaline result. It "
             "does not model acidity, concentration, quantity, order of addition, "
             "temperature, reaction rate, heat release, pressure, the brown "
             "precipitate, or a physical procedure. It is an educational "
@@ -2903,7 +2903,7 @@ OBSERVATION_GUIDE_PAGES = {
         "observation_title": "A clear solution with dissolved ions",
         "observation": (
             "The salt can disappear from view as it dissolves, while the "
-            "solution stays clear. OmniLab uses a clear liquid cue and does not "
+            "solution stays clear. The chemistry lab uses a clear liquid cue and does not "
             "render individual hydrated ions or measure conductivity."
         ),
         "observation_class": "observation-clear",
@@ -2977,7 +2977,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Clean spills promptly to prevent slippery surfaces.",
         ],
         "boundary": (
-            "OmniLab shows one simplified dissolution process. It does not "
+            "The chemistry lab shows one simplified dissolution process. It does not "
             "model mass, volume, concentration, saturation, temperature, "
             "dissolution rate, conductivity, crystallization, electrolysis, or "
             "a physical procedure. It is an educational result, not a "
@@ -3105,14 +3105,14 @@ OBSERVATION_GUIDE_PAGES = {
             "Use ventilation when working with concentrated carbon dioxide.",
         ],
         "boundary": (
-            "OmniLab shows the excess-NaOH carbonate pathway. It does not "
+            "The chemistry lab shows the excess-NaOH carbonate pathway. It does not "
             "model reactant amounts, concentration, pH, gas flow, absorption "
             "rate, temperature, bicarbonate formation, or a physical procedure. "
             "It is an educational result, not a verified simulation or a "
             "substitute for trained laboratory supervision."
         ),
     },
-    'ammonia-nitric-acid': {'boundary': 'OmniLab provides an educational result, not a verified simulation or '
+    'ammonia-nitric-acid': {'boundary': 'The chemistry lab provides an educational result, not a verified simulation or '
              'a replacement for supervision. This guide explains an aqueous acid-base '
              'equation. It does not establish safe quantities, concentrations, '
              'temperatures, or a physical procedure.',
@@ -3127,7 +3127,7 @@ OBSERVATION_GUIDE_PAGES = {
                                  'solution can be acidic. Excess nitric acid or '
                                  'ammonia also changes the final pH. Neutralization '
                                  'names the reaction; it does not guarantee a neutral '
-                                 'solution. OmniLab does not show pH.',
+                                 'solution. The chemistry lab does not show pH.',
                        'question': 'Is the final solution always pH 7?'},
                       {'answer': 'Not in this dilute aqueous model. The product is '
                                  'dissolved ions, NH4+ and NO3−. A description of '
@@ -3157,7 +3157,7 @@ OBSERVATION_GUIDE_PAGES = {
      "The balanced equation uses one molecule of each reactant."),
  'observation': 'In dilute aqueous solution, ammonium nitrate remains dissolved. This '
                 'equation shows neither a precipitate nor a gas product. The '
-                'reaction releases heat, but a visible change is not required. OmniLab '
+                'reaction releases heat, but a visible change is not required. The chemistry lab '
                 'shows no special reaction effect for this pair. It does not calculate '
                 'a temperature rise or measure the solution.',
  'observation_class': 'observation-clear',
@@ -3188,7 +3188,7 @@ OBSERVATION_GUIDE_PAGES = {
                  {'body': 'One mole of NH3 accepts one mole of protons from HNO3. '
                           'Equal coefficients do not imply equal liquid volumes. '
                           'Concentrations determine how many moles a volume contains. '
-                          'OmniLab selects chemical identities; it does not calculate '
+                          'The chemistry lab selects chemical identities; it does not calculate '
                           'quantities or a titration endpoint.',
                   'title': 'Read the ratio as particles'}],
  'title': 'What happens when ammonia reacts with nitric acid?',
@@ -3206,7 +3206,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "reading_time": "6 minute read",
         "direct_answer": (
-            "Nitrogen dioxide reacts with cool, dilute water in OmniLab's "
+            "Nitrogen dioxide reacts with cool, dilute water in the chemistry lab's "
             "simplified model. The products are nitrous acid and nitric acid."
         ),
         "opening_boundary": (
@@ -3241,7 +3241,7 @@ OBSERVATION_GUIDE_PAGES = {
         "observation_title": "Less brown gas above a clear acidic solution",
         "observation": (
             "Nitrogen dioxide is a reddish-brown gas. Absorption can reduce its "
-            "color while the liquid stays clear and becomes acidic. OmniLab "
+            "color while the liquid stays clear and becomes acidic. The chemistry lab "
             "returns text only and does not simulate color or pH."
         ),
         "observation_class": "observation-clear",
@@ -3281,7 +3281,7 @@ OBSERVATION_GUIDE_PAGES = {
             {
                 "question": "What is the balanced equation for NO2 and water?",
                 "answer": (
-                    "OmniLab uses 2NO2(g) + H2O(l) -> HNO2(aq) + HNO3(aq). "
+                    "The chemistry lab uses 2NO2(g) + H2O(l) -> HNO2(aq) + HNO3(aq). "
                     "It balances two nitrogen, five oxygen, and two hydrogen atoms."
                 ),
             },
@@ -3313,7 +3313,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Keep this oxidizer and the acidic products away from combustibles.",
         ],
         "boundary": (
-            "OmniLab shows one simplified cool, dilute-water pathway. It does "
+            "The chemistry lab shows one simplified cool, dilute-water pathway. It does "
             "not model gas concentration, NO2-N2O4 equilibrium, absorption rate, "
             "temperature, pH, nitric oxide formation, acid decomposition, color "
             "change, or a physical procedure. It is an educational result, "
@@ -3338,7 +3338,7 @@ OBSERVATION_GUIDE_PAGES = {
             "chloride gas. The balanced equation is H2(g) + Cl2(g) -> 2HCl(g)."
         ),
         "opening_boundary": (
-            "Light or heat can initiate a rapid chain reaction. OmniLab "
+            "Light or heat can initiate a rapid chain reaction. The chemistry lab "
             "shows the product without simulating initiation, flame, "
             "pressure, or reaction rate."
         ),
@@ -3368,7 +3368,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "No simulated flash, flame, or pressure change",
         "observation": (
-            "OmniLab returns a text-only result for this pair. A physical "
+            "The chemistry lab returns a text-only result for this pair. A physical "
             "mixture can react rapidly after initiation, but the virtual "
             "beaker does not represent light, heat, flame, or pressure."
         ),
@@ -3433,7 +3433,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Avoid inhaling chlorine or hydrogen chloride gas.",
         ],
         "boundary": (
-            "OmniLab shows hydrogen chloride without modeling light level, "
+            "The chemistry lab shows hydrogen chloride without modeling light level, "
             "temperature, gas ratio, pressure, reaction rate, flame, or a "
             "physical procedure. Its results are for learning, not "
             "verified simulations, and never a replacement for trained "
@@ -3458,7 +3458,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "opening_boundary": (
             "Carbon needs ignition or strong heating before it burns. Oxygen "
-            "supply changes the products, but OmniLab shows only complete "
+            "supply changes the products, but the chemistry lab shows only complete "
             "combustion in sufficient oxygen."
         ),
         "student_job": (
@@ -3487,7 +3487,7 @@ OBSERVATION_GUIDE_PAGES = {
         ),
         "observation_title": "No simulated glow, flame, or gas buildup",
         "observation": (
-            "OmniLab returns a text-only result for this pair. A physical "
+            "The chemistry lab returns a text-only result for this pair. A physical "
             "sample can glow or burn after ignition, but carbon dioxide is "
             "colorless and the virtual beaker does not model combustion."
         ),
@@ -3535,7 +3535,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "question": "What happens when oxygen is limited?",
                 "answer": (
                     "Incomplete combustion can form carbon monoxide. The "
-                    "OmniLab result does not model that alternate pathway."
+                    "chemistry lab result does not model that alternate pathway."
                 ),
             },
             {
@@ -3552,7 +3552,7 @@ OBSERVATION_GUIDE_PAGES = {
             "Keep combustible materials away from the reaction.",
         ],
         "boundary": (
-            "OmniLab shows complete combustion without modeling ignition, "
+            "The chemistry lab shows complete combustion without modeling ignition, "
             "temperature, oxygen supply, reaction rate, glow, flame, carbon "
             "monoxide formation, or a physical procedure. Its results are "
             "educational results, not verified simulations, and never a "
@@ -3656,7 +3656,7 @@ CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
         },
     ],
     "boundary": (
-        "OmniLab matches supported chemical pairs to a fixed educational "
+        "The chemistry lab matches supported chemical pairs to a fixed educational "
         "result. It does not infer a real outcome from concentration, "
         "quantity, pressure, temperature, order of addition, vessel choice, "
         "burner state, contamination, or laboratory technique."
@@ -3674,7 +3674,7 @@ CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
 }
 
 GUIDED_EXPERIMENT_BOUNDARY = (
-    "OmniLab generates an educational result from the selected chemicals. "
+    "The chemistry lab generates an educational result from the selected chemicals. "
     "It can be incomplete or wrong and does not replace instructor "
     "supervision, trusted references, or physical-lab safety procedures."
 )
@@ -4457,7 +4457,7 @@ GUIDE_LIBRARY_GROUPS = [
     {
         "label": "Start with the virtual lab",
         "description": (
-            "See what OmniLab supports, how to choose a reaction pair, and "
+            "See what the chemistry lab supports, how to choose a reaction pair, and "
             "how to read the result."
         ),
         "guides": [
@@ -5809,7 +5809,7 @@ def reaction_pair_index(request):
 
     canonical_url = PUBLIC_CANONICAL_URLS["reaction_pairs"]
     description = (
-        "Browse all 34 supported OmniLab chemistry reaction pairs. "
+        "Browse all 34 supported chemistry lab reaction pairs. "
         "Open the matching student guide for each pair and study its "
         "educational result and safety limits."
     )
@@ -5846,7 +5846,7 @@ def reaction_pair_index(request):
 def chemical_reaction_predictor(request):
     canonical_url = PUBLIC_CANONICAL_URLS["chemical_reaction_predictor"]
     description = (
-        "Use OmniLab's free chemical reaction guide for supported pairs. "
+        "Use the chemistry lab's free chemical reaction guide for supported pairs. "
         "Inspect the equation, listed observation, and safety limits before a real lab."
     )
     page_schema = {

@@ -4,7 +4,7 @@ const STEP_COPY = {
     sodium: {
         label: 'Step 1 of 4',
         title: 'Add sodium',
-        instruction: 'Open Chemicals and select Sodium (Na). OmniLab will then mark its supported partner.',
+        instruction: 'Open Chemicals and select Sodium (Na). The chemistry lab will then mark its supported partner.',
         progress: 1
     },
     chlorine: {

@@ -4,7 +4,7 @@ from .reactions import get_reaction
 
 
 BOUNDARY = (
-    "OmniLab gives educational predictions, not verified simulations. "
+    "The chemistry lab gives educational predictions, not verified simulations. "
     "It never replaces trained laboratory supervision."
 )
 
@@ -16,7 +16,7 @@ CONTENT = [
         "description": "Explore the HF and NaOH neutralization equation, sodium fluoride product, weak-acid distinction, and strict safety limits in a prepared virtual example.",
         "goal": "Explain why a weak acid can still neutralize a strong base.",
         "limit": "The equation assumes controlled amounts. It does not calculate pH, heat, or exposure risk.",
-        "observation": "Both dilute solutions may look clear. OmniLab shows no measured temperature or color change for this pair.",
+        "observation": "Both dilute solutions may look clear. The chemistry lab shows no measured temperature or color change for this pair.",
         "steps": (
             ("Find the proton transfer", "Hydroxide removes the acidic proton from HF. The remaining fluoride ion pairs with sodium in the molecular equation."),
             ("Balance the formulas", "One HF and one NaOH supply the atoms for one NaF and one H2O. Coefficients are all one."),
@@ -24,7 +24,7 @@ CONTENT = [
         ),
         "questions": (
             ("Is HF safe because it is a weak acid?", "No. Weak describes its partial ionization in water, not its hazard. Physical work needs a specialist laboratory."),
-            ("Does OmniLab find the final pH?", "No. The model recognizes the pair and returns a fixed equation. It does not use concentration or volume."),
+            ("Does the chemistry lab find the final pH?", "No. The model recognizes the pair and returns a fixed equation. It does not use concentration or volume."),
         ),
         "pattern": "acid-base",
         "products": ("NaF", "H2O"),
@@ -41,7 +41,7 @@ CONTENT = [
         "steps": (
             ("Count one acid and one base", "One HBr supplies one acidic proton. One NaOH supplies one hydroxide ion, so the molecular ratio is one to one."),
             ("Cancel dissolved ions", "Sodium and bromide remain dissolved. The net ionic change is H+(aq) + OH-(aq) -> H2O(l)."),
-            ("Separate heat from appearance", "Neutralization can release heat without a visible precipitate or gas. OmniLab does not measure that heat."),
+            ("Separate heat from appearance", "Neutralization can release heat without a visible precipitate or gas. The chemistry lab does not measure that heat."),
         ),
         "questions": (
             ("What salt forms?", "The product salt is sodium bromide, NaBr, dissolved in water."),
@@ -79,7 +79,7 @@ CONTENT = [
         "description": "See how silver chloride dissolves in excess dilute ammonia, form the silver complex, and read the equilibrium limits in a prepared virtual example.",
         "goal": "Explain why forming a complex can dissolve a solid without changing silver's oxidation state.",
         "limit": "The result assumes excess dilute ammonia and fresh silver chloride. It calculates no equilibrium or concentration.",
-        "observation": "A white silver chloride solid can disappear as the complex forms. OmniLab gives the equation, not a timed dissolution animation.",
+        "observation": "A white silver chloride solid can disappear as the complex forms. The chemistry lab gives the equation, not a timed dissolution animation.",
         "steps": (
             ("Start with the solid", "AgCl(s) is a silver chloride precipitate. It is not a source of free chloride alone."),
             ("Add two ammonia ligands", "Two NH3 molecules bind one silver(I) ion in [Ag(NH3)2]+. Chloride remains in solution."),
@@ -121,11 +121,11 @@ CONTENT = [
         "description": "Learn why hydrogen sulfide needs two NaOH units for the modeled sodium sulfide product, with gas safety limits and a prepared virtual example.",
         "goal": "Explain the two-to-one base ratio and distinguish sulfide from hydrosulfide.",
         "limit": "The fixed result assumes excess base and contained gas handling. It cannot predict gas escape or exposure.",
-        "observation": "No gas-production cue belongs to this equation: hydrogen sulfide starts as a reactant. OmniLab does not display gas capture or pH.",
+        "observation": "No gas-production cue belongs to this equation: hydrogen sulfide starts as a reactant. The chemistry lab does not display gas capture or pH.",
         "steps": (
             ("Count two acidic protons", "H2S can transfer two protons. Complete neutralization needs two OH- ions from two NaOH units."),
             ("Name the salt", "Two sodium ions balance one sulfide ion in Na2S. Two water molecules account for the transferred protons."),
-            ("Keep the alternate outcome separate", "With one base equivalent, sodium hydrosulfide can form instead. OmniLab returns only the excess-base equation."),
+            ("Keep the alternate outcome separate", "With one base equivalent, sodium hydrosulfide can form instead. The chemistry lab returns only the excess-base equation."),
         ),
         "questions": (
             ("Why is there a 2 before NaOH?", "Two hydroxide ions are needed to remove both acidic protons in the stated complete-neutralization equation."),
@@ -141,7 +141,7 @@ CONTENT = [
         "answer": "The simplified aqueous peroxone equation combines ozone and hydrogen peroxide to form oxygen and water.",
         "description": "Balance the simplified ozone and hydrogen peroxide equation, identify oxygen gas, and separate its bubble cue from the real peroxone pathway.",
         "goal": "Balance the net equation and separate its oxygen gas cue from the real reaction pathway.",
-        "limit": "The real pathway includes short-lived intermediates. OmniLab does not model them, reaction rate, or ozone exposure.",
+        "limit": "The real pathway includes short-lived intermediates. The chemistry lab does not model them, reaction rate, or ozone exposure.",
         "observation": "Oxygen evolution can produce bubbles. The virtual bubble cue does not measure gas volume or show the intermediate reactions.",
         "steps": (
             ("Count oxygen atoms", "O3 and H2O2 supply five oxygen atoms. Two O2 molecules and one H2O contain the same total."),
@@ -244,7 +244,7 @@ CYCLE47_GUIDES["silver-chloride-ammonia"] = {'route_name': 'guide_silver_chlorid
  'observation_title': 'The white precipitate can dissolve',
  'observation': 'With sufficient aqueous ammonia, the white solid gives a colorless solution '
                 'containing the silver complex and chloride ions. Dissolved silver is still '
-                'present. OmniLab returns a text prediction for this pair. It does not animate '
+                'present. The chemistry lab returns a text prediction for this pair. It does not animate '
                 'dissolving particles or calculate how much solid remains.',
  'observation_class': 'observation-clear',
  'observation_label': 'Dissolved silver complex',
@@ -268,7 +268,7 @@ CYCLE47_GUIDES["silver-chloride-ammonia"] = {'route_name': 'guide_silver_chlorid
                        'answer': 'Yes. AgCl(s) + 2NH3(aq) ⇌ [Ag(NH3)2]+(aq) + Cl−(aq) describes '
                                  'the coupled dissolution and complex formation. Keep the solid '
                                  'AgCl intact on the left. Keep weakly ionizing NH3 together. '
-                                 'OmniLab uses a forward arrow for its simplified prediction; the '
+                                 'The chemistry lab uses a forward arrow for its simplified prediction; the '
                                  'physical chemistry involves equilibria.'},
                       {'question': 'Is silver reduced to silver metal?',
                        'answer': 'No. Silver remains in oxidation state +1, both in AgCl and in '
@@ -279,7 +279,7 @@ CYCLE47_GUIDES["silver-chloride-ammonia"] = {'route_name': 'guide_silver_chlorid
                        'answer': 'No. The coefficient counts molecules or moles in the equation. '
                                  'It does not specify liquid volumes or a practical recipe. '
                                  'Complete dissolution depends on the amounts and equilibrium '
-                                 'conditions. OmniLab does not accept concentrations or calculate '
+                                 'conditions. The chemistry lab does not accept concentrations or calculate '
                                  'a dissolution endpoint.'},
                       {'question': 'Why can acid make silver chloride reappear?',
                        'answer': 'Acid converts NH3 into NH4+, reducing the ammonia available to '
@@ -296,7 +296,7 @@ CYCLE47_GUIDES["silver-chloride-ammonia"] = {'route_name': 'guide_silver_chlorid
  'safety': ['Use ammonia only in a fume hood and avoid breathing its vapors.',
             'Wear chemical splash goggles and avoid contact with the mixture.',
             'Collect every silver-containing solution for approved hazardous waste disposal.'],
- 'boundary': 'OmniLab provides an educational prediction, not a verified simulation or a '
+ 'boundary': 'The chemistry lab provides an educational prediction, not a verified simulation or a '
              'replacement for supervision. The beaker and burner do not set chemical conditions. '
              'This guide establishes no safe quantities, storage conditions, or disposal '
              'procedure. Do not store, heat, or dry silver-ammonia mixtures. Follow your '
