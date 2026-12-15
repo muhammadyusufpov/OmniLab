@@ -42,6 +42,14 @@ class LabNotebookTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(LabNotebook.objects.count(), 0)
 
+    def test_chat_history_cannot_be_saved_in_experiment(self):
+        snapshot = {"version": 1, "storage": {**self.snapshot["storage"], "chatHistory": "private chat"}}
+        response = self.client.post(reverse("save_lab_notebook"),
+                                    data=json.dumps({"title": "Chat test", "note": "", "snapshot": snapshot}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(LabNotebook.objects.exists())
+
     def test_dashboard_detail_and_lab_restore_are_owner_scoped(self):
         notebook_id = self.save(title="Salt test", note="Observe color").json()["id"]
         detail = self.client.get(reverse("dashboard") + f"?notebook={notebook_id}")
