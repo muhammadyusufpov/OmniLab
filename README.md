@@ -4,6 +4,8 @@ OmniLab builds virtual labs for STEM learning. Chemistry is the first lab availa
 
 [Visit OmniLab](https://omnilab-bk8q.onrender.com/) · [Open the chemistry lab](https://omnilab-bk8q.onrender.com/lab/) · [Read the chemistry guides](https://omnilab-bk8q.onrender.com/guides/)
 
+![Current OmniLab chemistry lab showing the Sodium and Chlorine reaction result](docs/images/omnilab-chemistry-lab.png)
+
 ## What you can do
 
 - Use the chemistry workspace in a browser, including as a guest.
