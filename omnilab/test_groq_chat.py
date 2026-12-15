@@ -20,14 +20,16 @@ class GroqChatTests(TestCase):
     def test_models_show_only_active_deepseek_and_qwen(self, upstream):
         upstream.return_value = {"data": [
             {"id": "qwen/qwen3.8-27b", "active": True},
+            {"id": "qwen/qwen3-32b", "active": True},
             {"id": "deepseek/test-current", "active": True},
+            {"id": "deepseek/test-second", "active": True},
             {"id": "qwen/retired", "active": False},
             {"id": "openai/gpt-oss-20b", "active": True},
         ]}
         models = groq_chat.available_models("test-key")
         self.assertEqual(models, {
-            "DeepSeek": ["deepseek/test-current"],
-            "Qwen": ["qwen/qwen3.8-27b"],
+            "DeepSeek": ["deepseek/test-current", "deepseek/test-second"],
+            "Qwen": ["qwen/qwen3-32b", "qwen/qwen3.8-27b"],
         })
 
     @patch.object(groq_chat, "groq_request")
