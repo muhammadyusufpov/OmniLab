@@ -16,11 +16,11 @@
     "photo": "images/reference-photos/chemical/nacl.jpg"
   },
   "chemical/nahco3": {
-    "title": "Sodium bicarbonate.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Sodium_bicarbonate.jpg",
-    "artist": "Thavox",
-    "license": "Public domain",
-    "license_url": "",
+    "title": "Sodium bicarbonate CN brightened.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Sodium_bicarbonate_CN_brightened.png",
+    "artist": "Tszrkx",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "photo": "images/reference-photos/chemical/nahco3.jpg"
   },
   "chemical/c12h22o11": {
@@ -208,19 +208,19 @@
     "photo": "images/reference-photos/chemical/koh.jpg"
   },
   "chemical/cuso4": {
-    "title": "Copper Sulfate Crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Copper_Sulfate_Crystals.jpg",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "artist": "Crystal Titan",
+    "title": "Copper(II)sulfate 01.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Copper(II)sulfate_01.JPG",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "H. Zell",
     "photo": "images/reference-photos/chemical/cuso4.jpg"
   },
   "chemical/agno3": {
-    "title": "Silver nitrate crystals.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Silver_nitrate_crystals.jpg",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "artist": "W. Oelen",
+    "title": "Sample of silver nitrate (AgNO3).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sample_of_silver_nitrate_(AgNO3).jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Leiem",
     "photo": "images/reference-photos/chemical/agno3.jpg"
   },
   "chemical/h2o2": {
