@@ -5041,13 +5041,6 @@ PRODUCT_FAQS = [
         ),
     },
     {
-        "question": "Is OmniLab open source?",
-        "answer": (
-            "Yes. The current OmniLab code is available under the MIT license. "
-            "You can review the source and license in its public GitHub repository."
-        ),
-    },
-    {
         "question": "Can a school use OmniLab?",
         "answer": (
             "A school can review the current public chemistry lab and guides. "
@@ -5384,9 +5377,6 @@ def homepage_context(reaction_demo=None, first_experiment=None):
                 "and safety guidance"
             ),
         ],
-        "license": (
-            "https://github.com/Yusupov-Muhammadyusuf/OmniLab/blob/main/LICENSE"
-        ),
         "codeRepository": "https://github.com/Yusupov-Muhammadyusuf/OmniLab",
     }
     context = {
