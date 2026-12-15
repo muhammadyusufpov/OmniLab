@@ -18,12 +18,12 @@ PROVIDERS = {
     "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
 }
 MODELS = (
-    ("qwen/qwen3.8-27b", "Qwen", "groq", "Qwen 3.8 27B · Groq"),
-    ("openai/gpt-oss-120b", "OpenAI OSS", "groq", "GPT OSS 120B · Groq"),
-    ("openai/gpt-oss-20b", "OpenAI OSS", "groq", "GPT OSS 20B · Groq"),
-    ("deepseek/deepseek-r1:free", "DeepSeek", "openrouter", "DeepSeek R1 · OpenRouter"),
-    ("deepseek/deepseek-chat:free", "DeepSeek", "openrouter", "DeepSeek Chat · OpenRouter"),
-    ("qwen/qwen-2.5-72b-instruct:free", "Qwen", "openrouter", "Qwen 2.5 72B · OpenRouter"),
+    ("qwen/qwen3.8-27b", "Qwen", "groq", "Qwen 3.8"),
+    ("openai/gpt-oss-120b", "OpenAI OSS", "groq", "GPT OSS 120B"),
+    ("openai/gpt-oss-20b", "OpenAI OSS", "groq", "GPT OSS 20B"),
+    ("deepseek/deepseek-r1:free", "DeepSeek", "openrouter", "DeepSeek R1"),
+    ("deepseek/deepseek-chat:free", "DeepSeek", "openrouter", "DeepSeek Chat"),
+    ("qwen/qwen-2.5-72b-instruct:free", "Qwen", "openrouter", "Qwen 2.5"),
 )
 MAX_QUESTION = 1000
 MAX_HISTORY = 8
