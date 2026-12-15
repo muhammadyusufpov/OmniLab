@@ -148,12 +148,27 @@ document.addEventListener("DOMContentLoaded", function () {
     let chatHistory = [];
     let historyModel = '';
     let modelsError = '';
+    function modelDisplayName(modelId, includeSize = false) {
+        const slug = modelId.split('/').pop() || modelId;
+        return slug.replace(/^(qwen|deepseek)(?=\d)/i, '$1 ')
+            .replace(/[_-]+/g, ' ')
+            .replace(/\b(qwen|deepseek|llama|distill|coder|chat)\b/gi, (word) => word.toLowerCase() === 'deepseek' ? 'DeepSeek' : word[0].toUpperCase() + word.slice(1).toLowerCase())
+            .replace(/\br(\d+)\b/gi, 'R$1')
+            .replace(/\b(\d+)b\b/gi, '$1B')
+            .replace(/\s+A\d+B\b/gi, '')
+            .replace(/\s+\d+B\b/gi, (size) => includeSize ? size : '')
+            .trim();
+    }
     function syncChatVersions() {
         if (!chatModel || !chatVersion)
             return;
         const versions = availableVersions[chatModel.value] || [];
+        const names = versions.map((version) => modelDisplayName(version));
         chatVersion.replaceChildren(...(versions.length
-            ? versions.map((version) => new Option(version, version))
+            ? versions.map((version, index) => new Option(
+                names.filter((name) => name === names[index]).length > 1 ? modelDisplayName(version, true) : names[index],
+                version
+            ))
             : [new Option(modelsError || 'Loading models…', '')]));
         chatVersion.disabled = !versions.length;
         renderChatPickers();
@@ -183,14 +198,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (family)
             glyph.textContent = modelIcons[select.value] || '✦';
         else
-            glyph.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 13c0-1.7-2-2.3-2-5a5 5 0 0 1 10 0c0 2.7-2 3.3-2 5M7 13h6m-5 2h4m-3 2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            glyph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 15.5c-.8-1.1-2.5-2.8-2.5-5.5a6 6 0 0 1 12 0c0 2.7-1.7 4.4-2.5 5.5-.4.5-.5 1-.5 1.5h-6c0-.5-.1-1-.5-1.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const name = document.createElement('span');
         name.className = 'chat-picker-name';
         name.textContent = family ? select.value : select.selectedOptions[0]?.textContent || select.value;
         const chevron = document.createElement('span');
         chevron.className = 'chat-picker-chevron';
         chevron.setAttribute('aria-hidden', 'true');
-        chevron.innerHTML = '<span>⌃</span><span>⌄</span>';
+        chevron.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 6 3-3 3 3M5 10l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         trigger.append(glyph, name);
         if (!family)
             trigger.append(chevron);
@@ -426,7 +441,7 @@ document.addEventListener("DOMContentLoaded", function () {
         };
         if (sidebar) {
             const initialWidth = workspace.classList.contains('is-analysis-collapsed')
-                ? workspace.getBoundingClientRect().width / 3
+                ? workspace.getBoundingClientRect().width * .30
                 : sidebar.getBoundingClientRect().width;
             setWidth(initialWidth);
         }
