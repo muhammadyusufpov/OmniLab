@@ -14,6 +14,31 @@
   const clear = () => {
     try { window.omnilabLabStorage.removeItem(storageKey); } catch (_) { /* Page still works. */ }
   };
+  function drawPhaseChart(container, data) {
+    container.replaceChildren();
+    container.hidden = !data?.chart;
+    if (!data?.chart) return;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 280 124');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${data.phase === 'vapor' ? 'Water evaporated' : 'Steam condensed'} rises from 0 to ${data.chart.at(-1).changedG.toFixed(3)} grams as heat changes from 0 to ${data.chart.at(-1).heatJ.toFixed(1)} joules.`);
+    const axis = document.createElementNS(svg.namespaceURI, 'path');
+    axis.setAttribute('d', 'M 36 12 V 94 H 270');
+    axis.setAttribute('class', 'physical-tool-chart-axis');
+    const maxHeat = data.chart.at(-1).heatJ;
+    const maxMass = data.chart.at(-1).changedG;
+    const line = document.createElementNS(svg.namespaceURI, 'polyline');
+    line.setAttribute('points', data.chart.map((point) => `${36 + 234 * point.heatJ / maxHeat},${94 - 72 * point.changedG / maxMass}`).join(' '));
+    line.setAttribute('class', 'physical-tool-chart-line');
+    const dot = document.createElementNS(svg.namespaceURI, 'circle');
+    dot.setAttribute('cx', '270');
+    dot.setAttribute('cy', '22');
+    dot.setAttribute('r', '4');
+    dot.setAttribute('class', 'physical-tool-chart-dot');
+    svg.append(axis, line, dot);
+    container.append(el('p', 'physical-tool-chart-title', `${data.phase === 'vapor' ? 'Water evaporated' : 'Steam condensed'} · heat changed`), svg,
+      el('p', 'physical-tool-chart-caption', `0–${maxHeat.toFixed(1)} J · 0–${maxMass.toFixed(3)} g · 100 °C throughout`));
+  }
   function draw(tool, saved) {
     const lesson = api.lessons[tool];
     selected = lesson ? tool : null;
@@ -56,6 +81,8 @@
     result.setAttribute('role', 'status');
     result.setAttribute('aria-live', 'polite');
     const detail = el('p', 'physical-tool-detail');
+    const chart = el('div', 'physical-tool-chart');
+    drawPhaseChart(chart, currentResult);
     stage.hidden = result.hidden = detail.hidden = !currentResult;
     if (currentResult) {
       fill.style.width = `${Math.min(100, Math.max(0, currentResult.fraction * 100))}%`;
@@ -63,7 +90,7 @@
       result.textContent = currentResult.result;
       detail.textContent = currentResult.detail;
     }
-    panel.append(error, stage, result, detail);
+    panel.append(error, stage, result, detail, chart);
     panel.append(el('p', 'physical-tool-boundary', lesson.safety));
     const sources = el('p', 'physical-tool-boundary', 'Calculated learning aid. Use only for this stated sample and setup. It is not a verified simulation or a replacement for supervision.');
     panel.append(sources);
@@ -96,6 +123,7 @@
         error.textContent = next.error;
         error.hidden = false;
         stage.hidden = result.hidden = detail.hidden = true;
+        drawPhaseChart(chart, null);
         currentResult = null;
         window.omnilabPhysicalView = null;
         clear();
@@ -108,6 +136,7 @@
       result.textContent = next.result;
       detail.textContent = next.detail;
       stage.hidden = result.hidden = detail.hidden = false;
+      drawPhaseChart(chart, next);
       const mixture = document.getElementById('current-mixture');
       if (mixture) mixture.textContent = `${tool} · ${next.result}`;
       try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next})); } catch (_) { /* Page still works. */ }
