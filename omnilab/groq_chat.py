@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from urllib import error, request as urlrequest
 
@@ -19,6 +20,7 @@ MAX_QUESTION = 1000
 MAX_HISTORY = 10
 MAX_HISTORY_TEXT = 12000
 MAX_RESPONSE_BYTES = 262144
+MAX_ERROR_BYTES = 4096
 
 
 def family_for(model_id):
@@ -38,11 +40,28 @@ def groq_request(path, key, payload=None):
         headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
+            "User-Agent": "OmniLab/1.0",
         },
         method="POST" if data is not None else "GET",
     )
-    with urlrequest.urlopen(req, timeout=15) as response:
-        raw = response.read(MAX_RESPONSE_BYTES + 1)
+    try:
+        with urlrequest.urlopen(req, timeout=15) as response:
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except error.HTTPError as exc:
+        # Log the provider's reason without exposing the bearer key or a full response.
+        raw_error = exc.read(MAX_ERROR_BYTES + 1).decode("utf-8", errors="replace")
+        try:
+            details = json.loads(raw_error)
+            provider_error = details.get("error", details) if isinstance(details, dict) else details
+            message = provider_error.get("message", provider_error) if isinstance(provider_error, dict) else provider_error
+            message = str(message)
+        except json.JSONDecodeError:
+            message = raw_error
+        message = message.replace(key, "[REDACTED]")
+        message = re.sub(r"gsk_[A-Za-z0-9_-]+", "[REDACTED]", message)
+        message = " ".join(message.split())[:MAX_ERROR_BYTES]
+        logger.warning("Groq %s HTTP %s: %s", path, exc.code, message or "empty error response")
+        raise
     if len(raw) > MAX_RESPONSE_BYTES:
         raise ValueError("Groq response too large")
     return json.loads(raw)
@@ -82,16 +101,12 @@ def available_models(key):
 
 def configured_key():
     """Accept whitespace and shell-style quotes pasted into host settings."""
-    key = os.getenv("GROQ_API_KEY", "").strip()
-    if len(key) >= 2 and key[0] == key[-1] and key[0] in ('"', "'"):
-        key = key[1:-1].strip()
-    return key
+    return os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'").strip('"').strip()
 
 
 def model_list_error(exc):
-    # Only the status category reaches logs and clients, never provider details.
+    # Provider details stay in server logs, not browser responses.
     if isinstance(exc, error.HTTPError):
-        logger.warning("Groq model list HTTP status %s", exc.code)
         if exc.code in (401, 403):
             return JsonResponse({
                 "message": "AI chat is unavailable. Use Reaction analysis to study supported chemical pairs.",
@@ -189,7 +204,6 @@ def chat_reply(request):
             raise ValueError("Empty Groq answer")
     except error.HTTPError as exc:
         # Never return provider details or credentials to the browser.
-        logger.warning("Groq chat HTTP status %s", exc.code)
         status = 429 if exc.code == 429 else 503
         return JsonResponse({"message": "Chat is busy. Try again shortly."}, status=status)
     except (error.URLError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError):
