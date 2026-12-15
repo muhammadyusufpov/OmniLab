@@ -789,13 +789,10 @@ class HomepageResponsiveLayoutTests(SimpleTestCase):
 
     def test_guided_demo_keeps_its_mobile_instruction_card(self):
         homepage = self.client.get("/lab/")
-        guided_demo = self.client.get("/demo/sodium-chlorine/")
+        guided_demo = self.client.get("/lab/?demo=sodium-chlorine")
 
         self.assertContains(homepage, '<header class="app-title-card">')
-        self.assertContains(
-            guided_demo,
-            '<header class="app-title-card app-title-card--guided">',
-        )
+        self.assertContains(guided_demo, '<header class="app-title-card">')
 
 
 class GuideLibraryPageTests(TestCase):
@@ -1047,9 +1044,9 @@ class GuideLibraryPageTests(TestCase):
 
     def test_every_guide_navigation_destination_returns_success(self):
         prepared_demo_routes = {
-            "chemical_reaction_virtual_lab": "sodium_chlorine_demo",
+            "chemical_reaction_virtual_lab": "chemistry_lab",
             **{
-                guide["canonical_key"]: "sodium_chlorine_demo"
+                guide["canonical_key"]: "chemistry_lab"
                 for guide in GUIDED_EXPERIMENT_PAGES.values()
             },
             **{
@@ -1082,12 +1079,14 @@ class GuideLibraryPageTests(TestCase):
                 self.assertEqual(response.status_code, 200)
 
                 demo_path = reverse(prepared_demo_routes[guide_key])
-                prepared_href = (
-                    f'{demo_path}?source={visit_sources[guide_key]}'
+                demo_query = (
+                    'demo=sodium-chlorine&'
+                    if prepared_demo_routes[guide_key] == "chemistry_lab" else ''
                 )
+                prepared_href = f'{demo_path}?{demo_query}source={visit_sources[guide_key]}'
                 self.assertContains(
                     response,
-                    f'href="{prepared_href}"',
+                    f'href="{prepared_href.replace("&", "&amp;")}"',
                 )
                 self.assertEqual(
                     self.client.get(prepared_href).status_code,
@@ -1252,7 +1251,7 @@ class HomepageGuideLibraryTests(TestCase):
         self.assertNotContains(response, 'class="btn guide-library-link"')
 
     def test_demo_stays_focused_on_the_prepared_reaction(self):
-        response = self.client.get("/demo/sodium-chlorine/")
+        response = self.client.get("/lab/?demo=sodium-chlorine")
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Thirty chemistry guides")
@@ -2034,8 +2033,8 @@ class SearchDiscoveryTests(TestCase):
         self.assertEqual(html.count('class="guide-primary"'), 1)
         self.assertEqual(
             html.count(
-                'href="/demo/sodium-chlorine/'
-                f'?source={CHEMICAL_REACTION_VIRTUAL_LAB_VISIT_SOURCE}"'
+                'href="/lab/?demo=sodium-chlorine&amp;'
+                f'source={CHEMICAL_REACTION_VIRTUAL_LAB_VISIT_SOURCE}"'
             ),
             1,
         )
@@ -2264,8 +2263,8 @@ class GuidedExperimentPageTests(TestCase):
                 self.assertNotContains(response, "Open the prepared lab")
                 self.assertEqual(
                     html.count(
-                        'href="/demo/sodium-chlorine/'
-                        f'?source={visit_source}"'
+                        'href="/lab/?demo=sodium-chlorine&amp;'
+                        f'source={visit_source}"'
                     ),
                     1,
                 )
@@ -4193,10 +4192,10 @@ class AnalyticsInstrumentationTests(TestCase):
 
 class ShareableReactionDemoTests(TestCase):
     def test_demo_route_prepares_supported_inputs_and_beaker(self):
-        response = self.client.get("/demo/sodium-chlorine/")
+        response = self.client.get("/lab/?demo=sodium-chlorine")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Sodium and chlorine, ready to analyze")
+        self.assertContains(response, "Test chemical reactions in a virtual lab")
         self.assertContains(response, "Na + Cl2")
         self.assertContains(
             response,
@@ -4210,21 +4209,17 @@ class ShareableReactionDemoTests(TestCase):
         )
 
     def test_demo_is_shareable_without_becoming_a_search_page(self):
-        response = self.client.get("/demo/sodium-chlorine/")
+        response = self.client.get("/lab/?demo=sodium-chlorine")
 
         self.assertContains(
             response,
             f'<link rel="canonical" href="{PUBLIC_CANONICAL_URLS["chemistry_lab"]}">',
             html=True,
         )
+        self.assertNotContains(response, 'name="robots"')
         self.assertContains(
             response,
-            '<meta name="robots" content="noindex, follow">',
-            html=True,
-        )
-        self.assertContains(
-            response,
-            f'<meta property="og:url" content="{SODIUM_CHLORINE_DEMO_URL}">',
+            f'<meta property="og:url" content="{PUBLIC_CANONICAL_URLS["chemistry_lab"]}">',
             html=True,
         )
         sitemap = self.client.get("/sitemap.xml").content.decode()
@@ -4250,7 +4245,7 @@ class ShareableReactionDemoTests(TestCase):
         )
         self.assertContains(
             response,
-            '<a class="lab-demo-link" href="/demo/sodium-chlorine/">'
+            '<a class="lab-demo-link" href="/lab/?demo=sodium-chlorine">'
             ' Open the prepared Sodium and Chlorine demo '
             '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>'
             '</a>',
@@ -4272,7 +4267,7 @@ class ShareableReactionDemoTests(TestCase):
         )[1].split("const DEMO_REACTION_INSTRUCTION =", 1)[0]
 
         self.assertIn("Sodium and Chlorine", default_instruction)
-        self.assertIn('href="/demo/sodium-chlorine/"', default_instruction)
+        self.assertIn('href="/lab/?demo=sodium-chlorine"', default_instruction)
         self.assertIn(
             '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>',
             default_instruction,
@@ -4280,7 +4275,7 @@ class ShareableReactionDemoTests(TestCase):
         self.assertNotIn("window.reactionDemo", default_instruction)
 
     def test_lab_pages_do_not_request_unused_icon_or_three_dimensional_assets(self):
-        for path in ("/lab/", "/demo/sodium-chlorine/"):
+        for path in ("/lab/", "/lab/?demo=sodium-chlorine"):
             with self.subTest(path=path):
                 response = self.client.get(path)
 
@@ -4318,7 +4313,7 @@ class ShareableReactionDemoTests(TestCase):
 
 class PredictionInputClarityTests(TestCase):
     def test_normal_lab_and_demo_hide_old_input_note(self):
-        for path in ("/lab/", "/demo/sodium-chlorine/"):
+        for path in ("/lab/", "/lab/?demo=sodium-chlorine"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 html = response.content.decode()
@@ -4343,7 +4338,7 @@ class PredictionInputClarityTests(TestCase):
 class AccessibleLabSetupTests(TestCase):
     def test_apparatus_choices_are_native_pressed_buttons(self):
         normal_html = self.client.get("/lab/").content.decode()
-        demo_html = self.client.get("/demo/sodium-chlorine/").content.decode()
+        demo_html = self.client.get("/lab/?demo=sodium-chlorine").content.decode()
 
         for html in (normal_html, demo_html):
             with self.subTest(path="normal" if html is normal_html else "demo"):
@@ -4470,7 +4465,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
         )
 
     def test_prepared_demo_starts_ready_to_analyze(self):
-        response = self.client.get("/demo/sodium-chlorine/")
+        response = self.client.get("/lab/?demo=sodium-chlorine")
         html = response.content.decode()
         button = html.split('id="btn-fire-analysis"', 1)[1].split(">", 1)[0]
 
@@ -5198,7 +5193,7 @@ class ReactionCsrfProtectionTests(TestCase):
         self.assertEqual(forged.status_code, 403)
 
     def test_demo_page_sets_token_for_the_same_browser_client(self):
-        token = self.get_token("/demo/sodium-chlorine/")
+        token = self.get_token("/lab/?demo=sodium-chlorine")
 
         response = self.post_reaction(token)
 

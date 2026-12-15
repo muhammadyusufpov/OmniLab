@@ -107,11 +107,6 @@ urlpatterns = [
         name="first_experiment",
     ),
     path(
-        'demo/sodium-chlorine/',
-        views.sodium_chlorine_demo,
-        name="sodium_chlorine_demo",
-    ),
-    path(
         'demo/carbon-dioxide-calcium-hydroxide/',
         views.prepared_reaction_demo,
         {'demo_key': 'carbon-dioxide-calcium-hydroxide'},

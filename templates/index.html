@@ -8,7 +8,7 @@
     <meta name="description" content="{{ page_description }}">
     <title>{{ page_title }}</title>
     <link rel="canonical" href="{{ canonical_url }}">
-    {% if reaction_demo or first_experiment %}<meta name="robots" content="noindex, follow">{% endif %}
+    {% if reaction_demo and not inline_demo or first_experiment %}<meta name="robots" content="noindex, follow">{% endif %}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="OmniLab">
     <meta property="og:title" content="{{ social_title }}">
@@ -34,8 +34,8 @@
     {% include "partials/product_analytics.html" %}
     <script type="application/ld+json">{{ software_schema_json|safe }}</script>
 </head>
-<body class="home-page{% if not user.is_authenticated and not reaction_demo and not first_experiment %} lab-page--guest{% endif %}">
-    {% if not user.is_authenticated or reaction_demo or first_experiment %}<header class="app-title-card{% if reaction_demo or first_experiment %} app-title-card--guided{% endif %}">
+<body class="home-page{% if not user.is_authenticated and not reaction_demo and not first_experiment or not user.is_authenticated and inline_demo %} lab-page--guest{% endif %}">
+    {% if not user.is_authenticated or reaction_demo and not inline_demo or first_experiment %}<header class="app-title-card{% if reaction_demo and not inline_demo or first_experiment %} app-title-card--guided{% endif %}">
         {% if first_experiment %}
         <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>first experiment</span></a>
         <div class="first-experiment-progress" aria-label="Experiment progress">
@@ -53,12 +53,11 @@
             <a class="first-experiment-exit" href="{% url 'chemistry_lab' %}">Use the open lab instead</a>
             <a class="first-experiment-exit" href="{% url 'reaction_pair_index' %}">Browse 34 supported reaction pairs</a>
         </nav>
-        {% elif reaction_demo %}
+        {% elif reaction_demo and not inline_demo %}
         <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>guided demo</span></a>
         <h1>{{ reaction_demo.title }}</h1>
         <p class="app-subheadline">The supported inputs and a beaker are prepared. Select Analyze Chemical Reaction to see an educational result.</p>
         {% else %}
-        <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
         <h1>Test chemical reactions in a virtual lab</h1>
         <p class="app-subheadline">For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p>
         <a class="home-first-experiment-entry" href="{% url 'first_experiment' %}">
@@ -70,16 +69,16 @@
 
     <div class="excalidraw-floating-toolbar" id="floating-toolbar">
         <!-- Distinct category silhouettes from Lucide; license: static/vendor/lucide/LICENSE. -->
-        <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false" aria-label="Chemicals" title="Chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/></svg></button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-glassware" aria-controls="glassware-dialog" aria-expanded="false" aria-label="Glassware" title="Glassware"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-measurement" aria-controls="measurement-dialog" aria-expanded="false" aria-label="Measurement Instruments" title="Measurement Instruments"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></button>
-        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false" aria-label="Experimental Apparatus" title="Experimental Apparatus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></button>
-        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false" aria-label="Common tools" title="Common tools"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg></button>
-        {% if user.is_authenticated and not reaction_demo and not first_experiment %}
-        <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_lab_notebook' %}" aria-label="Save experiment" title="Save experiment"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5zm2-1a1 1 0 0 0-1 1v12.566l4.723-2.482a.5.5 0 0 1 .554 0L13 14.566V2a1 1 0 0 0-1-1z"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
+        <button class="toolbar-trigger-btn" id="trigger-chemicals" aria-controls="sub-panel-chemicals" aria-expanded="false" aria-label="Chemicals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-glassware" aria-controls="glassware-dialog" aria-expanded="false" aria-label="Glassware"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-measurement" aria-controls="measurement-dialog" aria-expanded="false" aria-label="Measurement Instruments"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></button>
+        <button class="toolbar-trigger-btn lab-catalog-trigger" id="trigger-experimental" aria-controls="experimental-dialog" aria-expanded="false" aria-label="Experimental Apparatus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></button>
+        <button class="toolbar-trigger-btn" id="trigger-apparatus" aria-controls="sub-panel-apparatus" aria-expanded="false" aria-label="Common tools"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg></button>
+        {% if user.is_authenticated and not reaction_demo and not first_experiment or user.is_authenticated and inline_demo %}
+        <button type="button" class="toolbar-trigger-btn toolbar-icon-btn" id="save-chemicals" data-endpoint="{% url 'save_lab_notebook' %}" aria-label="Save experiment"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v11.5a.5.5 0 0 1-.777.416L7 13.101l-4.223 2.815A.5.5 0 0 1 2 15.5zm2-1a1 1 0 0 0-1 1v10.566l3.723-2.482a.5.5 0 0 1 .554 0L11 14.566V4a1 1 0 0 0-1-1z"/><path d="M4.268 1H12a1 1 0 0 1 1 1v11.768l.223.148A.5.5 0 0 0 14 13.5V2a2 2 0 0 0-2-2H6a2 2 0 0 0-1.732 1"/></svg></button><span id="save-chemicals-status" role="status" aria-live="polite"></span>
         {% endif %}
         <div class="toolbar-divider"></div>
-        <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="theme-sun-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.6A8.2 8.2 0 0 1 8.4 3.8 8.2 8.2 0 1 0 20.2 15.6Z"/></svg></button>
+        <button class="toolbar-trigger-btn" id="trigger-theme" aria-label="Switch to dark theme"><svg class="theme-sun-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.6A8.2 8.2 0 0 1 8.4 3.8 8.2 8.2 0 1 0 20.2 15.6Z"/></svg></button>
     </div>
 
     <div class="lab-catalog-backdrop" id="lab-catalog-backdrop" hidden></div>
@@ -299,7 +298,7 @@
                         {% else %}
                         <div class="text-center mt-5 lab-empty-state">
                             <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
-                            <a class="lab-demo-link" href="{% url 'sodium_chlorine_demo' %}">
+                            <a class="lab-demo-link" href="{% url 'chemistry_lab' %}?demo=sodium-chlorine">
                                 Open the prepared Sodium and Chlorine demo
                                 <span class="lab-control-arrow" aria-hidden="true">&rarr;</span>
                             </a>
@@ -348,7 +347,7 @@
 
         </section>
 
-        {% if not user.is_authenticated and not reaction_demo and not first_experiment %}
+        {% if not user.is_authenticated and not reaction_demo and not first_experiment or not user.is_authenticated and inline_demo %}
         <section id="guide-library" class="guide-library" aria-labelledby="guide-library-title">
             <div class="guide-library-shell">
                 <div class="guide-library-intro">
@@ -369,9 +368,9 @@
 
     </main>
 
-    {% if not user.is_authenticated and not reaction_demo and not first_experiment %}{% include "partials/site_footer.html" with footer_guides_login=True %}{% endif %}
+    {% if not user.is_authenticated and not reaction_demo and not first_experiment or not user.is_authenticated and inline_demo %}{% include "partials/site_footer.html" with footer_guides_login=True %}{% endif %}
 
-    {% if user.is_authenticated and not reaction_demo and not first_experiment %}
+    {% if user.is_authenticated and not reaction_demo and not first_experiment or user.is_authenticated and inline_demo %}
     <dialog id="save-experiment-dialog" class="save-experiment-dialog" aria-labelledby="save-experiment-title">
       <form id="save-experiment-form">
         <div class="save-experiment-heading"><div><p>EXPERIMENT NOTEBOOK</p><h2 id="save-experiment-title">Save your experiment</h2></div><button type="button" id="save-experiment-close" aria-label="Close">×</button></div>
@@ -404,6 +403,6 @@
     <script src="{% static 'js/physicalTools.js' %}" defer></script>
     <script src="{% static 'js/equilibrium.js' %}" defer></script>
     <script src="{% static 'js/experimentalApparatus.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-energy-url="{% url 'water_energy_result' %}"></script>
-    {% if user.is_authenticated and not reaction_demo and not first_experiment %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
+    {% if user.is_authenticated and not reaction_demo and not first_experiment or user.is_authenticated and inline_demo %}<script src="{% static 'js/saveChemicals.js' %}" defer></script>{% endif %}
 </body>
 </html>
