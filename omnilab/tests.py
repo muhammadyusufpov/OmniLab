@@ -216,8 +216,8 @@ class DeploymentConfigurationTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         discovery = json.loads(result.stdout)
         self.assertEqual(discovery["origin"], configured_origin)
-        self.assertEqual(len(discovery["canonicals"]), 54)
-        self.assertEqual(len(set(discovery["canonicals"])), 54)
+        self.assertEqual(len(discovery["canonicals"]), 55)
+        self.assertEqual(len(set(discovery["canonicals"])), 55)
         for url in (
             discovery["canonicals"]
             + discovery["demo_urls"]
@@ -231,7 +231,7 @@ class DeploymentConfigurationTests(SimpleTestCase):
         )
         self.assertEqual(
             discovery["sitemap"].count(f"<loc>{configured_origin}/"),
-            54,
+            55,
         )
         self.assertTrue(discovery["noindex"])
 
@@ -335,7 +335,7 @@ class SearchIndexControlTests(SimpleTestCase):
             for node in root.findall("sitemap:url/sitemap:loc", namespace)
         ]
 
-        self.assertEqual(len(public_paths), 54)
+        self.assertEqual(len(public_paths), 55)
         for path in public_paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -808,14 +808,14 @@ class GuideLibraryPageTests(TestCase):
             for guide in group["guides"]
         ]
 
-    def test_library_groups_all_thirty_seven_guides_once(self):
+    def test_library_groups_all_guides_once(self):
         self.assertEqual(self.response.status_code, 200)
         self.assertContains(
             self.response,
-            "40 questions · One connected library",
+            "42 guides · One connected library",
         )
-        self.assertEqual(len(self.guides), 41)
-        self.assertEqual(self.html.count('class="guide-index-link"'), 41)
+        self.assertEqual(len(self.guides), 42)
+        self.assertEqual(self.html.count('class="guide-index-link"'), 42)
 
         guide_hrefs = re.findall(
             r'<a class="guide-index-link" href="([^"]+)">',
@@ -825,7 +825,7 @@ class GuideLibraryPageTests(TestCase):
             reverse(guide["route_name"]) for guide in self.guides
         ]
         self.assertEqual(guide_hrefs, expected_hrefs)
-        self.assertEqual(len(set(guide_hrefs)), 41)
+        self.assertEqual(len(set(guide_hrefs)), 42)
 
         for group in GUIDE_LIBRARY_GROUPS:
             with self.subTest(group=group["label"]):
@@ -849,16 +849,35 @@ class GuideLibraryPageTests(TestCase):
             "The twenty-six guides are grouped by the job they help you do",
         )
 
-    def test_library_description_names_thirty_nine_free_guides(self):
+    def test_library_description_names_all_free_guides(self):
         description = self.response.context["page_description"]
 
-        self.assertIn("40 free chemistry guides", description)
+        self.assertIn("42 free chemistry guides", description)
         self.assertLessEqual(len(description), 160)
         self.assertContains(
             self.response,
             f'<meta name="description" content="{description}">',
             html=True,
         )
+
+    def test_dilution_practice_has_worked_answers_and_library_entry(self):
+        path = reverse("dilution_practice")
+        response = self.client.get(path)
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Dilution practice problems with worked answers")
+        self.assertEqual(html.count('class="practice-card"'), 8)
+        self.assertEqual(html.count("Show the worked answer"), 8)
+        self.assertContains(response, "0.0250 M")
+        self.assertContains(response, "OpenStax Chemistry 2e")
+        self.assertContains(response, "trained supervision")
+        self.assertContains(
+            response,
+            f'<link rel="canonical" href="{PUBLIC_CANONICAL_URLS["dilution_practice"]}">',
+            html=True,
+        )
+        self.assertContains(self.response, f'href="{path}"')
 
     def test_acid_base_practice_is_linked_and_explains_prediction_limits(self):
         path = reverse("acid_base_practice")
@@ -1149,8 +1168,8 @@ class GuideLibraryPageTests(TestCase):
         self.assertEqual(schema["url"], PUBLIC_CANONICAL_URLS["guides"])
         item_list = schema["mainEntity"]
         self.assertEqual(item_list["@type"], "ItemList")
-        self.assertEqual(item_list["numberOfItems"], 41)
-        self.assertEqual(len(item_list["itemListElement"]), 41)
+        self.assertEqual(item_list["numberOfItems"], 42)
+        self.assertEqual(len(item_list["itemListElement"]), 42)
 
         for position, (guide, item) in enumerate(
             zip(self.guides, item_list["itemListElement"]),
@@ -2088,7 +2107,7 @@ class SearchDiscoveryTests(TestCase):
         )
         metadata = []
 
-        self.assertEqual(len(paths), 54)
+        self.assertEqual(len(paths), 55)
         for path in paths:
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -2127,8 +2146,8 @@ class SearchDiscoveryTests(TestCase):
 
         titles = [title for title, _description in metadata]
         descriptions = [description for _title, description in metadata]
-        self.assertEqual(len(set(titles)), 54)
-        self.assertEqual(len(set(descriptions)), 54)
+        self.assertEqual(len(set(titles)), 55)
+        self.assertEqual(len(set(descriptions)), 55)
         self.assertNotIn("12 guides", " ".join(descriptions))
 
     def test_public_pages_use_production_canonical_urls(self):
