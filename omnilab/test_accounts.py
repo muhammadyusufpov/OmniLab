@@ -285,6 +285,14 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, 'id="id_email-error" class="auth-field-error" role="alert"')
         self.assertContains(response, 'Enter a valid email address.')
 
+    def test_unknown_email_shows_the_requested_sign_in_error(self):
+        response = self.client.post(reverse("sign_in"), {
+            "email": "missing-student@example.com", "password": "Good-password-2026",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="password-error" class="auth-field-error" role="alert" >Incorrect email or password.</p>')
+        self.assertContains(response, 'id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error" aria-invalid="true"')
+
     def test_oauth_buttons_wait_for_provider_configuration(self):
         response = self.client.get(reverse('sign_in'))
         self.assertContains(response, 'action="/accounts/github/login/"')
