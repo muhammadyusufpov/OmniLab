@@ -84,6 +84,9 @@ PUBLIC_CANONICAL_URLS = {
     "acid_base_practice": (
         f"{PRODUCTION_BASE_URL}/guides/acid-base-reaction-practice-problems/"
     ),
+    "dilution_practice": (
+        f"{PRODUCTION_BASE_URL}/guides/dilution-practice-problems/"
+    ),
     "net_ionic_practice": (
         f"{PRODUCTION_BASE_URL}/guides/net-ionic-equation-practice-problems/"
     ),
@@ -4891,6 +4894,14 @@ GUIDE_LIBRARY_GROUPS[0]["guides"].append({
     "canonical_key": "balancing_equations_practice",
 })
 
+GUIDE_LIBRARY_GROUPS[0]["guides"].append({
+    "number": "42",
+    "title": "Dilution practice problems",
+    "summary": "Solve eight concentration and volume questions with worked answers.",
+    "route_name": "dilution_practice",
+    "canonical_key": "dilution_practice",
+})
+
 GUIDE_LIBRARY_GROUPS[2]["guides"].append({
     "number": "38",
     "title": "Observation of a chemical reaction",
@@ -5726,16 +5737,17 @@ def chemical_reaction_virtual_lab(request):
 
 def guide_library(request):
     canonical_url = PUBLIC_CANONICAL_URLS["guides"]
-    description = (
-        "Browse 40 free chemistry guides about virtual reaction "
-        "labs, equations, bonding, combustion, oxidation, acids, gases, and "
-        "precipitates."
-    )
     guides = [
         guide
         for group in GUIDE_LIBRARY_GROUPS
         for guide in group["guides"]
     ]
+    guide_count = len(guides)
+    description = (
+        f"Browse {guide_count} free chemistry guides about virtual reaction "
+        "labs, equations, bonding, combustion, oxidation, acids, gases, and "
+        "precipitates."
+    )
     page_schema = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -5779,6 +5791,7 @@ def guide_library(request):
             "social_preview_alt": SOCIAL_PREVIEW_ALT,
             "page_schema_json": json.dumps(page_schema),
             "guide_groups": GUIDE_LIBRARY_GROUPS,
+            "guide_count": guide_count,
         },
     )
 
@@ -5916,6 +5929,29 @@ def acid_base_practice(request):
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,
         "social_preview_alt": SOCIAL_PREVIEW_ALT,
+        "page_schema_json": json.dumps(page_schema),
+    })
+
+
+def dilution_practice(request):
+    canonical_url = PUBLIC_CANONICAL_URLS["dilution_practice"]
+    description = (
+        "Solve eight dilution practice problems with worked answers. "
+        "Find concentration, stock volume, water added, and serial dilution."
+    )
+    page_schema = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": "Dilution practice problems with worked answers",
+        "description": description,
+        "url": canonical_url,
+        "learningResourceType": "Practice problems",
+        "isPartOf": {"@type": "WebSite", "name": "OmniLab",
+                     "url": PUBLIC_CANONICAL_URLS["index"]},
+    }
+    return render(request, "dilution_practice.html", {
+        "canonical_url": canonical_url,
+        "social_preview_url": SOCIAL_PREVIEW_URL,
         "page_schema_json": json.dumps(page_schema),
     })
 
