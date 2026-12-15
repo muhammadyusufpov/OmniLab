@@ -24,7 +24,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "Na",
     "molar_mass": "22.9897693",
@@ -62,7 +62,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "Cl2",
     "molar_mass": "70.90",
@@ -100,7 +100,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "H2",
     "molar_mass": "2.016",
@@ -138,7 +138,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "O2",
     "molar_mass": "31.999",
@@ -177,7 +177,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "H2O",
     "molar_mass": "18.015",
@@ -215,7 +215,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "C",
     "molar_mass": "12.011",
@@ -254,7 +254,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "CO2",
     "molar_mass": "44.009",
@@ -293,7 +293,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "HCl",
     "molar_mass": "36.46",
@@ -332,7 +332,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaOH",
     "molar_mass": "39.997",
@@ -370,7 +370,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaCl",
     "molar_mass": "58.44",
@@ -408,7 +408,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "Fe",
     "molar_mass": "55.84",
@@ -446,7 +446,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "Cu",
     "molar_mass": "63.55",
@@ -484,7 +484,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "NH3",
     "molar_mass": "17.031",
@@ -522,7 +522,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "H2SO4",
     "molar_mass": "98.08",
@@ -560,7 +560,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "HNO3",
     "molar_mass": "63.013",
@@ -599,7 +599,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "CH3COOH",
     "molar_mass": "60.05",
@@ -637,7 +637,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "KOH",
     "molar_mass": "56.106",
@@ -675,7 +675,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "Ca(OH)2",
     "molar_mass": "74.09",
@@ -713,7 +713,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "CuSO4",
     "molar_mass": "159.61",
@@ -751,7 +751,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "AgNO3",
     "molar_mass": "169.873",
@@ -789,7 +789,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "KI",
     "molar_mass": "166.0028",
@@ -827,7 +827,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "KMnO4",
     "molar_mass": "158.034",
@@ -865,7 +865,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "Na2CO3",
     "molar_mass": "105.988",
@@ -903,7 +903,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "NaHCO3",
     "molar_mass": "84.007",
@@ -941,7 +941,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": "/guides/reaction-pairs/",
     "formula": "BaCl2",
     "molar_mass": "208.23",
@@ -979,7 +979,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "H2O2",
     "molar_mass": "34.015",
@@ -1017,7 +1017,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "Zn",
     "molar_mass": "65.4",
@@ -1055,7 +1055,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "HF",
     "molar_mass": "20.0064",
@@ -1093,7 +1093,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "HBr",
     "molar_mass": "80.91",
@@ -1131,7 +1131,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "HI",
     "molar_mass": "127.9124",
@@ -1169,7 +1169,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "AgCl",
     "molar_mass": "143.32",
@@ -1207,7 +1207,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "AlCl3",
     "molar_mass": "133.34",
@@ -1245,7 +1245,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "MgSO4",
     "molar_mass": "120.37",
@@ -1283,7 +1283,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "HgCl2",
     "molar_mass": "271.50",
@@ -1322,7 +1322,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "CO",
     "molar_mass": "28.010",
@@ -1362,7 +1362,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "NO2",
     "molar_mass": "46.006",
@@ -1400,7 +1400,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "H2S",
     "molar_mass": "34.08",
@@ -1439,7 +1439,7 @@
       "molar_mass",
       "2d_structure"
     ],
-    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows OmniLab reaction data.",
+    "verification_status": "Formula and molar mass cross-checked with PubChem. State refers to the named form; hazards can change with concentration. Virtual pair support follows chemistry lab reaction data.",
     "reaction_reference": null,
     "formula": "O3",
     "molar_mass": "47.998",
