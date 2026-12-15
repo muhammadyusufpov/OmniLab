@@ -196,7 +196,7 @@ PUBLIC_CANONICAL_URLS = {
         "carbon-and-oxygen-reaction/"
     ),
 }
-SODIUM_CHLORINE_DEMO_URL = f"{PRODUCTION_BASE_URL}/demo/sodium-chlorine/"
+SODIUM_CHLORINE_DEMO_URL = f"{PRODUCTION_BASE_URL}/lab/?demo=sodium-chlorine"
 FIRST_EXPERIMENT_URL = f"{PRODUCTION_BASE_URL}/first-experiment/"
 REACTION_FEEDBACK_VIEWED_EVENT = "reaction_feedback_viewed"
 REACTION_FEEDBACK_ACCEPTED_EVENT = "reaction_feedback_accepted"
@@ -5491,6 +5491,10 @@ def water_molecule(request):
 @ensure_csrf_cookie
 def chemistry_lab(request):
     context = homepage_context()
+    if request.GET.get("demo") == "sodium-chlorine":
+        context["reaction_demo"] = SODIUM_CHLORINE_DEMO
+        context["reaction_demo_json"] = json.dumps(SODIUM_CHLORINE_DEMO)
+        context["inline_demo"] = True
     if request.GET.get("saved_chemicals") and request.user.is_authenticated:
         from .models import SavedExperiment
         saved = get_object_or_404(
@@ -5592,15 +5596,6 @@ def first_experiment(request):
         request,
         "index.html",
         homepage_context(first_experiment=FIRST_EXPERIMENT),
-    )
-
-
-@ensure_csrf_cookie
-def sodium_chlorine_demo(request):
-    return render(
-        request,
-        "index.html",
-        homepage_context(SODIUM_CHLORINE_DEMO),
     )
 
 

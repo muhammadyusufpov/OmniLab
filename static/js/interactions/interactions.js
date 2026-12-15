@@ -14,7 +14,7 @@ import { renderReactionSpecies } from './reactionSpecies.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
-        <a class="lab-demo-link" href="/demo/sodium-chlorine/">
+        <a class="lab-demo-link" href="/lab/?demo=sodium-chlorine">
             Open the prepared Sodium and Chlorine demo
             <span class="lab-control-arrow" aria-hidden="true">&rarr;</span>
         </a>

@@ -44,7 +44,7 @@
                     <p class="guide-context">For chemistry students · {{ guide.reading_time }}</p>
                     <h1 id="guide-heading">{{ guide.title }}</h1>
                     <p class="guide-answer">{{ guide.direct_answer }}</p>
-                    <a class="guide-primary" href="{% url 'sodium_chlorine_demo' %}?source={{ guide.visit_source }}">
+                    <a class="guide-primary" href="{% url 'chemistry_lab' %}?demo=sodium-chlorine&amp;source={{ guide.visit_source }}">
                         Try Sodium + Chlorine
                         {% include "partials/icon_arrow_right.html" %}
                     </a>
