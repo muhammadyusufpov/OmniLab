@@ -13,6 +13,11 @@ test('dish and condenser use the same water phase balance in opposite directions
   assert.match(condenser.result, /1 g liquid collected; 1 g vapor remains/);
   assert.equal(dish.fraction, 0.5);
   assert.equal(condenser.fraction, 0.5);
+  assert.deepEqual(dish.chart.at(-1), {heatJ: 2256, changedG: 1});
+  assert.deepEqual(condenser.chart, dish.chart);
+  assert.match(dish.detail, /100 °C/);
+  assert.match(calculate('Evaporating Dish', {mass: 1, energy: 2257}).error, /stops after 2256 J/);
+  assert.match(calculate('Condenser', {mass: 1, energy: 2257}).error, /stops after 2256 J/);
 });
 
 test('crucible heat follows copper heat capacity and rejects model overrun', () => {
