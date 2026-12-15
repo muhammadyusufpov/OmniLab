@@ -93,7 +93,7 @@ def sign_in(request):
             return _auth_page(request, "signin", "Enter a valid email address.", email, "email")
         user = authenticate(request, username=email, password=request.POST.get("password", ""))
         if user is None:
-            return _auth_page(request, "signin", "Email or password is incorrect.", email, "password")
+            return _auth_page(request, "signin", "Incorrect email or password.", email, "password")
         login(request, user)
         return redirect(_next_destination(request) or "dashboard")
     return _auth_page(request, "signin")
