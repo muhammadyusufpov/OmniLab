@@ -13,7 +13,7 @@ OmniLab builds virtual labs for STEM learning. Chemistry is the first lab availa
 - Review educational reaction results, equations, observations, and safety guidance.
 - Follow guided experiments and read the chemistry guides.
 - Sign in to save and reopen experiments in the Experiment Notebook.
-- Ask the optional AI study assistant a chemistry question when a Groq model is available.
+- Ask the optional AI study assistant a chemistry question when a Groq or OpenRouter model is available.
 
 OmniLab supports a defined set of educational chemistry models. Results are learning aids, not verified simulations. They can be incomplete and do not replace instructor supervision or physical lab safety rules.
 
@@ -29,7 +29,7 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/` or `http://127.0.0.1:8000/lab/`.
 
-For production, set `OMNILAB_DJANGO_SECRET_KEY` in protected environment settings. See [.env.example](.env.example) and the [deployment guide](docs/deployment.md) for the other settings and deployment steps. Set `GROQ_API_KEY` to enable the optional chat. The model picker reads active models from Groq for that account.
+For production, set `OMNILAB_DJANGO_SECRET_KEY` in protected environment settings. See [.env.example](.env.example) and the [deployment guide](docs/deployment.md) for the other settings and deployment steps. Set `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or both to enable the optional chat. The model picker shows configured provider models.
 
 ## Tests
 
