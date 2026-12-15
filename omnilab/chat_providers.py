@@ -1,5 +1,4 @@
-"""Bounded, server-side Groq chat for the chemistry workspace."""
-
+"""Bounded server-side chat through Groq and OpenRouter."""
 import hashlib
 import json
 import logging
@@ -9,16 +8,23 @@ import sqlite3
 import time
 from pathlib import Path
 from urllib import error, request as urlrequest
-
-from django.core.cache import cache
 from django.conf import settings
 from django.http import JsonResponse
-
 from .views import get_client_network_address, increment_reaction_request_count
 
-
 logger = logging.getLogger(__name__)
-GROQ_BASE = "https://api.groq.com/openai/v1"
+PROVIDERS = {
+    "groq": ("Groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+    "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
+}
+MODELS = (
+    ("qwen/qwen3.8-27b", "Qwen", "groq", "Qwen 3.8 27B · Groq"),
+    ("openai/gpt-oss-120b", "OpenAI OSS", "groq", "GPT OSS 120B · Groq"),
+    ("openai/gpt-oss-20b", "OpenAI OSS", "groq", "GPT OSS 20B · Groq"),
+    ("deepseek/deepseek-r1:free", "DeepSeek", "openrouter", "DeepSeek R1 · OpenRouter"),
+    ("deepseek/deepseek-chat:free", "DeepSeek", "openrouter", "DeepSeek Chat · OpenRouter"),
+    ("qwen/qwen-2.5-72b-instruct:free", "Qwen", "openrouter", "Qwen 2.5 72B · OpenRouter"),
+)
 MAX_QUESTION = 1000
 MAX_HISTORY = 8
 MAX_HISTORY_TEXT = 8000
@@ -27,115 +33,59 @@ MEMBER_DAILY_LIMIT = 25
 MAX_RESPONSE_BYTES = 262144
 MAX_ERROR_BYTES = 4096
 
+def configured_keys():
+    return {provider: os.getenv(config[2], "").strip().strip('"').strip("'") for provider, config in PROVIDERS.items()}
 
-def family_for(model_id):
-    lowered = model_id.lower()
-    if "deepseek" in lowered:
-        return "DeepSeek"
-    if "qwen" in lowered or "qwq" in lowered:
-        return "Qwen"
-    return None
+def available_models(keys):
+    grouped = {"Qwen": [], "OpenAI OSS": [], "DeepSeek": []}
+    for model_id, family, provider, label in MODELS:
+        if keys.get(provider):
+            grouped[family].append({"id": model_id, "label": label, "provider": PROVIDERS[provider][0]})
+    return grouped
 
-
-def groq_request(path, key, payload=None):
+def provider_request(provider, key, path, payload=None):
+    name, base, _ = PROVIDERS[provider]
     data = None if payload is None else json.dumps(payload).encode("utf-8")
-    req = urlrequest.Request(
-        GROQ_BASE + path,
-        data=data,
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-            "User-Agent": "OmniLab/1.0",
-        },
-        method="POST" if data is not None else "GET",
-    )
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "OmniLab/1.0"}
+    if provider == "openrouter":
+        headers.update({"HTTP-Referer": "https://omnilab-bk8q.onrender.com", "X-Title": "OmniLab"})
+    req = urlrequest.Request(base + path, data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
         with urlrequest.urlopen(req, timeout=15) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except error.HTTPError as exc:
-        # Log the provider's reason without exposing the bearer key or a full response.
         raw_error = exc.read(MAX_ERROR_BYTES + 1).decode("utf-8", errors="replace")
         try:
             details = json.loads(raw_error)
             provider_error = details.get("error", details) if isinstance(details, dict) else details
-            message = provider_error.get("message", provider_error) if isinstance(provider_error, dict) else provider_error
-            message = str(message)
+            message = str(provider_error.get("message", provider_error) if isinstance(provider_error, dict) else provider_error)
         except json.JSONDecodeError:
             message = raw_error
-        message = message.replace(key, "[REDACTED]")
-        message = re.sub(r"gsk_[A-Za-z0-9_-]+", "[REDACTED]", message)
-        message = " ".join(message.split())[:MAX_ERROR_BYTES]
-        logger.warning("Groq %s HTTP %s: %s", path, exc.code, message or "empty error response")
+        for secret in (key, *configured_keys().values()):
+            if secret:
+                message = message.replace(secret, "[REDACTED]")
+        message = re.sub(r"(?:gsk_|sk-or-)[A-Za-z0-9_-]+", "[REDACTED]", message)
+        logger.warning("%s %s HTTP %s: %s", name, path, exc.code, " ".join(message.split())[:MAX_ERROR_BYTES] or "empty error response")
+        raise
+    except error.URLError as exc:
+        reason = str(exc.reason)
+        for secret in (key, *configured_keys().values()):
+            if secret:
+                reason = reason.replace(secret, "[REDACTED]")
+        reason = re.sub(r"(?:gsk_|sk-or-)[A-Za-z0-9_-]+", "[REDACTED]", reason)
+        logger.warning("%s %s connection error: %s", name, path, " ".join(reason.split())[:MAX_ERROR_BYTES])
         raise
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise ValueError("Groq response too large")
+        raise ValueError("Provider response too large")
     return json.loads(raw)
-
-
-def available_models(key):
-    # Models are account-specific and change. Never advertise retired IDs.
-    cache_key = "omnilab:groq:models:" + hashlib.sha256(key.encode()).hexdigest()
-    last_good_key = cache_key + ":last-good"
-    cached = cache.get(cache_key)
-    if cached is not None:
-        return cached
-    try:
-        data = groq_request("/models", key)
-    except (error.URLError, ValueError, json.JSONDecodeError, KeyError) as exc:
-        # Keep a previously verified list during a temporary provider outage.
-        # An authentication failure must not reuse it.
-        if not isinstance(exc, error.HTTPError) or exc.code not in (401, 403):
-            last_good = cache.get(last_good_key)
-            if last_good is not None:
-                return last_good
-        raise
-    models = {"DeepSeek": [], "Qwen": []}
-    for item in data.get("data", []):
-        model_id = item.get("id") if isinstance(item, dict) else None
-        if not isinstance(model_id, str):
-            continue
-        family = family_for(model_id)
-        if family and item.get("active", True):
-            models[family].append(model_id)
-    for family in models:
-        models[family] = sorted(set(models[family]))
-    cache.set(cache_key, models, 300)
-    cache.set(last_good_key, models, 86400)
-    return models
-
-
-def configured_key():
-    """Accept whitespace and shell-style quotes pasted into host settings."""
-    return os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'").strip('"').strip()
-
-
-def model_list_error(exc):
-    # Provider details stay in server logs, not browser responses.
-    if isinstance(exc, error.HTTPError):
-        if exc.code in (401, 403):
-            return JsonResponse({
-                "message": "AI chat is unavailable. Use Reaction analysis to study supported chemical pairs.",
-                "error_code": "groq_key_rejected",
-            }, status=503)
-        if exc.code == 429:
-            return JsonResponse({"message": "Chat is busy. Try again shortly.", "error_code": "groq_rate_limited"}, status=503)
-    else:
-        logger.warning("Groq model list unavailable: %s", type(exc).__name__)
-    return JsonResponse({"message": "Models are unavailable. Try again later.", "error_code": "groq_unavailable"}, status=503)
-
 
 def chat_models(request):
     if request.method != "GET":
         return JsonResponse({"message": "Only GET requests are accepted."}, status=405)
-    key = configured_key()
-    if not key:
+    keys = configured_keys()
+    if not any(keys.values()):
         return JsonResponse({"message": "Chat is not configured yet."}, status=503)
-    try:
-        models = available_models(key)
-    except (error.URLError, ValueError, json.JSONDecodeError, KeyError) as exc:
-        return model_list_error(exc)
-    return JsonResponse({"models": models})
-
+    return JsonResponse({"models": available_models(keys)})
 
 def validate_history(history):
     if not isinstance(history, list) or len(history) > MAX_HISTORY:
@@ -190,8 +140,8 @@ def daily_chat_count(request, delta=1):
 def chat_reply(request):
     if request.method != "POST":
         return JsonResponse({"message": "Only POST requests are accepted."}, status=405)
-    key = configured_key()
-    if not key:
+    keys = configured_keys()
+    if not any(keys.values()):
         return JsonResponse({"message": "Chat is not configured yet."}, status=503)
     if len(request.body) > 20000:
         return JsonResponse({"message": "Message is too long."}, status=400)
@@ -212,12 +162,9 @@ def chat_reply(request):
         or history is None
     ):
         return JsonResponse({"message": "Check the model and question."}, status=400)
-    try:
-        models = available_models(key)
-    except (error.URLError, ValueError, json.JSONDecodeError, KeyError) as exc:
-        return model_list_error(exc)
-    if model not in models["DeepSeek"] + models["Qwen"]:
-        return JsonResponse({"message": "This model is no longer available."}, status=400)
+    model_config = next((item for item in MODELS if item[0] == model), None)
+    if not model_config or not keys[model_config[2]]:
+        return JsonResponse({"message": "This model is unavailable. Choose another model."}, status=400)
 
     limit = MEMBER_DAILY_LIMIT if request.user.is_authenticated else GUEST_DAILY_LIMIT
     if daily_chat_count(request) > limit:
@@ -228,12 +175,13 @@ def chat_reply(request):
 
     # The SQLite counter is shared by all Gunicorn workers on this host.
     window = int(time.time()) // 600
-    digest = hashlib.sha256(("groq:" + get_client_network_address(request)).encode()).hexdigest()
+    digest = hashlib.sha256(("chat:" + get_client_network_address(request)).encode()).hexdigest()
     if increment_reaction_request_count(digest, window) > 12:
         daily_chat_count(request, -1)
         return JsonResponse({"message": "Chat limit reached. Try again in ten minutes."}, status=429)
     try:
-        result = groq_request("/chat/completions", key, {
+        provider = model_config[2]
+        result = provider_request(provider, keys[provider], "/chat/completions", {
             "model": model,
             "messages": [
                 {"role": "system", "content": "You are OmniLab's chemistry study assistant. Give clear educational explanations. The lab's predicted reactions are not verified experiments. Never claim a prediction is confirmed, and do not replace teacher supervision or lab safety rules."},
@@ -244,20 +192,24 @@ def chat_reply(request):
         })
         answer = result["choices"][0]["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
-            raise ValueError("Empty Groq answer")
+            raise ValueError("Empty provider answer")
     except error.HTTPError as exc:
         daily_chat_count(request, -1)
-        # Never return provider details or credentials to the browser.
-        status = 429 if exc.code == 429 else 503
-        alternatives = [candidate for family in ("Qwen", "DeepSeek")
-                        for candidate in models[family] if candidate != model]
+        if exc.code == 429:
+            message = "This model is busy. Please try again soon or choose another model."
+        elif exc.code in (401, 403):
+            message = "This model is unavailable right now. Please choose another model."
+        else:
+            message = "Chat is temporarily unavailable. Please try again soon."
+        alternatives = [candidate[0] for candidate in MODELS
+                        if candidate[0] != model and keys[candidate[2]]]
         return JsonResponse({
-            "message": "Chat is busy. Try again shortly.",
-            "error_code": "groq_rate_limited" if status == 429 else "groq_unavailable",
-            "fallback_model": alternatives[0] if status == 429 and alternatives else None,
-        }, status=status)
-    except (error.URLError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError):
+            "message": message,
+            "error_code": "provider_rate_limited" if exc.code == 429 else "provider_unavailable",
+            "fallback_model": alternatives[0] if exc.code == 429 and alternatives else None,
+        }, status=429 if exc.code == 429 else 503)
+    except (error.URLError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
         daily_chat_count(request, -1)
-        logger.warning("Groq chat unavailable", exc_info=False)
-        return JsonResponse({"message": "Chat is unavailable. Try again later."}, status=503)
+        logger.warning("%s chat unavailable: %s", PROVIDERS[model_config[2]][0], type(exc).__name__)
+        return JsonResponse({"message": "Chat is temporarily unavailable. Please try again soon."}, status=503)
     return JsonResponse({"answer": answer.strip(), "model": model})
