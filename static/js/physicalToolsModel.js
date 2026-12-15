@@ -2,7 +2,7 @@
 (() => {
   const lessons = {
     'Evaporating Dish': {
-      title: 'Evaporate water', action: 'Apply heat', material: 'Pure water at 100 °C',
+      title: 'Evaporate water', action: 'Apply heat', material: 'Pure water at 100 °C and 1 atm. No heat loss or warming is modeled.',
       safety: 'Hot water and steam can burn skin.',
       source: 'https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat',
       fields: [
@@ -54,15 +54,26 @@
     }
     if (tool === 'Evaporating Dish' || tool === 'Condenser') {
       // Water's latent heat at 100 °C is 2256 J/g (OpenStax, College Physics 2e 14.3).
-      const changed = Math.min(Number(input.mass), Number(input.energy) / 2256);
-      const remaining = Math.max(0, Number(input.mass) - changed);
+      const mass = Number(input.mass);
+      const energy = Number(input.energy);
+      const phaseEnergy = mass * 2256;
+      if (energy > phaseEnergy) {
+        return {error: `This model stops after ${fixed(phaseEnergy, 1)} J changes the full sample. Reduce heat.`};
+      }
+      const changed = energy / 2256;
+      const remaining = mass - changed;
       const evaporating = tool === 'Evaporating Dish';
       return {
-        tool, fraction: changed / Number(input.mass),
+        tool, fraction: changed / mass,
+        phase: evaporating ? 'vapor' : 'liquid',
+        chart: Array.from({length: 6}, (_, index) => {
+          const heatJ = energy * index / 5;
+          return {heatJ, changedG: heatJ / 2256};
+        }),
         result: evaporating
           ? `${fixed(changed, 3)} g evaporated; ${fixed(remaining, 3)} g liquid remains.`
           : `${fixed(changed, 3)} g liquid collected; ${fixed(remaining, 3)} g vapor remains.`,
-        detail: `Phase change uses Q = m × 2256 J/g at 100 °C. ${fixed(Math.min(Number(input.energy), Number(input.mass) * 2256))} J changes phase. Extra heat is outside this model.`,
+        detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase. Temperature stays at 100 °C during this step.`,
       };
     }
     if (tool === 'Crucible') {

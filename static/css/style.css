@@ -481,6 +481,13 @@ body {
 .physical-tool-stage{height:20px;overflow:hidden;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary,#e9efeb)}
 .physical-tool-fill{display:block;height:100%;background:#8be0ad;transition:width .35s ease}
 .physical-tool-source{font-size:11px;color:#287c58;text-decoration:underline;text-underline-offset:2px}
+.physical-tool-chart{padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary,#e9efeb)}
+.physical-tool-chart svg{display:block;width:100%;max-height:124px}
+.physical-tool .physical-tool-chart-title{font-weight:700}
+.physical-tool .physical-tool-chart-caption{color:var(--muted-text);font-size:11px}
+.physical-tool-chart-axis{fill:none;stroke:var(--muted-text);stroke-width:1.5}
+.physical-tool-chart-line{fill:none;stroke:#287c58;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.physical-tool-chart-dot{fill:#287c58}
 
 .measured-glassware:not([hidden]) {
     display: grid;
