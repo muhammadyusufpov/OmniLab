@@ -5,10 +5,13 @@ import json
 import logging
 import os
 import re
+import sqlite3
 import time
+from pathlib import Path
 from urllib import error, request as urlrequest
 
 from django.core.cache import cache
+from django.conf import settings
 from django.http import JsonResponse
 
 from .views import get_client_network_address, increment_reaction_request_count
@@ -17,8 +20,10 @@ from .views import get_client_network_address, increment_reaction_request_count
 logger = logging.getLogger(__name__)
 GROQ_BASE = "https://api.groq.com/openai/v1"
 MAX_QUESTION = 1000
-MAX_HISTORY = 10
-MAX_HISTORY_TEXT = 12000
+MAX_HISTORY = 8
+MAX_HISTORY_TEXT = 8000
+GUEST_DAILY_LIMIT = 5
+MEMBER_DAILY_LIMIT = 25
 MAX_RESPONSE_BYTES = 262144
 MAX_ERROR_BYTES = 4096
 
@@ -152,6 +157,36 @@ def validate_history(history):
     return messages
 
 
+def daily_chat_identity(request):
+    day = int(time.time()) // 86400
+    if request.user.is_authenticated:
+        identity = f"user:{request.user.pk}"
+    else:
+        identity = f"guest:{get_client_network_address(request)}"
+    return hashlib.sha256(identity.encode()).hexdigest(), day
+
+
+def daily_chat_count(request, delta=1):
+    """Reserve or release one successful-answer slot in a shared UTC-day counter."""
+    digest, day = daily_chat_identity(request)
+    path = Path(settings.OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(path, timeout=5) as connection:
+        connection.execute("PRAGMA busy_timeout = 5000")
+        connection.execute("""CREATE TABLE IF NOT EXISTS chat_daily_limits (
+            client_digest TEXT NOT NULL, day_number INTEGER NOT NULL,
+            request_count INTEGER NOT NULL,
+            PRIMARY KEY (client_digest, day_number)
+        ) WITHOUT ROWID""")
+        connection.execute("""INSERT INTO chat_daily_limits VALUES (?, ?, ?)
+            ON CONFLICT(client_digest, day_number)
+            DO UPDATE SET request_count = MAX(0, request_count + excluded.request_count)""", (digest, day, delta))
+        count = connection.execute("""SELECT request_count FROM chat_daily_limits
+            WHERE client_digest = ? AND day_number = ?""", (digest, day)).fetchone()[0]
+        connection.execute("DELETE FROM chat_daily_limits WHERE day_number < ?", (day - 1,))
+    return count
+
+
 def chat_reply(request):
     if request.method != "POST":
         return JsonResponse({"message": "Only POST requests are accepted."}, status=405)
@@ -184,10 +219,18 @@ def chat_reply(request):
     if model not in models["DeepSeek"] + models["Qwen"]:
         return JsonResponse({"message": "This model is no longer available."}, status=400)
 
+    limit = MEMBER_DAILY_LIMIT if request.user.is_authenticated else GUEST_DAILY_LIMIT
+    if daily_chat_count(request) > limit:
+        daily_chat_count(request, -1)
+        message = ("Daily chat limit reached. Try again tomorrow." if request.user.is_authenticated
+                   else "Daily guest limit reached. Sign up to continue.")
+        return JsonResponse({"message": message, "error_code": "daily_limit", "limit": limit}, status=429)
+
     # The SQLite counter is shared by all Gunicorn workers on this host.
     window = int(time.time()) // 600
     digest = hashlib.sha256(("groq:" + get_client_network_address(request)).encode()).hexdigest()
     if increment_reaction_request_count(digest, window) > 12:
+        daily_chat_count(request, -1)
         return JsonResponse({"message": "Chat limit reached. Try again in ten minutes."}, status=429)
     try:
         result = groq_request("/chat/completions", key, {
@@ -197,16 +240,24 @@ def chat_reply(request):
                 *history,
                 {"role": "user", "content": question.strip()},
             ],
-            "max_completion_tokens": 1024,
+            "max_completion_tokens": 512,
         })
         answer = result["choices"][0]["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty Groq answer")
     except error.HTTPError as exc:
+        daily_chat_count(request, -1)
         # Never return provider details or credentials to the browser.
         status = 429 if exc.code == 429 else 503
-        return JsonResponse({"message": "Chat is busy. Try again shortly."}, status=status)
+        alternatives = [candidate for family in ("Qwen", "DeepSeek")
+                        for candidate in models[family] if candidate != model]
+        return JsonResponse({
+            "message": "Chat is busy. Try again shortly.",
+            "error_code": "groq_rate_limited" if status == 429 else "groq_unavailable",
+            "fallback_model": alternatives[0] if status == 429 and alternatives else None,
+        }, status=status)
     except (error.URLError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError):
+        daily_chat_count(request, -1)
         logger.warning("Groq chat unavailable", exc_info=False)
         return JsonResponse({"message": "Chat is unavailable. Try again later."}, status=503)
     return JsonResponse({"answer": answer.strip(), "model": model})

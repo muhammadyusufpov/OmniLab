@@ -1,10 +1,14 @@
 import json
+import tempfile
 from io import BytesIO
+from pathlib import Path
 from urllib import error
 from unittest.mock import patch
 
 from django.core.cache import cache
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
+from django.test import override_settings
 
 from . import groq_chat
 
@@ -12,6 +16,13 @@ from . import groq_chat
 class GroqChatTests(TestCase):
     def setUp(self):
         cache.clear()
+        self.counter_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.counter_dir.cleanup)
+        self.counter_settings = override_settings(
+            OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH=Path(self.counter_dir.name) / "limits.sqlite3"
+        )
+        self.counter_settings.enable()
+        self.addCleanup(self.counter_settings.disable)
         self.key = patch.dict("os.environ", {"GROQ_API_KEY": "test-key"})
         self.key.start()
         self.addCleanup(self.key.stop)
@@ -118,6 +129,47 @@ class GroqChatTests(TestCase):
         self.assertEqual(payload["model"], "qwen-v")
         self.assertEqual([item["role"] for item in payload["messages"]],
                          ["system", "user", "assistant", "user"])
+        self.assertEqual(payload["max_completion_tokens"], 512)
+
+    @patch.object(groq_chat, "increment_reaction_request_count", return_value=1)
+    @patch.object(groq_chat, "available_models", return_value={"DeepSeek": [], "Qwen": ["qwen-v"]})
+    @patch.object(groq_chat, "groq_request", return_value={"choices": [{"message": {"content": "Answer"}}]})
+    def test_guest_daily_limit_stops_sixth_message(self, upstream, models, counter):
+        body = json.dumps({"model": "qwen-v", "question": "Hello"})
+        for _ in range(5):
+            self.assertEqual(self.client.post("/api/chat/", data=body, content_type="application/json").status_code, 200)
+        response = self.client.post("/api/chat/", data=body, content_type="application/json")
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json()["error_code"], "daily_limit")
+        self.assertEqual(upstream.call_count, 5)
+
+    @patch.object(groq_chat, "increment_reaction_request_count", return_value=1)
+    @patch.object(groq_chat, "available_models", return_value={"DeepSeek": [], "Qwen": ["qwen-v"]})
+    @patch.object(groq_chat, "groq_request", return_value={"choices": [{"message": {"content": "Answer"}}]})
+    def test_signed_in_daily_limit_is_twenty_five(self, upstream, models, counter):
+        account = get_user_model().objects.create_user(username="quota@example.com", password="Testpass123!")
+        self.client.force_login(account)
+        body = json.dumps({"model": "qwen-v", "question": "Hello"})
+        for _ in range(25):
+            self.assertEqual(self.client.post("/api/chat/", data=body, content_type="application/json").status_code, 200)
+        response = self.client.post("/api/chat/", data=body, content_type="application/json")
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json()["limit"], 25)
+        self.assertEqual(upstream.call_count, 25)
+
+    @patch.object(groq_chat, "increment_reaction_request_count", return_value=1)
+    @patch.object(groq_chat, "available_models", return_value={"DeepSeek": [], "Qwen": ["qwen-v", "qwen-alt"]})
+    @patch.object(groq_chat, "groq_request")
+    def test_groq_429_offers_only_available_family_without_retry(self, upstream, models, counter):
+        upstream.side_effect = error.HTTPError("https://api.groq.com", 429, "busy", {}, None)
+        response = self.client.post("/api/chat/", data=json.dumps({"model": "qwen-v", "question": "Hello"}), content_type="application/json")
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json()["fallback_model"], "qwen-alt")
+        self.assertEqual(upstream.call_count, 1)
+
+    def test_history_is_limited_to_eight_messages(self):
+        history = [{"role": "user" if index % 2 == 0 else "assistant", "content": "text"} for index in range(10)]
+        self.assertIsNone(groq_chat.validate_history(history))
 
     @patch.object(groq_chat, "available_models", return_value={"DeepSeek": [], "Qwen": ["qwen-v"]})
     def test_unavailable_model_is_rejected(self, models):

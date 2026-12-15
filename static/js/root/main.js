@@ -351,20 +351,45 @@ document.addEventListener("DOMContentLoaded", function () {
         const pending = showChatMessage('Thinking…', 'chat-preview-response');
         try {
             const csrf = document.cookie.split('; ').find((part) => part.startsWith('csrftoken='))?.split('=')[1] || '';
-            const response = await fetch('/api/chat/', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf) },
-                body: JSON.stringify({ model, question, history: chatHistory.slice(-10) })
-            });
-            const result = await response.json();
+            const requestAnswer = async (selectedModel) => {
+                const response = await fetch('/api/chat/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf) },
+                    body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8) })
+                });
+                return { response, result: await response.json() };
+            };
+            let { response, result } = await requestAnswer(model);
+            let fallbackUsed = false;
+            if (response.status === 429 && result.error_code === 'groq_rate_limited' && result.fallback_model) {
+                const fallbackName = modelDisplayName(result.fallback_model, true);
+                const approved = window.confirm(`${modelDisplayName(model, true)} has reached a Groq limit. Try ${fallbackName} instead?`);
+                if (!approved) {
+                    pending.textContent = 'Model switch cancelled. Your question was not sent again.';
+                    return;
+                }
+                ({ response, result } = await requestAnswer(result.fallback_model));
+                fallbackUsed = response.ok;
+            }
             if (!response.ok)
                 throw new Error(result.message || 'Chat is unavailable.');
             pending?.remove();
             showChatMessage(question, 'chat-preview-question');
+            if (fallbackUsed) {
+                const family = Object.keys(availableVersions).find((name) => availableVersions[name].includes(result.model));
+                if (family && chatModel && chatVersion) {
+                    chatModel.value = family;
+                    syncChatVersions();
+                    chatVersion.value = result.model;
+                    renderChatPickers();
+                }
+                historyModel = result.model;
+                showChatMessage(`Switched to ${modelDisplayName(result.model, true)}.`, 'chat-preview-response');
+            }
             showChatMessage(result.answer, 'chat-preview-response');
             chatHistory.push({ role: 'user', content: question }, { role: 'assistant', content: result.answer.slice(0, 4000) });
-            chatHistory = chatHistory.slice(-10);
+            chatHistory = chatHistory.slice(-8);
             chatInput.value = '';
             chatInput.focus();
         }
