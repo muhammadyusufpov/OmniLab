@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Solve eight dilution practice problems with clear worked answers. Use C1V1 = C2V2 to find concentration, stock volume, water added, and serial dilution.">
+    <title>Dilution practice problems: 8 worked answers | OmniLab</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="OmniLab">
+    <meta property="og:title" content="Dilution practice problems: 8 worked answers | OmniLab">
+    <meta property="og:description" content="Eight dilution problems with worked answers, from one step to serial dilution.">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ social_preview_url }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include "partials/product_analytics.html" %}
+    <script type="application/ld+json">{{ page_schema_json|safe }}</script>
+</head>
+<body class="guide-page">
+    <header class="guide-site-header">
+        <a class="guide-brand" href="{% url 'index' %}" aria-label="OmniLab home"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
+        <span class="guide-site-label">Chemistry guides</span>
+    </header>
+    <main>
+        <article class="reaction-lab-shell practice-shell">
+            <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'guide_library' %}">Chemistry guides</a><span aria-hidden="true">/</span><span>Dilution practice</span></nav>
+            <section class="reaction-lab-hero" aria-labelledby="practice-heading">
+                <div class="reaction-lab-hero-copy">
+                    <p class="guide-context">Eight questions · Worked answers</p>
+                    <h1 id="practice-heading">Dilution practice problems with worked answers</h1>
+                    <p class="reaction-lab-lede">Find the missing concentration or volume. Start with one dilution, then try two steps in a row.</p>
+                    <a class="guide-primary" href="#practice-questions">Start the problems {% include "partials/icon_arrow_right.html" %}</a>
+                </div>
+                <figure class="guide-preview reaction-lab-preview">
+                    <div class="guide-preview-frame">
+                        <img src="{% static 'images/guide-result-current.png' %}" alt="The OmniLab chemistry workspace, a separate tool for supported reaction lessons">
+                        <span class="guide-preview-label">OmniLab chemistry workspace</span>
+                    </div>
+                    <figcaption>The lab teaches supported reactions. Work these dilution calculations on this page.</figcaption>
+                </figure>
+            </section>
+            <section class="practice-method" aria-labelledby="method-heading">
+                <p class="guide-section-label">Method</p>
+                <h2 id="method-heading">Keep the amount of solute constant.</h2>
+                <p>For a simple dilution, use <strong>C₁V₁ = C₂V₂</strong>. C₁ is the stock concentration. V₁ is the stock volume you take. C₂ is the final concentration. V₂ is the <em>total final solution volume</em>, not the water you add. Use matching concentration and volume units on both sides.</p>
+                <p>The equation assumes you add solvent without adding or losing solute. It does not describe a reaction, a change in solute, or the precise volume of every real mixture. First rearrange for the unknown. Then check that the diluted concentration is lower and the final volume is larger.</p>
+                <p>Use the questions before opening each answer. The first five use one step. The last three cover a factor, a two-step dilution, and a unit conversion.</p>
+                <p>Source: <a href="https://openstax.org/books/chemistry-2e/pages/3-key-equations" target="_blank" rel="noopener noreferrer">OpenStax Chemistry 2e, chapter 3 key equations</a>.</p>
+            </section>
+            <section class="practice-list" id="practice-questions" aria-labelledby="questions-heading">
+                <div class="practice-list-intro"><p class="guide-section-label">Try, then check</p><h2 id="questions-heading">Eight dilution problems</h2><p>Write your result and units before you open the answer.</p></div>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">01</span><span class="practice-type">Final concentration</span></div><h3>What concentration remains after dilution?</h3><p>Take 20.0 mL of a 2.00 M salt solution. Dilute it to a total volume of 100.0 mL. Find C₂.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">C₂ = (2.00 M × 20.0 mL) ÷ 100.0 mL = 0.400 M</p><p>The mL units cancel. The final volume is five times the starting volume, so the concentration falls to one fifth. The answer is lower than the stock concentration, as expected.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">02</span><span class="practice-type">Stock volume</span></div><h3>How much stock solution do you need?</h3><p>You need 250.0 mL of 0.200 M solution from a 1.00 M stock. Find V₁.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">V₁ = (0.200 M × 250.0 mL) ÷ 1.00 M = 50.0 mL</p><p>Take 50.0 mL of stock and bring the solution to a total volume of 250.0 mL. The calculated 50.0 mL is the stock portion, not the total volume.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">03</span><span class="practice-type">Final volume</span></div><h3>What final volume gives the target concentration?</h3><p>Start with 25.0 mL of 0.800 M dye solution. Find the total volume needed for 0.100 M.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">V₂ = (0.800 M × 25.0 mL) ÷ 0.100 M = 200.0 mL</p><p>The target concentration is one eighth of the stock concentration. The final volume must be eight times the stock portion. Bring the solution to 200.0 mL total.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">04</span><span class="practice-type">Solvent added</span></div><h3>How much water is added in the ideal model?</h3><p>Dilute 40.0 mL of a 1.50 M solution to 0.300 M. Assume volumes add. Find the water volume.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">V₂ = (1.50 M × 40.0 mL) ÷ 0.300 M = 200.0 mL</p><p>The equation gives <em>final solution volume</em>. Under the stated additive-volume assumption, water added is 200.0 − 40.0 = <strong>160.0 mL</strong>. If you report 200.0 mL of water, you confuse final volume with added solvent.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">05</span><span class="practice-type">Dilution factor</span></div><h3>What is the dilution factor?</h3><p>Take 5.0 mL of a 12.0 mg/mL solution and bring it to 60.0 mL total. Find the factor and final concentration.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">Factor = 60.0 ÷ 5.0 = 12; C₂ = 12.0 ÷ 12 = 1.00 mg/mL</p><p>The factor compares final volume with the stock portion. Check with the dilution equation: 12.0 × 5.0 = 1.00 × 60.0. Both sides give 60 in matching compound units.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">06</span><span class="practice-type">Two steps</span></div><h3>What remains after two dilutions?</h3><p>A 0.500 M dye solution is diluted 1:5, then 1:4. Here, each ratio compares stock volume with total final volume. Find the final concentration.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">Total factor = 5 × 4 = 20; Cfinal = 0.500 M ÷ 20 = 0.0250 M</p><p>After step one, concentration is 0.100 M. After step two, it is 0.0250 M. Do not add the factors: each new step works on the solution from the step before it.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">07</span><span class="practice-type">Unit check</span></div><h3>How many milliliters of stock are needed?</h3><p>Make 0.500 L of 0.0200 M solution from 0.250 M stock. Give V₁ in mL.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">V₁ = (0.0200 M × 0.500 L) ÷ 0.250 M = 0.0400 L = 40.0 mL</p><p>Keep the volume in liters while solving, then convert. If you use 0.500 as milliliters by mistake, your answer will be one thousand times too small.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">08</span><span class="practice-type">Reasonableness</span></div><h3>Can dilution reach a higher concentration?</h3><p>A student claims 10.0 mL of 0.100 M solution can be diluted to 20.0 mL of 0.200 M solution. Check the claim.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">C₂ = (0.100 M × 10.0 mL) ÷ 20.0 mL = 0.0500 M</p><p>The claim fails the equation. Doubling the volume while keeping the solute amount fixed halves the concentration. To reach 0.200 M, the student would need to change the solute amount or volume in another way.</p></div></details></article>
+            </section>
+            <section class="practice-method" aria-labelledby="boundary-heading"><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">Use these numbers for learning.</h2><p>These are idealized calculations, not verified simulations or physical preparation instructions. They do not account for mixing heat, volume changes, purity, or safety. Follow your instructor's procedure and trained supervision for real solutions.</p></section>
+            <section class="practice-method" aria-labelledby="next-heading"><p class="guide-section-label">Keep studying</p><h2 id="next-heading">Check another chemistry question.</h2><nav class="guide-related-links" aria-label="Related chemistry guides"><a href="{% url 'guide_library' %}"><span class="guide-related-link-copy"><strong>Browse the chemistry guides</strong><small>Choose a worked reaction, equation, or observation.</small></span>{% include "partials/icon_arrow_right.html" %}</a><a href="{% url 'balancing_equations_practice' %}"><span class="guide-related-link-copy"><strong>Balance chemical equations</strong><small>Practice conserving atoms in reaction equations.</small></span>{% include "partials/icon_arrow_right.html" %}</a></nav></section>
+        </article>
+    </main>
+    {% include "partials/site_footer.html" %}
+</body>
+</html>
