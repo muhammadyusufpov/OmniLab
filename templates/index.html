@@ -183,7 +183,7 @@
     </div>
 
     <main class="container-fluid p-0">
-        <section class="lab-workspace row g-0{% if user.is_authenticated %} is-analysis-collapsed{% endif %}" id="lab-workspace" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" aria-label="Virtual chemistry lab">
+        <section class="lab-workspace row g-0{% if user.is_authenticated %} is-analysis-collapsed{% endif %}" id="lab-workspace" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" data-chat-user="{{ user.pk|default:'' }}" aria-label="Virtual chemistry lab">
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
@@ -384,7 +384,6 @@
     <dialog id="save-experiment-dialog" class="save-experiment-dialog" aria-labelledby="save-experiment-title">
       <form id="save-experiment-form">
         <div class="save-experiment-heading"><div><p>EXPERIMENT NOTEBOOK</p><h2 id="save-experiment-title">Save your experiment</h2></div><button type="button" id="save-experiment-close" aria-label="Close">×</button></div>
-        <p class="save-experiment-intro">Keep this lab state and return to it from your dashboard.</p>
         <label for="save-experiment-name">Experiment name <span>Optional</span></label>
         <input id="save-experiment-name" type="text" maxlength="100" placeholder="Untitled" autocomplete="off">
         <label for="save-experiment-note">Short note <span>Optional</span></label>
