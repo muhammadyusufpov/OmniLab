@@ -7,7 +7,7 @@
     <section class="notebook-list" aria-label="Saved experiments">
       <div class="section-heading"><h2>Saved experiments</h2><span>{{ lab_notebooks|length }} saved</span></div>
       {% for item in lab_notebooks %}
-        <a class="notebook-list-item {% if selected_notebook.pk == item.pk %}selected{% endif %}" href="{% url 'dashboard' %}?notebook={{ item.pk }}">
+        <a class="notebook-list-item {% if selected_notebook.pk == item.pk %}selected{% endif %}" href="{{ dashboard_url }}?notebook={{ item.pk }}">
           <span class="notebook-list-icon" aria-hidden="true">▤</span>
           <span><strong>{{ item.title }}</strong><small>{{ item.created_at|date:"M j, Y" }}</small></span>
           <span class="notebook-list-chevron" aria-hidden="true">›</span>
