@@ -13,13 +13,9 @@ LOCAL_DEVELOPMENT_SECRET_KEY = (
 )
 
 DEFAULT_ALLOWED_HOSTS = (
-    "omnilab-bk8q.onrender.com",
-    "muhammadyusufpov.pythonanywhere.com",
-    "omnilab-production-e9116a77.up.railway.app",
-    "127.0.0.1",
-    "localhost",
+    "omnilab.ink",
 )
-DEFAULT_PUBLIC_ORIGIN = "https://omnilab-bk8q.onrender.com"
+DEFAULT_PUBLIC_ORIGIN = "https://omnilab.ink"
 
 
 def get_public_origin(
@@ -27,6 +23,8 @@ def get_public_origin(
 ) -> str:
     """Return the HTTPS origin used by every public discovery URL."""
     environment = os.environ if environ is None else environ
+    if is_production_environment(environment):
+        return DEFAULT_PUBLIC_ORIGIN
     configured_origin = environment.get(
         "OMNILAB_PUBLIC_ORIGIN",
         DEFAULT_PUBLIC_ORIGIN,
@@ -92,8 +90,10 @@ def get_django_secret_key(
 def get_allowed_hosts(
     environ: Mapping[str, str] | None = None,
 ) -> list[str]:
-    """Return configured host names while preserving the current defaults."""
+    """Return configured host names or the production domain."""
     environment = os.environ if environ is None else environ
+    if is_production_environment(environment):
+        return list(DEFAULT_ALLOWED_HOSTS)
     configured_hosts = environment.get("OMNILAB_ALLOWED_HOSTS", "")
     hosts = [
         host.strip()
