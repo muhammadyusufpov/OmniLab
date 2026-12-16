@@ -25,12 +25,13 @@ long random value once, store it in the host's protected environment, and keep
 the same value across restarts. The command exits before changing the database
 when this variable is missing.
 
-Set `OMNILAB_ALLOWED_HOSTS` to the public host names accepted by Django,
-separated by commas. It defaults to the current Render host plus localhost, so a
-different public host must set its own name. Do not include schemes or paths.
+Production accepts `omnilab.ink` only. `OMNILAB_ALLOWED_HOSTS` may list extra
+hosts for local development or previews, separated by commas. Production
+ignores that override. Do not include schemes or paths.
 
-Set `OMNILAB_PUBLIC_ORIGIN` when the public address changes. This one HTTPS
-origin controls canonical tags, social preview URLs, prepared-demo links,
+Production uses `https://omnilab.ink` as its public origin. Local development
+or previews may set `OMNILAB_PUBLIC_ORIGIN`. This one HTTPS origin controls
+canonical tags, social preview URLs, prepared-demo links,
 `sitemap.xml`, and the sitemap address in `robots.txt`. Do not include a path,
 query, fragment, credentials, or trailing slash. Keep `OMNILAB_NOINDEX=true` on
 temporary deployments independently of this origin setting.
@@ -44,7 +45,7 @@ The remaining deployment variables are optional:
 | `DATABASE_URL` | unset | Durable PostgreSQL database for accounts and saved chemical sets. Required to enable accounts in production. |
 | `OMNILAB_REACTION_RATE_LIMIT_DATABASE_PATH` | Beside `OMNILAB_DATABASE_PATH` | Shared SQLite counter for reaction limits across Gunicorn workers. |
 | `OMNILAB_STATIC_ROOT` | `.deploy/staticfiles` | WhiteNoise collection target. |
-| `OMNILAB_PUBLIC_ORIGIN` | `https://omnilab-bk8q.onrender.com` | HTTPS origin for every absolute public discovery URL. |
+| `OMNILAB_PUBLIC_ORIGIN` | `https://omnilab.ink` | HTTPS origin for every absolute public discovery URL. |
 | `OMNILAB_NOINDEX` | unset | Set to `true` on temporary or preview deployments to send `X-Robots-Tag: noindex, nofollow` on every response. |
 | `OMNILAB_PYTHON` | `python3` | Python executable used to create the virtual environment. |
 | `PORT` | `8000` | Port Gunicorn listens on. |
@@ -76,7 +77,7 @@ After the service restarts, check the homepage, chemistry lab, and a current
 reaction guide with one read-only command:
 
 ```bash
-python3 deploy/check_routes.py https://omnilab-bk8q.onrender.com
+python3 deploy/check_routes.py https://omnilab.ink
 ```
 
 The command prints PASS or FAIL for each route and exits non-zero if any route
