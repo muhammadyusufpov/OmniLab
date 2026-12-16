@@ -248,7 +248,7 @@ class DeploymentConfigurationTests(SimpleTestCase):
         )
 
     def test_allowed_hosts_default_to_the_new_domain_only(self):
-        self.assertEqual(get_allowed_hosts({}), ["omnilab.ink"])
+        self.assertEqual(get_allowed_hosts({}), ["omnilab.ink", "dashboard.omnilab.ink"])
 
     def test_production_ignores_stale_domain_overrides(self):
         environment = {
@@ -256,7 +256,7 @@ class DeploymentConfigurationTests(SimpleTestCase):
             "OMNILAB_ALLOWED_HOSTS": "omnilab-bk8q.onrender.com",
             "OMNILAB_PUBLIC_ORIGIN": "https://omnilab-bk8q.onrender.com",
         }
-        self.assertEqual(get_allowed_hosts(environment), ["omnilab.ink"])
+        self.assertEqual(get_allowed_hosts(environment), ["omnilab.ink", "dashboard.omnilab.ink"])
         self.assertEqual(get_public_origin(environment), "https://omnilab.ink")
 
     def test_django_uses_explicit_hosts_and_rejects_an_unrelated_host(self):

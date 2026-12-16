@@ -54,7 +54,7 @@ def _auth_page(request, mode, error=None, email="", error_field=None):
 
 def sign_up(request):
     if request.user.is_authenticated:
-        return redirect(_next_destination(request) or "dashboard")
+        return redirect(_next_destination(request) or settings.LOGIN_REDIRECT_URL)
     if not _available():
         return _auth_page(request, "signup")
     if request.method == "POST":
@@ -76,13 +76,13 @@ def sign_up(request):
         user = User.objects.create_user(username=email, email=email, password=password)
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         request.session['omnilab_signup_completed'] = True
-        return redirect(_next_destination(request) or "dashboard")
+        return redirect(_next_destination(request) or settings.LOGIN_REDIRECT_URL)
     return _auth_page(request, "signup")
 
 
 def sign_in(request):
     if request.user.is_authenticated:
-        return redirect(_next_destination(request) or "dashboard")
+        return redirect(_next_destination(request) or settings.LOGIN_REDIRECT_URL)
     if not _available():
         return _auth_page(request, "signin")
     if request.method == "POST":
@@ -95,14 +95,14 @@ def sign_in(request):
         if user is None:
             return _auth_page(request, "signin", "Incorrect email or password.", email, "password")
         login(request, user)
-        return redirect(_next_destination(request) or "dashboard")
+        return redirect(_next_destination(request) or settings.LOGIN_REDIRECT_URL)
     return _auth_page(request, "signin")
 
 
 @require_POST
 def sign_out(request):
     logout(request)
-    return redirect("index")
+    return redirect(settings.OMNILAB_PUBLIC_ORIGIN + "/" if settings.IS_PRODUCTION_ENVIRONMENT else "index")
 
 
 @login_required(login_url="sign_in")
@@ -332,7 +332,7 @@ def update_account_settings(request):
             if not error:
                 user.delete()
                 logout(request)
-                return redirect("index")
+                return redirect(settings.OMNILAB_PUBLIC_ORIGIN + "/" if settings.IS_PRODUCTION_ENVIRONMENT else "index")
     else:
         return HttpResponseBadRequest("Unknown account action.")
     if error:
@@ -393,7 +393,7 @@ def save_lab_notebook(request):
             owner=request.user, title=title.strip(), note=note.strip(), snapshot=snapshot,
         )
     return JsonResponse({"id": notebook.pk, "title": notebook.title,
-                         "dashboard_url": reverse("dashboard") + "?section=notebook"}, status=201)
+                         "dashboard_url": settings.LOGIN_REDIRECT_URL + "?section=notebook"}, status=201)
 
 
 @login_required(login_url="sign_in")
@@ -403,7 +403,7 @@ def delete_lab_notebook(request, pk):
     if request.POST.get("confirm") != "delete":
         return HttpResponseBadRequest("Confirm deletion first.")
     notebook.delete()
-    return redirect(reverse("dashboard") + "?section=notebook")
+    return redirect(settings.LOGIN_REDIRECT_URL + "?section=notebook")
 
 
 def _notebook_result(notebook):
@@ -460,7 +460,7 @@ def save_notebook(request):
     notebook.conclusion = payload.get("conclusion", "")
     notebook.notes = payload.get("notes", "")
     notebook.save()
-    return JsonResponse({"id": notebook.pk, "dashboard_url": reverse("dashboard")}, status=status)
+    return JsonResponse({"id": notebook.pk, "dashboard_url": settings.LOGIN_REDIRECT_URL}, status=status)
 
 
 @login_required(login_url="sign_in")
@@ -500,7 +500,7 @@ def export_notebook(request, pk):
 def delete_notebook(request, pk):
     notebook = get_object_or_404(ExperimentNotebook, pk=pk, owner=request.user)
     notebook.delete()
-    return redirect("dashboard")
+    return redirect(settings.LOGIN_REDIRECT_URL)
 
 
 _CHEMICAL_IDS = {
@@ -533,7 +533,7 @@ def save_chemicals(request):
         title=" + ".join(chemicals[:3]) + (" + more" if len(chemicals) > 3 else ""),
         chemicals=chemicals,
     )
-    return JsonResponse({"id": experiment.pk, "dashboard_url": reverse("dashboard")}, status=201)
+    return JsonResponse({"id": experiment.pk, "dashboard_url": settings.LOGIN_REDIRECT_URL}, status=201)
 
 
 @login_required(login_url="sign_in")
@@ -547,4 +547,4 @@ def open_saved_chemicals(request, pk):
 def delete_saved_chemicals(request, pk):
     experiment = get_object_or_404(SavedExperiment, pk=pk, owner=request.user)
     experiment.delete()
-    return redirect("dashboard")
+    return redirect(settings.LOGIN_REDIRECT_URL)

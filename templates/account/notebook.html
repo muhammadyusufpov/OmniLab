@@ -1,7 +1,7 @@
 {% load static %}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{{ notebook.title }} | OmniLab</title><link rel="stylesheet" href="{% static 'css/fonts.css' %}"><link rel="stylesheet" href="{% static 'css/account.css' %}"></head><body>
 <main style="max-width:760px;margin:4rem auto;padding:0 1.25rem 5rem;line-height:1.7">
-  <a href="{% url 'dashboard' %}">← Dashboard</a>
+  <a href="{{ dashboard_url }}">← Dashboard</a>
   <p style="margin-top:2rem;color:#66736e">Saved notebook</p>
   <h1>{{ notebook.title }}</h1>
   <p>{{ notebook.experiment_date|date:"M j, Y" }} · {{ notebook.duration_minutes }} min</p>
