@@ -14,6 +14,7 @@ LOCAL_DEVELOPMENT_SECRET_KEY = (
 
 DEFAULT_ALLOWED_HOSTS = (
     "omnilab.ink",
+    "dashboard.omnilab.ink",
 )
 DEFAULT_PUBLIC_ORIGIN = "https://omnilab.ink"
 
