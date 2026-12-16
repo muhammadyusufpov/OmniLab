@@ -823,6 +823,7 @@ body {
     min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 24px;
     border-left: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
     background: var(--bg-main);
@@ -832,6 +833,8 @@ body {
     gap: 16px;
     position: relative;
 }
+
+.ai-sidebar::-webkit-scrollbar { display: none; }
 
 .lab-workspace { position: relative; }
 
@@ -1094,19 +1097,6 @@ body {
     background: var(--bg-main);
     color: var(--text-color);
     box-shadow: 0 2px 10px color-mix(in srgb, var(--text-color) 9%, transparent);
-}
-
-.analysis-tab-new {
-    display: inline-block;
-    margin-left: 5px;
-    padding: 2px 5px;
-    border-radius: 4px;
-    background: #d9f6e4;
-    color: #135c37;
-    font-size: 9px;
-    font-weight: 800;
-    line-height: 1.2;
-    vertical-align: middle;
 }
 
 .analysis-view-tab:focus-visible,
