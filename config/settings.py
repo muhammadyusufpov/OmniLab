@@ -42,7 +42,7 @@ ALLOWED_HOSTS = get_allowed_hosts()
 
 # The public HTTPS edge may forward requests to Django over HTTP.
 # Trust only its browser origin for CSRF-protected form posts.
-CSRF_TRUSTED_ORIGINS = ["https://omnilab.ink"]
+CSRF_TRUSTED_ORIGINS = ["https://omnilab.ink", "https://dashboard.omnilab.ink"]
 
 # One origin owns every canonical, social preview, sitemap, robots, and
 # prepared-demo URL. A host change requires only this setting and its matching
@@ -65,6 +65,8 @@ SECURE_PROXY_SSL_HEADER = (
 SECURE_SSL_REDIRECT = IS_PRODUCTION_ENVIRONMENT
 SESSION_COOKIE_SECURE = IS_PRODUCTION_ENVIRONMENT
 CSRF_COOKIE_SECURE = IS_PRODUCTION_ENVIRONMENT
+SESSION_COOKIE_DOMAIN = ".omnilab.ink" if IS_PRODUCTION_ENVIRONMENT else None
+CSRF_COOKIE_DOMAIN = ".omnilab.ink" if IS_PRODUCTION_ENVIRONMENT else None
 
 # Start with a one-hour HSTS window. Keep subdomains and preload disabled until
 # the production proxy behavior has a longer observation history. Silence only
@@ -115,6 +117,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'config.middleware.DashboardSubdomainMiddleware',
     'config.middleware.SearchIndexControlMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -143,7 +146,7 @@ SOCIALACCOUNT_EMAIL_REQUIRED = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 SOCIALACCOUNT_STORE_TOKENS = False
-LOGIN_REDIRECT_URL = '/dashboard/'
+LOGIN_REDIRECT_URL = 'https://dashboard.omnilab.ink/' if IS_PRODUCTION_ENVIRONMENT else '/dashboard/'
 SOCIALACCOUNT_PROVIDERS = {
     'github': {'SCOPE': ['user:email']},
     'google': {'SCOPE': ['email', 'profile'], 'OAUTH_PKCE_ENABLED': True},
