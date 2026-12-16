@@ -361,7 +361,7 @@ class AccountFlowTests(TestCase):
         self.assertContains(lab, 'class="analysis-mixture-row"')
         self.assertContains(lab, 'class="two-vessel-controls"')
         self.assertLess(lab.content.index(b'class="two-vessel-controls"'), lab.content.index(b'id="canvas-zone"'))
-        self.assertContains(lab, 'Chatting <span class="analysis-tab-new">New</span></button>')
+        self.assertContains(lab, 'Chatting</button>')
         self.assertNotContains(lab, 'id="guide-library-title"')
         self.assertNotContains(lab, 'class="site-footer"')
         self.assertContains(self.client.get(reverse("index")), f'class="landing-primary" href="{reverse("dashboard")}"')
