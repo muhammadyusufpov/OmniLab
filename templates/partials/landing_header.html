@@ -1,6 +1,6 @@
 {% load static %}
     <header class="landing-header">
-        <a class="landing-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
+        <a class="landing-brand" href="{% if user.is_authenticated %}{{ dashboard_url }}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
         <nav class="landing-nav" aria-label="Main navigation">
             <div class="landing-products-nav">
                 <button class="landing-products-trigger" type="button" aria-haspopup="true" aria-controls="landing-products-menu">Product <svg class="landing-products-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -16,11 +16,11 @@
             <a href="{% url 'contact' %}">Contact</a>
         </nav>
         <nav class="landing-account-nav" aria-label="Account">
-            {% if user.is_authenticated %}<a class="landing-dashboard-link" href="{% url 'dashboard' %}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+            {% if user.is_authenticated %}<a class="landing-dashboard-link" href="{{ dashboard_url }}">Dashboard</a><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
             {% else %}<a class="landing-account-sign-in" href="{% url 'sign_in' %}">Sign In</a><a class="landing-account-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
         </nav>
         <div class="landing-mobile-controls">
-            {% if user.is_authenticated %}<a class="landing-mobile-primary" href="{% url 'dashboard' %}">Dashboard</a>
+            {% if user.is_authenticated %}<a class="landing-mobile-primary" href="{{ dashboard_url }}">Dashboard</a>
             {% else %}<a class="landing-mobile-primary" href="{% url 'sign_up' %}">Get Started</a>{% endif %}
             <details class="landing-mobile-menu">
                 <summary aria-label="Toggle navigation"><span class="landing-menu-icon" aria-hidden="true"></span></summary>
