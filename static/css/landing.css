@@ -129,10 +129,10 @@
 .chemistry-product-copy>p:not(.landing-eyebrow){max-width:42ch;margin:26px 0 30px;color:#526057;font-size:17px;line-height:1.65}
 .chemistry-product-visual{position:relative;container-type:inline-size;margin:0;overflow:hidden;border:1px solid #dae1db;border-radius:19px;background:#fff;box-shadow:0 24px 60px rgba(25,48,32,.11);transform:rotate(1deg)}
 .chemistry-product-visual img{display:block;width:100%;height:auto}
-.chemistry-product-preview-label{position:absolute;top:3.2%;left:1.7%;box-sizing:border-box;width:38%;padding:1.5%;border-radius:1.3cqw;background:#fff;box-shadow:0 1.2cqw 2.5cqw rgba(25,48,32,.12);color:#202321}
-.chemistry-product-preview-label strong{display:block;font-size:clamp(12px,2.15cqw,32px);font-weight:800;letter-spacing:-.04em;line-height:1.15;text-wrap:balance}
-.chemistry-product-preview-label p{margin:1.4cqw 0 1.7cqw;color:#526057;font-size:clamp(9px,1.4cqw,20px);line-height:1.45}
-.chemistry-product-preview-label a{display:inline-flex;align-items:center;gap:.8cqw;color:#245c39;font-size:clamp(9px,1.45cqw,21px);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.chemistry-product-preview-label{position:absolute;top:2.8%;left:1.6%;box-sizing:border-box;width:23.5%;padding:1.3cqw;border-radius:.75cqw;background:#fff;box-shadow:0 .6cqw 1.5cqw rgba(25,48,32,.1);color:#202321}
+.chemistry-product-preview-label strong{display:block;font-size:2.3cqw;font-weight:700;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+.chemistry-product-preview-label p{margin:1cqw 0 1.3cqw;color:#555;font-size:.9cqw;line-height:1.5}
+.chemistry-product-preview-label a{display:inline-flex;align-items:center;justify-content:space-between;gap:1cqw;min-height:2.85cqw;padding:.6cqw .95cqw;border-radius:.5cqw;background:#202321;color:#fff;font-size:.95cqw;font-weight:700;line-height:1.35;text-decoration:none}
 .chemistry-product-visual figcaption{padding:14px 20px 18px;color:#6b756d;font-size:12px}
 .chemistry-product-capabilities{padding:82px 32px 95px;background:#fff}
 .chemistry-product-section-head,.chemistry-product-capability-grid{max-width:1176px;margin:auto}
