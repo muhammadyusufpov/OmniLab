@@ -13,7 +13,7 @@ def _hostname(value: str) -> str | None:
         return None
 
 
-def product_analytics(request) -> dict[str, bool]:
+def product_analytics(request) -> dict[str, bool | str]:
     """Enable analytics only on the configured, indexable public host."""
     public_origin = getattr(settings, "OMNILAB_PUBLIC_ORIGIN", "")
     request_hostname = _hostname(f"//{request.get_host()}")
@@ -25,6 +25,7 @@ def product_analytics(request) -> dict[str, bool]:
         and request_hostname == public_hostname
     )
     return {
+        "dashboard_url": settings.LOGIN_REDIRECT_URL,
         "product_analytics_enabled": enabled,
         "signup_completed": bool(
             enabled and request.user.is_authenticated
