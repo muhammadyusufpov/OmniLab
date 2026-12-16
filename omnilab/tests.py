@@ -247,22 +247,35 @@ class DeploymentConfigurationTests(SimpleTestCase):
             ["lab.example.edu", "staging.example.edu"],
         )
 
-    def test_allowed_hosts_keep_the_current_render_default(self):
-        self.assertIn(
-            "omnilab-bk8q.onrender.com",
-            get_allowed_hosts({}),
-        )
+    def test_allowed_hosts_default_to_the_new_domain_only(self):
+        self.assertEqual(get_allowed_hosts({}), ["omnilab.ink"])
+
+    def test_production_ignores_stale_domain_overrides(self):
+        environment = {
+            "RENDER": "true",
+            "OMNILAB_ALLOWED_HOSTS": "omnilab-bk8q.onrender.com",
+            "OMNILAB_PUBLIC_ORIGIN": "https://omnilab-bk8q.onrender.com",
+        }
+        self.assertEqual(get_allowed_hosts(environment), ["omnilab.ink"])
+        self.assertEqual(get_public_origin(environment), "https://omnilab.ink")
 
     def test_django_uses_explicit_hosts_and_rejects_an_unrelated_host(self):
         self.assertTrue(set(get_allowed_hosts()).issubset(settings.ALLOWED_HOSTS))
         self.assertNotIn("*", settings.ALLOWED_HOSTS)
-        for hostname in ("omnilab-bk8q.onrender.com", "localhost", "127.0.0.1"):
+        response = self.client.get("/health/", HTTP_HOST="omnilab.ink")
+        self.assertEqual(response.status_code, 200)
+
+        for hostname in (
+            "omnilab-bk8q.onrender.com",
+            "muhammadyusufpov.pythonanywhere.com",
+            "omnilab-production-e9116a77.up.railway.app",
+            "localhost",
+            "127.0.0.1",
+            "unrelated.example.com",
+        ):
             with self.subTest(hostname=hostname):
                 response = self.client.get("/health/", HTTP_HOST=hostname)
-                self.assertEqual(response.status_code, 200)
-
-        response = self.client.get("/health/", HTTP_HOST="unrelated.example.com")
-        self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.status_code, 400)
 
     def test_noindex_switch_is_explicit_and_host_neutral(self):
         self.assertTrue(
@@ -382,7 +395,7 @@ class ProductionTransportSecurityTests(SimpleTestCase):
     def test_forwarded_https_request_is_not_redirected(self):
         response = self.client.get(
             "/contact/",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
             HTTP_X_FORWARDED_PROTO="https",
         )
 
@@ -396,13 +409,13 @@ class ProductionTransportSecurityTests(SimpleTestCase):
     def test_plain_http_request_redirects_to_https(self):
         response = self.client.get(
             "/contact/",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
         )
 
         self.assertEqual(response.status_code, 301)
         self.assertEqual(
             response["Location"],
-            "https://omnilab-bk8q.onrender.com/contact/",
+            "https://omnilab.ink/contact/",
         )
 
     @override_settings(
@@ -412,7 +425,7 @@ class ProductionTransportSecurityTests(SimpleTestCase):
     def test_production_csrf_and_session_cookies_are_secure(self):
         response = self.client.get(
             "/contact/",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
             HTTP_X_FORWARDED_PROTO="https",
         )
 
@@ -1353,7 +1366,7 @@ class ContactFormTests(TestCase):
     def test_feedback_analytics_are_production_only(self):
         production_response = self.client.get(
             "/contact/?source=reaction_feedback",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
         )
         local_response = self.client.get(
             "/contact/?source=reaction_feedback",
@@ -1386,7 +1399,7 @@ class ContactFormTests(TestCase):
     def test_ordinary_contact_tracks_pageview_without_feedback_events(self):
         response = self.client.get(
             "/contact/",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
         )
 
         self.assertContains(response, "posthog.init(", count=2)
@@ -2343,7 +2356,7 @@ class GuidedExperimentPageTests(TestCase):
             with self.subTest(path=path):
                 response = self.client.get(
                     path,
-                    HTTP_HOST="omnilab-bk8q.onrender.com",
+                    HTTP_HOST="omnilab.ink",
                 )
 
                 for setting in (
@@ -3843,7 +3856,7 @@ class AnalyticsInstrumentationTests(TestCase):
     def test_homepage_uses_privacy_limited_posthog_configuration(self):
         response = self.client.get(
             "/lab/",
-            HTTP_HOST="omnilab-bk8q.onrender.com",
+            HTTP_HOST="omnilab.ink",
         )
 
         for setting in (
@@ -3862,6 +3875,7 @@ class AnalyticsInstrumentationTests(TestCase):
             html=True,
         )
 
+    @override_settings(ALLOWED_HOSTS=["omnilab.ink", "localhost", "testserver"])
     def test_live_posthog_follows_the_default_public_origin_hostname(self):
         analytics_paths = (
             "/",
@@ -3889,7 +3903,7 @@ class AnalyticsInstrumentationTests(TestCase):
             with self.subTest(hostname="production", path=path):
                 response = self.client.get(
                     path,
-                    HTTP_HOST="omnilab-bk8q.onrender.com",
+                    HTTP_HOST="omnilab.ink",
                 )
 
                 self.assertEqual(response.status_code, 200)
@@ -5165,8 +5179,8 @@ class ReactionCsrfProtectionTests(TestCase):
             "2Na(s) + Cl2(g) -> 2NaCl(s)",
         )
 
-    def test_railway_https_origin_works_behind_http_proxy(self):
-        host = "omnilab-production-e9116a77.up.railway.app"
+    def test_public_https_origin_works_behind_http_proxy(self):
+        host = "omnilab.ink"
         origin = f"https://{host}"
         page = self.client.get("/first-experiment/", HTTP_HOST=host)
         self.assertEqual(page.status_code, 200)
@@ -5725,7 +5739,7 @@ class LabJourneyRepairTests(TestCase):
         self.assertNotIn("resetBtn.disabled", interactions)
 
 
-@override_settings(ALLOWED_HOSTS=['omnilab-bk8q.onrender.com', 'localhost'], OMNILAB_NOINDEX=False)
+@override_settings(ALLOWED_HOSTS=['omnilab.ink', 'localhost'], OMNILAB_NOINDEX=False)
 class PublicPageTrackingTests(TestCase):
     def test_all_public_html_routes_have_one_pageview_entry(self):
         from omnilab.urls import urlpatterns
@@ -5733,7 +5747,7 @@ class PublicPageTrackingTests(TestCase):
         routes = ['/'] + ['/' + str(p.pattern) for p in urlpatterns if p.name not in excluded]
         for route in routes:
             with self.subTest(route=route):
-                response = self.client.get(route, HTTP_HOST='omnilab-bk8q.onrender.com')
+                response = self.client.get(route, HTTP_HOST='omnilab.ink')
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'capturePageView();', count=1)
                 self.assertContains(response, 'before_send: sanitizePayload', count=1)
