@@ -1096,6 +1096,19 @@ body {
     box-shadow: 0 2px 10px color-mix(in srgb, var(--text-color) 9%, transparent);
 }
 
+.analysis-tab-new {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #d9f6e4;
+    color: #135c37;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
 .analysis-view-tab:focus-visible,
 .chat-composer select:focus-visible,
 .chat-composer textarea:focus-visible,
