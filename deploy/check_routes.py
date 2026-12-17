@@ -22,7 +22,7 @@ class NoRedirects(HTTPRedirectHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("base_url", help="Origin to check, such as https://omnilab-bk8q.onrender.com")
+    parser.add_argument("base_url", help="Origin to check, such as https://omnilab.ink")
     args = parser.parse_args()
     parsed = urlparse(args.base_url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.path not in ("", "/"):

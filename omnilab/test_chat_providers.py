@@ -69,7 +69,7 @@ class ChatProviderTests(TestCase):
             router_req = urlopen.call_args.args[0]
             self.assertEqual(router_req.full_url, "https://openrouter.ai/api/v1/chat/completions")
             self.assertEqual(router_req.get_header("Authorization"), "Bearer router-test")
-            self.assertEqual(router_req.get_header("Http-referer"), "https://omnilab-bk8q.onrender.com")
+            self.assertEqual(router_req.get_header("Http-referer"), "https://omnilab.ink")
             self.assertEqual(router_req.get_header("X-title"), "OmniLab")
             self.assertEqual(json.loads(router_req.data)["model"], "deepseek/deepseek-r1:free")
 

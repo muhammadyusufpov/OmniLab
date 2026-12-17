@@ -7,8 +7,8 @@ OmniLab uses two OAuth apps. Create them under accounts you control. Keep client
 Create a GitHub OAuth app at https://github.com/settings/applications/new.
 
 - Application name: OmniLab
-- Homepage URL: `https://omnilab-bk8q.onrender.com/`
-- Authorization callback URL: `https://omnilab-bk8q.onrender.com/accounts/github/login/callback/`
+- Homepage URL: `https://omnilab.ink/`
+- Authorization callback URL: `https://omnilab.ink/accounts/github/login/callback/`
 
 Copy its client ID and client secret into Render as `OMNILAB_GITHUB_CLIENT_ID` and `OMNILAB_GITHUB_CLIENT_SECRET`.
 
@@ -16,8 +16,8 @@ Copy its client ID and client secret into Render as `OMNILAB_GITHUB_CLIENT_ID` a
 
 Create a Google Cloud OAuth client of type **Web application**. Configure the OAuth consent screen for OmniLab.
 
-- Authorized JavaScript origin: `https://omnilab-bk8q.onrender.com`
-- Authorized redirect URI: `https://omnilab-bk8q.onrender.com/accounts/google/login/callback/`
+- Authorized JavaScript origin: `https://omnilab.ink`
+- Authorized redirect URI: `https://omnilab.ink/accounts/google/login/callback/`
 
 Copy its client ID and client secret into Render as `OMNILAB_GOOGLE_CLIENT_ID` and `OMNILAB_GOOGLE_CLIENT_SECRET`. If the consent screen remains in testing mode, add your test Google account as a test user. Google may require further consent-screen review before public use.
 
