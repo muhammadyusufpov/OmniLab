@@ -69,7 +69,7 @@ Then say:
 > Choose what to try. You can stop at any time.
 
 Open the single chemistry workspace:
-`https://omnilab-bk8q.onrender.com/lab/`
+`https://omnilab.ink/lab/`
 
 Let the student decide what to do. If they become silent, ask only one of these
 neutral prompts:
