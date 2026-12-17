@@ -1273,7 +1273,7 @@ class HomepageGuideLibraryTests(TestCase):
 
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-    DEFAULT_FROM_EMAIL="omnilab-bk8q@mail.tin.computer",
+    DEFAULT_FROM_EMAIL="support@omnilab.ink",
     OMNILAB_CONTACT_TO_EMAIL="founder@example.com",
 )
 class ContactFormTests(TestCase):
@@ -1284,6 +1284,11 @@ class ContactFormTests(TestCase):
         response = self.client.get("/contact/")
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            'Need help or have a question? Email us at <a href="mailto:support@omnilab.ink">support@omnilab.ink</a> or fill out the form below',
+            html=True,
+        )
         self.assertContains(response, "<h1 id=\"contact-heading\">Get in touch with OmniLab.</h1>", html=True)
         self.assertContains(response, '<form class="contact-form" method="post"', html=False)
         self.assertContains(response, '<label for="id_first_name">First name<span aria-hidden="true">*</span></label>', html=True)
@@ -1303,9 +1308,30 @@ class ContactFormTests(TestCase):
         self.assertNotContains(response, "report something that isn't working")
         self.assertNotContains(
             response,
-            'href="mailto:omnilab-bk8q@mail.tin.computer">Contact</a>',
+            'href="mailto:support@omnilab.ink">Contact</a>',
         )
         self.assertNotContains(response, "What were you trying to show?")
+
+    def test_legal_contact_addresses_match_their_purpose(self):
+        for path, address in (
+            ("/terms/", "support@omnilab.ink"),
+            ("/privacy/", "privacy@omnilab.ink"),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    f'<a href="mailto:{address}">{address}</a>',
+                    count=2,
+                    html=True,
+                )
+        self.assertContains(
+            self.client.get("/terms/"),
+            '<a href="mailto:privacy@omnilab.ink">privacy@omnilab.ink</a>',
+            count=2,
+            html=True,
+        )
 
     def test_reaction_feedback_prefills_only_the_fixed_questions_and_source(self):
         response = self.client.get(
