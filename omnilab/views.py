@@ -9,7 +9,6 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
-from django.core.mail import EmailMessage
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,9 +19,10 @@ from .measured_experiment import UnsupportedExperiment, calculate_neutralization
 from .separation_experiment import UnsupportedSeparation, calculate_filtration
 
 from .email_delivery import (
-    ContactEmailDeliveryCountError,
+    ContactEmailConfigurationError,
+    ResendDeliveryError,
     get_contact_email_failure_category,
-    validate_contact_email_configuration,
+    send_contact_email_via_resend,
 )
 from .forms import ContactForm, REACTION_FEEDBACK_SOURCE
 from .reactions import (
@@ -36,7 +36,7 @@ contact_logger = logging.getLogger("omnilab.contact")
 SAFE_MAIL_EXCEPTION_NAMES = frozenset({
     "ConnectionRefusedError",
     "ContactEmailConfigurationError",
-    "ContactEmailDeliveryCountError",
+    "ResendDeliveryError",
     "OSError",
     "SMTPAuthenticationError",
     "SMTPConnectError",
@@ -6210,33 +6210,31 @@ def contact(request):
             form.cleaned_data["message"],
         ]
     )
-    message = EmailMessage(
-        subject=f"OmniLab contact: {subject}",
-        body=body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[settings.OMNILAB_CONTACT_TO_EMAIL],
-        reply_to=[form.cleaned_data["email"]],
-    )
-
     failure_stage = "configuration"
     try:
-        validate_contact_email_configuration()
-        failure_stage = "email_send"
-        delivered_messages = message.send(fail_silently=False)
-        failure_stage = "delivery_count"
-        if delivered_messages != 1:
-            raise ContactEmailDeliveryCountError
+        if not settings.RESEND_API_KEY:
+            raise ContactEmailConfigurationError
+        failure_stage = "resend_api"
+        send_contact_email_via_resend(
+            subject=f"OmniLab contact: {subject}",
+            body=body,
+            reply_to=form.cleaned_data["email"],
+        )
     except Exception as error:
         exception_class = type(error).__name__
         if exception_class not in SAFE_MAIL_EXCEPTION_NAMES:
             exception_class = "OtherError"
         contact_logger.error(
             "contact_email_delivery_failed outcome=failed source=%s "
-            "stage=%s category=%s exception_class=%s",
+            "stage=%s category=%s exception_class=%s "
+            "http_status=%s provider_message=%s",
             "feedback" if is_feedback else "contact",
             failure_stage,
-            get_contact_email_failure_category(error),
+            error.category if isinstance(error, ResendDeliveryError)
+            else get_contact_email_failure_category(error),
             exception_class,
+            error.http_status if isinstance(error, ResendDeliveryError) else "none",
+            error.provider_message if isinstance(error, ResendDeliveryError) else "none",
         )
         form.add_error(
             None,
@@ -6261,7 +6259,7 @@ def contact(request):
 
     contact_logger.info(
         "contact_email_delivery_succeeded outcome=accepted source=%s "
-        "stage=delivery_count category=none exception_class=none",
+        "stage=resend_api category=none exception_class=none",
         "feedback" if is_feedback else "contact",
     )
     if is_feedback:
