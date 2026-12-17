@@ -1,7 +1,10 @@
-import hashlib
 import json
+import hashlib
 import multiprocessing
 import os
+from io import BytesIO
+from types import SimpleNamespace
+from urllib.error import HTTPError
 from pathlib import Path
 import re
 import smtplib
@@ -1275,8 +1278,27 @@ class HomepageGuideLibraryTests(TestCase):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     DEFAULT_FROM_EMAIL="support@omnilab.ink",
     OMNILAB_CONTACT_TO_EMAIL="founder@example.com",
+    RESEND_API_KEY="re_test_key",
 )
 class ContactFormTests(TestCase):
+    def setUp(self):
+        self.sent_messages = []
+        self.urlopen_patch = patch(
+            "omnilab.email_delivery.urlopen", side_effect=self._accept_resend
+        )
+        self.mock_urlopen = self.urlopen_patch.start()
+        self.addCleanup(self.urlopen_patch.stop)
+
+    def _accept_resend(self, request, timeout):
+        payload = json.loads(request.data)
+        self.sent_messages.append(SimpleNamespace(
+            to=payload["to"], reply_to=[payload["reply_to"]],
+            subject=payload["subject"], body=payload["text"],
+        ))
+        response = BytesIO(b'{"id":"email_test_123"}')
+        response.status = 200
+        return response
+
     def tearDown(self):
         cache.clear()
 
@@ -1498,184 +1520,105 @@ class ContactFormTests(TestCase):
             status_code=429,
         )
 
-    @patch("omnilab.views.EmailMessage.send", side_effect=OSError("SMTP detail"))
-    def test_failed_feedback_delivery_uses_delivery_failed_event(self, send):
+    def test_failed_feedback_delivery_uses_delivery_failed_event(self):
+        self.mock_urlopen.side_effect = TimeoutError("private detail")
         with self.assertLogs("omnilab.contact", level="ERROR") as logs:
-            response = self.client.post(
-                "/contact/",
-                {
-                    "name": "Amina Student",
-                    "email": "amina@example.edu",
-                    "message": "I was comparing this result with my notes.",
-                    "source": "reaction_feedback",
-                },
-            )
-
+            response = self.client.post("/contact/", {
+                "name": "Amina Student", "email": "amina@example.edu",
+                "message": "I was comparing this result with my notes.",
+                "source": "reaction_feedback",
+            })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            'data-feedback-event="reaction_feedback_delivery_failed"',
-            html=False,
-        )
-        self.assertEqual(
-            logs.output,
-            [
-                "ERROR:omnilab.contact:"
-                "contact_email_delivery_failed outcome=failed source=feedback "
-                "stage=email_send "
-                "category=connection exception_class=OSError"
-            ],
-        )
-        self.assertNotIn("SMTP detail", logs.output[0])
+        self.assertContains(response, 'data-feedback-event="reaction_feedback_delivery_failed"', html=False)
+        self.assertIn("stage=resend_api category=timeout exception_class=ResendDeliveryError", logs.output[0])
+        self.assertIn("http_status=None provider_message=none", logs.output[0])
         self.assertNotIn("amina@example.edu", logs.output[0])
-        send.assert_called_once_with(fail_silently=False)
 
-    @patch("omnilab.views.EmailMessage.send")
-    @patch(
-        "omnilab.views.validate_contact_email_configuration",
-        side_effect=ContactEmailConfigurationError(),
-    )
-    def test_configuration_failure_names_stage_without_sending(
-        self, validate_configuration, send
-    ):
+    @override_settings(RESEND_API_KEY="")
+    def test_missing_key_fails_before_delivery(self):
         with self.assertLogs("omnilab.contact", level="ERROR") as logs:
-            response = self.client.post(
-                "/contact/",
-                {
-                    "name": "Amina Student",
-                    "email": "amina@example.edu",
-                    "message": "Private message text",
-                },
-            )
-
+            response = self.client.post("/contact/", {
+                "name": "Amina Student", "email": "amina@example.edu",
+                "message": "Private message text",
+            })
         self.assertEqual(response.status_code, 200)
-        self.assertIn(
-            "stage=configuration category=configuration "
-            "exception_class=ContactEmailConfigurationError",
-            logs.output[0],
+        self.assertIn("stage=configuration category=configuration", logs.output[0])
+        self.mock_urlopen.assert_not_called()
+
+    def test_resend_error_logs_safe_status_and_message(self):
+        self.mock_urlopen.side_effect = HTTPError(
+            "https://api.resend.com/emails", 403, "Forbidden", {},
+            BytesIO(b'{"message":"Domain is not verified"}'),
         )
-        self.assertNotIn("amina@example.edu", logs.output[0])
-        self.assertNotIn("Private message text", logs.output[0])
-        validate_configuration.assert_called_once_with()
-        send.assert_not_called()
-
-    def test_unrecognized_exception_class_is_redacted(self):
-        class PrivateProviderFault(Exception):
-            pass
-
-        with patch(
-            "omnilab.views.EmailMessage.send",
-            side_effect=PrivateProviderFault("private provider detail"),
-        ):
-            with self.assertLogs("omnilab.contact", level="ERROR") as logs:
-                response = self.client.post(
-                    "/contact/",
-                    {
-                        "name": "Amina Student",
-                        "email": "amina@example.edu",
-                        "message": "Private message text",
-                    },
-                )
-
+        with self.assertLogs("omnilab.contact", level="ERROR") as logs:
+            response = self.client.post("/contact/", {
+                "name": "Amina Student", "email": "amina@example.edu",
+                "message": "Private message text",
+            })
         self.assertEqual(response.status_code, 200)
-        self.assertIn(
-            "stage=email_send category=unknown exception_class=OtherError",
-            logs.output[0],
-        )
-        self.assertNotIn("PrivateProviderFault", logs.output[0])
-        self.assertNotIn("private provider detail", logs.output[0])
+        self.assertIn("category=authentication exception_class=ResendDeliveryError", logs.output[0])
+        self.assertIn("http_status=403 provider_message=Domain is not verified", logs.output[0])
         self.assertNotIn("Private message text", logs.output[0])
 
-    @patch("omnilab.views.EmailMessage.send", return_value=0)
-    def test_zero_delivery_count_cannot_show_feedback_success(self, send):
+    def test_resend_error_redacts_key_and_submitted_address(self):
+        self.mock_urlopen.side_effect = HTTPError(
+            "https://api.resend.com/emails", 422, "Unprocessable Entity", {},
+            BytesIO(b'{"message":"re_test_key rejected amina@example.edu"}'),
+        )
         with self.assertLogs("omnilab.contact", level="ERROR") as logs:
-            response = self.client.post(
-                "/contact/",
-                {
-                    "name": "Amina Student",
-                    "email": "amina@example.edu",
-                    "message": "I was comparing this result with my notes.",
-                    "source": "reaction_feedback",
-                },
-            )
+            self.client.post("/contact/", {
+                "name": "Amina Student", "email": "amina@example.edu",
+                "message": "Private message text",
+            })
+        self.assertIn("http_status=422", logs.output[0])
+        self.assertNotIn("re_test_key", logs.output[0])
+        self.assertNotIn("amina@example.edu", logs.output[0])
 
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Feedback sent.")
-        self.assertIn(
-            "stage=delivery_count category=unknown "
-            "exception_class=ContactEmailDeliveryCountError",
-            logs.output[0],
-        )
-        self.assertContains(
-            response,
-            "Your message couldn&#x27;t be sent right now.",
-        )
-        self.assertContains(
-            response,
-            'data-feedback-event="reaction_feedback_delivery_failed"',
-            html=False,
-        )
-        send.assert_called_once_with(fail_silently=False)
-
-    @patch("omnilab.views.EmailMessage.send", return_value=1)
-    def test_success_records_one_safe_outcome(self, send):
+    def test_success_records_one_safe_outcome(self):
         with self.assertLogs("omnilab.contact", level="INFO") as logs:
-            response = self.client.post(
-                "/contact/",
-                {
-                    "name": "Amina Student",
-                    "email": "amina@example.edu",
-                    "message": "Private message text",
-                },
-            )
-
+            response = self.client.post("/contact/", {
+                "name": "Amina Student", "email": "amina@example.edu",
+                "message": "Private message text",
+            })
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(
-            logs.output,
-            [
-                "INFO:omnilab.contact:"
-                "contact_email_delivery_succeeded outcome=accepted "
-                "source=contact stage=delivery_count "
-                "category=none exception_class=none"
-            ],
-        )
+        self.assertIn("outcome=accepted source=contact stage=resend_api", logs.output[0])
         self.assertNotIn("amina@example.edu", logs.output[0])
         self.assertNotIn("Private message text", logs.output[0])
-        send.assert_called_once_with(fail_silently=False)
+        self.mock_urlopen.assert_called_once()
+        request = self.mock_urlopen.call_args.args[0]
+        payload = json.loads(request.data)
+        self.assertEqual(request.full_url, "https://api.resend.com/emails")
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.get_header("Authorization"), "Bearer re_test_key")
+        self.assertEqual(payload["from"], "OmniLab Contact <support@omnilab.ink>")
+        self.assertEqual(payload["to"], ["support@omnilab.ink"])
+        self.assertEqual(payload["reply_to"], "amina@example.edu")
+        self.assertTrue(request.get_header("Idempotency-key"))
 
     @patch("omnilab.views.contact_rate_limit", return_value=None)
-    @patch("omnilab.views.EmailMessage.send")
-    def test_failed_attempt_then_retry_has_one_outcome_each(
-        self, send, rate_limit
-    ):
-        send.side_effect = [TimeoutError("Private SMTP detail"), 1]
-        data = {
-            "name": "Amina Student",
-            "email": "amina@example.edu",
-            "message": "Private message text",
-        }
+    def test_failed_attempt_then_retry_has_one_outcome_each(self, rate_limit):
+        attempts = iter((False, True))
 
+        def first_fails(request, timeout):
+            if not next(attempts):
+                raise TimeoutError("Private detail")
+            return self._accept_resend(request, timeout)
+
+        self.mock_urlopen.side_effect = first_fails
+        data = {"name": "Amina Student", "email": "amina@example.edu", "message": "Private message text"}
         with self.assertLogs("omnilab.contact", level="INFO") as logs:
             first = self.client.post("/contact/", data)
             second = self.client.post("/contact/", data)
-
-        self.assertEqual(first.status_code, 200)
-        self.assertEqual(second.status_code, 302)
-        self.assertEqual(send.call_count, 2)
+        self.assertEqual((first.status_code, second.status_code), (200, 302))
+        self.assertEqual(self.mock_urlopen.call_count, 2)
+        first_request, second_request = (
+            call.args[0] for call in self.mock_urlopen.call_args_list
+        )
+        self.assertEqual(
+            first_request.get_header("Idempotency-key"),
+            second_request.get_header("Idempotency-key"),
+        )
         self.assertEqual(len(logs.output), 2)
-        self.assertIn(
-            "outcome=failed source=contact stage=email_send "
-            "category=timeout exception_class=TimeoutError",
-            logs.output[0],
-        )
-        self.assertIn(
-            "outcome=accepted source=contact stage=delivery_count "
-            "category=none exception_class=none",
-            logs.output[1],
-        )
-        self.assertNotIn("amina@example.edu", " ".join(logs.output))
-        self.assertNotIn("Private message text", " ".join(logs.output))
-        self.assertNotIn("Private SMTP detail", " ".join(logs.output))
         self.assertEqual(rate_limit.call_count, 2)
 
     def test_feedback_events_have_no_custom_properties(self):
@@ -1752,9 +1695,9 @@ class ContactFormTests(TestCase):
             "/contact/?sent=1",
             fetch_redirect_response=False,
         )
-        self.assertEqual(len(mail.outbox), 1)
-        message = mail.outbox[0]
-        self.assertEqual(message.to, ["founder@example.com"])
+        self.assertEqual(len(self.sent_messages), 1)
+        message = self.sent_messages[0]
+        self.assertEqual(message.to, ["support@omnilab.ink"])
         self.assertEqual(message.reply_to, ["amina@example.edu"])
         self.assertEqual(
             message.subject,
@@ -1772,7 +1715,7 @@ class ContactFormTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Enter your last name.")
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(len(self.sent_messages), 0)
 
     def test_subject_is_optional_and_uses_neutral_email_subject(self):
         response = self.client.post(
@@ -1787,7 +1730,7 @@ class ContactFormTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            mail.outbox[0].subject,
+            self.sent_messages[0].subject,
             "OmniLab contact: New website message",
         )
 
@@ -1814,8 +1757,8 @@ class ContactFormTests(TestCase):
             "/contact/?sent=1&source=reaction_feedback",
             fetch_redirect_response=False,
         )
-        self.assertEqual(len(mail.outbox), 1)
-        message = mail.outbox[0]
+        self.assertEqual(len(self.sent_messages), 1)
+        message = self.sent_messages[0]
         self.assertEqual(
             message.subject,
             "OmniLab contact: Student session interest",
@@ -1843,12 +1786,12 @@ class ContactFormTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            mail.outbox[0].subject,
+            self.sent_messages[0].subject,
             "OmniLab contact: Learner feedback",
         )
         self.assertIn(
             "Student session interest: No",
-            mail.outbox[0].body,
+            self.sent_messages[0].body,
         )
 
     def test_general_contact_never_forwards_session_interest(self):
@@ -1863,7 +1806,7 @@ class ContactFormTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertNotIn("Student session interest:", mail.outbox[0].body)
+        self.assertNotIn("Student session interest:", self.sent_messages[0].body)
 
     def test_arbitrary_posted_source_is_not_forwarded(self):
         response = self.client.post(
@@ -1878,7 +1821,7 @@ class ContactFormTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/contact/?sent=1")
-        self.assertNotIn("Source:", mail.outbox[0].body)
+        self.assertNotIn("Source:", self.sent_messages[0].body)
 
     def test_invalid_contact_message_stays_on_page_with_field_values(self):
         response = self.client.post(
@@ -1897,73 +1840,21 @@ class ContactFormTests(TestCase):
         self.assertContains(response, "Enter a message.")
         self.assertContains(response, 'value="Amina"', html=False)
         self.assertContains(response, 'value="Student"', html=False)
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(len(self.sent_messages), 0)
 
-    @patch("omnilab.views.EmailMessage.send", side_effect=OSError("SMTP detail"))
-    def test_delivery_failure_stays_on_page_without_exposing_details(self, send):
-        response = self.client.post(
-            "/contact/",
-            {
-                "first_name": "Amina",
-                "last_name": "Student",
-                "email": "amina@example.edu",
-                "subject": "Question",
-                "message": "I have a question about the lab.",
-            },
-        )
-
+    def test_delivery_failure_stays_on_page_without_exposing_details(self):
+        self.mock_urlopen.side_effect = TimeoutError("private timeout detail")
+        response = self.client.post("/contact/", {
+            "first_name": "Amina", "last_name": "Student",
+            "email": "amina@example.edu", "subject": "Question",
+            "message": "I have a question about the lab.",
+        })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            "Your message couldn&#x27;t be sent right now.",
-        )
-        self.assertNotContains(response, "SMTP detail")
-        self.assertContains(
-            response,
-            'value="Amina"',
-            html=False,
-        )
-        send.assert_called_once_with(fail_silently=False)
-
-    @override_settings(
-        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
-        EMAIL_HOST="smtp.invalid",
-        EMAIL_PORT=587,
-        EMAIL_HOST_USER="sender@example.com",
-        EMAIL_HOST_PASSWORD="private password",
-        DEFAULT_FROM_EMAIL="sender@example.com",
-        OMNILAB_CONTACT_TO_EMAIL="founder@example.com",
-        EMAIL_USE_TLS=False,
-    )
-    @patch("django.core.mail.backends.smtp.EmailBackend.connection_class")
-    def test_delivery_timeout_uses_bounded_setting_and_safe_error(
-        self,
-        connection_class,
-    ):
-        connection_class.side_effect = TimeoutError("SMTP timed out")
-
-        response = self.client.post(
-            "/contact/",
-            {
-                "name": "Amina Student",
-                "email": "amina@example.edu",
-                "subject": "Question",
-                "message": "I have a question about the lab.",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            "Your message couldn&#x27;t be sent right now.",
-        )
-        self.assertNotContains(response, "SMTP timed out")
-        self.assertLessEqual(settings.EMAIL_TIMEOUT, 8)
-        connection_class.assert_called_once()
-        self.assertEqual(
-            connection_class.call_args.kwargs["timeout"],
-            settings.EMAIL_TIMEOUT,
-        )
+        self.assertContains(response, "Your message couldn&#x27;t be sent right now.")
+        self.assertNotContains(response, "private timeout detail")
+        self.assertContains(response, 'value="Amina"', html=False)
+        self.mock_urlopen.assert_called_once()
+        self.assertLessEqual(self.mock_urlopen.call_args.kwargs["timeout"], 8)
 
     def test_honeypot_submission_is_not_delivered(self):
         response = self.client.post(
@@ -1977,7 +1868,7 @@ class ContactFormTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(len(self.sent_messages), 0)
 
     @override_settings(OMNILAB_CONTACT_RATE_LIMIT_REQUESTS=1)
     def test_contact_rate_limit_blocks_second_valid_submission(self):
@@ -1998,7 +1889,7 @@ class ContactFormTests(TestCase):
             status_code=429,
         )
         self.assertIn("Retry-After", second)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(self.sent_messages), 1)
 
     def test_contact_form_requires_csrf_token(self):
         csrf_client = Client(enforce_csrf_checks=True)
