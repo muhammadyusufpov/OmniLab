@@ -299,6 +299,7 @@ EMAIL_TIMEOUT = min(
     max(int(os.getenv("OMNILAB_EMAIL_TIMEOUT", "8")), 1),
     8,
 )
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = os.getenv(
     "OMNILAB_CONTACT_FROM_EMAIL",
     "support@omnilab.ink",
