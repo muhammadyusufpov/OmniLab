@@ -48,7 +48,7 @@ def provider_request(provider, key, path, payload=None):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "OmniLab/1.0"}
     if provider == "openrouter":
-        headers.update({"HTTP-Referer": "https://omnilab-bk8q.onrender.com", "X-Title": "OmniLab"})
+        headers.update({"HTTP-Referer": "https://omnilab.ink", "X-Title": "OmniLab"})
     req = urlrequest.Request(base + path, data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
         with urlrequest.urlopen(req, timeout=15) as response:
