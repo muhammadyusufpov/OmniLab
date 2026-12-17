@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const data = new Map();
 const events = [];
 globalThis.window = {
- location: { pathname:'/guides/sodium-and-chlorine-reaction/', search:'?utm_source=reddit&utm_medium=forum&utm_campaign=cycle40', origin:'https://omnilab-bk8q.onrender.com'},
+ location: { pathname:'/guides/sodium-and-chlorine-reaction/', search:'?utm_source=reddit&utm_medium=forum&utm_campaign=cycle40', origin:'https://omnilab.ink'},
  localStorage:{getItem:k=>data.get(k)||null, setItem:(k,v)=>data.set(k,v)},
  posthog:{capture:(...event)=>events.push(event)}
 };
