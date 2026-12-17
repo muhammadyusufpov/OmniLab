@@ -2332,6 +2332,12 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
     text-wrap: pretty;
 }
 
+.contact-lede a {
+    color: #225e3f;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .contact-expectation {
     max-width: 410px;
     padding-top: 22px;
