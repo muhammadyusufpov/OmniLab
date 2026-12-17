@@ -5495,6 +5495,15 @@ def chemistry_lab(request):
         context["reaction_demo"] = SODIUM_CHLORINE_DEMO
         context["reaction_demo_json"] = json.dumps(SODIUM_CHLORINE_DEMO)
         context["inline_demo"] = True
+        # The server-rendered mixture must also exist in the notebook snapshot.
+        # Otherwise Save can capture an empty lab before the client initializes.
+        context["lab_notebook_state"] = {
+            "version": 1,
+            "storage": {
+                "savedChemicals": json.dumps(SODIUM_CHLORINE_DEMO["selectedChemicals"]),
+                "savedLiquidColor": SODIUM_CHLORINE_DEMO["liquidColor"],
+            },
+        }
     if request.GET.get("saved_chemicals") and request.user.is_authenticated:
         from .models import SavedExperiment
         saved = get_object_or_404(
