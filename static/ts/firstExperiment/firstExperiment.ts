@@ -139,6 +139,9 @@ function openPanelForStep(step: FirstExperimentStep): void {
         document.querySelectorAll<HTMLElement>('.chemical-card').forEach(card => {
             card.style.display = '';
         });
+        document.querySelectorAll<HTMLElement>('.chemical-card-item').forEach(item => {
+            item.hidden = false;
+        });
         openCustomPopover('chemicals', false);
     } else if (step === 'beaker') {
         openCustomPopover('apparatus', false);
