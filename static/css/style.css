@@ -510,6 +510,7 @@ body {
 
 .measured-glassware:not([hidden]) {
     display: grid;
+    flex-shrink: 0;
     gap: 12px;
     margin: 16px 0;
     max-height: min(390px, 42vh);
@@ -1117,7 +1118,6 @@ body {
 .analysis-view-result[hidden],
 .analysis-view-chat[hidden] { display: none; }
 .analysis-view-chat { display: flex; flex-direction: column; overflow: hidden; }
-.ai-sidebar.is-chat-view > .analysis-setup,
 .ai-sidebar.is-chat-view > .molecular-atoms,
 .ai-sidebar.is-chat-view > .measured-glassware,
 .ai-sidebar.is-chat-view > .manual-tool,
