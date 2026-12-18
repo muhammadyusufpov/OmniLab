@@ -4434,7 +4434,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
 
         self.assertNotContains(response, 'id="chemical-partner-guidance"')
         self.assertNotContains(response, 'Select one chemical. OmniLab will mark every supported partner.')
-        self.assertContains(response, 'id="locked-chemical-grid"')
+        self.assertNotContains(response, 'id="locked-chemical-grid"')
         self.assertNotContains(response, 'id="periodic-reference-grid"')
         self.assertIn("supportedReactionPartners", configuration)
         self.assertIn("getCompatibleReactionPartners", configuration)
