@@ -497,6 +497,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
         const showResult = view === 'result';
         resultView.hidden = !showResult;
         chatView.hidden = showResult;
+        document.getElementById('reaction-analysis')?.classList.toggle('is-chat-view', !showResult);
         resultTab.classList.toggle('is-active', showResult);
         chatTab.classList.toggle('is-active', !showResult);
         resultTab.setAttribute('aria-selected', String(showResult));
