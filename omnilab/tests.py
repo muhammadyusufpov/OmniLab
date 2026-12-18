@@ -1247,8 +1247,8 @@ class HomepageGuideLibraryTests(TestCase):
         self.assertContains(response, 'id="guide-library"')
         self.assertContains(response, 'class="guide-library-overview-link"')
         self.assertContains(response, 'class="site-footer"')
-        self.assertContains(response, 'class="lab-guides-link"')
-        self.assertContains(response, f'href="{reverse("guide_library")}"')
+        self.assertNotContains(response, 'class="lab-guides-link"')
+        self.assertContains(response, 'href="/sign-in/?next=/guides/">Explore all chemistry guides')
         self.assertNotContains(response, 'class="guide-library-link"')
 
         html = response.content.decode()
