@@ -24,8 +24,31 @@ class ChatProviderTests(TestCase):
         keys.start()
         self.addCleanup(keys.stop)
 
-    def post_chat(self, model="qwen/qwen3.8-27b", history=None):
-        return self.client.post("/api/chat/", data=json.dumps({"model": model, "question": "Explain this.", "history": history or []}), content_type="application/json")
+    def post_chat(self, model="qwen/qwen3.8-27b", history=None, result_token=None):
+        return self.client.post("/api/chat/", data=json.dumps({"model": model, "question": "Explain this.", "history": history or [], "result_token": result_token}), content_type="application/json")
+
+    @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
+    @patch.object(chat_providers, "provider_request", return_value={"choices": [{"message": {"content": "This is an educational result."}}]})
+    def test_chat_receives_only_a_recent_server_computed_result(self, upstream, counter):
+        analysis = self.client.post("/ai_insights/", {"query": "Na + Cl2"})
+        self.assertEqual(analysis.status_code, 200)
+        self.assertEqual(analysis.json()["status"], "success")
+        token = analysis.json()["result_token"]
+        self.assertEqual(self.post_chat(result_token=token).status_code, 200)
+        messages = upstream.call_args.args[3]["messages"]
+        self.assertEqual([message["role"] for message in messages], ["system", "system", "user"])
+        self.assertIn(analysis.json()["data"]["equation"], messages[1]["content"])
+        self.assertIn("not a verified simulation", messages[0]["content"])
+
+    @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
+    @patch.object(chat_providers, "provider_request", return_value={"choices": [{"message": {"content": "I cannot verify that."}}]})
+    def test_missing_or_tampered_result_adds_no_verified_context(self, upstream, counter):
+        for token in (None, "invented-result", "bad-token"):
+            with self.subTest(token=token):
+                self.assertEqual(self.post_chat(result_token=token).status_code, 200)
+                messages = upstream.call_args.args[3]["messages"]
+                self.assertEqual([message["role"] for message in messages], ["system", "user"])
+                self.assertIn("cannot verify a result", messages[0]["content"])
 
     def test_six_models_grouped_by_family_and_provider(self):
         response = self.client.get("/api/chat/models/")

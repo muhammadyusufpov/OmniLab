@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from django.conf import settings
+from django.core import signing
 from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -6333,6 +6334,9 @@ def ai_insights(request):
         if data is None:
             return reaction_retry_response()
 
-        return JsonResponse({"status": "success", "data": data})
+        result_token = signing.dumps(
+            {"chemicals": sorted(selected_chemicals)}, salt="omnilab-chat-result"
+        )
+        return JsonResponse({"status": "success", "data": data, "result_token": result_token})
 
     return JsonResponse({"status": "error", "message": "Only POST requests are accepted."})

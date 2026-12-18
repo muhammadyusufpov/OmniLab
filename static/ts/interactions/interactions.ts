@@ -48,6 +48,14 @@ const FIRST_EXPERIMENT_INSTRUCTION = `
     </div>
 `;
 const REACTION_RETRY_MESSAGE = "OmniLab couldn't complete this analysis. Please try again.";
+let currentChatResult: { token: string; chemicals: string[] } | null = null;
+
+export function getCurrentChatResultToken(): string | null {
+    const current = config.getLabState().selectedChemicals;
+    return currentChatResult && current.length === currentChatResult.chemicals.length
+        && current.every((chemical, index) => chemical === currentChatResult?.chemicals[index])
+        ? currentChatResult.token : null;
+}
 let activeAnalysisController: AbortController | null = null;
 let currentAnalysisRunId = 0;
 
@@ -108,6 +116,7 @@ interface ReactionData {
     status: 'success' | 'error' | 'insufficient_input' | 'rate_limited';
     message?: string;
     data?: IncomingReactionResult;
+    result_token?: string;
 }
 
 function normalizeReactionResult(reaction: IncomingReactionResult): ReactionResult {
@@ -411,6 +420,7 @@ export function addChemicalToLab(
         if (status) status.textContent = `${state.glasswareType} cannot receive a liquid chemical in this lab setup.`;
         return;
     }
+    currentChatResult = null;
     if (isSecondDestination()) {
         addToSecond(name, color);
         closeAllPopovers();
@@ -503,6 +513,7 @@ export function drop(ev: DragEvent): void {
 }
 
 export function resetLaboratory(): void {
+    currentChatResult = null;
     resetTwoVessels();
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));
@@ -613,6 +624,7 @@ export function fireAIAnalysis(): void {
     activeAnalysisController = requestController;
     setAnalysisPending(true);
     const analysisRunId = ++currentAnalysisRunId;
+    currentChatResult = null;
     const analysisStartedAt = performance.now();
     capture('reaction_analysis_started', {
         chemical_count: state.selectedChemicals.length,
@@ -665,6 +677,9 @@ export function fireAIAnalysis(): void {
             );
         } else if (resData.status === 'success' && resData.data) {
             const reaction = normalizeReactionResult(resData.data);
+            currentChatResult = typeof resData.result_token === 'string'
+                ? { token: resData.result_token, chemicals: [...state.selectedChemicals] }
+                : null;
             capture('reaction_analysis_completed', {
                 chemical_count: state.selectedChemicals.length,
                 vessel: state.currentVessel,

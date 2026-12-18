@@ -27,6 +27,13 @@ const FIRST_EXPERIMENT_INSTRUCTION = `
     </div>
 `;
 const REACTION_RETRY_MESSAGE = "OmniLab couldn't complete this analysis. Please try again.";
+let currentChatResult = null;
+export function getCurrentChatResultToken() {
+    const current = config.getLabState().selectedChemicals;
+    return currentChatResult && current.length === currentChatResult.chemicals.length
+        && current.every((chemical, index) => chemical === currentChatResult?.chemicals[index])
+        ? currentChatResult.token : null;
+}
 let activeAnalysisController = null;
 let currentAnalysisRunId = 0;
 function getDefaultReactionInstruction() {
@@ -337,6 +344,7 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
             status.textContent = `${state.glasswareType} cannot receive a liquid chemical in this lab setup.`;
         return;
     }
+    currentChatResult = null;
     if (isSecondDestination()) {
         addToSecond(name, color);
         closeAllPopovers();
@@ -419,6 +427,7 @@ export function drop(ev) {
     addChemicalToLab(name, color, ev.clientX - rect.left);
 }
 export function resetLaboratory() {
+    currentChatResult = null;
     resetTwoVessels();
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));
@@ -522,6 +531,7 @@ export function fireAIAnalysis() {
     activeAnalysisController = requestController;
     setAnalysisPending(true);
     const analysisRunId = ++currentAnalysisRunId;
+    currentChatResult = null;
     const analysisStartedAt = performance.now();
     capture('reaction_analysis_started', {
         chemical_count: state.selectedChemicals.length,
@@ -563,6 +573,9 @@ export function fireAIAnalysis() {
         }
         else if (resData.status === 'success' && resData.data) {
             const reaction = normalizeReactionResult(resData.data);
+            currentChatResult = typeof resData.result_token === 'string'
+                ? { token: resData.result_token, chemicals: [...state.selectedChemicals] }
+                : null;
             capture('reaction_analysis_completed', {
                 chemical_count: state.selectedChemicals.length,
                 vessel: state.currentVessel,
