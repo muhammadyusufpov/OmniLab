@@ -62,6 +62,9 @@ function getAnalysisAvailabilityMessage(selectedChemicals: string[]): string {
         return 'Ready to analyze this supported reaction pair.';
     }
     if (selectedChemicals.length === 1) {
+        if (config.getCompatibleReactionPartners(selectedChemicals[0]).length === 0) {
+            return 'This substance has no supported reaction pair yet. You can inspect and save this setup.';
+        }
         return 'Choose a compatible partner marked in Chemicals.';
     }
     if (selectedChemicals.length > 1) {
@@ -82,6 +85,8 @@ function updateAnalysisAvailability(): void {
     }
     if (availabilityMessage) {
         availabilityMessage.textContent = getAnalysisAvailabilityMessage(selectedChemicals);
+        availabilityMessage.hidden = !(selectedChemicals.length === 1
+            && config.getCompatibleReactionPartners(selectedChemicals[0]).length === 0);
     }
 }
 
