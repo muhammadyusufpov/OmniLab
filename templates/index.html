@@ -366,7 +366,7 @@
         </section>
         {% endif %}
 
-        <nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% url 'guide_library' %}">Guides</a></nav>
+        {% if user.is_authenticated %}<nav class="lab-guides-link-wrap" aria-label="Lab guides"><a class="lab-guides-link" href="{% url 'guide_library' %}">Guides</a></nav>{% endif %}
 
     </main>
 
