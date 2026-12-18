@@ -12,7 +12,8 @@ import { liquidGlassware } from '../rendering/glassware.js';
 declare global {
     interface Window {
         chemicalDataUrl?: string;
-        lockedChemicalsUrl?: string;
+        chemicalInventoryUrl?: string;
+        chemicalInventorySignInUrl?: string;
         staticBaseUrl?: string;
         toggleCustomPopover: typeof ui.toggleCustomPopover;
         selectVessel: typeof ui.selectVessel;
@@ -64,8 +65,6 @@ document.addEventListener("DOMContentLoaded", function(): void {
                 interactions.addChemicalToLab(name, color);
                 firstExperiment.advanceFirstExperimentGuide();
             });
-            ui.buildLockedChemicalReference(window.lockedChemicalsUrl || '/static/js/locked-chemicals.json')
-                .catch(error => console.error('Error loading locked chemicals:', error));
             firstExperiment.syncFirstExperimentGuide();
         })
         .catch((error: any) => console.error("Error loading json:", error));
