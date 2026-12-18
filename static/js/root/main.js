@@ -45,8 +45,6 @@ document.addEventListener("DOMContentLoaded", function () {
             interactions.addChemicalToLab(name, color);
             firstExperiment.advanceFirstExperimentGuide();
         });
-        ui.buildLockedChemicalReference(window.lockedChemicalsUrl || '/static/js/locked-chemicals.json')
-            .catch(error => console.error('Error loading locked chemicals:', error));
         firstExperiment.syncFirstExperimentGuide();
     })
         .catch((error) => console.error("Error loading json:", error));
@@ -142,7 +140,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeChatModalBtn = document.getElementById('btn-close-chat-modal');
     function closeChatModal() { chatModal?.close(); }
     expandChatBtn?.addEventListener('click', () => {
-        if (!chatModal || !chatModalContent || !chatPreview) return;
+        if (!chatModal || !chatModalContent || !chatPreview)
+            return;
         ui.closeAllPopovers();
         closeChatPickers();
         chatModalContent.appendChild(chatPreview);
@@ -151,10 +150,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     closeChatModalBtn?.addEventListener('click', closeChatModal);
     chatModal?.addEventListener('click', (event) => {
-        if (event.target === chatModal) closeChatModal();
+        if (event.target === chatModal)
+            closeChatModal();
     });
     chatModal?.addEventListener('close', () => {
-        if (chatView && chatPreview) chatView.appendChild(chatPreview);
+        if (chatView && chatPreview)
+            chatView.appendChild(chatPreview);
         closeChatPickers();
         expandChatBtn?.focus();
     });
@@ -166,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const modelPicker = document.getElementById('chat-model-picker');
     const versionPicker = document.getElementById('chat-version-picker');
     const chatOutput = document.getElementById('chat-preview-output');
-    const availableVersions = { Qwen: [], 'OpenAI OSS': [], DeepSeek: [] };
+    const availableVersions = { Qwen: [], "OpenAI OSS": [], DeepSeek: [] };
     let sendingChat = false;
     let chatHistory = [];
     let historyModel = '';
@@ -176,7 +177,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
     let restoredModel = '';
     function clearStoredChat() {
-        try { sessionStorage.removeItem(chatStorageKey); } catch (_) { /* Storage may be blocked. */ }
+        try {
+            sessionStorage.removeItem(chatStorageKey);
+        }
+        catch (_) { /* Storage may be blocked. */ }
     }
     function storeChat() {
         if (!chatUser || !chatOutput || !chatHistory.length)
@@ -201,9 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearStoredChat();
                 return;
             }
-            chatHistory = saved.history.filter((item) =>
-                ['user', 'assistant'].includes(item?.role) && typeof item.content === 'string'
-            ).slice(-8);
+            chatHistory = saved.history.filter((item) => ['user', 'assistant'].includes(item?.role || '') && typeof item.content === 'string').slice(-8);
             historyModel = typeof saved.model === 'string' ? saved.model : '';
             restoredModel = historyModel;
             for (const message of saved.messages) {
@@ -213,7 +215,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
         }
-        catch (_) { clearStoredChat(); }
+        catch (_) {
+            clearStoredChat();
+        }
     }
     restoreChat();
     window.addEventListener('pageshow', (event) => {
@@ -234,7 +238,8 @@ document.addEventListener("DOMContentLoaded", function () {
     function modelDisplayName(modelId) {
         for (const versions of Object.values(availableVersions)) {
             const entry = versions.find((version) => version.id === modelId);
-            if (entry) return entry.label;
+            if (entry)
+                return entry.label;
         }
         return modelId;
     }
@@ -249,16 +254,7 @@ document.addEventListener("DOMContentLoaded", function () {
         renderChatPickers();
         syncChatSend();
     }
-    const modelLogos = { DeepSeek: '/static/images/chat-models/deepseek.svg', Qwen: '/static/images/chat-models/qwen.png', 'OpenAI OSS': '/static/images/chat-models/openai.svg' };
-    function appendModelLogo(container, family) {
-        const source = modelLogos[family];
-        if (!source) return;
-        const logo = document.createElement('img');
-        logo.src = source;
-        logo.alt = '';
-        logo.className = family === 'OpenAI OSS' ? 'chat-model-logo chat-model-logo-openai' : 'chat-model-logo';
-        container.append(logo);
-    }
+    const modelIcons = { DeepSeek: '✦', Qwen: '✥', 'OpenAI OSS': '◈' };
     function closeChatPickers() {
         for (const picker of [modelPicker, versionPicker]) {
             const trigger = picker?.querySelector('.chat-picker-trigger');
@@ -280,16 +276,16 @@ document.addEventListener("DOMContentLoaded", function () {
         glyph.className = 'chat-picker-icon';
         glyph.setAttribute('aria-hidden', 'true');
         if (family)
-            appendModelLogo(glyph, select.value);
+            glyph.textContent = modelIcons[select.value] || '✦';
         else
-            glyph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 15.5c-.8-1.1-2.5-2.8-2.5-5.5a6 6 0 0 1 12 0c0 2.7-1.7 4.4-2.5 5.5-.4.5-.5 1-.5 1.5h-6c0-.5-.1-1-.5-1.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            glyph.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 13c0-1.7-2-2.3-2-5a5 5 0 0 1 10 0c0 2.7-2 3.3-2 5M7 13h6m-5 2h4m-3 2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const name = document.createElement('span');
         name.className = 'chat-picker-name';
         name.textContent = family ? select.value : select.selectedOptions[0]?.textContent || select.value;
         const chevron = document.createElement('span');
         chevron.className = 'chat-picker-chevron';
         chevron.setAttribute('aria-hidden', 'true');
-        chevron.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 6 3-3 3 3M5 10l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        chevron.innerHTML = '<span>⌃</span><span>⌄</span>';
         trigger.append(glyph, name);
         if (!family)
             trigger.append(chevron);
@@ -305,8 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const itemIcon = document.createElement('span');
             itemIcon.className = 'chat-picker-icon';
             itemIcon.setAttribute('aria-hidden', 'true');
-            if (family)
-                appendModelLogo(itemIcon, option.value);
+            itemIcon.textContent = modelIcons[option.value] || '✦';
             const label = document.createElement('span');
             label.textContent = option.textContent;
             if (family)
@@ -470,18 +465,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
                 if (response.status === 403)
                     throw new Error('Chat could not verify this session. Refresh the page and try again.');
-                if (!response.headers.get('content-type')?.includes('application/json'))
+                if (!response.headers.get('content-type')?.includes('application/json')) {
                     throw new Error('Chat is temporarily unavailable. Please try again soon.');
+                }
                 const result = await response.json().catch(() => { throw new Error('Chat is temporarily unavailable. Please try again soon.'); });
                 return { response, result };
             };
             let { response, result } = await requestAnswer(model);
             let fallbackUsed = false;
             if (response.status === 429 && result.error_code === 'provider_rate_limited' && result.fallback_model) {
-                const fallbackName = modelDisplayName(result.fallback_model);
-                const approved = window.confirm(`${modelDisplayName(model)} is busy. Try ${fallbackName} instead?`);
+                const approved = window.confirm(`${modelDisplayName(model)} is busy. Try ${modelDisplayName(result.fallback_model)} instead?`);
                 if (!approved) {
-                    pending.textContent = 'Model switch cancelled. Your question was not sent again.';
+                    if (pending)
+                        pending.textContent = 'Model switch cancelled. Your question was not sent again.';
                     return;
                 }
                 ({ response, result } = await requestAnswer(result.fallback_model));
@@ -596,7 +592,7 @@ document.addEventListener("DOMContentLoaded", function () {
         };
         if (sidebar) {
             const initialWidth = workspace.classList.contains('is-analysis-collapsed')
-                ? workspace.getBoundingClientRect().width * .30
+                ? workspace.getBoundingClientRect().width / 3
                 : sidebar.getBoundingClientRect().width;
             setWidth(initialWidth);
         }
@@ -758,8 +754,8 @@ window.selectGlassware = (type) => {
     if (status)
         status.textContent = ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(type)
             ? `${type} selected. Use the handling steps in the panel. Chemistry results do not change.`
-        : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
-            ? `${type} selected. Use its bounded exercise in the panel.`
+            : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
+                ? `${type} selected. Use its bounded exercise in the panel.`
                 : liquidGlassware.has(type)
                     ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
                     : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
