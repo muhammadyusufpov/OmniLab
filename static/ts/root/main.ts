@@ -421,7 +421,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
-                    body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8) })
+                    body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8), result_token: interactions.getCurrentChatResultToken() })
                 });
                 let response = await send(csrfToken());
                 if (response.status === 403) {
