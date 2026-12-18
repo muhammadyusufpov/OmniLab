@@ -4857,8 +4857,12 @@ class DeterministicReactionMatrixTests(TestCase):
 
         self.assertTrue(self.requested_chemical_ids.issubset(catalog_ids))
         self.assertEqual(len(catalog_ids), len(set(catalog_ids)))
-        self.assertEqual(len(catalog_ids), 38)
-        self.assertEqual(set(catalog_ids), set(SUPPORTED_CHEMICAL_IDS))
+        self.assertEqual(len(catalog_ids), 46)
+        self.assertTrue(set(SUPPORTED_CHEMICAL_IDS).issubset(catalog_ids))
+        self.assertEqual(
+            set(catalog_ids) - set(SUPPORTED_CHEMICAL_IDS),
+            {"C12H22O11", "C6H12O6", "C6H8O7", "C6H10O5", "MIX-FOOD-COLOR", "BTB", "CALCITE", "GLY"},
+        )
 
     def test_matrix_preserves_existing_pair_and_required_reactions(self):
         expected_equations = {
@@ -5146,8 +5150,8 @@ class LabJourneyRepairTests(TestCase):
             (settings.BASE_DIR / "static/js/chemicaldata.json").read_text()
         )
 
-        self.assertEqual(len(catalog), 38)
-        self.assertEqual(len({chemical["id"] for chemical in catalog}), 38)
+        self.assertEqual(len(catalog), 46)
+        self.assertEqual(len({chemical["id"] for chemical in catalog}), 46)
         self.assertTrue(
             {"Na", "Cl2", "H2", "O2", "HCl", "NaOH", "Fe", "Cu"}
             .issubset(chemical["id"] for chemical in catalog)
@@ -5198,7 +5202,7 @@ class LabJourneyRepairTests(TestCase):
             settings.BASE_DIR / "static/ts/interactions/interactions.ts"
         ).read_text()
 
-        self.assertEqual(len(catalog), 38)
+        self.assertEqual(len(catalog), 46)
         self.assertIn(
             ("HCl", "Hydrochloric acid"),
             [(chemical["id"], chemical["name"]) for chemical in catalog],
