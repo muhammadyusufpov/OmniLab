@@ -1,5 +1,5 @@
 import * as config from '../configuration/config.js';
-import { closeAllPopovers, refreshChemicalMenuGuidance } from '../userInterface/ui.js';
+import { closeAllPopovers, refreshChemicalMenuGuidance, selectVessel } from '../userInterface/ui.js';
 import { cancelReactionEffects, drawVesselAndFluid, triggerThermalBlast } from '../rendering/render.js';
 import { capture, captureLabSetupStarted } from '../analytics/analytics.js';
 import { bindFeedbackOpenCapture, buildFeedbackContactUrl, captureFeedbackPromptViewed } from './feedback.js';
@@ -363,6 +363,9 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
         return;
     }
     if (!state.selectedChemicals.includes(name)) {
+        // A chemical picked first needs a visible vessel to receive it.
+        if (!state.apparatusSelected)
+            selectVessel(state.currentVessel);
         // A result belongs to the exact setup that produced it. Clear its cues
         // before the new chemical enters the vessel, including any running effect.
         currentAnalysisRunId += 1;
