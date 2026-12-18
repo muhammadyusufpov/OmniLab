@@ -135,6 +135,29 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
     const chatView = document.getElementById('analysis-view-chat');
+    const chatPreview = document.getElementById('chat-composer-preview');
+    const chatModal = document.getElementById('chat-expanded-modal');
+    const chatModalContent = document.getElementById('chat-expanded-content');
+    const expandChatBtn = document.getElementById('btn-expand-chat');
+    const closeChatModalBtn = document.getElementById('btn-close-chat-modal');
+    function closeChatModal() { chatModal?.close(); }
+    expandChatBtn?.addEventListener('click', () => {
+        if (!chatModal || !chatModalContent || !chatPreview) return;
+        ui.closeAllPopovers();
+        closeChatPickers();
+        chatModalContent.appendChild(chatPreview);
+        chatModal.showModal();
+        closeChatModalBtn?.focus();
+    });
+    closeChatModalBtn?.addEventListener('click', closeChatModal);
+    chatModal?.addEventListener('click', (event) => {
+        if (event.target === chatModal) closeChatModal();
+    });
+    chatModal?.addEventListener('close', () => {
+        if (chatView && chatPreview) chatView.appendChild(chatPreview);
+        closeChatPickers();
+        expandChatBtn?.focus();
+    });
     const chatForm = document.getElementById('chat-preview-form');
     const chatInput = document.getElementById('chat-preview-input');
     const chatSend = document.getElementById('chat-preview-send');

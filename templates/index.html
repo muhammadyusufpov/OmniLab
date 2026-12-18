@@ -87,6 +87,10 @@
         <header class="analysis-result-modal-heading"><h2 id="analysis-result-modal-title">Reaction result</h2><button type="button" id="btn-close-result" aria-label="Close reaction result">&times;</button></header>
         <div class="analysis-result-modal-content" id="analysis-result-modal-content"></div>
     </section>
+    <dialog class="chat-expanded-modal" id="chat-expanded-modal" aria-labelledby="chat-expanded-modal-title">
+        <header class="chat-expanded-heading"><h2 id="chat-expanded-modal-title">Chatting</h2><button type="button" id="btn-close-chat-modal" aria-label="Close expanded chat">&times;</button></header>
+        <div class="chat-expanded-content" id="chat-expanded-content"></div>
+    </dialog>
     <section class="lab-catalog-dialog" id="glassware-dialog" role="dialog" aria-modal="true" aria-labelledby="glassware-title" hidden>
         <header class="lab-catalog-heading"><h2 id="glassware-title">Glassware</h2><button type="button" class="lab-catalog-close" aria-label="Close glassware">&times;</button></header>
         <div class="lab-catalog-grid" id="glassware-grid" data-atlas-url="{% static 'images/glassware-atlas.png' %}" data-common-atlas-url="{% static 'images/common-tools-atlas.png' %}"></div>
@@ -313,10 +317,11 @@
                 </div>
 
                 <div class="analysis-view-chat" id="analysis-view-chat" role="tabpanel" aria-labelledby="analysis-tab-chat" hidden>
-                    <div class="chat-composer-preview">
+                    <div class="analysis-section-heading chat-panel-heading"><button type="button" class="analysis-expand-result" id="btn-expand-chat" aria-haspopup="dialog" aria-controls="chat-expanded-modal" aria-label="Open chat in a larger window" title="Expand chat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m0-5 7 7m6 11h5v-5m0 5-7-7M16 3h5v5m0-5-7 7M8 21H3v-5m0 5 7-7"/></svg></button></div>
+                    <div class="chat-composer-preview" id="chat-composer-preview">
                         <div class="chat-preview-output" id="chat-preview-output" aria-live="polite"></div>
                         <form class="chat-composer" id="chat-preview-form">
-                            <textarea id="chat-preview-input" rows="2" maxlength="1000" placeholder="Ask about this experiment..." aria-label="Your question"></textarea>
+                            <textarea id="chat-preview-input" rows="2" maxlength="1000" placeholder="Ask a chemistry question..." aria-label="Your question"></textarea>
                             <div class="chat-composer-toolbar">
                                 <div class="chat-model-controls">
                                     <label class="chat-model-label" for="chat-model-select">Model family</label>
