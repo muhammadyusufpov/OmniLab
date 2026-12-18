@@ -46,6 +46,7 @@ globalThis.window = {
 globalThis.document = {
     addEventListener() {},
     getElementById: id => id === 'lab-canvas' ? canvas : [...cards, ...tools].find(card => card.id === id) || null,
+    querySelector: () => null,
     querySelectorAll: selector => selector === '.apparatus-option-card[id^="opt-"]' ? cards : [],
     cookie: ''
 };
@@ -54,7 +55,7 @@ const config = await import('../static/js/configuration/config.js');
 const { drawVesselAndFluid } = await import('../static/js/rendering/render.js');
 const { selectVessel } = await import('../static/js/userInterface/ui.js');
 const { bindApparatusTools } = await import('../static/js/apparatus/apparatus.js');
-const { resetLaboratory, setupCanvasDrag } = await import('../static/js/interactions/interactions.js');
+const { addChemicalToLab, resetLaboratory, setupCanvasDrag } = await import('../static/js/interactions/interactions.js');
 bindApparatusTools();
 setupCanvasDrag();
 
@@ -79,6 +80,23 @@ test('reset removes the last apparatus and restores the empty work zone', () => 
     assert.equal(config.getLabState().burnerActive, false);
     assert.equal(selected.size, 0);
     assert.deepEqual(calls.map(call => call[0]), ['clearRect']);
+});
+
+test('choosing a chemical first activates its vessel and keeps an explicitly chosen vessel', () => {
+    resetLaboratory();
+    addChemicalToLab('H2O', '#3399ff');
+    assert.equal(config.getLabState().apparatusSelected, true);
+    assert.equal(config.getLabState().currentVessel, 'flask');
+    assert.deepEqual(config.getLabState().selectedChemicals, ['H2O']);
+    calls.length = 0;
+    drawVesselAndFluid();
+    assert.ok(calls.some(call => call[0] === 'stroke'));
+
+    resetLaboratory();
+    selectVessel('beaker');
+    addChemicalToLab('H2O', '#3399ff');
+    assert.equal(config.getLabState().currentVessel, 'beaker');
+    assert.equal(config.getLabState().apparatusSelected, true);
 });
 
 test('panel resize holds the vessel while full close centers it', () => {
