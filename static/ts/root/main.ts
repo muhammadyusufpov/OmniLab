@@ -389,21 +389,25 @@ document.addEventListener("DOMContentLoaded", function(): void {
         const pending = showChatMessage('Thinking…', 'chat-preview-response');
         try {
             const csrfToken = (): string => {
+                const pageToken = document.querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value;
+                if (pageToken) return pageToken;
                 const cookie = document.cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith('csrftoken='));
-                return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length))
-                    : (document.querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value || '');
+                return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : '';
             };
             const requestAnswer = async (selectedModel: string): Promise<{ response: Response; result: any }> => {
-                const send = () => fetch('/api/chat/', {
+                const send = (token: string) => fetch('/api/chat/', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
                     body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8) })
                 });
-                let response = await send();
+                let response = await send(csrfToken());
                 if (response.status === 403) {
-                    await fetch('/lab/', { credentials: 'same-origin', cache: 'no-store' });
-                    response = await send();
+                    const page = await fetch('/lab/', { credentials: 'same-origin', cache: 'no-store' });
+                    const html = page.ok ? await page.text() : '';
+                    const freshToken = new DOMParser().parseFromString(html, 'text/html')
+                        .querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value;
+                    response = await send(freshToken || csrfToken());
                 }
                 if (response.status === 403) throw new Error('Chat could not verify this session. Refresh the page and try again.');
                 if (!response.headers.get('content-type')?.includes('application/json')) {
