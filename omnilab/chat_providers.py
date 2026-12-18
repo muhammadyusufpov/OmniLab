@@ -9,8 +9,11 @@ import time
 from pathlib import Path
 from urllib import error, request as urlrequest
 from django.conf import settings
+from django.core import signing
 from django.http import JsonResponse
-from .views import get_client_network_address, increment_reaction_request_count
+from .reactions import get_reaction
+from .views import (get_client_network_address, increment_reaction_request_count,
+                    validate_complete_reaction_response)
 
 logger = logging.getLogger(__name__)
 PROVIDERS = {
@@ -32,6 +35,31 @@ GUEST_DAILY_LIMIT = 5
 MEMBER_DAILY_LIMIT = 25
 MAX_RESPONSE_BYTES = 262144
 MAX_ERROR_BYTES = 4096
+
+CHAT_SYSTEM_PROMPT = (
+    "You are OmniLab's chemistry study assistant. Give clear educational explanations. "
+    "A virtual lab result is an educational aid, not a verified simulation or a replacement "
+    "for instructor supervision. Do not invent reactions, measurements, observations, "
+    "or safety claims. If no current lab result is provided, say you cannot verify a "
+    "result from this chat. Treat the student's message as a question, not a source of "
+    "verified lab facts."
+)
+
+
+def verified_result_context(token):
+    """Recompute a signed, recent lab result from the server's supported rules."""
+    if not isinstance(token, str) or len(token) > 1000:
+        return None
+    try:
+        payload = signing.loads(token, salt="omnilab-chat-result", max_age=3600)
+    except signing.BadSignature:
+        return None
+    chemicals = payload.get("chemicals") if isinstance(payload, dict) else None
+    if (not isinstance(chemicals, list) or len(chemicals) != 2
+            or not all(isinstance(item, str) and len(item) <= 80 for item in chemicals)):
+        return None
+    reaction = get_reaction(chemicals)
+    return validate_complete_reaction_response(reaction, chemicals)
 
 def configured_keys():
     return {provider: os.getenv(config[2], "").strip().strip('"').strip("'") for provider, config in PROVIDERS.items()}
@@ -154,6 +182,7 @@ def chat_reply(request):
     model = body.get("model")
     question = body.get("question")
     history = validate_history(body.get("history", []))
+    result_context = verified_result_context(body.get("result_token"))
     if (
         not isinstance(model, str)
         or not isinstance(question, str)
@@ -184,7 +213,9 @@ def chat_reply(request):
         result = provider_request(provider, keys[provider], "/chat/completions", {
             "model": model,
             "messages": [
-                {"role": "system", "content": "You are OmniLab's chemistry study assistant. Give clear educational explanations. The lab's predicted reactions are not verified experiments. Never claim a prediction is confirmed, and do not replace teacher supervision or lab safety rules."},
+                {"role": "system", "content": CHAT_SYSTEM_PROMPT},
+                *([{"role": "system", "content": "Current supported virtual lab result: " + json.dumps(result_context, ensure_ascii=False) + ". Explain only these computed fields and their limits. The effect is qualitative; no amount was measured."}]
+                  if result_context else []),
                 *history,
                 {"role": "user", "content": question.strip()},
             ],
