@@ -2,6 +2,7 @@ import json
 import os
 import hashlib
 import hmac
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -32,13 +33,18 @@ def _available():
 
 def _next_destination(request):
     target = request.POST.get("next") or request.GET.get("next") or ""
-    if not target.startswith("/") or target.startswith("//") or "?" in target or "#" in target:
+    if not target.startswith("/") or target.startswith("//") or "?" in target:
+        return ""
+    if "#" in target:
+        path, fragment = target.split("#", 1)
+        if path == reverse("chemical_inventory") and re.fullmatch(r"chemical-[a-z0-9-]+", fragment, re.I):
+            return target
         return ""
     try:
         route = resolve(target).url_name or ""
     except Resolver404:
         return ""
-    if route in {"chemistry_lab", "measured_neutralization", "first_experiment", "reaction_pair_index", "guide_library"} or route.startswith("guide_"):
+    if route in {"chemistry_lab", "chemical_inventory", "measured_neutralization", "first_experiment", "reaction_pair_index", "guide_library"} or route.startswith("guide_"):
         return target
     return ""
 
