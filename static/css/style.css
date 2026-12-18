@@ -1205,7 +1205,7 @@ body {
     background: var(--bg-main);
     box-shadow: 0 8px 20px color-mix(in srgb, var(--text-color) 14%, transparent);
 }
-.chat-picker-version .chat-picker-menu { min-width: min(290px, 80vw); }
+.chat-picker-version .chat-picker-menu { min-width: min(210px, 80vw); max-width: min(220px, 80vw); }
 .chat-picker-menu[hidden] { display: none; }
 .chat-picker-option {
     display: flex;
