@@ -1117,6 +1117,11 @@ body {
 .analysis-view-result[hidden],
 .analysis-view-chat[hidden] { display: none; }
 .analysis-view-chat { display: flex; flex-direction: column; overflow: hidden; }
+.ai-sidebar.is-chat-view > .analysis-setup,
+.ai-sidebar.is-chat-view > .molecular-atoms,
+.ai-sidebar.is-chat-view > .measured-glassware,
+.ai-sidebar.is-chat-view > .manual-tool,
+.ai-sidebar.is-chat-view > .physical-tool { display: none; }
 .chat-panel-heading { display: flex; justify-content: flex-end; flex: 0 0 auto; }
 .chat-composer-preview { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 16px; }
 .chat-composer {
