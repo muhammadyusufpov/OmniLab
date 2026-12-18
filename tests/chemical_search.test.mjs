@@ -12,9 +12,9 @@ test('chemical search follows replacement and clearing without keyboard events',
         addEventListener: (type, handler) => listeners.set(type, handler),
     };
     const cards = [['Zn', 'Zinc'], ['O2', 'Oxygen'], ['Na', 'Sodium']].map(([id, name]) => ({
-        getAttribute: () => id,
+        dataset: { name: `${id} ${name}` },
         textContent: name,
-        style: {},
+        hidden: false,
     }));
     const previousDocument = globalThis.document;
     globalThis.document = {
@@ -26,7 +26,7 @@ test('chemical search follows replacement and clearing without keyboard events',
         const edit = value => {
             input.value = value;
             listeners.get('input')?.call(input, { type: 'input' });
-            return cards.filter(card => card.style.display !== 'none').map(card => card.textContent);
+            return cards.filter(card => !card.hidden).map(card => card.textContent);
         };
         assert.deepEqual(edit('zinc'), ['Zinc']);
         assert.deepEqual(edit(' oxygen '), ['Oxygen']);

@@ -4,7 +4,7 @@ const STEP_COPY = {
     sodium: {
         label: 'Step 1 of 4',
         title: 'Add sodium',
-        instruction: 'Open Chemicals and select Sodium (Na). The chemistry lab will then mark its supported partner.',
+        instruction: 'Open Chemicals and select Sodium (Na). OmniLab will then mark its supported partner.',
         progress: 1
     },
     chlorine: {
@@ -102,6 +102,9 @@ function openPanelForStep(step) {
             search.value = '';
         document.querySelectorAll('.chemical-card').forEach(card => {
             card.style.display = '';
+        });
+        document.querySelectorAll('.chemical-card-item').forEach(item => {
+            item.hidden = false;
         });
         openCustomPopover('chemicals', false);
     }

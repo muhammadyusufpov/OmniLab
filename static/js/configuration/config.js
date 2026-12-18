@@ -285,7 +285,12 @@ const reactionGuidesByPairKey = new Map([
                 title: 'What happens when ozone and hydrogen peroxide react?'
             }]]
 ]);
-const supportedChemicalIds = new Set(supportedReactionPairs.flat());
+// Saved setups may contain selectable samples without a validated reaction model.
+const supportedChemicalIds = new Set([
+    ...supportedReactionPairs.flat(),
+    'C12H22O11', 'C6H12O6', 'C6H8O7', 'C6H10O5',
+    'MIX-FOOD-COLOR', 'BTB', 'CALCITE', 'GLY',
+]);
 const supportedReactionPartners = new Map();
 for (const [firstChemical, secondChemical] of supportedReactionPairs) {
     const firstPartners = supportedReactionPartners.get(firstChemical) || new Set();

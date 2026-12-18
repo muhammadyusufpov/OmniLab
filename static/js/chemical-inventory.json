@@ -1462,7 +1462,7 @@
       "Organic Compounds"
     ],
     "beginner": true,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Sucrose",
     "cas": "57-50-1",
     "physical_state": "solid",
@@ -1489,7 +1489,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/c12h22o11.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5988#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5988#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "C6H12O6",
@@ -1500,7 +1501,7 @@
       "Organic Compounds"
     ],
     "beginner": true,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Glucose",
     "cas": "50-99-7",
     "physical_state": "solid",
@@ -1527,7 +1528,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/c6h12o6.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5793#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5793#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "C6H8O7",
@@ -1538,7 +1540,7 @@
       "Organic Compounds"
     ],
     "beginner": true,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Citric acid",
     "cas": "77-92-9",
     "physical_state": "solid",
@@ -1565,7 +1567,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/c6h8o7.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/311#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/311#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "C6H10O5",
@@ -1576,7 +1579,7 @@
       "Polymers"
     ],
     "beginner": true,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Cornstarch",
     "cas": null,
     "physical_state": "solid powder",
@@ -1599,7 +1602,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/c6h10o5.jpg",
-    "safety_source_url": null
+    "safety_source_url": null,
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "MIX-FOOD-COLOR",
@@ -1607,7 +1611,7 @@
     "color": "#ba6c80",
     "categories": [],
     "beginner": true,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Food coloring",
     "cas": null,
     "physical_state": "mixture; form varies",
@@ -1630,7 +1634,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/mix-food-color.jpg",
-    "safety_source_url": null
+    "safety_source_url": null,
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "BTB",
@@ -1641,7 +1646,7 @@
       "Organic Compounds"
     ],
     "beginner": false,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Bromothymol blue",
     "cas": "76-59-5",
     "physical_state": "solid",
@@ -1668,7 +1673,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/btb.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6450#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/6450#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "CALCITE",
@@ -1680,7 +1686,7 @@
       "Inorganic Compounds"
     ],
     "beginner": false,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Calcite (calcium carbonate)",
     "cas": "13397-26-7",
     "physical_state": "solid",
@@ -1707,7 +1713,8 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/calcite.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516889#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/516889#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   },
   {
     "id": "GLY",
@@ -1718,7 +1725,7 @@
       "Organic Compounds"
     ],
     "beginner": false,
-    "lab_supported": false,
+    "lab_supported": true,
     "display_name": "Glycine",
     "cas": "56-40-6",
     "physical_state": "solid",
@@ -1745,6 +1752,7 @@
     "structure_3d": null,
     "hazard_label": "Check hazards",
     "sample_image": "images/reference-photos/chemical/gly-commons.jpg",
-    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/750#section=Safety-and-Hazards"
+    "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/750#section=Safety-and-Hazards",
+    "concentration_boundary": "No concentration is set in this virtual sample. No reaction pair is supported."
   }
 ]

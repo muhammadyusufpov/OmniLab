@@ -7,6 +7,10 @@ const illustratedSamples = new Map([
     ['HgCl2', 12], ['CO2', 13], ['Na', 14], ['Zn', 15],
 ]);
 const illustratedGases = new Map([['CO', 0], ['H2S', 1], ['O3', 2]]);
+const newlyAvailableSamples = new Map([
+    ['C12H22O11', 0], ['C6H12O6', 1], ['C6H8O7', 2], ['C6H10O5', 3],
+    ['MIX-FOOD-COLOR', 4], ['BTB', 5], ['CALCITE', 6], ['GLY', 7],
+]);
 function sampleIllustration(name, index, rows, file, columns = 4) {
     const frame = document.createElement('span');
     frame.className = 'chemical-card-photo chemical-card-illustration';
@@ -24,6 +28,9 @@ export function buildChemicalMenu(onSelectChemical) {
     container.innerHTML = '';
     const state = config.getLabState();
     state.chemicalDatabase.forEach(chem => {
+        const item = document.createElement('div');
+        item.className = 'chemical-card-item';
+        item.dataset.name = `${chem.id} ${chem.name}`;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'chemical-card';
@@ -56,11 +63,15 @@ export function buildChemicalMenu(onSelectChemical) {
         status.hidden = true;
         const illustrationIndex = illustratedSamples.get(chem.id);
         const gasIndex = illustratedGases.get(chem.id);
+        const newSampleIndex = newlyAvailableSamples.get(chem.id);
         if (illustrationIndex !== undefined) {
             card.appendChild(sampleIllustration(chem.name, illustrationIndex, 4, 'chemical-sample-illustrations.png'));
         }
         else if (gasIndex !== undefined) {
             card.appendChild(sampleIllustration(chem.name, gasIndex, 1, 'chemical-gas-illustrations.png', 3));
+        }
+        else if (newSampleIndex !== undefined) {
+            card.appendChild(sampleIllustration(chem.name, newSampleIndex, 2, 'locked-chemical-illustrations.png'));
         }
         else if (chem.photo) {
             const photo = document.createElement('img');
@@ -77,54 +88,19 @@ export function buildChemicalMenu(onSelectChemical) {
             card.appendChild(missing);
         }
         card.append(symbol, chemicalName, status);
-        container.appendChild(card);
+        const details = document.createElement('a');
+        const target = `${window.chemicalInventoryUrl || '/chemicals/'}#chemical-${chem.id.toLowerCase()}`;
+        details.href = window.chemicalInventorySignInUrl
+            ? `${window.chemicalInventorySignInUrl}?next=${encodeURIComponent(target)}`
+            : target;
+        details.className = 'chemical-card-details';
+        details.textContent = 'View details →';
+        details.setAttribute('aria-label', `View ${chem.name} in Chemicals Inventory`);
+        details.addEventListener('click', event => event.stopPropagation());
+        item.append(card, details);
+        container.appendChild(item);
     });
     refreshChemicalMenuGuidance();
-}
-export async function buildLockedChemicalReference(url) {
-    const container = document.getElementById('locked-chemical-grid');
-    if (!container)
-        return;
-    const response = await fetch(url);
-    if (!response.ok)
-        throw new Error(`Locked chemicals unavailable: ${response.status}`);
-    const chemicals = await response.json();
-    container.replaceChildren();
-    chemicals.forEach((chemical, index) => {
-        const card = document.createElement('div');
-        card.className = 'chemical-card locked-chemical';
-        card.dataset.name = `${chemical.id} ${chemical.name}`;
-        card.setAttribute('aria-label', `${chemical.name} (${chemical.id}), unavailable in the lab`);
-        if (index < 8) {
-            card.appendChild(sampleIllustration(chemical.name, index, 2, 'locked-chemical-illustrations.png'));
-        }
-        else if (chemical.photo) {
-            const photo = document.createElement('img');
-            photo.className = 'chemical-card-photo';
-            photo.src = `${window.staticBaseUrl || '/static/'}${chemical.photo}`;
-            photo.alt = `${chemical.name} sample`;
-            photo.loading = 'lazy';
-            card.appendChild(photo);
-        }
-        else {
-            const missing = document.createElement('span');
-            missing.className = 'chemical-card-photo chemical-card-photo-missing';
-            missing.textContent = 'Photo unavailable';
-            card.appendChild(missing);
-        }
-        const lock = document.createElement('span');
-        lock.className = 'chemical-lock';
-        lock.setAttribute('aria-hidden', 'true');
-        lock.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
-        const symbol = document.createElement('span');
-        symbol.className = 'chemical-symbol';
-        symbol.textContent = chemical.id;
-        const name = document.createElement('span');
-        name.className = 'chemical-name';
-        name.textContent = chemical.name;
-        card.append(lock, symbol, name);
-        container.appendChild(card);
-    });
 }
 function chemicalDisplayName(chemicalId) {
     const chemical = config.getLabState().chemicalDatabase.find(item => item.id === chemicalId);
@@ -168,17 +144,11 @@ export function setupSearchFunction() {
         return;
     searchInput.addEventListener('input', function () {
         const value = this.value.toLowerCase().trim();
-        const cards = document.querySelectorAll('.chemical-card');
+        const cards = document.querySelectorAll('#chem-matrix-target .chemical-card-item');
         cards.forEach(cardNode => {
             const card = cardNode;
-            const id = card.getAttribute('data-name') ? card.getAttribute('data-name').toLowerCase() : '';
-            const fullName = card.textContent ? card.textContent.toLowerCase() : '';
-            if (id.includes(value) || fullName.includes(value)) {
-                card.style.display = 'block';
-            }
-            else {
-                card.style.display = 'none';
-            }
+            const name = (card.dataset.name || '').toLowerCase();
+            card.hidden = !name.includes(value);
         });
     });
     searchInput.addEventListener('click', function (e) {

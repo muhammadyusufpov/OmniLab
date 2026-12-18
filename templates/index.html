@@ -149,10 +149,6 @@
                    style="width: 100%; padding: 10px 14px; border: 2px solid var(--text-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 14px; box-sizing: border-box; outline: none;">
         </div>
         <div class="chemical-grid" id="chem-matrix-target"></div>
-        <section class="locked-chemical-reference" aria-labelledby="locked-chemical-title">
-            <h3 id="locked-chemical-title">More substances <span>Reference only · unavailable in the lab</span></h3>
-            <div class="chemical-grid" id="locked-chemical-grid"></div>
-        </section>
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-apparatus" role="dialog" aria-modal="true" aria-labelledby="common-tools-title">
@@ -311,6 +307,7 @@
                     </div>
                 </div>
 
+                <p id="analysis-availability-message" class="analysis-availability-message" aria-live="polite" hidden></p>
                 <button class="btn action-btn-primary w-100 py-3" id="btn-fire-analysis"{% if not reaction_demo %} disabled{% endif %}>
                     Analyze Chemical Reaction
                 </button>
@@ -392,7 +389,8 @@
     <script src="{% static 'js/labSession.js' %}"></script>
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";
-        window.lockedChemicalsUrl = "{% static 'js/locked-chemicals.json' %}";
+        window.chemicalInventoryUrl = "{% url 'chemical_inventory' %}";
+        window.chemicalInventorySignInUrl = {% if user.is_authenticated %}null{% else %}"{% url 'sign_in' %}"{% endif %};
         window.staticBaseUrl = "{% static '' %}";
         window.reactionDemo = {{ reaction_demo_json|safe }};
         window.firstExperiment = {{ first_experiment_json|safe }};
