@@ -388,15 +388,29 @@ document.addEventListener("DOMContentLoaded", function(): void {
         syncChatSend();
         const pending = showChatMessage('Thinking…', 'chat-preview-response');
         try {
-            const csrf = document.cookie.split('; ').find((part) => part.startsWith('csrftoken='))?.split('=')[1] || '';
+            const csrfToken = (): string => {
+                const cookie = document.cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith('csrftoken='));
+                return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length))
+                    : (document.querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value || '');
+            };
             const requestAnswer = async (selectedModel: string): Promise<{ response: Response; result: any }> => {
-                const response = await fetch('/api/chat/', {
+                const send = () => fetch('/api/chat/', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf) },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
                     body: JSON.stringify({ model: selectedModel, question, history: chatHistory.slice(-8) })
                 });
-                return { response, result: await response.json() };
+                let response = await send();
+                if (response.status === 403) {
+                    await fetch('/lab/', { credentials: 'same-origin', cache: 'no-store' });
+                    response = await send();
+                }
+                if (response.status === 403) throw new Error('Chat could not verify this session. Refresh the page and try again.');
+                if (!response.headers.get('content-type')?.includes('application/json')) {
+                    throw new Error('Chat is temporarily unavailable. Please try again soon.');
+                }
+                const result = await response.json().catch(() => { throw new Error('Chat is temporarily unavailable. Please try again soon.'); });
+                return { response, result };
             };
             let { response, result } = await requestAnswer(model);
             let fallbackUsed = false;
