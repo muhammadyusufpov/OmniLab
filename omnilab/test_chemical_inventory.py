@@ -3,10 +3,11 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from .views import CHEMICAL_CATEGORIES
+from .accounts import _next_destination
 from .reactions import supported_reaction_pairs
 
 
@@ -48,13 +49,15 @@ class ChemicalInventoryTests(TestCase):
         pairs = supported_reaction_pairs()
         for item in lab_cards:
             with self.subTest(chemical=item["id"]):
-                self.assertTrue(item["formula"])
                 self.assertTrue(item["physical_state"])
                 self.assertTrue(item["concentration_boundary"])
                 self.assertTrue(item["safety_note"])
-                self.assertTrue(item["source_url"])
-                self.assertTrue(item["safety_source_url"])
-                self.assertTrue(any(item["id"] in pair for pair in pairs))
+                if any(item["id"] in pair for pair in pairs):
+                    self.assertTrue(item["formula"])
+                    self.assertTrue(item["source_url"])
+                    self.assertTrue(item["safety_source_url"])
+                else:
+                    self.assertIn("No reaction pair is supported", item["concentration_boundary"])
 
     def test_reference_is_linked_from_lab_for_signed_in_users(self):
         user = get_user_model().objects.create_user(username="chemical-reader", password="test-password-123")
@@ -71,19 +74,23 @@ class ChemicalInventoryTests(TestCase):
         lab_response = self.client.get(reverse("chemistry_lab"))
         self.assertContains(lab_response, reverse("chemical_inventory"))
 
-    def test_locked_reference_contains_only_new_substances_with_photos(self):
-        data_dir = Path(settings.BASE_DIR) / "static" / "js"
-        locked = json.loads((data_dir / "locked-chemicals.json").read_text())
-        self.assertEqual(len(locked), 8)
-        self.assertEqual(len({item["id"] for item in locked}), len(locked))
-        self.assertFalse({item["id"] for item in locked} & {item["id"] for item in self.lab_chemicals})
-        for chemical in locked:
-            self.assertTrue((Path(settings.BASE_DIR) / "static" / chemical["photo"]).is_file())
+    def test_new_substances_share_the_lab_selector_and_keep_photos(self):
+        new_ids = {"C12H22O11", "C6H12O6", "C6H8O7", "C6H10O5", "MIX-FOOD-COLOR", "BTB", "CALCITE", "GLY"}
+        self.assertTrue(new_ids.issubset({item["id"] for item in self.lab_chemicals}))
+        lab_response = self.client.get(reverse("chemistry_lab"))
+        self.assertNotContains(lab_response, 'id="locked-chemical-grid"')
         for chemical in self.lab_chemicals:
             photo = chemical.get("photo")
             if photo:
                 with self.subTest(chemical=chemical["id"]):
                     self.assertTrue((Path(settings.BASE_DIR) / "static" / photo).is_file())
+
+    def test_sign_in_keeps_a_link_to_one_chemical_card(self):
+        target = reverse("chemical_inventory") + "#chemical-c12h22o11"
+        request = RequestFactory().get(reverse("sign_in"), {"next": target})
+        self.assertEqual(_next_destination(request), target)
+        other = RequestFactory().get(reverse("sign_in"), {"next": "/admin/#chemical-c12h22o11"})
+        self.assertEqual(_next_destination(other), "")
 
 
 class LabAudienceTests(TestCase):
