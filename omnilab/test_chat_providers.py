@@ -1,5 +1,6 @@
 """Chat provider routing, safety, and quota tests."""
 import json
+import re
 import tempfile
 from io import BytesIO
 from pathlib import Path
@@ -126,6 +127,17 @@ class ChatProviderTests(TestCase):
     def test_csrf_is_required(self):
         client = Client(enforce_csrf_checks=True)
         self.assertEqual(client.post("/api/chat/", data="{}", content_type="application/json").status_code, 403)
+
+    def test_chat_accepts_page_token_after_stale_token_fails(self):
+        client = Client(enforce_csrf_checks=True)
+        page = client.get("/lab/")
+        self.assertEqual(page.status_code, 200)
+        token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.content.decode()).group(1)
+        stale = client.post("/api/chat/", data="{}", content_type="application/json", HTTP_X_CSRFTOKEN="stale")
+        self.assertEqual(stale.status_code, 403)
+        recovered = client.post("/api/chat/", data="{}", content_type="application/json", HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(recovered.status_code, 400)
+        self.assertEqual(recovered.json()["message"], "Check the model and question.")
 
     @patch.object(chat_providers, "increment_reaction_request_count", return_value=13)
     @patch.object(chat_providers, "provider_request")
