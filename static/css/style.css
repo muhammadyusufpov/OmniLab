@@ -1124,7 +1124,7 @@ body {
 .analysis-view-result[hidden],
 .analysis-view-chat[hidden] { display: none; }
 .analysis-view-chat { display: flex; flex-direction: column; overflow: hidden; }
-.chat-panel-heading { display: flex; justify-content: flex-end; flex: 0 0 auto; }
+.chat-panel-heading { display: flex; justify-content: flex-end; flex: 0 0 auto; padding-right: 8px; }
 .chat-composer-preview { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 16px; }
 .chat-composer {
     display: flex;
