@@ -1273,7 +1273,7 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
 .chat-expanded-modal::backdrop { background: rgba(10, 19, 16, .72); backdrop-filter: blur(7px); }
 .chat-expanded-heading { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 16px 24px; border-bottom: 1px solid var(--border-color); }
 .chat-expanded-heading h2 { margin: 0; font-size: 20px; }
-.chat-expanded-heading button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: var(--bg-canvas); color: var(--text-color); font-size: 26px; cursor: pointer; }
+.chat-expanded-heading button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-color); font-size: 26px; cursor: pointer; }
 .chat-expanded-content { display: flex; flex: 1; min-height: 0; padding: 24px; }
 .chat-expanded-content .chat-preview-output { padding: 0 4px; }
 @media (max-width: 560px) { .chat-expanded-heading { padding: 12px 16px; } .chat-expanded-content { padding: 16px; } }
