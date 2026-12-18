@@ -1246,7 +1246,7 @@ body {
 .chat-send-button:not(:disabled) { background: #9bd2ff; color: #17212a; cursor: pointer; }
 .chat-send-button:not(:disabled):hover { transform: translateY(-2px); }
 .chat-send-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.chat-preview-output { display: grid; align-content: end; gap: 10px; flex: 1; min-height: 0; overflow-y: auto; }
+.chat-preview-output { display: grid; align-content: safe end; gap: 10px; flex: 1; min-height: 0; overflow-y: auto; }
 .chat-preview-question { justify-self: end; max-width: 90%; padding: 10px 13px; border-radius: 13px 13px 3px 13px; background: var(--text-color); color: var(--bg-main); font-size: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .chat-preview-response { margin: 0; color: var(--text-color); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
 @media (max-width: 560px) {
