@@ -6335,7 +6335,7 @@ def ai_insights(request):
             return reaction_retry_response()
 
         result_token = signing.dumps(
-            {"chemicals": selected_chemicals}, salt="omnilab-chat-result"
+            {"chemicals": sorted(selected_chemicals)}, salt="omnilab-chat-result"
         )
         return JsonResponse({"status": "success", "data": data, "result_token": result_token})
 
