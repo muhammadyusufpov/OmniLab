@@ -1,5 +1,6 @@
 import * as config from '../configuration/config.js';
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
+import { syncVesselContents } from '../workbench/bridge.js';
 const STORAGE_KEY = config.getLabStorageKey('twoVessels');
 const PORTION = 30;
 let vessels = { first: {}, second: {}, secondVisible: false, secondColor: '#2b9ed8', firstType: 'flask' };
@@ -32,6 +33,7 @@ export function transferHalf(current, from) {
 }
 function save() {
     writeStorageValue(STORAGE_KEY, JSON.stringify(vessels));
+    syncVesselContents(chemicalIds(vessels.first), chemicalIds(vessels.second), vessels.secondVisible);
 }
 function announce(message) {
     const status = document.getElementById('vessel-transfer-status');
