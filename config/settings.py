@@ -17,6 +17,7 @@ from urllib.parse import urlparse, unquote
 from django.core.exceptions import ImproperlyConfigured
 
 from .environment import (
+    CODESPACES_ORIGIN,
     get_allowed_hosts,
     get_django_secret_key,
     get_public_origin,
@@ -43,6 +44,8 @@ ALLOWED_HOSTS = get_allowed_hosts()
 # The public HTTPS edge may forward requests to Django over HTTP.
 # Trust only its browser origin for CSRF-protected form posts.
 CSRF_TRUSTED_ORIGINS = ["https://omnilab.ink", "https://dashboard.omnilab.ink"]
+if not is_production_environment():
+    CSRF_TRUSTED_ORIGINS.append(CODESPACES_ORIGIN)
 
 # One origin owns every canonical, social preview, sitemap, robots, and
 # prepared-demo URL. A host change requires only this setting and its matching
