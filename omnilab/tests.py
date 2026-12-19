@@ -18,7 +18,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.middleware import SessionMiddleware
-from django.core import mail
+from django.core import mail, signing
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponse
@@ -5068,7 +5068,15 @@ class DeterministicReactionMatrixTests(TestCase):
 
                 self.assertEqual(forward.status_code, 200)
                 self.assertEqual(reverse.status_code, 200)
-                self.assertEqual(forward.json(), reverse.json())
+                forward_payload = forward.json()
+                reverse_payload = reverse.json()
+                forward_token = forward_payload.pop("result_token")
+                reverse_token = reverse_payload.pop("result_token")
+                self.assertEqual(forward_payload, reverse_payload)
+                self.assertEqual(
+                    signing.loads(forward_token, salt="omnilab-chat-result"),
+                    signing.loads(reverse_token, salt="omnilab-chat-result"),
+                )
 
     def test_matrix_lookup_returns_defensive_copies(self):
         first = get_reaction(["H2", "O2"])
