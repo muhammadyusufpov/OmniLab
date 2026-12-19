@@ -16,6 +16,8 @@ DEFAULT_ALLOWED_HOSTS = (
     "omnilab.ink",
     "dashboard.omnilab.ink",
 )
+CODESPACES_HOST = "organic-spoon-69pr65qqvvqjc5x6g-8000.app.github.dev"
+CODESPACES_ORIGIN = f"https://{CODESPACES_HOST}"
 DEFAULT_PUBLIC_ORIGIN = "https://omnilab.ink"
 
 
@@ -91,7 +93,7 @@ def get_django_secret_key(
 def get_allowed_hosts(
     environ: Mapping[str, str] | None = None,
 ) -> list[str]:
-    """Return configured host names or the production domain."""
+    """Return production hosts, plus the Codespaces host in development."""
     environment = os.environ if environ is None else environ
     if is_production_environment(environment):
         return list(DEFAULT_ALLOWED_HOSTS)
@@ -101,4 +103,7 @@ def get_allowed_hosts(
         for host in configured_hosts.split(",")
         if host.strip()
     ]
-    return hosts or list(DEFAULT_ALLOWED_HOSTS)
+    hosts = hosts or list(DEFAULT_ALLOWED_HOSTS)
+    if CODESPACES_HOST not in hosts:
+        hosts.append(CODESPACES_HOST)
+    return hosts
