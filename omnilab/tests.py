@@ -32,6 +32,8 @@ from django.test import (
 from django.urls import reverse
 
 from config.environment import (
+    CODESPACES_HOST,
+    CODESPACES_ORIGIN,
     DEFAULT_PUBLIC_ORIGIN,
     LOCAL_DEVELOPMENT_SECRET_KEY,
     get_allowed_hosts,
@@ -103,6 +105,26 @@ def _increment_reaction_limit_in_process(
             database_path=database_path,
         )
     )
+
+
+class CodespacesRequestTests(TestCase):
+    def test_sign_in_accepts_codespaces_origin_with_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        page = client.get("/sign-in/", HTTP_HOST=CODESPACES_HOST)
+        self.assertEqual(page.status_code, 200)
+        token = page.cookies["csrftoken"].value
+
+        response = client.post(
+            "/sign-in/",
+            {
+                "csrfmiddlewaretoken": token,
+                "login": "nobody@example.com",
+                "password": "incorrect-password",
+            },
+            HTTP_HOST=CODESPACES_HOST,
+            HTTP_ORIGIN=CODESPACES_ORIGIN,
+        )
+        self.assertEqual(response.status_code, 200)
 
 
 class DjangoSecretConfigurationTests(SimpleTestCase):
@@ -247,11 +269,15 @@ class DeploymentConfigurationTests(SimpleTestCase):
                     )
                 }
             ),
-            ["lab.example.edu", "staging.example.edu"],
+            ["lab.example.edu", "staging.example.edu", CODESPACES_HOST],
         )
 
-    def test_allowed_hosts_default_to_the_new_domain_only(self):
-        self.assertEqual(get_allowed_hosts({}), ["omnilab.ink", "dashboard.omnilab.ink"])
+    def test_allowed_hosts_include_codespaces_in_development(self):
+        self.assertEqual(
+            get_allowed_hosts({}),
+            ["omnilab.ink", "dashboard.omnilab.ink", CODESPACES_HOST],
+        )
+        self.assertIn(CODESPACES_ORIGIN, settings.CSRF_TRUSTED_ORIGINS)
 
     def test_production_ignores_stale_domain_overrides(self):
         environment = {
@@ -279,6 +305,10 @@ class DeploymentConfigurationTests(SimpleTestCase):
             with self.subTest(hostname=hostname):
                 response = self.client.get("/health/", HTTP_HOST=hostname)
                 self.assertEqual(response.status_code, 400)
+
+    def test_codespaces_host_serves_requests(self):
+        response = self.client.get("/health/", HTTP_HOST=CODESPACES_HOST)
+        self.assertEqual(response.status_code, 200)
 
     def test_noindex_switch_is_explicit_and_host_neutral(self):
         self.assertTrue(
