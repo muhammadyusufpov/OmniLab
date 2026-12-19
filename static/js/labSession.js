@@ -5,11 +5,12 @@
   if (snapshotElement) {
     try {
       const snapshot = JSON.parse(snapshotElement.textContent);
-      if (snapshot.version === 1 && snapshot.storage) {
+      if ((snapshot.version === 1 || snapshot.version === 2) && snapshot.storage) {
         for (const [key, value] of Object.entries(snapshot.storage)) {
           if (typeof value === 'string') values.set(key, value);
         }
       }
+      if (snapshot.version === 2 && snapshot.model) window.omnilabInitialWorkbench = snapshot.model;
     } catch (_) { /* An invalid notebook opens an empty lab. */ }
   }
   let dirty = false;
