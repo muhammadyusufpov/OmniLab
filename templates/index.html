@@ -389,6 +389,7 @@
     <script src="{% static 'js/labSession.js' %}"></script>
     <script>
         window.chemicalDataUrl = "{% static 'js/chemicaldata.json' %}";
+        window.chemicalRecordsUrl = "{% static 'js/chemical-inventory.json' %}";
         window.chemicalInventoryUrl = "{% url 'chemical_inventory' %}";
         window.chemicalInventorySignInUrl = {% if user.is_authenticated %}null{% else %}"{% url 'sign_in' %}"{% endif %};
         window.staticBaseUrl = "{% static '' %}";

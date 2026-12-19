@@ -8,11 +8,14 @@ import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
+import {getWorkbench, isWorkbenchReady, setWorkbenchCatalog} from '../workbench/bridge.js';
+import type {ChemicalRecord, WorkbenchState} from '../workbench/state.js';
 
 declare global {
     interface Window {
         chemicalDataUrl?: string;
         chemicalInventoryUrl?: string;
+        chemicalRecordsUrl?: string;
         chemicalInventorySignInUrl?: string;
         staticBaseUrl?: string;
         toggleCustomPopover: typeof ui.toggleCustomPopover;
@@ -23,10 +26,12 @@ declare global {
         fireAIAnalysis: typeof interactions.fireAIAnalysis;
         allowDrop: typeof interactions.allowDrop;
         drop: typeof interactions.drop;
+        omnilabWorkbench?: {snapshot: () => WorkbenchState; ready: () => boolean};
     }
 }
 
 document.addEventListener("DOMContentLoaded", function(): void {
+    window.omnilabWorkbench = {snapshot: getWorkbench, ready: isWorkbenchReady};
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
     const reactionDemo = config.getReactionDemoConfig();
@@ -61,6 +66,16 @@ document.addEventListener("DOMContentLoaded", function(): void {
         })
         .then((data: any) => {
             config.updateLabState({ chemicalDatabase: data });
+            fetch(window.chemicalRecordsUrl || '/static/js/chemical-inventory.json')
+                .then(response => {
+                    if (!response.ok) throw new Error('Chemical records unavailable.');
+                    return response.json();
+                })
+                .then((records: ChemicalRecord[]) => setWorkbenchCatalog(
+                    records, config.getLabState().selectedChemicals,
+                    config.getLabState().glasswareType || config.getLabState().currentVessel
+                ))
+                .catch(error => console.error('Workbench records:', error));
             ui.buildChemicalMenu((name: string, color: string) => {
                 interactions.addChemicalToLab(name, color);
                 firstExperiment.advanceFirstExperimentGuide();

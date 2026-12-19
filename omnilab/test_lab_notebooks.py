@@ -50,6 +50,39 @@ class LabNotebookTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(LabNotebook.objects.exists())
 
+    def test_version_two_saves_unknown_measurements_and_restores_legacy_storage(self):
+        unknown = lambda unit: {"value": None, "unit": unit, "evidence": "unknown"}
+        model = {"version": 2, "selectedVesselId": "primary", "equipment": [], "vessels": [{
+            "id": "primary", "kind": "flask", "contents": [{
+                "chemicalId": "H2O", "formula": "H2O", "phase": "liquid", "moles": unknown("mol")
+            }], "volume": unknown("mL"), "temperature": unknown("°C"),
+            "ph": unknown("pH"), "attachments": []
+        }]}
+        snapshot = {"version": 2, "storage": self.snapshot["storage"], "model": model}
+        response = self.client.post(reverse("save_lab_notebook"),
+                                    data=json.dumps({"title": "Water setup", "snapshot": snapshot}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        saved = LabNotebook.objects.get(pk=response.json()["id"])
+        self.assertEqual(saved.snapshot, snapshot)
+        lab = self.client.get(reverse("chemistry_lab") + f"?notebook={saved.pk}")
+        self.assertContains(lab, "lab-notebook-state")
+
+    def test_version_two_rejects_invented_chemical_facts(self):
+        unknown = lambda unit: {"value": None, "unit": unit, "evidence": "unknown"}
+        model = {"version": 2, "selectedVesselId": "primary", "equipment": [], "vessels": [{
+            "id": "primary", "kind": "flask", "contents": [{
+                "chemicalId": "H2O", "formula": "Fake", "phase": "liquid", "moles": unknown("mol")
+            }], "volume": unknown("mL"), "temperature": unknown("°C"),
+            "ph": unknown("pH"), "attachments": []
+        }]}
+        snapshot = {"version": 2, "storage": {}, "model": model}
+        response = self.client.post(reverse("save_lab_notebook"),
+                                    data=json.dumps({"title": "Invalid", "snapshot": snapshot}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(LabNotebook.objects.exists())
+
     def test_dashboard_detail_and_lab_restore_are_owner_scoped(self):
         notebook_id = self.save(title="Salt test", note="Observe color").json()["id"]
         detail = self.client.get(reverse("dashboard") + f"?notebook={notebook_id}")

@@ -1,3 +1,4 @@
+import { syncLegacy } from '../workbench/bridge.js';
 export const canvas = document.getElementById('lab-canvas');
 export const ctx = canvas ? canvas.getContext('2d') : null;
 const GUIDE_VISIT_SOURCES = new Set([
@@ -353,6 +354,7 @@ export function vesselCenterX() {
 }
 export function updateLabState(newState) {
     state = { ...state, ...newState };
+    syncLegacy(newState);
 }
 export function getReactionDemoConfig() {
     return window.reactionDemo || null;

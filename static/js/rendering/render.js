@@ -2,6 +2,8 @@ import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
+import { readWorkbench } from '../workbench/bridge.js';
+import { sceneFromWorkbench } from '../workbench/scene.js';
 function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
     if (!config.ctx)
         return;
@@ -47,7 +49,9 @@ export function drawVesselAndFluid() {
     if (!config.canvas || !config.ctx)
         return;
     config.ctx.clearRect(0, 0, config.canvas.width, config.canvas.height);
-    const state = config.getLabState();
+    const legacyState = config.getLabState();
+    const scene = sceneFromWorkbench(readWorkbench(), legacyState);
+    const state = { ...legacyState, selectedChemicals: [...scene.chemicalIds] };
     if (!state.apparatusSelected)
         return;
     const cx = config.vesselCenterX();
@@ -56,7 +60,7 @@ export function drawVesselAndFluid() {
         drawGlassware(config.ctx, cx, cy, state);
         return;
     }
-    const updatedState = config.getLabState();
+    const updatedState = state;
     let targetColor = updatedState.liquidColor;
     // Heating is a setup choice, not a chemical observation. Keep the selected liquid color.
     // An empty or first-filled vessel has nothing to blend with.

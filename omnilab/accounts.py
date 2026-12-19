@@ -24,6 +24,7 @@ from django.views.decorators.http import require_POST
 
 from .models import SavedExperiment, ExperimentNotebook, LabNotebook, UserProfile
 from .measured_experiment import calculate_measured_transfers, UnsupportedExperiment, GLASSWARE, REACTION_EQUATION
+from .workbench_snapshot import validate_workbench
 from datetime import date
 
 
@@ -351,7 +352,6 @@ LAB_SNAPSHOT_KEYS = frozenset({
     "measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
 })
 
-
 @login_required(login_url="sign_in")
 @require_POST
 def save_lab_notebook(request):
@@ -370,7 +370,13 @@ def save_lab_notebook(request):
             raise ValueError("Name must be 100 characters or fewer.")
         if not isinstance(note, str) or len(note) > 280:
             raise ValueError("Note must be 280 characters or fewer.")
-        if not isinstance(snapshot, dict) or snapshot.get("version") != 1:
+        if not isinstance(snapshot, dict) or snapshot.get("version") not in (1, 2):
+            raise ValueError("Invalid experiment state.")
+        if snapshot["version"] == 2:
+            if set(snapshot) != {"version", "storage", "model"}:
+                raise ValueError("Invalid experiment state.")
+            validate_workbench(snapshot["model"], _CHEMICAL_RECORDS)
+        elif set(snapshot) != {"version", "storage"}:
             raise ValueError("Invalid experiment state.")
         state = snapshot.get("storage")
         if not isinstance(state, dict) or set(state) - LAB_SNAPSHOT_KEYS:
@@ -512,6 +518,11 @@ def delete_notebook(request, pk):
 _CHEMICAL_IDS = {
     item["id"] for item in json.loads(
         (Path(settings.BASE_DIR) / "static/js/chemicaldata.json").read_text()
+    )
+}
+_CHEMICAL_RECORDS = {
+    item["id"]: item for item in json.loads(
+        (Path(settings.BASE_DIR) / "static/js/chemical-inventory.json").read_text()
     )
 }
 

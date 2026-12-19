@@ -8,7 +8,9 @@ import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
+import { getWorkbench, isWorkbenchReady, setWorkbenchCatalog } from '../workbench/bridge.js';
 document.addEventListener("DOMContentLoaded", function () {
+    window.omnilabWorkbench = { snapshot: getWorkbench, ready: isWorkbenchReady };
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
     const reactionDemo = config.getReactionDemoConfig();
@@ -41,6 +43,14 @@ document.addEventListener("DOMContentLoaded", function () {
     })
         .then((data) => {
         config.updateLabState({ chemicalDatabase: data });
+        fetch(window.chemicalRecordsUrl || '/static/js/chemical-inventory.json')
+            .then(response => {
+            if (!response.ok)
+                throw new Error('Chemical records unavailable.');
+            return response.json();
+        })
+            .then((records) => setWorkbenchCatalog(records, config.getLabState().selectedChemicals, config.getLabState().glasswareType || config.getLabState().currentVessel))
+            .catch(error => console.error('Workbench records:', error));
         ui.buildChemicalMenu((name, color) => {
             interactions.addChemicalToLab(name, color);
             firstExperiment.advanceFirstExperimentGuide();

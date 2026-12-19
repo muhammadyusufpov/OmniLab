@@ -1,3 +1,5 @@
+import {syncLegacy} from '../workbench/bridge.js';
+
 export const canvas = document.getElementById('lab-canvas') as HTMLCanvasElement | null;
 export const ctx = canvas ? canvas.getContext('2d') : null;
 
@@ -461,6 +463,7 @@ export function vesselCenterX(): number {
 
 export function updateLabState(newState: Partial<LabState>): void {
     state = { ...state, ...newState };
+    syncLegacy(newState);
 }
 
 export function getReactionDemoConfig(): ReactionDemoConfig | null {
