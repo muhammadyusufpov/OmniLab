@@ -1,0 +1,136 @@
+const unknown = (unit) => ({ value: null, unit, evidence: 'unknown' });
+const known = (value, unit) => ({ value, unit, evidence: 'measured' });
+export function emptyWorkbench(kind = 'flask') {
+    return { version: 2, selectedVesselId: 'primary', equipment: [], vessels: [{
+                id: 'primary', kind, contents: [], volume: unknown('mL'),
+                temperature: unknown('°C'), ph: unknown('pH'), attachments: []
+            }] };
+}
+function validQuantity(input, unit) {
+    if (!input || typeof input !== 'object')
+        return false;
+    const value = input;
+    return value.unit === unit && ['measured', 'calculated', 'reference', 'unknown'].includes(value.evidence || '')
+        && (value.value === null && value.evidence === 'unknown'
+            || typeof value.value === 'number' && Number.isFinite(value.value)
+                && value.evidence !== 'unknown'
+                && value.value >= (unit === '°C' ? -273.15 : 0)
+                && (unit !== 'pH' || value.value <= 14));
+}
+export function parseWorkbench(input, catalog) {
+    if (!input || typeof input !== 'object')
+        return null;
+    const state = input;
+    if (state.version !== 2 || !Array.isArray(state.vessels) || state.vessels.length < 1
+        || state.vessels.length > 8 || !Array.isArray(state.equipment)
+        || state.equipment.length > 64 || state.equipment.some(item => typeof item !== 'string' || item.length > 100)
+        || typeof state.selectedVesselId !== 'string')
+        return null;
+    const ids = new Set();
+    for (const vessel of state.vessels) {
+        if (!vessel || typeof vessel.id !== 'string' || !vessel.id || vessel.id.length > 40
+            || ids.has(vessel.id) || typeof vessel.kind !== 'string' || vessel.kind.length > 100
+            || !Array.isArray(vessel.contents) || vessel.contents.length > 46
+            || !Array.isArray(vessel.attachments) || vessel.attachments.length > 32
+            || vessel.attachments.some(item => typeof item !== 'string' || item.length > 100)
+            || !validQuantity(vessel.volume, 'mL') || !validQuantity(vessel.temperature, '°C')
+            || !validQuantity(vessel.ph, 'pH'))
+            return null;
+        ids.add(vessel.id);
+        const chemicals = new Set();
+        for (const content of vessel.contents) {
+            if (!content || typeof content.chemicalId !== 'string' || !catalog.has(content.chemicalId)
+                || chemicals.has(content.chemicalId) || !validQuantity(content.moles, 'mol')
+                || (content.formula !== null && typeof content.formula !== 'string')
+                || (content.phase !== null && typeof content.phase !== 'string'))
+                return null;
+            chemicals.add(content.chemicalId);
+        }
+    }
+    return ids.has(state.selectedVesselId) ? structuredClone(state) : null;
+}
+export function fromLegacy(chemicals, kind, catalog) {
+    const state = emptyWorkbench(kind);
+    for (const chemicalId of chemicals) {
+        if (!catalog.has(chemicalId))
+            continue;
+        state.vessels[0].contents.push(contentFor(chemicalId, catalog));
+    }
+    return state;
+}
+function contentFor(chemicalId, catalog) {
+    const record = catalog.get(chemicalId);
+    return { chemicalId, formula: record?.formula || null, phase: record?.physical_state || null, moles: unknown('mol') };
+}
+function changeVessel(state, id, change) {
+    return { ...state, vessels: state.vessels.map(vessel => vessel.id === id ? change(vessel) : vessel) };
+}
+export function selectVessel(state, id) {
+    return state.vessels.some(vessel => vessel.id === id)
+        ? { state: { ...state, selectedVesselId: id }, supported: true }
+        : { state, supported: false, reason: 'Vessel is not in this setup.' };
+}
+export function addChemical(state, vesselId, chemicalId, catalog) {
+    if (!catalog.has(chemicalId))
+        return { state, supported: false, reason: 'Unknown chemical.' };
+    const vessel = state.vessels.find(item => item.id === vesselId);
+    if (!vessel)
+        return { state, supported: false, reason: 'Vessel is not in this setup.' };
+    if (vessel.contents.some(item => item.chemicalId === chemicalId))
+        return { state, supported: true };
+    return { state: changeVessel(state, vesselId, item => ({ ...item, contents: [...item.contents, contentFor(chemicalId, catalog)] })), supported: true };
+}
+export function measure(state, vesselId, field, value) {
+    const unit = { volume: 'mL', temperature: '°C', ph: 'pH' }[field];
+    if (!Number.isFinite(value) || value < (field === 'temperature' ? -273.15 : 0)
+        || field === 'temperature' && value > 5000 || field === 'ph' && value > 14)
+        return { state, supported: false, reason: 'Measurement is outside its valid range.' };
+    if (!state.vessels.some(vessel => vessel.id === vesselId))
+        return { state, supported: false, reason: 'Vessel is not in this setup.' };
+    return { state: changeVessel(state, vesselId, vessel => ({ ...vessel, [field]: known(value, unit) })), supported: true };
+}
+export function transfer(state, fromId, toId, volumeMl) {
+    const from = state.vessels.find(vessel => vessel.id === fromId);
+    const to = state.vessels.find(vessel => vessel.id === toId);
+    if (!from || !to || fromId === toId || !Number.isFinite(volumeMl) || volumeMl <= 0)
+        return { state, supported: false, reason: 'Choose two vessels and a positive measured volume.' };
+    if (from.volume.value === null || volumeMl > from.volume.value)
+        return { state, supported: false, reason: 'Measure the source volume before transferring.' };
+    if (to.volume.value === null)
+        return { state, supported: false, reason: 'Measure the destination volume before transferring.' };
+    if (from.contents.some(content => content.moles.value !== null))
+        return { state, supported: false, reason: 'A measured amount model is needed for this transfer.' };
+    return { state: { ...state, vessels: state.vessels.map(vessel => {
+                if (vessel.id === fromId)
+                    return { ...vessel, volume: known(from.volume.value - volumeMl, 'mL') };
+                if (vessel.id === toId)
+                    return { ...vessel,
+                        volume: known(to.volume.value + volumeMl, 'mL'),
+                        contents: [...vessel.contents, ...from.contents.filter(item => !vessel.contents.some(existing => existing.chemicalId === item.chemicalId))] };
+                return vessel;
+            }) }, supported: true };
+}
+export const pour = transfer;
+export function attach(state, vesselId, equipmentId) {
+    if (!equipmentId || equipmentId.length > 100 || !state.vessels.some(vessel => vessel.id === vesselId))
+        return { state, supported: false, reason: 'Choose a vessel and equipment.' };
+    return { state: changeVessel(state, vesselId, vessel => ({ ...vessel,
+            attachments: vessel.attachments.includes(equipmentId) ? vessel.attachments : [...vessel.attachments, equipmentId]
+        })), supported: true };
+}
+export function stir(state, vesselId) {
+    return state.vessels.some(vessel => vessel.id === vesselId)
+        ? { state, supported: true } : { state, supported: false, reason: 'Choose a vessel.' };
+}
+export function heat(state, vesselId) {
+    return { state, supported: false, reason: state.vessels.some(vessel => vessel.id === vesselId)
+            ? 'No validated heat calculation is available for this setup.' : 'Choose a vessel.' };
+}
+export function cool(state, vesselId) {
+    return heat(state, vesselId);
+}
+export function filter(state, vesselId) {
+    return { state, supported: false, reason: state.vessels.some(vessel => vessel.id === vesselId)
+            ? 'No validated filtration model is available for this setup.' : 'Choose a vessel.' };
+}
+//# sourceMappingURL=state.js.map
