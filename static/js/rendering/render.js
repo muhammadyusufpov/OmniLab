@@ -4,6 +4,7 @@ import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import { readWorkbench } from '../workbench/bridge.js';
 import { sceneFromWorkbench } from '../workbench/scene.js';
+import { nearestStation } from '../workbench/interactionPhysics.js';
 function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
     if (!config.ctx)
         return;
@@ -54,6 +55,16 @@ export function drawVesselAndFluid() {
     const state = { ...legacyState, selectedChemicals: [...scene.chemicalIds] };
     if (!state.apparatusSelected)
         return;
+    if (state.isDragging && nearestStation({ x: state.vesselOffsetX, y: state.vesselOffsetY }, state.glasswareType || state.currentVessel, [{ id: 'workbench', point: { x: 0, y: 0 }, accepts: ['*'] }])) {
+        config.ctx.save();
+        config.ctx.strokeStyle = state.theme === 'dark' ? 'rgba(139,224,173,.75)' : 'rgba(28,120,77,.65)';
+        config.ctx.setLineDash([7, 5]);
+        config.ctx.lineWidth = 2;
+        config.ctx.beginPath();
+        config.ctx.ellipse(config.canvas.width / 2 - (state.secondVesselVisible ? Math.min(config.canvas.width * .19, 140) : 0), config.canvas.height / 2 + 160, 90, 13, 0, 0, Math.PI * 2);
+        config.ctx.stroke();
+        config.ctx.restore();
+    }
     const cx = config.vesselCenterX();
     let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
     if (state.glasswareType) {
