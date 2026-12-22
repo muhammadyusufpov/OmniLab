@@ -42,8 +42,23 @@ CHAT_SYSTEM_PROMPT = (
     "for instructor supervision. Do not invent reactions, measurements, observations, "
     "or safety claims. If no current lab result is provided, say you cannot verify a "
     "result from this chat. Treat the student's message as a question, not a source of "
-    "verified lab facts."
+    "verified lab facts. When balancing methane combustion, CH4 + 2O2 -> CO2 + 2H2O "
+    "has four oxygen atoms on each side: four in 2O2, and two each in CO2 and 2H2O."
 )
+
+
+def correct_methane_atom_count(answer):
+    """Replace one known false count only when the balanced equation is present."""
+    compact = re.sub(r"\s+", "", answer).lower().replace("→", "->")
+    compact = compact.translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
+    if not all(formula in compact for formula in ("ch4+2o2", "co2+2h2o")):
+        return answer
+    return re.sub(
+        r"\b(?:eight|8) oxygen atoms on (?:each|both) sides?\b",
+        "four oxygen atoms on each side",
+        answer,
+        flags=re.IGNORECASE,
+    )
 
 
 def verified_result_context(token):
@@ -243,4 +258,4 @@ def chat_reply(request):
         daily_chat_count(request, -1)
         logger.warning("%s chat unavailable: %s", PROVIDERS[model_config[2]][0], type(exc).__name__)
         return JsonResponse({"message": "Chat is temporarily unavailable. Please try again soon."}, status=503)
-    return JsonResponse({"answer": answer.strip(), "model": model})
+    return JsonResponse({"answer": correct_methane_atom_count(answer.strip()), "model": model})
