@@ -58,6 +58,25 @@ test('measured moles split with volume and recombine without creating matter', (
     assert.equal(transfer(initial, 'primary', 'secondary', 10).supported, false);
 });
 
+test('pouring clears readings that no longer describe either vessel', () => {
+    const initial = emptyWorkbench();
+    initial.vessels.push({...emptyWorkbench('beaker').vessels[0], id: 'secondary'});
+    initial.vessels[0].volume = {value: 20, unit: 'mL', evidence: 'measured'};
+    initial.vessels[1].volume = {value: 0, unit: 'mL', evidence: 'measured'};
+    initial.vessels[0].temperature = {value: 25, unit: '°C', evidence: 'measured'};
+    initial.vessels[1].ph = {value: 7, unit: 'pH', evidence: 'measured'};
+    initial.vessels[0].contents = [{chemicalId: 'H2O', formula: 'H2O', phase: 'liquid',
+        moles: {value: null, unit: 'mol', evidence: 'unknown'}}];
+    const result = transfer(initial, 'primary', 'secondary', 5);
+    assert.equal(result.supported, true);
+    assert.equal(result.state.vessels[0].temperature.value, null);
+    assert.equal(result.state.vessels[1].ph.value, null);
+    assert.equal(initial.vessels[0].temperature.value, 25);
+    initial.vessels[1].contents = [{chemicalId: 'NaCl', formula: 'NaCl', phase: 'solid',
+        moles: {value: null, unit: 'mol', evidence: 'unknown'}}];
+    assert.equal(transfer(initial, 'primary', 'secondary', 5).supported, false);
+});
+
 test('equipment snaps only to compatible nearby stations', () => {
     const stations = [
         {id: 'heater', point: {x: 0, y: 0}, accepts: ['beaker', 'flask']},

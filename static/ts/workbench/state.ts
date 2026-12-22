@@ -144,6 +144,8 @@ export function transfer(state: WorkbenchState, fromId: string, toId: string, vo
         return {state, supported: false, reason: 'Measure the destination volume before transferring.'};
     if (from.contents.some(content => content.phase !== 'liquid' && content.phase !== 'aqueous'))
         return {state, supported: false, reason: 'Measured pouring needs a homogeneous liquid or aqueous solution.'};
+    if (to.contents.some(content => content.phase !== 'liquid' && content.phase !== 'aqueous'))
+        return {state, supported: false, reason: 'The destination contains a solid or unsupported phase.'};
     const fraction = pourFraction(from.volume.value, volumeMl)!;
     const transferred = from.contents.map(content => ({...content, moles: content.moles.value === null
         ? unknown('mol') : {...content.moles, value: content.moles.value * fraction, evidence: 'calculated' as Evidence}}));
@@ -160,9 +162,11 @@ export function transfer(state: WorkbenchState, fromId: string, toId: string, vo
         }
     }
     return {state: {...state, vessels: state.vessels.map(vessel => {
-        if (vessel.id === fromId) return {...vessel, volume: known(from.volume.value! - volumeMl, 'mL'), contents: remaining};
+        if (vessel.id === fromId) return {...vessel, volume: known(from.volume.value! - volumeMl, 'mL'),
+            temperature: unknown('°C'), ph: unknown('pH'), contents: remaining};
         if (vessel.id === toId) return {...vessel,
             volume: known(to.volume.value! + volumeMl, 'mL'),
+            temperature: unknown('°C'), ph: unknown('pH'),
             contents: combined
         };
         return vessel;
