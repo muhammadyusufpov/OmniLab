@@ -53,9 +53,18 @@ export function syncVesselContents(first, second, secondVisible) {
             moles: { value: null, unit: 'mol', evidence: 'unknown' }
         });
     };
+    const updated = (vessel, ids) => {
+        const nextContents = contents(vessel, ids);
+        const changed = nextContents.length !== vessel.contents.length
+            || nextContents.some((item, index) => item.chemicalId !== vessel.contents[index].chemicalId);
+        return { ...vessel, contents: nextContents,
+            ...(changed ? { volume: { value: null, unit: 'mL', evidence: 'unknown' },
+                temperature: { value: null, unit: '°C', evidence: 'unknown' },
+                ph: { value: null, unit: 'pH', evidence: 'unknown' } } : {}) };
+    };
     model = { ...model, vessels: [
-            { ...primary, contents: contents(primary, first) },
-            ...(secondVisible ? [{ ...secondary, contents: contents(secondary, second) }] : [])
+            updated(primary, first),
+            ...(secondVisible ? [updated(secondary, second)] : [])
         ], selectedVesselId: 'primary' };
 }
 export function syncLegacy(patch) {
@@ -73,7 +82,11 @@ export function syncLegacy(patch) {
                 }
             }
             model = { ...model, vessels: model.vessels.map(item => item.id === vessel.id
-                    ? { ...item, contents: item.contents.filter(content => desired.includes(content.chemicalId)) }
+                    ? { ...item, contents: item.contents.filter(content => desired.includes(content.chemicalId)),
+                        ...(item.contents.some(content => !desired.includes(content.chemicalId))
+                            ? { volume: { value: null, unit: 'mL', evidence: 'unknown' },
+                                temperature: { value: null, unit: '°C', evidence: 'unknown' },
+                                ph: { value: null, unit: 'pH', evidence: 'unknown' } } : {}) }
                     : item) };
         }
     }

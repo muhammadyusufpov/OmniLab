@@ -59,9 +59,18 @@ export function syncVesselContents(first: string[], second: string[], secondVisi
             moles: {value: null, unit: 'mol' as const, evidence: 'unknown' as const}
         });
     };
+    const updated = (vessel: typeof primary, ids: string[]) => {
+        const nextContents = contents(vessel, ids);
+        const changed = nextContents.length !== vessel.contents.length
+            || nextContents.some((item, index) => item.chemicalId !== vessel.contents[index].chemicalId);
+        return {...vessel, contents: nextContents,
+            ...(changed ? {volume: {value: null, unit: 'mL' as const, evidence: 'unknown' as const},
+                temperature: {value: null, unit: '°C' as const, evidence: 'unknown' as const},
+                ph: {value: null, unit: 'pH' as const, evidence: 'unknown' as const}} : {})};
+    };
     model = {...model, vessels: [
-        {...primary, contents: contents(primary, first)},
-        ...(secondVisible ? [{...secondary, contents: contents(secondary, second)}] : [])
+        updated(primary, first),
+        ...(secondVisible ? [updated(secondary, second)] : [])
     ], selectedVesselId: 'primary'};
 }
 
@@ -80,7 +89,11 @@ export function syncLegacy(patch: {selectedChemicals?: string[]; currentVessel?:
                 }
             }
             model = {...model, vessels: model.vessels.map(item => item.id === vessel.id
-                ? {...item, contents: item.contents.filter(content => desired.includes(content.chemicalId))}
+                ? {...item, contents: item.contents.filter(content => desired.includes(content.chemicalId)),
+                    ...(item.contents.some(content => !desired.includes(content.chemicalId))
+                        ? {volume: {value: null, unit: 'mL' as const, evidence: 'unknown' as const},
+                            temperature: {value: null, unit: '°C' as const, evidence: 'unknown' as const},
+                            ph: {value: null, unit: 'pH' as const, evidence: 'unknown' as const}} : {})}
                 : item)};
         }
     }
