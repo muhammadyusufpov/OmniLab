@@ -27,15 +27,27 @@ test('transfer conserves measured volume and refuses unknown source volume', () 
     const original = emptyWorkbench();
     original.vessels.push({...emptyWorkbench('beaker').vessels[0], id: 'secondary'});
     assert.equal(transfer(original, 'primary', 'secondary', 5).supported, false);
-    const source = measure(original, 'primary', 'volume', 20).state;
+    const filled = addChemical(original, 'primary', 'H2O', catalog).state;
+    const source = measure(filled, 'primary', 'volume', 20).state;
     const measured = measure(source, 'secondary', 'volume', 0).state;
-    const filled = addChemical(measured, 'primary', 'H2O', catalog).state;
-    const moved = transfer(filled, 'primary', 'secondary', 5);
+    const moved = transfer(measured, 'primary', 'secondary', 5);
     assert.equal(moved.supported, true);
     assert.equal(moved.state.vessels[0].volume.value, 15);
     assert.equal(moved.state.vessels[1].volume.value, 5);
     assert.equal(moved.state.vessels[1].contents[0].chemicalId, 'H2O');
-    assert.equal(filled.vessels[0].volume.value, 20);
+    assert.equal(measured.vessels[0].volume.value, 20);
+});
+
+test('adding a chemical invalidates measurements of the old setup', () => {
+    let state = emptyWorkbench();
+    state = measure(state, 'primary', 'volume', 20).state;
+    state = measure(state, 'primary', 'temperature', 25).state;
+    state = measure(state, 'primary', 'ph', 7).state;
+    const added = addChemical(state, 'primary', 'H2O', catalog);
+    assert.equal(added.supported, true);
+    assert.deepEqual(['volume', 'temperature', 'ph'].map(field => added.state.vessels[0][field].value),
+        [null, null, null]);
+    assert.equal(state.vessels[0].volume.value, 20);
 });
 
 test('measured moles split with volume and recombine without creating matter', () => {
@@ -142,6 +154,19 @@ test('chemical placement follows the active glassware kind', () => {
     assert.equal(addSelectedChemical('H2O')?.supported, true);
     assert.equal(getWorkbench().vessels[0].kind, 'beaker');
     assert.equal(getWorkbench().vessels[0].contents[0].chemicalId, 'H2O');
+});
+
+test('legacy vessel changes clear measurements tied to old contents', () => {
+    let model = fromLegacy(['H2O'], 'flask', catalog);
+    model = measure(model, 'primary', 'volume', 20).state;
+    model = measure(model, 'primary', 'ph', 7).state;
+    globalThis.window = {omnilabInitialWorkbench: model};
+    setWorkbenchCatalog([...catalog.values()], ['H2O'], 'flask');
+    syncLegacy({selectedChemicals: []});
+    assert.equal(getWorkbench().vessels[0].volume.value, null);
+    assert.equal(getWorkbench().vessels[0].ph.value, null);
+    syncVesselContents(['H2O'], [], false);
+    assert.equal(getWorkbench().vessels[0].volume.value, null);
 });
 
 test('reaction analysis reads vessel A without mixing chemicals in vessel B', () => {
