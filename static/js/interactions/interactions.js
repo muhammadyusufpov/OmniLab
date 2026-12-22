@@ -11,6 +11,7 @@ import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels 
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
+import { addSelectedChemical } from '../workbench/bridge.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Choose a supported pair from Chemicals. Try <strong>Hydrogen and Oxygen</strong> or <strong>Hydrochloric acid and Sodium hydroxide</strong>.</p>
@@ -366,6 +367,13 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
         // A chemical picked first needs a visible vessel to receive it.
         if (!state.apparatusSelected)
             selectVessel(state.currentVessel);
+        const placement = addSelectedChemical(name);
+        if (placement && !placement.supported) {
+            const status = document.getElementById('apparatus-status');
+            if (status)
+                status.textContent = placement.reason || 'This chemical cannot be added to the setup.';
+            return;
+        }
         // A result belongs to the exact setup that produced it. Clear its cues
         // before the new chemical enters the vessel, including any running effect.
         currentAnalysisRunId += 1;
