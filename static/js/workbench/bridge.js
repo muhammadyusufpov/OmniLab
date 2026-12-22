@@ -7,6 +7,16 @@ export function getWorkbench() {
     return structuredClone(model);
 }
 export function readWorkbench() { return ready ? model : null; }
+// Chemical cards use the same transition as saved work. The legacy view still
+// supplies the pouring animation and is kept in sync by updateLabState.
+export function addSelectedChemical(chemicalId) {
+    if (!ready)
+        return null;
+    const result = addChemical(model, model.selectedVesselId, chemicalId, catalog);
+    if (result.supported)
+        model = result.state;
+    return result;
+}
 export function setWorkbenchCatalog(records, chemicals, kind) {
     catalog = new Map(records.map(record => [record.id, record]));
     const initial = window.omnilabInitialWorkbench;
