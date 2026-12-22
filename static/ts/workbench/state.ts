@@ -27,7 +27,10 @@ export interface WorkbenchState {
     vessels: Vessel[];
     selectedVesselId: string;
     equipment: string[];
+    lessons: Record<string, string>;
 }
+export const LESSON_STATE_KEYS = ['measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1',
+    'experimentalApparatus:v1', 'measurementInstruments:v1'] as const;
 export interface ChemicalRecord {
     id: string;
     formula?: string | null;
@@ -43,7 +46,7 @@ const unknown = (unit: Quantity['unit']): Quantity => ({value: null, unit, evide
 const known = (value: number, unit: Quantity['unit']): Quantity => ({value, unit, evidence: 'measured'});
 
 export function emptyWorkbench(kind = 'flask'): WorkbenchState {
-    return {version: 2, selectedVesselId: 'primary', equipment: [], vessels: [{
+    return {version: 2, selectedVesselId: 'primary', equipment: [], lessons: {}, vessels: [{
         id: 'primary', kind, contents: [], volume: unknown('mL'),
         temperature: unknown('°C'), ph: unknown('pH'), attachments: []
     }]};
@@ -86,7 +89,11 @@ export function parseWorkbench(input: unknown, catalog: ReadonlyMap<string, Chem
             chemicals.add(content.chemicalId);
         }
     }
-    return ids.has(state.selectedVesselId) ? structuredClone(state as WorkbenchState) : null;
+    const lessons = state.lessons ?? {};
+    if (!lessons || typeof lessons !== 'object' || Array.isArray(lessons)
+        || Object.entries(lessons).some(([key, value]) => !LESSON_STATE_KEYS.includes(key as typeof LESSON_STATE_KEYS[number])
+            || typeof value !== 'string' || value.length > 60_000)) return null;
+    return ids.has(state.selectedVesselId) ? structuredClone({...state, lessons} as WorkbenchState) : null;
 }
 
 export function fromLegacy(chemicals: readonly string[], kind: string, catalog: ReadonlyMap<string, ChemicalRecord>): WorkbenchState {

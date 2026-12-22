@@ -36,7 +36,7 @@ form?.addEventListener('submit', async event => {
     const storage = {};
     for (const key of keys) {
         const value = window.omnilabLabStorage.getItem(key);
-        if (value !== null) storage[key] = value;
+        if (value !== null && (!window.omnilabWorkbench?.ready() || !key.endsWith(':v1'))) storage[key] = value;
     }
     const csrf = document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.slice(10) || '';
     submit.disabled = true;

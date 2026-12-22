@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {addChemical, emptyWorkbench, fromLegacy, heat, measure, parseWorkbench, transfer}
     from '../static/js/workbench/state.js';
-import {sceneFromWorkbench} from '../static/js/workbench/scene.js';
+import {SCENE_LAYERS, sceneFromWorkbench} from '../static/js/workbench/scene.js';
 import {readFileSync} from 'node:fs';
 import {nearestStation, pourFraction} from '../static/js/workbench/interactionPhysics.js';
-import {addSelectedChemical, getAnalysisChemicalIds, getWorkbench, setWorkbenchCatalog, syncLegacy,
+import {addSelectedChemical, clearWorkbenchEquipment, getAnalysisChemicalIds, getWorkbench,
+    selectWorkbenchItem, setWorkbenchCatalog, syncLegacy, syncLessonState,
     syncVesselContents} from '../static/js/workbench/bridge.js';
 
 const catalog = new Map([
@@ -129,6 +130,33 @@ test('scene uses model identity but keeps visual fill distinct from milliliters'
     assert.equal(scene.vesselKind, 'flask');
     assert.equal(scene.visualFill, 60);
     assert.equal(model.vessels[0].volume.value, null);
+    assert.deepEqual(scene.layers, SCENE_LAYERS);
+});
+
+test('lesson state survives snapshots and older version two snapshots still load', () => {
+    const model = emptyWorkbench();
+    model.lessons['measuredGlassware:v1'] = '{"step":2}';
+    assert.deepEqual(parseWorkbench(model, catalog)?.lessons, model.lessons);
+    const oldModel = {...model};
+    delete oldModel.lessons;
+    assert.deepEqual(parseWorkbench(oldModel, catalog)?.lessons, {});
+    assert.equal(parseWorkbench({...model, lessons: {'unknown': 'data'}}, catalog), null);
+});
+
+test('equipment selection replaces one category while keeping independent tools', () => {
+    globalThis.window = {};
+    setWorkbenchCatalog([...catalog.values()], [], 'flask');
+    assert.equal(selectWorkbenchItem('common:opt-flask'), true);
+    assert.equal(selectWorkbenchItem('common:opt-burner'), true);
+    assert.equal(selectWorkbenchItem('common:opt-beaker'), true);
+    assert.deepEqual(getWorkbench().equipment, ['common:opt-burner', 'common:opt-beaker']);
+    assert.equal(selectWorkbenchItem('measurement:thermometer'), true);
+    assert.equal(selectWorkbenchItem('measurement:balance'), true);
+    assert.deepEqual(getWorkbench().equipment, ['common:opt-burner', 'common:opt-beaker',
+        'measurement:balance']);
+    assert.equal(selectWorkbenchItem('fake:tool'), false);
+    clearWorkbenchEquipment();
+    assert.deepEqual(getWorkbench().equipment, []);
 });
 
 test('all catalog chemicals enter the selected workbench vessel with unknown amounts', () => {

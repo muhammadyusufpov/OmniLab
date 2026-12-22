@@ -2,6 +2,9 @@
 
 import math
 
+LESSON_STATE_KEYS = {"measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1",
+                     "experimentalApparatus:v1", "measurementInstruments:v1"}
+
 
 def _quantity(value, unit, maximum=None):
     if not isinstance(value, dict) or set(value) != {"value", "unit", "evidence"}:
@@ -18,8 +21,13 @@ def _quantity(value, unit, maximum=None):
 
 def validate_workbench(model, chemical_ids):
     """Raise ValueError for malformed or invented saved values."""
-    if not isinstance(model, dict) or set(model) != {"version", "vessels", "selectedVesselId", "equipment"}:
+    if not isinstance(model, dict) or not {"version", "vessels", "selectedVesselId", "equipment"} <= set(model) \
+            or set(model) - {"version", "vessels", "selectedVesselId", "equipment", "lessons"}:
         raise ValueError("Invalid workbench state.")
+    lessons = model.get("lessons", {})
+    if not isinstance(lessons, dict) or any(key not in LESSON_STATE_KEYS or not isinstance(value, str)
+            or len(value) > 60_000 for key, value in lessons.items()):
+        raise ValueError("Invalid lesson state.")
     vessels = model["vessels"]
     equipment = model["equipment"]
     if model["version"] != 2 or not isinstance(vessels, list) or not 1 <= len(vessels) <= 8:

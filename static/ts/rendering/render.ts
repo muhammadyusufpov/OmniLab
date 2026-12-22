@@ -3,7 +3,7 @@ import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import {readWorkbench} from '../workbench/bridge.js';
-import {sceneFromWorkbench} from '../workbench/scene.js';
+import {SCENE_LAYERS, sceneFromWorkbench} from '../workbench/scene.js';
 import {nearestStation} from '../workbench/interactionPhysics.js';
 
 function drawPrecipitate(
@@ -124,29 +124,10 @@ export function drawVesselAndFluid(): void {
     // Keep a hex color so the translucent glass shading uses the real liquid color.
     currentRenderColor = `#${[r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
 
-    if (updatedState.streamActive && Number.isFinite(updatedState.streamX)) {
-        config.ctx.save();
-        config.ctx.beginPath();
-        const streamGradient = config.ctx.createLinearGradient(updatedState.streamX - 4, 0, updatedState.streamX + 4, 0);
-        streamGradient.addColorStop(0, config.hexToRgbA(updatedState.streamColor, 0.55));
-        streamGradient.addColorStop(0.5, updatedState.streamColor);
-        streamGradient.addColorStop(1, config.hexToRgbA(updatedState.streamColor, 0.8));
-        config.ctx.strokeStyle = streamGradient;
-        config.ctx.lineWidth = 5;
-        config.ctx.lineCap = 'round';
-        let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
-        if (updatedState.burnerActive) {
-            baseLevel -= 40;
-        }
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol;
-        const streamStartX = Math.max(12, Math.min(config.canvas.width - 12, updatedState.streamX));
-        const impactX = cx + Math.sin(updatedState.waveTime * 2) * 2;
-        config.ctx.moveTo(streamStartX, 8);
-        config.ctx.bezierCurveTo(streamStartX, liquidTopY * 0.35, impactX - 10, liquidTopY * 0.7, impactX, liquidTopY);
-        config.ctx.stroke();
-        config.ctx.restore();
-    }
-
+    // Every vessel uses the same explicit scene order as specialty glassware.
+    // Contents and effects are separate so the front glass stays readable.
+    for (const layer of SCENE_LAYERS) {
+        if (layer === 'rear') {
     if (updatedState.burnerActive) {
         cy = cy - 40;
     }
@@ -242,6 +223,7 @@ export function drawVesselAndFluid(): void {
         config.ctx.restore();
     }
 
+        } else if (layer === 'contents') {
     if (updatedState.currentLiquidVol > 0) {
         config.ctx.save();
         config.ctx.beginPath();
@@ -349,6 +331,28 @@ export function drawVesselAndFluid(): void {
         config.ctx.restore();
     }
 
+        } else if (layer === 'effects') {
+    if (updatedState.streamActive && Number.isFinite(updatedState.streamX)) {
+        config.ctx.save();
+        config.ctx.beginPath();
+        const streamGradient = config.ctx.createLinearGradient(updatedState.streamX - 4, 0, updatedState.streamX + 4, 0);
+        streamGradient.addColorStop(0, config.hexToRgbA(updatedState.streamColor, 0.55));
+        streamGradient.addColorStop(0.5, updatedState.streamColor);
+        streamGradient.addColorStop(1, config.hexToRgbA(updatedState.streamColor, 0.8));
+        config.ctx.strokeStyle = streamGradient;
+        config.ctx.lineWidth = 5;
+        config.ctx.lineCap = 'round';
+        let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
+        let liquidTopY = baseLevel - updatedState.currentLiquidVol;
+        const streamStartX = Math.max(12, Math.min(config.canvas.width - 12, updatedState.streamX));
+        const impactX = cx + Math.sin(updatedState.waveTime * 2) * 2;
+        config.ctx.moveTo(streamStartX, 8);
+        config.ctx.bezierCurveTo(streamStartX, liquidTopY * 0.35, impactX - 10, liquidTopY * 0.7, impactX, liquidTopY);
+        config.ctx.stroke();
+        config.ctx.restore();
+    }
+
+        } else if (layer === 'front') {
     let glassGrad = config.ctx.createLinearGradient(cx - 120, 0, cx + 120, 0);
     if (updatedState.theme === 'dark') {
         glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
@@ -447,7 +451,10 @@ export function drawVesselAndFluid(): void {
         config.ctx.ellipse(cx - 68, cy + 50, 5, 35, 0.45, 0, Math.PI * 2);
     }
     config.ctx.fill();
-    drawApparatus(config.ctx, cx, cy, updatedState);
+        } else if (layer === 'overlays') {
+            drawApparatus(config.ctx, cx, cy, updatedState);
+        }
+    }
 }
 
 export function triggerThermalBlast(): void {

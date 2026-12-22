@@ -227,7 +227,7 @@
   }
   tools.forEach(([id,name,use,,path]) => {
     const button = document.createElement('button');
-    button.type = 'button'; button.dataset.tool = id; button.setAttribute('aria-pressed','false');
+    button.type = 'button'; button.dataset.tool = id; button.dataset.workbenchItem = `experimental:${id}`; button.setAttribute('aria-pressed','false');
     button.innerHTML = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${name}" loading="lazy"><strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => show(id));
     grid.append(button);

@@ -1,9 +1,11 @@
 // The workbench model contains facts about a setup. Canvas animation stays outside it.
 import { pourFraction } from './interactionPhysics.js';
+export const LESSON_STATE_KEYS = ['measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1',
+    'experimentalApparatus:v1', 'measurementInstruments:v1'];
 const unknown = (unit) => ({ value: null, unit, evidence: 'unknown' });
 const known = (value, unit) => ({ value, unit, evidence: 'measured' });
 export function emptyWorkbench(kind = 'flask') {
-    return { version: 2, selectedVesselId: 'primary', equipment: [], vessels: [{
+    return { version: 2, selectedVesselId: 'primary', equipment: [], lessons: {}, vessels: [{
                 id: 'primary', kind, contents: [], volume: unknown('mL'),
                 temperature: unknown('°C'), ph: unknown('pH'), attachments: []
             }] };
@@ -49,7 +51,12 @@ export function parseWorkbench(input, catalog) {
             chemicals.add(content.chemicalId);
         }
     }
-    return ids.has(state.selectedVesselId) ? structuredClone(state) : null;
+    const lessons = state.lessons ?? {};
+    if (!lessons || typeof lessons !== 'object' || Array.isArray(lessons)
+        || Object.entries(lessons).some(([key, value]) => !LESSON_STATE_KEYS.includes(key)
+            || typeof value !== 'string' || value.length > 60000))
+        return null;
+    return ids.has(state.selectedVesselId) ? structuredClone({ ...state, lessons }) : null;
 }
 export function fromLegacy(chemicals, kind, catalog) {
     const state = emptyWorkbench(kind);

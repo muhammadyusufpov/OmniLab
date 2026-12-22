@@ -11,7 +11,7 @@ import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels 
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
-import { addSelectedChemical, getAnalysisChemicalIds } from '../workbench/bridge.js';
+import { addSelectedChemical, clearWorkbenchEquipment, getAnalysisChemicalIds } from '../workbench/bridge.js';
 import { nearestStation } from '../workbench/interactionPhysics.js';
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
@@ -448,6 +448,7 @@ export function drop(ev) {
 }
 export function resetLaboratory() {
     currentChatResult = null;
+    clearWorkbenchEquipment();
     resetTwoVessels();
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));

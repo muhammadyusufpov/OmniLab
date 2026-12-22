@@ -10,7 +10,14 @@
           if (typeof value === 'string') values.set(key, value);
         }
       }
-      if (snapshot.version === 2 && snapshot.model) window.omnilabInitialWorkbench = snapshot.model;
+      if (snapshot.version === 2 && snapshot.model) {
+        window.omnilabInitialWorkbench = snapshot.model;
+        if (snapshot.model.lessons && typeof snapshot.model.lessons === 'object') {
+          for (const key of ['measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1', 'experimentalApparatus:v1', 'measurementInstruments:v1']) {
+            if (typeof snapshot.model.lessons[key] === 'string') values.set(key, snapshot.model.lessons[key]);
+          }
+        }
+      }
     } catch (_) { /* An invalid notebook opens an empty lab. */ }
   }
   let dirty = false;
@@ -25,10 +32,12 @@
       const next = String(value);
       if (trackStorage && values.get(key) !== next) markDirty();
       values.set(key, next);
+      window.dispatchEvent(new CustomEvent('omnilab:lesson-state-changed', {detail: {key, value: next}}));
     },
     removeItem: key => {
       if (trackStorage && values.has(key)) markDirty();
       values.delete(key);
+      window.dispatchEvent(new CustomEvent('omnilab:lesson-state-changed', {detail: {key, value: null}}));
     },
   };
   window.omnilabMarkLabDirty = markDirty;

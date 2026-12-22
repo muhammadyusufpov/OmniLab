@@ -58,6 +58,7 @@ class LabNotebookTests(TestCase):
             }], "volume": unknown("mL"), "temperature": unknown("°C"),
             "ph": unknown("pH"), "attachments": []
         }]}
+        model["lessons"] = {"measuredGlassware:v1": '{"step":2}'}
         snapshot = {"version": 2, "storage": self.snapshot["storage"], "model": model}
         response = self.client.post(reverse("save_lab_notebook"),
                                     data=json.dumps({"title": "Water setup", "snapshot": snapshot}),
@@ -67,6 +68,7 @@ class LabNotebookTests(TestCase):
         self.assertEqual(saved.snapshot, snapshot)
         lab = self.client.get(reverse("chemistry_lab") + f"?notebook={saved.pk}")
         self.assertContains(lab, "lab-notebook-state")
+        self.assertEqual(saved.snapshot["model"]["lessons"], {"measuredGlassware:v1": '{"step":2}'})
 
     def test_version_two_rejects_invented_chemical_facts(self):
         unknown = lambda unit: {"value": None, "unit": unit, "evidence": "unknown"}

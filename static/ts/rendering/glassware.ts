@@ -1,6 +1,7 @@
 import type { LabState } from '../configuration/config.js';
 import { liquidSurfaceDisplacement } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
+import { SCENE_LAYERS } from '../workbench/scene.js';
 
 // Each outline is drawn in the lab canvas. The chemical fill comes from the
 // same state as the existing vessels; this does not imply a new reaction model.
@@ -40,7 +41,9 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     ctx.translate(cx, cy);
     const scale = Math.min(1.35, Math.max(.8, ctx.canvas.width / 660));
     ctx.scale(scale, scale);
-    if (state.burnerActive) {
+    const body = new Path2D(outline);
+    for (const layer of SCENE_LAYERS) {
+    if (layer === 'rear' && state.burnerActive) {
         const pulse = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.sin(state.waveTime * 4) * 5;
         ctx.save();
         ctx.fillStyle = '#526575';
@@ -55,7 +58,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.fill();
         ctx.restore();
     }
-    const body = new Path2D(outline);
+    if (layer === 'rear') {
     ctx.shadowColor = 'rgba(36,83,105,.22)';
     ctx.shadowBlur = 20;
     ctx.shadowOffsetX = 7;
@@ -68,7 +71,8 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     ctx.fillStyle = glass;
     ctx.fill(body);
     ctx.shadowColor = 'transparent';
-    if (shownPhysical) {
+    }
+    if (layer === 'contents' && shownPhysical) {
         const fraction = Math.min(1, Math.max(0, shownPhysical.fraction));
         ctx.save();
         ctx.clip(body);
@@ -89,7 +93,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         }
         ctx.restore();
     }
-    if (liquidGlassware.has(type) && ((state.selectedChemicals.length && state.currentLiquidVol > 0) || (shownSource && shownSource.volume_ml > 0))) {
+    if ((layer === 'contents' || layer === 'effects') && liquidGlassware.has(type) && ((state.selectedChemicals.length && state.currentLiquidVol > 0) || (shownSource && shownSource.volume_ml > 0))) {
         ctx.save();
         ctx.clip(body);
         const height = shownSource
@@ -105,6 +109,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         fluid.addColorStop(.48, 'rgba(255,255,255,.24)');
         fluid.addColorStop(.75, fillColor);
         fluid.addColorStop(1, fillColor);
+        if (layer === 'contents') {
         ctx.globalAlpha = .65;
         ctx.fillStyle = fluid;
         ctx.beginPath();
@@ -116,7 +121,8 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.beginPath(); ctx.moveTo(-110, top + wave(-110));
         for (let x = -106; x <= 110; x += 4) ctx.lineTo(x, top + wave(x));
         ctx.stroke();
-        if (state.isBubbling && !shownSource) {
+        }
+        if (layer === 'effects' && state.isBubbling && !shownSource) {
             ctx.save();
             ctx.clip(body);
             ctx.strokeStyle = 'rgba(255,255,255,.72)';
@@ -131,7 +137,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
             }
             ctx.restore();
         }
-        if (state.precipitateColor && state.filterProgress === 0) {
+        if (layer === 'effects' && state.precipitateColor && state.filterProgress === 0) {
             ctx.save();
             ctx.clip(body);
             ctx.fillStyle = state.precipitateColor;
@@ -145,6 +151,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         }
         ctx.restore();
     }
+    if (layer === 'front') {
     ctx.strokeStyle = state.theme === 'dark' ? '#b5d8e7' : '#577c90';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
@@ -190,6 +197,8 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.beginPath(); ctx.moveTo(-108, 0); ctx.lineTo(108, 0); ctx.moveTo(-37, -26); ctx.lineTo(-37, -58); ctx.moveTo(42, 26); ctx.lineTo(42, 58); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-98, -10); ctx.lineTo(98, -10); ctx.moveTo(-98, 10); ctx.lineTo(98, 10); ctx.stroke();
     }
-    drawApparatus(ctx, 0, 0, state);
+    }
+    if (layer === 'overlays') drawApparatus(ctx, 0, 0, state);
+    }
     ctx.restore();
 }
