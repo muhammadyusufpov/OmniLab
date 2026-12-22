@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Try eight molarity practice problems with worked answers. Find moles, grams, concentration, and final solution volume.">
+    <title>Molarity practice problems: 8 worked answers | OmniLab</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="OmniLab">
+    <meta property="og:title" content="Molarity practice problems: 8 worked answers | OmniLab">
+    <meta property="og:description" content="Eight molarity questions with worked answers and unit checks.">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ social_preview_url }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include "partials/product_analytics.html" %}
+    <script type="application/ld+json">{{ page_schema_json|safe }}</script>
+</head>
+<body class="guide-page">
+    <header class="guide-site-header">
+        <a class="guide-brand" href="{% url 'index' %}" aria-label="OmniLab home"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"></a>
+        <span class="guide-site-label">Chemistry guides</span>
+    </header>
+    <main>
+        <article class="reaction-lab-shell practice-shell">
+            <nav class="guide-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'guide_library' %}">Chemistry guides</a><span aria-hidden="true">/</span><span>Molarity practice</span></nav>
+            <section class="reaction-lab-hero" aria-labelledby="practice-heading">
+                <div class="reaction-lab-hero-copy">
+                    <p class="guide-context">Eight questions · Worked answers</p>
+                    <h1 id="practice-heading">Molarity practice problems with worked answers</h1>
+                    <p class="reaction-lab-lede">Work from moles and liters to mass, volume, and concentration. Check each answer after you try it.</p>
+                    <a class="guide-primary" href="#practice-questions">Start the problems {% include "partials/icon_arrow_right.html" %}</a>
+                </div>
+                <figure class="guide-preview reaction-lab-preview">
+                    <div class="guide-preview-frame">
+                        <img src="{% static 'images/guide-result-current.png' %}" alt="OmniLab chemistry workspace with a separate supported reaction lesson">
+                        <span class="guide-preview-label">OmniLab chemistry workspace</span>
+                    </div>
+                    <figcaption>These calculations are on this page. The lab teaches separate supported reaction lessons.</figcaption>
+                </figure>
+            </section>
+            <section class="practice-method" aria-labelledby="method-heading">
+                <p class="guide-section-label">Method</p>
+                <h2 id="method-heading">Count moles in each liter of solution.</h2>
+                <p><strong>Molarity = moles of solute ÷ liters of final solution.</strong> Its unit is mol/L, written M. Divide milliliters by 1000 before using the formula. The volume is the whole solution, not just the solvent you add.</p>
+                <p>When a question gives mass, divide grams by molar mass to get moles. When it asks for mass, first multiply molarity by liters, then multiply moles by molar mass. Keep units beside each step so a wrong conversion is easy to spot.</p>
+                <p>The questions move from direct division to mass, volume, ion concentration, and a mixed unit check. They use idealized classroom numbers. Try each problem before opening its answer.</p>
+                <p>Source: <a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity" target="_blank" rel="noopener noreferrer">OpenStax Chemistry 2e, section 3.3: Molarity</a>.</p>
+            </section>
+            <section class="practice-list" id="practice-questions" aria-labelledby="questions-heading">
+                <div class="practice-list-intro"><p class="guide-section-label">Try, then check</p><h2 id="questions-heading">Eight molarity problems</h2><p>Write your answer with units before you open the worked step.</p></div>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">01</span><span class="practice-type">Moles and liters</span></div><h3>What is the molarity?</h3><p>A solution contains 0.300 mol of dissolved glucose in 0.600 L of final solution. Find its molarity.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">M = 0.300 mol ÷ 0.600 L = 0.500 M</p><p>Molarity counts moles per liter. Dividing by 0.600 L gives 0.500 mol in each liter. The result has three significant figures, matching the given values.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">02</span><span class="practice-type">Milliliters</span></div><h3>What if the volume is in milliliters?</h3><p>A solution has 0.0750 mol of solute in 250.0 mL of final solution. Find its molarity.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">250.0 mL = 0.2500 L; M = 0.0750 ÷ 0.2500 = 0.300 M</p><p>Convert milliliters to liters before division. Dividing by 250.0 without converting would give a value one thousand times too small.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">03</span><span class="practice-type">Find moles</span></div><h3>How many moles are in a sample?</h3><p>A 0.200 M solution fills 350.0 mL. Find the moles of dissolved solute in that sample.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">n = M × V = 0.200 mol/L × 0.3500 L = 0.0700 mol</p><p>The liter units cancel. A smaller sample contains fewer moles than a whole liter at the same concentration. The concentration itself does not change when you take the sample.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">04</span><span class="practice-type">Grams to molarity</span></div><h3>What is the molarity of a sodium chloride solution?</h3><p>A solution contains 5.844 g of NaCl and has a final volume of 0.5000 L. Use a molar mass of 58.44 g/mol.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">n = 5.844 ÷ 58.44 = 0.1000 mol; M = 0.1000 ÷ 0.5000 = 0.2000 M</p><p>Mass cannot go straight into the molarity formula. Convert grams to moles first, then divide by the final solution volume in liters.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">05</span><span class="practice-type">Find grams</span></div><h3>What mass of glucose is needed in the ideal calculation?</h3><p>Find the mass of glucose for 250.0 mL of 0.400 M solution. Use a molar mass of 180.16 g/mol.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">n = 0.400 × 0.2500 = 0.100 mol; mass = 0.100 × 180.16 = 18.0 g</p><p>Multiply molarity by liters to find moles. Then multiply by grams per mole. The given concentration has three significant figures, so report 18.0 g.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">06</span><span class="practice-type">Find volume</span></div><h3>What solution volume contains the stated moles?</h3><p>How much of a 0.600 M solution contains 0.150 mol of solute? Give your answer in milliliters.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">V = n ÷ M = 0.150 ÷ 0.600 = 0.250 L = 250 mL</p><p>The molarity unit is mol/L, so dividing moles by mol/L gives liters. Convert at the end. This is the volume of solution, not extra water.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">07</span><span class="practice-type">Ion concentration</span></div><h3>How many moles of chloride ions does the formula imply?</h3><p>An ideal 0.200 M calcium chloride solution has a volume of 0.500 L. Assume complete dissociation. Find the moles of chloride ions.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">n(CaCl₂) = 0.200 × 0.500 = 0.100 mol; n(Cl⁻) = 2 × 0.100 = 0.200 mol</p><p>Each CaCl₂ formula unit gives two chloride ions in the ideal model. Multiply the moles of dissolved CaCl₂ by two. Do not double the solution volume.</p></div></details></article>
+                <article class="practice-card"><div class="practice-card-head"><span class="practice-number">08</span><span class="practice-type">Reasonableness</span></div><h3>Is this answer off by a factor of 1000?</h3><p>A student divides 0.0200 mol by 100.0 mL and reports 0.000200 M. Check the result.</p><details><summary>Show the worked answer</summary><div class="practice-answer"><p class="practice-equation">100.0 mL = 0.1000 L; M = 0.0200 ÷ 0.1000 = 0.200 M</p><p>The student's answer uses milliliters as if they were liters. That makes the reported value one thousand times too small. Estimate first: one fifth of a mole in a liter is sensible here.</p></div></details></article>
+            </section>
+            <section class="practice-method" aria-labelledby="boundary-heading"><p class="guide-section-label">Study boundary</p><h2 id="boundary-heading">Use the answers for learning.</h2><p>These are idealized calculations, not verified simulations or real solution preparation instructions. They cannot replace an instructor's procedure or trained supervision. Check substance hazards before any physical lab work.</p></section>
+            <section class="practice-method" aria-labelledby="next-heading"><p class="guide-section-label">Keep studying</p><h2 id="next-heading">Apply the same unit checks.</h2><nav class="guide-related-links" aria-label="Related chemistry guides"><a href="{% url 'dilution_practice' %}"><span class="guide-related-link-copy"><strong>Practice dilution problems</strong><small>Keep solute amount fixed while volume changes.</small></span>{% include "partials/icon_arrow_right.html" %}</a><a href="{% url 'balancing_equations_practice' %}"><span class="guide-related-link-copy"><strong>Balance chemical equations</strong><small>Check atom counts before using reaction ratios.</small></span>{% include "partials/icon_arrow_right.html" %}</a></nav></section>
+        </article>
+    </main>
+    {% include "partials/site_footer.html" %}
+</body>
+</html>
