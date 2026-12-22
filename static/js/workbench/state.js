@@ -1,3 +1,5 @@
+// The workbench model contains facts about a setup. Canvas animation stays outside it.
+import { pourFraction } from './interactionPhysics.js';
 const unknown = (unit) => ({ value: null, unit, evidence: 'unknown' });
 const known = (value, unit) => ({ value, unit, evidence: 'measured' });
 export function emptyWorkbench(kind = 'flask') {
@@ -98,15 +100,31 @@ export function transfer(state, fromId, toId, volumeMl) {
         return { state, supported: false, reason: 'Measure the source volume before transferring.' };
     if (to.volume.value === null)
         return { state, supported: false, reason: 'Measure the destination volume before transferring.' };
-    if (from.contents.some(content => content.moles.value !== null))
-        return { state, supported: false, reason: 'A measured amount model is needed for this transfer.' };
+    if (from.contents.some(content => content.phase !== 'liquid' && content.phase !== 'aqueous'))
+        return { state, supported: false, reason: 'Measured pouring needs a homogeneous liquid or aqueous solution.' };
+    const fraction = pourFraction(from.volume.value, volumeMl);
+    const transferred = from.contents.map(content => ({ ...content, moles: content.moles.value === null
+            ? unknown('mol') : { ...content.moles, value: content.moles.value * fraction, evidence: 'calculated' } }));
+    const remaining = fraction === 1 ? [] : from.contents.map(content => ({ ...content, moles: content.moles.value === null
+            ? unknown('mol') : { ...content.moles, value: content.moles.value * (1 - fraction), evidence: 'calculated' } }));
+    const combined = [...to.contents];
+    for (const content of transferred) {
+        const index = combined.findIndex(existing => existing.chemicalId === content.chemicalId);
+        if (index < 0)
+            combined.push(content);
+        else {
+            const existing = combined[index];
+            combined[index] = { ...existing, moles: existing.moles.value === null || content.moles.value === null
+                    ? unknown('mol') : { value: existing.moles.value + content.moles.value, unit: 'mol', evidence: 'calculated' } };
+        }
+    }
     return { state: { ...state, vessels: state.vessels.map(vessel => {
                 if (vessel.id === fromId)
-                    return { ...vessel, volume: known(from.volume.value - volumeMl, 'mL') };
+                    return { ...vessel, volume: known(from.volume.value - volumeMl, 'mL'), contents: remaining };
                 if (vessel.id === toId)
                     return { ...vessel,
                         volume: known(to.volume.value + volumeMl, 'mL'),
-                        contents: [...vessel.contents, ...from.contents.filter(item => !vessel.contents.some(existing => existing.chemicalId === item.chemicalId))] };
+                        contents: combined };
                 return vessel;
             }) }, supported: true };
 }
