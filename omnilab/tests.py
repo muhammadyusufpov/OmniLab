@@ -4499,8 +4499,13 @@ class SupportedSetupAnalysisStateTests(TestCase):
         )[1].split('\n}\n\ndocument.addEventListener("DOMContentLoaded"', 1)[0]
 
         support_guard = analysis_block.index(
-            "if (!config.isSupportedReactionSetup(state.selectedChemicals))"
+            "if (!config.isSupportedReactionSetup(selectedChemicals))"
         )
+        self.assertIn(
+            "const selectedChemicals = getAnalysisChemicalIds() ?? state.selectedChemicals",
+            analysis_block,
+        )
+        self.assertIn("formData.append('query', selectedChemicals.join(' + '))", analysis_block)
         capture_position = analysis_block.index(
             "capture('reaction_analysis_started'"
         )
