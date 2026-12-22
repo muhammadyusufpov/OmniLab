@@ -80,7 +80,10 @@ export function addChemical(state, vesselId, chemicalId, catalog) {
         return { state, supported: false, reason: 'Vessel is not in this setup.' };
     if (vessel.contents.some(item => item.chemicalId === chemicalId))
         return { state, supported: true };
-    return { state: changeVessel(state, vesselId, item => ({ ...item, contents: [...item.contents, contentFor(chemicalId, catalog)] })), supported: true };
+    return { state: changeVessel(state, vesselId, item => ({ ...item,
+            contents: [...item.contents, contentFor(chemicalId, catalog)],
+            volume: unknown('mL'), temperature: unknown('°C'), ph: unknown('pH')
+        })), supported: true };
 }
 export function measure(state, vesselId, field, value) {
     const unit = { volume: 'mL', temperature: '°C', ph: 'pH' }[field];
