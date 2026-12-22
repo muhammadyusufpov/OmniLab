@@ -4,6 +4,7 @@ import {addChemical, emptyWorkbench, fromLegacy, heat, measure, parseWorkbench, 
     from '../static/js/workbench/state.js';
 import {sceneFromWorkbench} from '../static/js/workbench/scene.js';
 import {readFileSync} from 'node:fs';
+import {nearestStation, pourFraction} from '../static/js/workbench/interactionPhysics.js';
 import {addSelectedChemical, getAnalysisChemicalIds, getWorkbench, setWorkbenchCatalog, syncLegacy,
     syncVesselContents} from '../static/js/workbench/bridge.js';
 
@@ -35,6 +36,36 @@ test('transfer conserves measured volume and refuses unknown source volume', () 
     assert.equal(moved.state.vessels[1].volume.value, 5);
     assert.equal(moved.state.vessels[1].contents[0].chemicalId, 'H2O');
     assert.equal(filled.vessels[0].volume.value, 20);
+});
+
+test('measured moles split with volume and recombine without creating matter', () => {
+    const initial = emptyWorkbench();
+    initial.vessels.push({...emptyWorkbench('beaker').vessels[0], id: 'secondary'});
+    initial.vessels[0].volume = {value: 20, unit: 'mL', evidence: 'measured'};
+    initial.vessels[1].volume = {value: 0, unit: 'mL', evidence: 'measured'};
+    initial.vessels[0].contents = [{chemicalId: 'NaCl', formula: 'NaCl', phase: 'aqueous',
+        moles: {value: 2, unit: 'mol', evidence: 'measured'}}];
+    const half = transfer(initial, 'primary', 'secondary', 10);
+    assert.equal(half.supported, true);
+    assert.equal(half.state.vessels[0].contents[0].moles.value, 1);
+    assert.equal(half.state.vessels[1].contents[0].moles.value, 1);
+    const back = transfer(half.state, 'secondary', 'primary', 10);
+    assert.equal(back.supported, true);
+    assert.equal(back.state.vessels[0].contents[0].moles.value, 2);
+    assert.equal(back.state.vessels[1].contents.length, 0);
+    assert.equal(pourFraction(10, 11), null);
+    initial.vessels[0].contents[0].phase = 'solid';
+    assert.equal(transfer(initial, 'primary', 'secondary', 10).supported, false);
+});
+
+test('equipment snaps only to compatible nearby stations', () => {
+    const stations = [
+        {id: 'heater', point: {x: 0, y: 0}, accepts: ['beaker', 'flask']},
+        {id: 'rack', point: {x: 100, y: 0}, accepts: ['tube']}
+    ];
+    assert.equal(nearestStation({x: 12, y: 2}, 'beaker', stations)?.id, 'heater');
+    assert.equal(nearestStation({x: 12, y: 2}, 'tube', stations), null);
+    assert.equal(nearestStation({x: 102, y: 3}, 'tube', stations)?.id, 'rack');
 });
 
 test('unsupported heating keeps temperatures unknown', () => {
