@@ -32,7 +32,7 @@ import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels 
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
-import { addSelectedChemical } from '../workbench/bridge.js';
+import { addSelectedChemical, getAnalysisChemicalIds } from '../workbench/bridge.js';
 
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
@@ -53,7 +53,7 @@ const REACTION_RETRY_MESSAGE = "OmniLab couldn't complete this analysis. Please 
 let currentChatResult: { token: string; chemicals: string[] } | null = null;
 
 export function getCurrentChatResultToken(): string | null {
-    const current = config.getLabState().selectedChemicals;
+    const current = getAnalysisChemicalIds() ?? config.getLabState().selectedChemicals;
     return currentChatResult && current.length === currentChatResult.chemicals.length
         && current.every((chemical, index) => chemical === currentChatResult?.chemicals[index])
         ? currentChatResult.token : null;
@@ -84,7 +84,7 @@ function getAnalysisAvailabilityMessage(selectedChemicals: string[]): string {
 }
 
 function updateAnalysisAvailability(): void {
-    const selectedChemicals = config.getLabState().selectedChemicals;
+    const selectedChemicals = getAnalysisChemicalIds() ?? config.getLabState().selectedChemicals;
     syncMolecularAtoms(selectedChemicals);
     const setupIsSupported = config.isSupportedReactionSetup(selectedChemicals);
     const analyzeBtn = document.getElementById('btn-fire-analysis') as HTMLButtonElement | null;
@@ -594,6 +594,7 @@ export function resetLaboratory(): void {
 }
 
 window.addEventListener?.('omnilab:vessels-changed', updateAnalysisAvailability);
+window.addEventListener?.('omnilab:workbench-ready', updateAnalysisAvailability);
 window.addEventListener?.('omnilab:vessel-transfer', () => {
     currentAnalysisRunId += 1;
     activeAnalysisController?.abort();
@@ -604,6 +605,7 @@ window.addEventListener?.('omnilab:vessel-transfer', () => {
     const panel = document.getElementById('ai-response-content');
     if (panel) panel.innerHTML = getDefaultReactionInstruction();
     setAnalysisPending(false);
+    updateAnalysisAvailability();
 });
 
 function getCsrfToken(): string {
@@ -622,7 +624,8 @@ export function fireAIAnalysis(): void {
     if (activeAnalysisController) return;
 
     const state = config.getLabState();
-    if (!config.isSupportedReactionSetup(state.selectedChemicals)) {
+    const selectedChemicals = getAnalysisChemicalIds() ?? state.selectedChemicals;
+    if (!config.isSupportedReactionSetup(selectedChemicals)) {
         updateAnalysisAvailability();
         return;
     }
@@ -637,7 +640,7 @@ export function fireAIAnalysis(): void {
     currentChatResult = null;
     const analysisStartedAt = performance.now();
     capture('reaction_analysis_started', {
-        chemical_count: state.selectedChemicals.length,
+        chemical_count: selectedChemicals.length,
         vessel: state.currentVessel,
         burner_active: state.burnerActive
     });
@@ -645,7 +648,7 @@ export function fireAIAnalysis(): void {
     panel.innerHTML = '<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 fw-bold text-body-secondary">Analyzing chemical reaction...</p></div>';
 
     let formData = new FormData();
-    formData.append('query', state.selectedChemicals.join(' + '));
+    formData.append('query', selectedChemicals.join(' + '));
 
     fetch('/ai_insights/', {
         method: 'POST',
@@ -688,10 +691,10 @@ export function fireAIAnalysis(): void {
         } else if (resData.status === 'success' && resData.data) {
             const reaction = normalizeReactionResult(resData.data);
             currentChatResult = typeof resData.result_token === 'string'
-                ? { token: resData.result_token, chemicals: [...state.selectedChemicals] }
+                ? { token: resData.result_token, chemicals: [...selectedChemicals] }
                 : null;
             capture('reaction_analysis_completed', {
-                chemical_count: state.selectedChemicals.length,
+                chemical_count: selectedChemicals.length,
                 vessel: state.currentVessel,
                 effect: reaction.effect,
                 duration_ms: Math.round(performance.now() - analysisStartedAt),
@@ -701,7 +704,7 @@ export function fireAIAnalysis(): void {
                 config.getLabStorageKey('savedReaction'),
                 JSON.stringify(reaction)
             );
-            renderReactionResult(panel, reaction, state.selectedChemicals);
+            renderReactionResult(panel, reaction, selectedChemicals);
 
             config.updateLabState({
                 isBubbling: false,
