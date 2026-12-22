@@ -33,6 +33,7 @@ import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
 import { addSelectedChemical, getAnalysisChemicalIds } from '../workbench/bridge.js';
+import { nearestStation } from '../workbench/interactionPhysics.js';
 
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
@@ -403,7 +404,15 @@ export function setupCanvasDrag(): void {
     });
 
     window.addEventListener('mouseup', function() {
-        config.updateLabState({ isDragging: false });
+        const state = config.getLabState();
+        if (!state.isDragging) return;
+        const kind = state.glasswareType || state.currentVessel;
+        const station = nearestStation({x: state.vesselOffsetX, y: state.vesselOffsetY}, kind,
+            [{id: 'workbench', point: {x: 0, y: 0}, accepts: ['*']}]);
+        config.updateLabState({
+            isDragging: false,
+            ...(station ? {vesselOffsetX: station.point.x, vesselOffsetY: station.point.y} : {})
+        });
     });
 }
 
