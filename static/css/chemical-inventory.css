@@ -9,3 +9,5 @@
 .property-list dt{color:#536657;font-weight:600}
 .property-list dd{font-weight:550}
 .chemical-card-image{background:#fff}
+#chemical-co .chemical-card-image img,#chemical-h2s .chemical-card-image img{height:98px;object-fit:contain}
+#chemical-o3 .chemical-card-image img{height:98px;object-fit:cover;padding:5px;background:#fff}
