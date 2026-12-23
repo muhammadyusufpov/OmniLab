@@ -1331,9 +1331,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/281/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": "images/reference-photos/chemical/co-illustration.jpg",
+    "sample_image": "images/reference-photos/chemical/co-liquid-commons.png",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/281#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration",
+    "sample_image_kind": "liquid_sample",
     "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
@@ -1409,9 +1409,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/402/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": "images/reference-photos/chemical/h2s-illustration.jpg",
+    "sample_image": "images/reference-photos/chemical/h2s-liquid-commons.png",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/402#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration",
+    "sample_image_kind": "liquid_sample",
     "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
@@ -1448,9 +1448,9 @@
     "structure_2d": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/24823/PNG?image_size=300x300",
     "structure_3d": null,
     "hazard_label": "High hazard alert",
-    "sample_image": "images/reference-photos/chemical/o3-illustration.jpg",
+    "sample_image": "images/reference-photos/chemical/o3-liquid-commons.png",
     "safety_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/24823#section=Safety-and-Hazards",
-    "sample_image_kind": "illustration",
+    "sample_image_kind": "liquid_sample",
     "concentration_boundary": "The virtual selector sets no concentration. Pair guides do not validate a physical concentration or safe handling range."
   },
   {
