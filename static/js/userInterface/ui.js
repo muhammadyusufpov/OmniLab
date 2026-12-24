@@ -37,6 +37,20 @@ function sampleIllustration(name, index, rows, file, columns = 4) {
     frame.style.backgroundPosition = `${(index % columns) * 100 / (columns - 1)}% ${rows > 1 ? Math.floor(index / columns) * 100 / (rows - 1) : 0}%`;
     return frame;
 }
+function setChemicalFormula(element, formula) {
+    for (const part of formula.split(/(\d+)/)) {
+        if (!part)
+            continue;
+        if (/^\d+$/.test(part)) {
+            const subscript = document.createElement('sub');
+            subscript.textContent = part;
+            element.append(subscript);
+        }
+        else {
+            element.append(document.createTextNode(part));
+        }
+    }
+}
 export function buildChemicalMenu(onSelectChemical) {
     const container = document.getElementById('chem-matrix-target');
     if (!container)
@@ -70,10 +84,10 @@ export function buildChemicalMenu(onSelectChemical) {
         const symbol = document.createElement('span');
         symbol.className = 'chemical-symbol';
         symbol.style.color = chem.color;
-        symbol.textContent = chem.id;
+        setChemicalFormula(symbol, chem.id);
         const chemicalName = document.createElement('span');
         chemicalName.className = 'chemical-name';
-        chemicalName.textContent = chem.name;
+        setChemicalFormula(chemicalName, chem.name);
         const status = document.createElement('span');
         status.className = 'chemical-card-status';
         status.setAttribute('aria-hidden', 'true');
@@ -111,7 +125,7 @@ export function buildChemicalMenu(onSelectChemical) {
             ? `${window.chemicalInventorySignInUrl}?next=${encodeURIComponent(target)}`
             : target;
         details.className = 'chemical-card-details';
-        details.textContent = 'View details →';
+        details.textContent = 'View details';
         details.setAttribute('aria-label', `View ${chem.name} in Chemicals Inventory`);
         details.addEventListener('click', event => event.stopPropagation());
         item.append(card, details);
