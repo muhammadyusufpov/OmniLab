@@ -4,7 +4,9 @@ OmniLab builds virtual labs for STEM learning. Chemistry is the first lab availa
 
 [Visit OmniLab](https://omnilab.ink/) · [Open the chemistry lab](https://omnilab.ink/lab/) · [Read the chemistry guides](https://omnilab.ink/guides/)
 
-![Current OmniLab chemistry lab showing the Sodium and Chlorine reaction result](docs/images/omnilab-chemistry-lab.png)
+![Illustrative OmniLab chemistry lab with a liquid-filled Erlenmeyer flask and an educational neutralization result](docs/images/omnilab-chemistry-lab.png)
+
+*Illustrative preview based on the lab interface. The flask rendering is not a measured simulation.*
 
 ## What you can do
 
