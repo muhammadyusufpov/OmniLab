@@ -4491,7 +4491,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
         )[1].split('\n}\n\ndocument.addEventListener("DOMContentLoaded"', 1)[0]
 
         support_guard = analysis_block.index(
-            "if (!config.isSupportedReactionSetup(state.selectedChemicals))"
+            "if (!config.canAnalyzeInGlassware(state.glasswareType, state.selectedChemicals))"
         )
         capture_position = analysis_block.index(
             "capture('reaction_analysis_started'"
