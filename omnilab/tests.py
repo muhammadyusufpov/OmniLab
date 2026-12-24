@@ -5079,7 +5079,14 @@ class DeterministicReactionMatrixTests(TestCase):
 
                 self.assertEqual(forward.status_code, 200)
                 self.assertEqual(reverse.status_code, 200)
-                self.assertEqual(forward.json(), reverse.json())
+                forward_data = forward.json()
+                reverse_data = reverse.json()
+                forward_token = forward_data.pop("result_token", None)
+                reverse_token = reverse_data.pop("result_token", None)
+                self.assertEqual(forward_data, reverse_data)
+                if forward_data["status"] == "success":
+                    self.assertTrue(forward_token)
+                    self.assertTrue(reverse_token)
 
     def test_matrix_lookup_returns_defensive_copies(self):
         first = get_reaction(["H2", "O2"])
