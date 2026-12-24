@@ -82,7 +82,7 @@
   });
   const commonItems = [
     ['opt-flask', 'Erlenmeyer Flask', 'Holds and swirls a liquid sample.'], ['opt-tube', 'Graduated Test Tube', 'Holds a small sample with volume marks.'],
-    ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.'], ['opt-burner', 'Bunsen Burner', 'Heats pure water in an open flask or beaker. Other mixtures have no heat model.'],
+    ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.'], ['opt-burner', 'Bunsen Burner', 'Heats water and bounded salt-water or sugar-water samples in an open flask or beaker.'],
     ['opt-cylinder', 'Graduated Cylinder', 'Measures liquid volume with graduation marks.'], ['tool-clamp', 'Clamp stand', 'Holds a compatible vessel in place.'],
     ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.'],
     ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.'],
