@@ -116,7 +116,7 @@ def calculate_neutralization(additions):
     }
 
 
-def calculate_measured_transfers(actions):
+def calculate_measured_transfers(actions, *, legacy_bottle_cap_open=False):
     """Replay measured pours across prepared sources and three 250 mL beakers.
 
     The action list is the complete experiment state. Replaying it gives the
@@ -130,6 +130,7 @@ def calculate_measured_transfers(actions):
     steps = []
     history = []
     stirred = False
+    bottle_cap_open = legacy_bottle_cap_open
     def snapshot():
         return {vessel_id: {"volume_ml": str(v["volume_ml"]), "acid_mmol": str(v["acid_mmol"]),
                             "base_mmol": str(v["base_mmol"]), "theoretical_nacl_g": str(min(v["acid_mmol"], v["base_mmol"]) * SODIUM_CHLORIDE_MOLAR_MASS / 1000)}
@@ -151,7 +152,13 @@ def calculate_measured_transfers(actions):
         if not isinstance(action, dict):
             raise UnsupportedExperiment("Each experiment action must be an object.")
         kind = action.get("type")
-        if kind == "prepare":
+        if kind == "set_bottle_cap":
+            if type(action.get("open")) is not bool:
+                raise UnsupportedExperiment("Choose whether the Reagent Bottle cap is open or closed.")
+            bottle_cap_open = action["open"]
+            history.append({"type": kind, "open": bottle_cap_open, "beakers": snapshot(),
+                            "sources_remaining_ml": source_snapshot()})
+        elif kind == "prepare":
             if action.get("chemical") not in ("HCl", "NaOH"):
                 raise UnsupportedExperiment("Only HCl(aq) and NaOH(aq) are supported.")
             if len(sources) >= 12:
@@ -161,6 +168,8 @@ def calculate_measured_transfers(actions):
             if not isinstance(vessel, str) or vessel not in GLASSWARE:
                 raise UnsupportedExperiment("Select supported source glassware.")
             glassware = GLASSWARE[vessel]
+            if vessel == "reagent_bottle" and not bottle_cap_open:
+                raise UnsupportedExperiment("Open the Reagent Bottle cap before filling it.")
             volume = _bounded_decimal(action.get("volume_ml"), "Source volume (mL)", Decimal("1"), glassware["capacity_ml"])
             if glassware.get("fixed_volume_ml") and volume != glassware["fixed_volume_ml"]:
                 raise UnsupportedExperiment("The volumetric flask supports only its 100 mL mark.")
@@ -177,6 +186,8 @@ def calculate_measured_transfers(actions):
             if not isinstance(destination_id, str) or destination_id not in beakers or destination_id == source_id:
                 raise UnsupportedExperiment("Select a different receiving beaker.")
             source = sources.get(source_id) or beakers[source_id]
+            if source_id in sources and source["vessel"] == "reagent_bottle" and not bottle_cap_open:
+                raise UnsupportedExperiment("Open the Reagent Bottle cap before pouring from it.")
             is_burette = source_id in sources and source["vessel"] == "burette"
             volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)",
                                       Decimal("0.1") if is_burette else Decimal("1"), Decimal("100"))
@@ -238,6 +249,7 @@ def calculate_measured_transfers(actions):
     result["actions"] = history
     result["beakers"] = snapshot()
     result["apparatus"] = {"stirred_since_last_transfer": stirred}
+    result["bottle_cap_open"] = bottle_cap_open
     result["sources"] = [
         {"source_id": source_id, "chemical": source["chemical"],
          "molarity": str(source["molarity"]), "vessel": source["vessel"],
