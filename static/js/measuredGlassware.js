@@ -57,11 +57,14 @@
       lidButton.setAttribute('aria-pressed', String(lidOpen));
     } else lidButton.hidden = true;
   }
-  lidButton.addEventListener('click', () => { setLid(!lidOpen); save(); });
+  function changeLid(open) {
+    if (selected?.label === 'Reagent Bottle') act({type: 'set_bottle_cap', open});
+    else { setLid(open); save(); }
+  }
+  lidButton.addEventListener('click', () => changeLid(!lidOpen));
   window.addEventListener('omnilab:lid-set', (event) => {
     if (selected?.label !== event.detail.type || !capped.has(selected.label)) return;
-    setLid(event.detail.open);
-    save();
+    changeLid(event.detail.open);
   });
   const instruments = new Set(['Burette', 'Graduated Cylinder']);
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
@@ -111,7 +114,7 @@
     if (mixture && selected) mixture.textContent = source
       ? `${source.vessel_label} · ${source.chemical} ${source.remaining_ml} mL left` : `${selected.label} · empty`;
     const transfer = byId('measured-glassware-transfer');
-    transfer.hidden = choices.length === 0;
+    transfer.hidden = available.length === 0;
     byId('measured-glassware-pour').disabled = available.length === 0;
     const chosen = available.find((choice) => choice.id === sourceSelect.value);
     amountInput.max = String(Math.min(100, chosen?.volume || 100, source?.vessel === 'dropping_funnel' ? 5 : 100));
@@ -231,7 +234,10 @@
       const content = document.createElement('div');
       const title = document.createElement('strong');
       const detail = document.createElement('p');
-      if (step.type === 'prepare') {
+      if (step.type === 'set_bottle_cap') {
+        title.textContent = `${step.open ? 'Open' : 'Close'} Reagent Bottle`;
+        detail.textContent = 'The bottle contents stay the same.';
+      } else if (step.type === 'prepare') {
         title.textContent = `Prepare ${step.chemical}`;
         detail.textContent = `${step.volume_ml} mL in source ${step.source_id}. ${step.sources_remaining_ml[step.source_id]} mL available.`;
       } else if (step.type === 'transfer') {
@@ -263,7 +269,9 @@
     });
 
     const action = byId('measured-replay-action');
-    if (step.type === 'prepare') {
+    if (step.type === 'set_bottle_cap') {
+      action.textContent = `Reagent Bottle cap ${step.open ? 'opened' : 'closed'}. Contents did not change.`;
+    } else if (step.type === 'prepare') {
       action.textContent = `${step.chemical} source ${step.source_id} prepared. No beaker changed.`;
     } else if (step.type === 'transfer') {
       action.textContent = `${step.volume_ml} mL moved from ${step.source_id} to Beaker ${step.destination_id.slice(1)}. Calculated state after transfer:`;
@@ -297,7 +305,10 @@
   async function act(action) {
     const actionGeneration = generation;
     error.hidden = true;
-    if (selected && capped.has(selected.label) && !lidOpen) {
+    const transferSource = current?.sources.find((source) => source.source_id === action.source_id);
+    const needsOpenCap = action.type === 'prepare' && capped.has(selected?.label)
+      || action.type === 'transfer' && transferSource?.vessel === 'reagent_bottle';
+    if (needsOpenCap && !lidOpen) {
       showError(`Open the ${selected.label} cap before filling or transferring liquid.`);
       return;
     }
@@ -319,6 +330,7 @@
       if (!response.ok) throw new Error(result.error || 'The measured action could not run.');
       if (actionGeneration !== generation) return;
       actions.push(action);
+      if (action.type === 'set_bottle_cap') setLid(result.bottle_cap_open);
       const source = current?.sources.find((item) => item.source_id === action.source_id);
       if (action.type === 'transfer' && source?.vessel === 'burette') {
         const progress = byId('measured-delivery-progress');
@@ -513,6 +525,7 @@
       visibleBeakers = saved.visibleBeakers;
       selectedBeaker = saved.selectedBeaker;
       render(result);
+      if (selected.label === 'Reagent Bottle') setLid(result.bottle_cap_open);
       selectLatestInstrumentSource();
       save();
     } catch (_) {
