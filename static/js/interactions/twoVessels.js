@@ -1,6 +1,6 @@
 import * as config from '../configuration/config.js';
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
-import { syncVesselContents } from '../workbench/bridge.js';
+import { addChemicalToVessel, selectWorkbenchVessel, syncVesselContents } from '../workbench/bridge.js';
 const STORAGE_KEY = config.getLabStorageKey('twoVessels');
 const PORTION = 30;
 let vessels = { first: {}, second: {}, secondVisible: false, secondColor: '#2b9ed8', firstType: 'flask' };
@@ -121,6 +121,11 @@ export function addToSecond(name, color) {
         announce('That pair is not supported in vessel B. Choose a compatible chemical.');
         return;
     }
+    const placement = addChemicalToVessel('secondary', name);
+    if (placement && !placement.supported) {
+        announce(placement.reason || 'Cannot add this chemical to vessel B.');
+        return;
+    }
     vessels = { ...vessels, second: next, secondColor: color };
     save();
     updateDisplay();
@@ -134,6 +139,7 @@ export function recordFirstAddition(name) {
 export function resetTwoVessels() {
     vessels = { first: {}, second: {}, secondVisible: false, secondColor: '#2b9ed8', firstType: 'flask' };
     destination = 'first';
+    selectWorkbenchVessel('primary');
     config.updateLabState({ secondVesselVisible: false });
     removeStorageValue(STORAGE_KEY);
     updateDisplay();
@@ -169,6 +175,8 @@ export function setupTwoVessels() {
         vessels.first = Object.fromEntries(config.getLabState().selectedChemicals.map(id => [id, PORTION]));
         vessels.firstType = config.getLabState().currentVessel;
     }
+    // The picker opens on A after a reload, even if a saved snapshot last selected B.
+    selectWorkbenchVessel('primary');
     document.getElementById('add-second-vessel')?.addEventListener('click', () => {
         if (!hasFirstVessel()) {
             announce('Choose the first vessel in Apparatus.');
@@ -177,17 +185,20 @@ export function setupTwoVessels() {
         vessels.secondVisible = true;
         destination = 'second';
         config.updateLabState({ secondVesselVisible: true });
+        selectWorkbenchVessel('secondary');
         save();
         updateDisplay();
         announce('Vessel B added. Chemicals now go into vessel B.');
     });
     document.getElementById('select-first-vessel')?.addEventListener('click', () => {
         destination = 'first';
+        selectWorkbenchVessel('primary');
         updateDisplay();
         announce('Chemicals now go into vessel A.');
     });
     document.getElementById('select-second-vessel')?.addEventListener('click', () => {
         destination = 'second';
+        selectWorkbenchVessel('secondary');
         updateDisplay();
         announce('Chemicals now go into vessel B.');
     });
