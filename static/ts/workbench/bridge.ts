@@ -13,6 +13,14 @@ export function getWorkbench(): WorkbenchState {
 
 export function readWorkbench(): Readonly<WorkbenchState> | null { return ready ? model : null; }
 
+// Reaction analysis describes vessel A, which is also the vessel shown in
+// Current setup. A second vessel is analyzed only after its contents move in.
+export function getAnalysisChemicalIds(): string[] | null {
+    if (!ready) return null;
+    const primary = model.vessels.find(vessel => vessel.id === 'primary');
+    return primary ? primary.contents.map(content => content.chemicalId) : [];
+}
+
 // Chemical cards use the same transition as saved work. The legacy view still
 // supplies the pouring animation and is kept in sync by updateLabState.
 export function addSelectedChemical(chemicalId: string): Transition | null {
@@ -36,6 +44,7 @@ export function setWorkbenchCatalog(records: ChemicalRecord[], chemicals: string
                 Boolean(portions.secondVisible));
         }
     } catch { /* A bad legacy portion record leaves the validated model intact. */ }
+    window.dispatchEvent?.(new Event('omnilab:workbench-ready'));
 }
 
 export function syncVesselContents(first: string[], second: string[], secondVisible: boolean): void {

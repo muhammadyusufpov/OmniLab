@@ -4,7 +4,8 @@ import {addChemical, emptyWorkbench, fromLegacy, heat, measure, parseWorkbench, 
     from '../static/js/workbench/state.js';
 import {sceneFromWorkbench} from '../static/js/workbench/scene.js';
 import {readFileSync} from 'node:fs';
-import {addSelectedChemical, getWorkbench, setWorkbenchCatalog, syncLegacy} from '../static/js/workbench/bridge.js';
+import {addSelectedChemical, getAnalysisChemicalIds, getWorkbench, setWorkbenchCatalog, syncLegacy,
+    syncVesselContents} from '../static/js/workbench/bridge.js';
 
 const catalog = new Map([
     ['H2O', {id: 'H2O', formula: 'H2O', physical_state: 'liquid'}],
@@ -91,4 +92,19 @@ test('chemical placement follows the active glassware kind', () => {
     assert.equal(addSelectedChemical('H2O')?.supported, true);
     assert.equal(getWorkbench().vessels[0].kind, 'beaker');
     assert.equal(getWorkbench().vessels[0].contents[0].chemicalId, 'H2O');
+});
+
+test('reaction analysis reads vessel A without mixing chemicals in vessel B', () => {
+    globalThis.window = {};
+    setWorkbenchCatalog([
+        {id: 'Na', formula: 'Na', physical_state: 'solid'},
+        {id: 'Cl2', formula: 'Cl2', physical_state: 'gas'},
+        {id: 'H2O', formula: 'H2O', physical_state: 'liquid'}
+    ], ['Na'], 'flask');
+    syncVesselContents(['Na', 'Cl2'], ['H2O'], true);
+    assert.deepEqual(getAnalysisChemicalIds(), ['Na', 'Cl2']);
+    syncVesselContents(['Na'], ['Cl2'], true);
+    assert.deepEqual(getAnalysisChemicalIds(), ['Na']);
+    syncVesselContents([], ['Na', 'Cl2'], true);
+    assert.deepEqual(getAnalysisChemicalIds(), []);
 });

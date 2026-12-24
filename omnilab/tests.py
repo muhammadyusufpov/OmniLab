@@ -4499,8 +4499,13 @@ class SupportedSetupAnalysisStateTests(TestCase):
         )[1].split('\n}\n\ndocument.addEventListener("DOMContentLoaded"', 1)[0]
 
         support_guard = analysis_block.index(
-            "if (!config.isSupportedReactionSetup(state.selectedChemicals))"
+            "if (!config.isSupportedReactionSetup(selectedChemicals))"
         )
+        self.assertIn(
+            "const selectedChemicals = getAnalysisChemicalIds() ?? state.selectedChemicals",
+            analysis_block,
+        )
+        self.assertIn("formData.append('query', selectedChemicals.join(' + '))", analysis_block)
         capture_position = analysis_block.index(
             "capture('reaction_analysis_started'"
         )
@@ -5246,7 +5251,8 @@ class LabJourneyRepairTests(TestCase):
             [(chemical["id"], chemical["name"]) for chemical in catalog],
         )
         self.assertIn("card.setAttribute('data-name', chem.id)", menu)
-        self.assertIn("state.selectedChemicals.join(' + ')", interactions)
+        self.assertIn("selectedChemicals.join(' + ')", interactions)
+        self.assertIn("getAnalysisChemicalIds()", interactions)
 
     def test_reactant_validation_normalizes_coefficients_and_states(self):
         self.assertTrue(
@@ -5484,7 +5490,7 @@ class LabJourneyRepairTests(TestCase):
         )[1]
 
         self.assertIn(
-            "renderReactionResult(panel, reaction, state.selectedChemicals)",
+            "renderReactionResult(panel, reaction, selectedChemicals)",
             success_block,
         )
         self.assertIn(
@@ -5522,7 +5528,7 @@ class LabJourneyRepairTests(TestCase):
         )
         storage_index = success_block.index("JSON.stringify(reaction)")
         render_index = success_block.index(
-            "renderReactionResult(panel, reaction, state.selectedChemicals);"
+            "renderReactionResult(panel, reaction, selectedChemicals);"
         )
         self.assertLess(normalization_index, capture_index)
         self.assertLess(normalization_index, storage_index)
