@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, follow">
+    <title>Not Found | OmniLab</title>
+    <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
+    <link rel="preload" href="{% static 'fonts/PlusJakartaSans-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/not-found.css' %}">
+</head>
+<body class="landing-page not-found-page">
+    {% include "partials/landing_header.html" %}
+    <main class="not-found-main">
+        <section class="not-found-content" aria-labelledby="not-found-heading">
+            <div class="not-found-graphic" aria-hidden="true">
+                <span class="not-found-orbit"></span>
+                <span class="not-found-number">404</span>
+            </div>
+            <h1 id="not-found-heading">Page not found.</h1>
+            <p>We couldn't find the page you're looking for.</p>
+            <a class="landing-primary not-found-home" href="{% url 'index' %}">Go to home {% include 'partials/icon_arrow_up_right.html' %}</a>
+        </section>
+    </main>
+    {% include "partials/site_footer.html" with hide_footer_guides=True %}
+</body>
+</html>
