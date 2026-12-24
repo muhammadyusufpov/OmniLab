@@ -20,11 +20,10 @@
       ],
     },
     'Condenser': {
-      title: 'Condense water vapor', action: 'Remove heat', material: 'Pure steam at 100 °C',
+      title: 'Collect heated water vapor', action: 'Cool vapor', material: 'Only water vapor made by heating pure water in this lab can enter. Condensate collects in the receiver.',
       safety: 'Hot steam and condensate can burn skin.',
       source: 'https://openstax.org/books/college-physics-2e/pages/14-3-phase-change-and-latent-heat',
       fields: [
-        {name: 'mass', label: 'Steam mass (g)', min: 0.1, max: 3, step: 0.1, value: 2},
         {name: 'energy', label: 'Heat removed (J)', min: 1, max: 5000, step: 1, value: 2256},
       ],
     },
@@ -43,7 +42,7 @@
   };
   const fixed = (number, places = 2) => Number(number.toFixed(places));
 
-  function calculate(tool, input) {
+  function calculate(tool, input, context = {}) {
     const lesson = lessons[tool];
     if (!lesson) return {error: 'Choose a supported physical tool.'};
     for (const field of lesson.fields) {
@@ -52,7 +51,30 @@
         return {error: `${field.label} must be from ${field.min} to ${field.max}.`};
       }
     }
-    if (tool === 'Evaporating Dish' || tool === 'Condenser') {
+    if (tool === 'Condenser') {
+      const availableG = Number(context.availableG);
+      if (!Number.isFinite(availableG) || availableG <= 0) {
+        return {error: 'No heated water vapor is available. Heat pure water in an open flask or beaker first.'};
+      }
+      const energy = Number(input.energy);
+      const changed = energy / 2256;
+      if (changed > availableG + 0.000001) {
+        return {error: `Only ${fixed(availableG, 3)} g of heated water vapor is available. Remove less heat.`};
+      }
+      const remaining = Math.max(0, availableG - changed);
+      const collected = Number(context.collectedG || 0) + changed;
+      return {
+        tool, fraction: Math.min(1, collected / (availableG + Number(context.collectedG || 0))),
+        changedG: changed, phase: 'liquid',
+        chart: Array.from({length: 6}, (_, index) => {
+          const heatJ = energy * index / 5;
+          return {heatJ, changedG: heatJ / 2256};
+        }),
+        result: `${fixed(changed, 3)} g condensed; ${fixed(collected, 3)} g liquid in receiver; ${fixed(remaining, 3)} g vapor remains.`,
+        detail: `Vapor came from this lab's heated pure water. At 100 °C and 1 atm, removing ${fixed(energy)} J condenses ${fixed(changed, 3)} g. Ideal collection; heat loss is not modeled.`,
+      };
+    }
+    if (tool === 'Evaporating Dish') {
       // Water's latent heat at 100 °C is 2256 J/g (OpenStax, College Physics 2e 14.3).
       const mass = Number(input.mass);
       const energy = Number(input.energy);
@@ -62,17 +84,14 @@
       }
       const changed = energy / 2256;
       const remaining = mass - changed;
-      const evaporating = tool === 'Evaporating Dish';
       return {
         tool, fraction: changed / mass,
-        phase: evaporating ? 'vapor' : 'liquid',
+        phase: 'vapor',
         chart: Array.from({length: 6}, (_, index) => {
           const heatJ = energy * index / 5;
           return {heatJ, changedG: heatJ / 2256};
         }),
-        result: evaporating
-          ? `${fixed(changed, 3)} g evaporated; ${fixed(remaining, 3)} g liquid remains.`
-          : `${fixed(changed, 3)} g liquid collected; ${fixed(remaining, 3)} g vapor remains.`,
+        result: `${fixed(changed, 3)} g evaporated; ${fixed(remaining, 3)} g liquid remains.`,
         detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase. Temperature stays at 100 °C during this step.`,
       };
     }
