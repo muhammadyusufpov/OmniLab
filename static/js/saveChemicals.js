@@ -45,7 +45,10 @@ form?.addEventListener('submit', async event => {
         const response = await fetch(button.dataset.endpoint, {
             method: 'POST', credentials: 'same-origin',
             headers: {'Content-Type': 'application/json', 'X-CSRFToken': decodeURIComponent(csrf)},
-            body: JSON.stringify({title: nameInput.value.trim(), note: noteInput.value, snapshot: {version: 1, storage}})
+            body: JSON.stringify({title: nameInput.value.trim(), note: noteInput.value,
+                snapshot: window.omnilabWorkbench?.ready()
+                    ? {version: 2, storage, model: window.omnilabWorkbench.snapshot()}
+                    : {version: 1, storage}})
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Could not save your experiment.');

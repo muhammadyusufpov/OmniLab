@@ -1,5 +1,6 @@
 import * as config from '../configuration/config.js';
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
+import {syncVesselContents} from '../workbench/bridge.js';
 
 export type Portions = Record<string, number>;
 export interface VesselPortions {
@@ -43,6 +44,7 @@ export function transferHalf(current: VesselPortions, from: 'first' | 'second'):
 
 function save(): void {
     writeStorageValue(STORAGE_KEY, JSON.stringify(vessels));
+    syncVesselContents(chemicalIds(vessels.first), chemicalIds(vessels.second), vessels.secondVisible);
 }
 
 function announce(message: string): void {
