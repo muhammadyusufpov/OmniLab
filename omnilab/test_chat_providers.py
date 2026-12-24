@@ -106,6 +106,33 @@ class ChatProviderTests(TestCase):
         self.assertEqual([item["role"] for item in payload["messages"]], ["system", "user", "assistant", "user"])
         self.assertEqual(payload["max_completion_tokens"], 512)
 
+    @patch.object(chat_providers, "daily_chat_count", return_value=1)
+    @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
+    @patch.object(chat_providers, "provider_request", return_value={"choices": [{"message": {"content": "A lab answer."}}]})
+    def test_every_model_gets_first_and_followup_identity_rules(self, upstream, counter, daily):
+        history = [{"role": "user", "content": "Hello"},
+                   {"role": "assistant", "content": "I'm your lab assistant."}]
+        for model, _, _, _ in chat_providers.MODELS:
+            with self.subTest(model=model):
+                self.assertEqual(self.post_chat(model=model).status_code, 200)
+                first = upstream.call_args.args[3]["messages"][0]["content"]
+                self.assertIn("first reply", first)
+                self.assertIn("lab assistant", first)
+                self.assertIn("Never claim that you are OmniLab", first)
+
+                self.assertEqual(self.post_chat(model=model, history=history).status_code, 200)
+                followup = upstream.call_args.args[3]["messages"][0]["content"]
+                self.assertIn("already underway", followup)
+                self.assertIn("only if the student explicitly asks", followup)
+                self.assertNotIn("first reply", followup)
+
+    @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
+    @patch.object(chat_providers, "provider_request", return_value={"choices": [{"message": {"content": "Hi! I'm OmniLab, your chemistry study assistant. Let's learn."}}]})
+    def test_provider_cannot_claim_to_be_omnilab(self, upstream, counter):
+        response = self.post_chat()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["answer"], "Hi! I'm your chemistry lab assistant. Let's learn.")
+
     @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
     @patch.object(chat_providers, "provider_request")
     def test_methane_chat_corrects_the_observed_oxygen_count(self, upstream, counter):
