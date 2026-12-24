@@ -100,6 +100,30 @@ class MeasuredExperimentTests(TestCase):
                 {"type": "transfer", "source_id": "s1", "volume_ml": "6"},
             ])
 
+    def test_dropping_funnel_updates_each_confirmed_drop_and_stops_at_empty(self):
+        prepare = {"type": "prepare", "vessel": "dropping_funnel", "chemical": "HCl",
+                   "molarity": "0.10", "volume_ml": "1"}
+        first = {"type": "drip", "source_id": "s1", "destination_id": "b1", "volume_ml": "0.05"}
+        next_drop = dict(first, volume_ml="0.10")
+        one = calculate_measured_transfers([prepare, first])
+        two = calculate_measured_transfers([prepare, next_drop])
+        self.assertEqual(one["sources"][0]["remaining_ml"], "0.95")
+        self.assertEqual(one["beakers"]["b1"]["volume_ml"], "0.05")
+        self.assertEqual(two["sources"][0]["remaining_ml"], "0.90")
+        self.assertEqual(two["beakers"]["b1"]["volume_ml"], "0.10")
+        full = calculate_measured_transfers([prepare, dict(first, volume_ml="1.00")])
+        self.assertEqual(full["sources"][0]["remaining_ml"], "0.00")
+        self.assertEqual(full["beakers"]["b1"]["acid_mmol"], "0.1000")
+        with self.assertRaisesRegex(UnsupportedExperiment, "solution left"):
+            calculate_measured_transfers([prepare, dict(first, volume_ml="1.00"), first])
+        for invalid in ("0.01", "0.06", "5.05"):
+            with self.subTest(invalid=invalid), self.assertRaises(UnsupportedExperiment):
+                calculate_measured_transfers([prepare, dict(first, volume_ml=invalid)])
+        with self.assertRaisesRegex(UnsupportedExperiment, "Only a prepared dropping funnel"):
+            calculate_measured_transfers([
+                dict(prepare, vessel="reagent_bottle"), first,
+            ])
+
     def test_burette_and_cylinder_share_calibrated_beaker_state(self):
         actions = [
             {"type": "prepare", "vessel": "graduated_cylinder", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
