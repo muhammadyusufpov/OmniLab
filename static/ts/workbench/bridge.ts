@@ -1,5 +1,5 @@
 import {addChemical, emptyWorkbench, fromLegacy, parseWorkbench,
-    type ChemicalRecord, type WorkbenchState} from './state.js';
+    type ChemicalRecord, type Transition, type WorkbenchState} from './state.js';
 
 let model: WorkbenchState = emptyWorkbench();
 let catalog = new Map<string, ChemicalRecord>();
@@ -12,6 +12,15 @@ export function getWorkbench(): WorkbenchState {
 }
 
 export function readWorkbench(): Readonly<WorkbenchState> | null { return ready ? model : null; }
+
+// Chemical cards use the same transition as saved work. The legacy view still
+// supplies the pouring animation and is kept in sync by updateLabState.
+export function addSelectedChemical(chemicalId: string): Transition | null {
+    if (!ready) return null;
+    const result = addChemical(model, model.selectedVesselId, chemicalId, catalog);
+    if (result.supported) model = result.state;
+    return result;
+}
 
 export function setWorkbenchCatalog(records: ChemicalRecord[], chemicals: string[], kind: string): void {
     catalog = new Map(records.map(record => [record.id, record]));

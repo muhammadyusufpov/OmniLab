@@ -3,6 +3,8 @@ import test from 'node:test';
 import {addChemical, emptyWorkbench, fromLegacy, heat, measure, parseWorkbench, transfer}
     from '../static/js/workbench/state.js';
 import {sceneFromWorkbench} from '../static/js/workbench/scene.js';
+import {readFileSync} from 'node:fs';
+import {addSelectedChemical, getWorkbench, setWorkbenchCatalog, syncLegacy} from '../static/js/workbench/bridge.js';
 
 const catalog = new Map([
     ['H2O', {id: 'H2O', formula: 'H2O', physical_state: 'liquid'}],
@@ -64,4 +66,29 @@ test('scene uses model identity but keeps visual fill distinct from milliliters'
     assert.equal(scene.vesselKind, 'flask');
     assert.equal(scene.visualFill, 60);
     assert.equal(model.vessels[0].volume.value, null);
+});
+
+test('all catalog chemicals enter the selected workbench vessel with unknown amounts', () => {
+    globalThis.window = {};
+    const records = JSON.parse(readFileSync(new URL('../static/js/chemical-inventory.json', import.meta.url)));
+    assert.equal(records.length, 46);
+    setWorkbenchCatalog(records, [], 'flask');
+    for (const record of records) {
+        assert.equal(addSelectedChemical(record.id)?.supported, true, record.id);
+    }
+    const vessel = getWorkbench().vessels[0];
+    assert.deepEqual(vessel.contents.map(content => content.chemicalId), records.map(record => record.id));
+    assert.ok(vessel.contents.every(content => content.moles.value === null));
+    assert.equal(addSelectedChemical(records[0].id)?.supported, true);
+    assert.equal(getWorkbench().vessels[0].contents.length, 46);
+    assert.equal(addSelectedChemical('missing')?.supported, false);
+});
+
+test('chemical placement follows the active glassware kind', () => {
+    globalThis.window = {};
+    setWorkbenchCatalog([{id: 'H2O', formula: 'H2O', physical_state: 'liquid'}], [], 'flask');
+    syncLegacy({glasswareType: 'beaker'});
+    assert.equal(addSelectedChemical('H2O')?.supported, true);
+    assert.equal(getWorkbench().vessels[0].kind, 'beaker');
+    assert.equal(getWorkbench().vessels[0].contents[0].chemicalId, 'H2O');
 });
