@@ -8,6 +8,7 @@ import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
+import { advanceWaterHeating } from '../physics/waterHeating.js';
 
 declare global {
     interface Window {
@@ -655,6 +656,7 @@ function engineLoop(now: number): void {
     const state = config.getLabState();
     const elapsed = lastFrameTime ? Math.min(now - lastFrameTime, 50) / 1000 : 1 / 60;
     lastFrameTime = now;
+    config.updateLabState(advanceWaterHeating(state, elapsed));
 
     if (state.filterProgress > 0) {
         updateApparatus(now, elapsed);
