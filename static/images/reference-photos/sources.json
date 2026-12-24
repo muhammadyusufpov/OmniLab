@@ -424,27 +424,27 @@
     "photo": "images/reference-photos/chemical/gly-commons.jpg"
   },
   "chemical/co": {
-    "title": "CO representative apparatus illustration",
-    "source": "Generated for OmniLab",
-    "artist": "OmniLab",
-    "license": "Original illustration",
-    "license_url": "",
-    "photo": "images/reference-photos/chemical/co-illustration.jpg"
+    "title": "Liquid carbon monoxide.png (liquefied sample in a test tube)",
+    "source": "https://commons.wikimedia.org/wiki/File:Liquid_carbon_monoxide.png",
+    "artist": "ChemicalForce",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo": "images/reference-photos/chemical/co-liquid-commons.png"
   },
   "chemical/h2s": {
-    "title": "H2S representative apparatus illustration",
-    "source": "Generated for OmniLab",
-    "artist": "OmniLab",
-    "license": "Original illustration",
-    "license_url": "",
-    "photo": "images/reference-photos/chemical/h2s-illustration.jpg"
+    "title": "Liquid hydrogen sulfide.png (liquefied sample in a test tube)",
+    "source": "https://commons.wikimedia.org/wiki/File:Liquid_hydrogen_sulfide.png",
+    "artist": "ChemicalForce",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo": "images/reference-photos/chemical/h2s-liquid-commons.png"
   },
   "chemical/o3": {
-    "title": "O3 representative apparatus illustration",
-    "source": "Generated for OmniLab",
-    "artist": "OmniLab",
-    "license": "Original illustration",
-    "license_url": "",
-    "photo": "images/reference-photos/chemical/o3-illustration.jpg"
+    "title": "Liquid ozone.png (liquefied sample in a test tube)",
+    "source": "https://commons.wikimedia.org/wiki/File:Liquid_ozone.png",
+    "artist": "ChemicalForce",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo": "images/reference-photos/chemical/o3-liquid-commons.png"
   }
 }

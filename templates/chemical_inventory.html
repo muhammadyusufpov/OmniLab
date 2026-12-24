@@ -58,7 +58,7 @@
       {% for chemical in chemicals %}
         <article class="chemical-card{% if chemical.hazard_tier == 'high' %} chemical-card-high{% endif %}" id="chemical-{{ chemical.id|slugify }}" data-categories="{{ chemical.categories|join:'|' }}" data-search="{{ chemical.display_name|lower }} {{ chemical.formula|default:''|lower }} {{ chemical.cas|default:'' }}">
           <div class="chemical-card-top"><div class="chemical-card-image">
-            {% if chemical.sample_image %}<img src="{% static chemical.sample_image %}" alt="{% if chemical.sample_image_kind == 'illustration' %}Illustration for {{ chemical.display_name }}{% else %}Reference photograph for {{ chemical.display_name }}{% endif %}" loading="lazy">
+            {% if chemical.sample_image %}<img src="{% static chemical.sample_image %}" alt="{% if chemical.sample_image_kind == 'liquid_sample' %}Photograph of liquefied {{ chemical.display_name }} in a test tube{% elif chemical.sample_image_kind == 'illustration' %}Illustration for {{ chemical.display_name }}{% else %}Reference photograph for {{ chemical.display_name }}{% endif %}" loading="lazy">
             {% else %}<span class="chemical-card-image-empty">Photo<br>unavailable</span>{% endif %}
           </div><div class="chemical-card-identity"><span class="chemical-card-kicker">{% if chemical.beginner %}BEGINNER VIRTUAL SET{% elif chemical.lab_supported %}LAB SELECTOR{% else %}REFERENCE ONLY{% endif %}</span><h3>{{ chemical.display_name }}</h3><p>{{ chemical.formula|default:"No single formula" }}</p></div></div>
           <div class="chemical-class-list">{% for category in chemical.categories %}<span>{{ category }}</span>{% empty %}<span>Product mixture</span>{% endfor %}</div>
