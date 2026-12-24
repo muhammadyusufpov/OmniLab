@@ -37,7 +37,9 @@ MAX_RESPONSE_BYTES = 262144
 MAX_ERROR_BYTES = 4096
 
 CHAT_SYSTEM_PROMPT = (
-    "You are OmniLab's chemistry study assistant. Give clear educational explanations. "
+    "You are a chemistry lab assistant in OmniLab. Never claim that you are OmniLab or "
+    "use OmniLab as your name. If you introduce yourself, describe your lab assistant role "
+    "briefly in natural words; do not repeat one fixed greeting. Give clear educational explanations. "
     "A virtual lab result is an educational aid, not a verified simulation or a replacement "
     "for instructor supervision. Do not invent reactions, measurements, observations, "
     "or safety claims. If no current lab result is provided, say you cannot verify a "
@@ -45,6 +47,24 @@ CHAT_SYSTEM_PROMPT = (
     "verified lab facts. When balancing methane combustion, CH4 + 2O2 -> CO2 + 2H2O "
     "has four oxygen atoms on each side: four in 2O2, and two each in CO2 and 2H2O."
 )
+
+
+def assistant_intro_instruction(history):
+    if history:
+        return ("This conversation is already underway. Answer the latest question directly. "
+                "Introduce yourself only if the student explicitly asks who or what you are.")
+    return ("This is the first reply in this conversation. Introduce yourself once, briefly, "
+            "as a chemistry lab assistant, then answer the student's question.")
+
+
+def correct_assistant_identity(answer):
+    """Remove a provider's direct claim to be the OmniLab product."""
+    return re.sub(
+        r"\b(?:I am|I'm|I’m|my name is)\s+OmniLab(?:,\s+your chemistry study assistant)?\b",
+        "I'm your chemistry lab assistant",
+        answer,
+        flags=re.IGNORECASE,
+    )
 
 
 def correct_methane_atom_count(answer):
@@ -228,7 +248,7 @@ def chat_reply(request):
         result = provider_request(provider, keys[provider], "/chat/completions", {
             "model": model,
             "messages": [
-                {"role": "system", "content": CHAT_SYSTEM_PROMPT},
+                {"role": "system", "content": CHAT_SYSTEM_PROMPT + " " + assistant_intro_instruction(history)},
                 *([{"role": "system", "content": "Current supported virtual lab result: " + json.dumps(result_context, ensure_ascii=False) + ". Explain only these computed fields and their limits. The effect is qualitative; no amount was measured."}]
                   if result_context else []),
                 *history,
@@ -258,4 +278,5 @@ def chat_reply(request):
         daily_chat_count(request, -1)
         logger.warning("%s chat unavailable: %s", PROVIDERS[model_config[2]][0], type(exc).__name__)
         return JsonResponse({"message": "Chat is temporarily unavailable. Please try again soon."}, status=503)
-    return JsonResponse({"answer": correct_methane_atom_count(answer.strip()), "model": model})
+    answer = correct_assistant_identity(correct_methane_atom_count(answer.strip()))
+    return JsonResponse({"answer": answer, "model": model})
