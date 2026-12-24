@@ -39,6 +39,25 @@
   let visibleBeakers = 1;
   let selectedBeaker = 'b1';
   let replayIndex = 0;
+  let lidOpen = false;
+  const capped = new Set(['Sample Vial', 'Reagent Bottle']);
+  const lidButton = document.createElement('button');
+  lidButton.type = 'button';
+  lidButton.id = 'measured-glassware-lid';
+  lidButton.className = 'glassware-lid-toggle';
+  lidButton.hidden = true;
+  panel.insertBefore(lidButton, form);
+  function setLid(open) {
+    lidOpen = Boolean(open);
+    if (selected && capped.has(selected.label)) {
+      window.omnilabLidOpen ||= {};
+      window.omnilabLidOpen[selected.label] = lidOpen;
+      lidButton.hidden = false;
+      lidButton.textContent = lidOpen ? `Close ${selected.label} cap` : `Open ${selected.label} cap`;
+      lidButton.setAttribute('aria-pressed', String(lidOpen));
+    } else lidButton.hidden = true;
+  }
+  lidButton.addEventListener('click', () => { setLid(!lidOpen); save(); });
   const instruments = new Set(['Burette', 'Graduated Cylinder']);
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
     [id, {volume_ml: '0', acid_mmol: '0', base_mmol: '0'}]))};
@@ -47,7 +66,7 @@
     if (!canRestore || !selected) return;
     try {
       window.omnilabLabStorage.setItem(storageKey, JSON.stringify({
-        tool: selected.label, actions, visibleBeakers, selectedBeaker,
+        tool: selected.label, actions, visibleBeakers, selectedBeaker, lidOpen,
       }));
     } catch (_) { /* The lab remains usable when browser storage is blocked. */ }
   }
@@ -273,6 +292,10 @@
   async function act(action) {
     const actionGeneration = generation;
     error.hidden = true;
+    if (selected && capped.has(selected.label) && !lidOpen) {
+      showError(`Open the ${selected.label} cap before filling or transferring liquid.`);
+      return;
+    }
     if (actions.length >= 24) {
       showError('This exercise supports up to 24 preparation and transfer actions. Reset to start again.');
       return;
@@ -358,6 +381,7 @@
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
     selected = next;
     if (selected) selected.label = event.detail.type;
+    setLid(false);
     byId('measured-instrument-reading').hidden = !instruments.has(selected?.label);
     if (instruments.has(selected?.label)) byId('measured-instrument-reading').textContent = `${selected.label}: empty · 0 mL`;
     panel.hidden = !event.detail.type || ['Mortar and Pestle', 'Petri Dish', 'Desiccator', 'Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(event.detail.type);
@@ -434,6 +458,7 @@
     if (instruments.has(selected?.label)) byId('measured-instrument-reading').textContent = `${selected.label}: empty · 0 mL`;
     byId('measured-delivery-progress').hidden = true;
     if (selected) byId('current-mixture').textContent = `${selected.label} · empty`;
+    setLid(false);
   });
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -462,6 +487,7 @@
     try { window.selectGlassware(saved.tool); }
     finally { restoring = false; }
     if (!selected) return;
+    setLid(Boolean(saved.lidOpen));
     const restoreGeneration = generation;
     try {
       const response = await fetch(panel.dataset.apiUrl, {
