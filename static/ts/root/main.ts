@@ -761,6 +761,11 @@ document.addEventListener('click', event => {
 window.toggleCustomPopover = ui.toggleCustomPopover;
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type: string): void => {
+    if (type === 'Volumetric Flask' && config.getLabState().selectedChemicals.length) {
+        const status = document.getElementById('glassware-status');
+        if (status) status.textContent = 'Reset the current chemicals before preparing a measured solution in the flask.';
+        return;
+    }
     if (!liquidGlassware.has(type) && config.getLabState().selectedChemicals.length) {
         const status = document.getElementById('glassware-status');
         if (status) status.textContent = `Reset the current chemicals before selecting ${type}.`;
