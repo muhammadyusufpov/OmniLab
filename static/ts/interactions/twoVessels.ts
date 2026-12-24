@@ -37,6 +37,9 @@ export function transferHalf(current: VesselPortions, from: 'first' | 'second'):
     const nextSource = Object.fromEntries(Object.entries(source).map(([id, amount]) => [id, amount - moved[id]]));
     const nextTarget = { ...current[to] };
     for (const [id, amount] of Object.entries(moved)) nextTarget[id] = (nextTarget[id] || 0) + amount;
+    if (to === 'first' && !config.canReceiveInGlassware(
+        config.getLabState().glasswareType, chemicalIds(current.first), chemicalIds(moved)
+    )) return null;
     if (totalPortions(nextTarget) > 210 || !canHold(nextTarget)) return null;
     return { ...current, [from]: nextSource, [to]: nextTarget };
 }
