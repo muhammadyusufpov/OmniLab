@@ -8,7 +8,7 @@ import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
-import { advanceWaterHeating } from '../physics/waterHeating.js';
+import { advanceWaterHeating, getCondenserSupply } from '../physics/waterHeating.js';
 document.addEventListener("DOMContentLoaded", function () {
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
@@ -818,9 +818,24 @@ document.addEventListener('click', event => {
     }
 });
 window.toggleCustomPopover = ui.toggleCustomPopover;
+window.omnilabCondenser = {
+    getSupply: () => {
+        const state = config.getLabState();
+        return { availableG: getCondenserSupply(state), collectedG: state.waterCondensateG };
+    },
+    collect: (massG) => {
+        const state = config.getLabState();
+        if (!Number.isFinite(massG) || massG <= 0 || massG > getCondenserSupply(state) + 0.000001)
+            return false;
+        config.updateLabState({ waterCondensateG: state.waterCondensateG + massG });
+        return true;
+    },
+};
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type) => {
-    if (!liquidGlassware.has(type) && config.getLabState().selectedChemicals.length) {
+    const selectedChemicals = config.getLabState().selectedChemicals;
+    if (!liquidGlassware.has(type) && selectedChemicals.length
+        && !(type === 'Condenser' && selectedChemicals.length === 1 && selectedChemicals[0] === 'H2O')) {
         const status = document.getElementById('glassware-status');
         if (status)
             status.textContent = `Reset the current chemicals before selecting ${type}.`;
@@ -832,13 +847,15 @@ window.selectGlassware = (type) => {
         mixture.textContent = `${type} · empty`;
     const status = document.getElementById('glassware-status');
     if (status)
-        status.textContent = ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(type)
-            ? `${type} selected. Use the handling steps in the panel. Chemistry results do not change.`
-            : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
-                ? `${type} selected. Use its bounded exercise in the panel.`
-                : liquidGlassware.has(type)
-                    ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
-                    : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
+        status.textContent = type === 'Condenser'
+            ? 'Condenser selected. Heat pure water in an open flask or beaker first, then cool its vapor here.'
+            : ['Mortar and Pestle', 'Petri Dish', 'Desiccator'].includes(type)
+                ? `${type} selected. Use the handling steps in the panel. Chemistry results do not change.`
+                : ['Evaporating Dish', 'Crucible', 'Condenser', 'Gas Collection Jar'].includes(type)
+                    ? `${type} selected. Use its bounded exercise in the panel.`
+                    : liquidGlassware.has(type)
+                        ? `${type} selected. Canvas amounts are visual portions; measured exercise values appear in the panel.`
+                        : `${type} selected. A supported experiment is needed before this tool can process a sample.`;
     window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', { detail: { type } }));
     window.dispatchEvent(new Event('omnilab:apparatus-changed'));
 };
