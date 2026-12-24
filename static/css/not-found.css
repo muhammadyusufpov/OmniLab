@@ -1,0 +1,106 @@
+.not-found-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.not-found-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  padding: 54px 24px 78px;
+}
+
+.not-found-content {
+  width: min(100%, 740px);
+  text-align: center;
+  animation: not-found-appear .7s ease-out both;
+}
+
+.not-found-graphic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 560px);
+  min-height: 236px;
+  margin: 0 auto 22px;
+  isolation: isolate;
+}
+
+.not-found-graphic::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(72vw, 340px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9eddd 0%, #e9f3e9 48%, transparent 70%);
+  animation: not-found-breathe 5s ease-in-out infinite;
+}
+
+.not-found-number {
+  color: #337e53;
+  font-size: clamp(130px, 23vw, 218px);
+  font-weight: 800;
+  letter-spacing: -.12em;
+  line-height: 1;
+  padding-right: .12em;
+  text-shadow: 0 5px 0 #c2dcc8;
+}
+
+.not-found-orbit {
+  position: absolute;
+  top: 17%;
+  right: 10%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #69b883;
+  box-shadow: 0 0 0 9px #dbeede;
+  animation: not-found-drift 4s ease-in-out infinite;
+}
+
+.not-found-content h1 {
+  margin: 0;
+  color: #1c201d;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.18;
+}
+
+.not-found-content p {
+  margin: 16px auto 28px;
+  color: #59665c;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.not-found-home {
+  margin: 0 auto;
+  border-radius: 5px;
+}
+
+@keyframes not-found-appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes not-found-breathe {
+  50% { transform: scale(1.08); opacity: .75; }
+}
+
+@keyframes not-found-drift {
+  50% { transform: translate(-13px, 11px); }
+}
+
+@media (max-width: 600px) {
+  .not-found-main { padding: 48px 22px 68px; }
+  .not-found-graphic { min-height: 180px; margin-bottom: 14px; }
+  .not-found-orbit { right: 4%; width: 14px; height: 14px; }
+  .not-found-content p { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-content, .not-found-graphic::before, .not-found-orbit { animation: none; }
+}
