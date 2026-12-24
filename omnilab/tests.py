@@ -253,6 +253,14 @@ class DeploymentConfigurationTests(SimpleTestCase):
     def test_allowed_hosts_default_to_the_new_domain_only(self):
         self.assertEqual(get_allowed_hosts({}), ["omnilab.ink", "dashboard.omnilab.ink"])
 
+    def test_retired_codespaces_host_is_not_allowed(self):
+        hosts = get_allowed_hosts({
+            "OMNILAB_ALLOWED_HOSTS": (
+                "localhost,organic-spoon-69pr65qqvvqjc5x6g-8000.app.github.dev"
+            )
+        })
+        self.assertEqual(hosts, ["localhost"])
+
     def test_production_ignores_stale_domain_overrides(self):
         environment = {
             "RENDER": "true",
