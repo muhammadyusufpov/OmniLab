@@ -138,7 +138,8 @@ export function drawVesselAndFluid(): void {
 
     cy -= burnerLift;
     if (updatedState.burnerActive) {
-        const burnerY = cy + 110;
+        // Keep the burner on the bench while the vessel eases onto its support.
+        const burnerY = cy + burnerLift + 70;
         
         config.ctx.save();
         let wobble = Math.sin(updatedState.waveTime * 1.8) * 2.5;
