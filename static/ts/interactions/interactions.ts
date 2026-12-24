@@ -457,6 +457,10 @@ export function addChemicalToLab(
 
         config.updateLabState({
             selectedChemicals: updatedChemicals,
+            waterTemperatureC: 25,
+            waterVaporizedFraction: 0,
+            waterCondensateG: 0,
+            waterBoilIntensity: 0,
             liquidColor: color,
             streamColor: color,
             streamActive: true,
@@ -532,6 +536,10 @@ export function resetLaboratory(): void {
         apparatusSelected: false,
         glasswareType: null,
         burnerActive: false,
+        waterTemperatureC: 25,
+        waterVaporizedFraction: 0,
+        waterCondensateG: 0,
+        waterBoilIntensity: 0,
         clampActive: false,
         watchGlassActive: false,
         targetLiquidVol: 0,
