@@ -11,7 +11,7 @@ const outlines = {
     'Evaporating Dish': 'M-93 15 Q-80 82 0 84 Q80 82 93 15 Q50 30 0 30 Q-50 30 -93 15 Z',
     'Crucible': 'M-62 -3 L-48 77 Q-45 91 -31 91 L31 91 Q45 91 48 77 L62 -3 Z',
     'Mortar and Pestle': 'M-85 16 Q-72 80 -46 87 L46 87 Q72 80 85 16 Z',
-    'Condenser': 'M-101 -26 L101 -26 L101 26 L-101 26 Z',
+    'Condenser': 'M-110 -19 L110 -19 Q119 -19 119 0 Q119 19 110 19 L-110 19 Q-119 19 -119 0 Q-119 -19 -110 -19 Z',
     'Distillation Flask': 'M-16 -104 L16 -104 L16 -49 L47 -35 L101 -35 L101 -22 L56 -22 Q70 0 66 39 Q60 99 0 99 Q-66 99 -66 39 Q-70 -22 -16 -49 Z',
     'Gas Collection Jar': 'M-57 -93 L57 -93 L57 86 Q57 98 44 98 L-44 98 Q-57 98 -57 86 Z',
     'Petri Dish': 'M-96 44 Q-96 81 0 81 Q96 81 96 44 L96 27 Q96 11 0 11 Q-96 11 -96 27 Z',
@@ -36,6 +36,8 @@ export function drawGlassware(ctx, cx, cy, state) {
     ctx.translate(cx, cy);
     const scale = Math.min(1.35, Math.max(.8, ctx.canvas.width / 660));
     ctx.scale(scale, scale);
+    if (type === 'Condenser')
+        ctx.rotate(.19);
     const body = new Path2D(outline);
     const lids = window.omnilabLidOpen || {};
     ctx.shadowColor = 'rgba(36,83,105,.22)';
@@ -73,7 +75,7 @@ export function drawGlassware(ctx, cx, cy, state) {
         }
         else if (type === 'Condenser') {
             ctx.fillStyle = 'rgba(105, 190, 226, .8)';
-            ctx.fillRect(-99, -7, 198 * fraction, 14);
+            ctx.fillRect(-108, -6, 216 * fraction, 12);
         }
         else if (type === 'Gas Collection Jar') {
             ctx.fillStyle = 'rgba(160, 211, 233, .6)';
@@ -242,26 +244,73 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.restore();
     }
     if (type === 'Condenser') {
-        ctx.fillStyle = 'rgba(180,226,241,.36)';
-        ctx.fillRect(-98, -22, 196, 44);
-        ctx.strokeStyle = '#5d8190';
-        ctx.lineWidth = 5;
+        // Liebig condenser: a straight vapor tube runs inside a separate water jacket.
+        const jacket = ctx.createLinearGradient(0, -19, 0, 19);
+        jacket.addColorStop(0, 'rgba(231,248,253,.94)');
+        jacket.addColorStop(.24, 'rgba(133,198,220,.48)');
+        jacket.addColorStop(.52, 'rgba(244,253,255,.25)');
+        jacket.addColorStop(.82, 'rgba(94,164,191,.55)');
+        jacket.addColorStop(1, 'rgba(225,246,252,.92)');
+        ctx.fillStyle = jacket;
+        ctx.fill(body);
+        ctx.strokeStyle = '#668e9d';
+        ctx.lineWidth = 2.5;
+        ctx.stroke(body);
+        // The center tube projects beyond both ends. End rings show jacket depth.
+        const tube = ctx.createLinearGradient(0, -9, 0, 9);
+        tube.addColorStop(0, '#eaf9fd');
+        tube.addColorStop(.5, 'rgba(255,255,255,.42)');
+        tube.addColorStop(1, '#75a9bb');
+        ctx.fillStyle = tube;
         ctx.beginPath();
-        ctx.moveTo(-112, 0);
-        ctx.lineTo(112, 0);
+        ctx.roundRect(-139, -7, 278, 14, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#608694';
+        ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.strokeStyle = '#83b4c7';
-        ctx.lineWidth = 3;
+        for (const end of [-110, 110]) {
+            ctx.beginPath();
+            ctx.ellipse(end, 0, 7, 19, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(241,252,255,.32)';
+            ctx.fill();
+            ctx.strokeStyle = '#628b9b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(end, 0, 3.5, 14, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,.75)';
+            ctx.stroke();
+        }
+        // Water enters at the lower nozzle and leaves at the upper nozzle.
+        for (const nozzle of [{ x: -70, side: -1 }, { x: 70, side: 1 }]) {
+            const y = nozzle.side * 19;
+            const stem = ctx.createLinearGradient(nozzle.x - 11, 0, nozzle.x + 11, 0);
+            stem.addColorStop(0, '#8bb9c8');
+            stem.addColorStop(.5, '#edfaff');
+            stem.addColorStop(1, '#6c9cad');
+            ctx.fillStyle = stem;
+            ctx.beginPath();
+            ctx.moveTo(nozzle.x - 8, y);
+            ctx.lineTo(nozzle.x - 8, nozzle.side * 42);
+            ctx.lineTo(nozzle.x + 8, nozzle.side * 42);
+            ctx.lineTo(nozzle.x + 8, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#668d9c';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(nozzle.x, nozzle.side * 42, 8, 3, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#eaf8fb';
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,.82)';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(-42, -26);
-        ctx.lineTo(-42, -59);
-        ctx.lineTo(-23, -59);
-        ctx.moveTo(42, 26);
-        ctx.lineTo(42, 59);
-        ctx.lineTo(23, 59);
+        ctx.moveTo(-98, -12);
+        ctx.lineTo(98, -12);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.55)';
-        ctx.fillRect(-94, -19, 188, 5);
     }
     if (type === 'Crucible') {
         const open = Boolean(lids.Crucible);
