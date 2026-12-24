@@ -18,6 +18,8 @@
     ['pressure', 'Pressure Sensor', 'Track ideal-gas pressure', 'gauge'],
     ['manometer', 'Digital Manometer', 'Read ideal-gas pressure', 'gauge'],
   ];
+  const roles = Object.fromEntries(instruments.map(([, name]) => [name, 'measurer']));
+  window.omnilabMeasurementRoles = Object.freeze(roles);
   const icons = {
     thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/>',
     activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
@@ -200,6 +202,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.instrument = id;
+    button.dataset.role = 'measurer';
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${name}" loading="lazy"><strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => select(id));
