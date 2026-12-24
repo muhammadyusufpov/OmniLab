@@ -15,6 +15,7 @@ class LabNotebookTests(TestCase):
         self.client.force_login(self.owner)
         self.snapshot = {"version": 1, "storage": {
             "savedChemicals": json.dumps(["H2O"]),
+            "savedGlasswareType": "Reagent Bottle",
             "twoVessels": json.dumps({"vessels": [{"id": "a", "volume_ml": 25}]}),
             "measuredGlassware:v1": json.dumps({"actions": [{"type": "transfer", "volume_ml": 5}]}),
             "manualGlassware:v1": json.dumps({"selected": "Test Tube", "step": 1}),
@@ -58,9 +59,15 @@ class LabNotebookTests(TestCase):
         lab = self.client.get(reverse("chemistry_lab") + f"?notebook={notebook_id}")
         self.assertContains(lab, "lab-notebook-state")
         self.assertContains(lab, "experimentalApparatus:v1")
+        self.assertContains(lab, "savedGlasswareType")
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(reverse("dashboard") + f"?notebook={notebook_id}").status_code, 404)
         self.assertEqual(self.client.get(reverse("chemistry_lab") + f"?notebook={notebook_id}").status_code, 404)
+
+    def test_invalid_source_glassware_is_rejected(self):
+        self.snapshot["storage"]["savedGlasswareType"] = "Beaker"
+        self.assertEqual(self.save().status_code, 400)
+        self.assertFalse(LabNotebook.objects.exists())
 
     def test_delete_requires_confirmation_and_ownership(self):
         notebook_id = self.save(title="Keep me").json()["id"]
