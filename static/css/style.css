@@ -283,6 +283,21 @@ body {
     overflow-x: hidden;
     box-sizing: border-box;
 }
+.chemical-groups { display: grid; gap: 32px; }
+.chemical-group[hidden], .chemical-subgroup[hidden] { display: none; }
+.chemical-group > h3 { margin: 0 0 16px; color: var(--text-color); font-size: 19px; font-weight: 700; }
+.chemical-subgroup + .chemical-subgroup { margin-top: 24px; }
+.chemical-subgroup > h4 { margin: 0 0 12px; color: var(--muted-text); font-size: 13px; font-weight: 700; }
+.chemical-group .chemical-grid { padding: 2px; }
+.lab-lid-controls { position: absolute; z-index: 4; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.lab-lid-controls[hidden], .lab-lid-controls #lab-lid-menu[hidden] { display: none; }
+.lab-lid-controls.is-near-lid, .lab-lid-controls:focus-within { opacity: 1; pointer-events: auto; }
+#lab-lid-trigger { width: 38px; height: 38px; border: 0; border-radius: 19px; background: rgba(246,251,248,.94); box-shadow: 0 2px 10px rgba(23,65,48,.18); color: #193f2d; font: 700 11px "Plus Jakarta Sans", sans-serif; cursor: pointer; }
+.lab-lid-controls:hover #lab-lid-trigger, #lab-lid-trigger:focus-visible, #lab-lid-trigger[aria-expanded="true"] { opacity: 1; }
+#lab-lid-trigger:focus-visible, #lab-lid-menu button:focus-visible { outline: 2px solid #1c6c3b; outline-offset: 2px; }
+#lab-lid-menu { position: absolute; top: 42px; left: 50%; transform: translateX(-50%); display: flex; padding: 4px; gap: 3px; background: var(--panel-bg); border-radius: 10px; box-shadow: var(--shadow); }
+#lab-lid-menu button { border: 0; border-radius: 7px; padding: 8px 10px; background: transparent; color: var(--text-color); font: 700 12px "Plus Jakarta Sans", sans-serif; cursor: pointer; }
+#lab-lid-menu button:hover, #lab-lid-menu button[aria-pressed="true"] { background: #e6f5ec; color: #193f2d; }
 
 #chem-search-input:focus {
     border-color: #00b0ff;

@@ -16,6 +16,22 @@ const newlyAvailableSamples = new Map<string, number>([
     ['MIX-FOOD-COLOR', 4], ['BTB', 5], ['CALCITE', 6], ['GLY', 7],
 ]);
 
+const chemicalGroups = [
+    {title: 'Solids', sections: [
+        {title: 'Metals', ids: ['Na', 'Fe', 'Cu', 'Zn']},
+        {title: 'Nonmetals', ids: ['C']},
+        {title: 'Hydroxides', ids: ['NaOH', 'KOH', 'Ca(OH)2']},
+        {title: 'Salts and minerals', ids: ['NaCl', 'CuSO4', 'AgNO3', 'KI', 'KMnO4', 'Na2CO3', 'NaHCO3', 'BaCl2', 'AgCl', 'AlCl3', 'MgSO4', 'HgCl2', 'CALCITE']},
+        {title: 'Organic solids', ids: ['C12H22O11', 'C6H12O6', 'C6H8O7', 'C6H10O5', 'GLY']},
+    ]},
+    {title: 'Liquids and aqueous solutions', sections: [
+        {title: '', ids: ['H2O', 'H2SO4', 'HNO3', 'CH3COOH', 'H2O2', 'HCl', 'HF', 'HBr', 'HI', 'BTB', 'MIX-FOOD-COLOR']},
+    ]},
+    {title: 'Gases', sections: [
+        {title: '', ids: ['Cl2', 'H2', 'O2', 'CO2', 'NH3', 'CO', 'NO2', 'H2S', 'O3']},
+    ]},
+];
+
 function sampleIllustration(name: string, index: number, rows: number, file: string, columns = 4): HTMLElement {
     const frame = document.createElement('span');
     frame.className = 'chemical-card-photo chemical-card-illustration';
@@ -34,6 +50,7 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
     
     const state = config.getLabState();
     
+    const cards = new Map<string, HTMLElement>();
     state.chemicalDatabase.forEach(chem => {
         const item = document.createElement('div');
         item.className = 'chemical-card-item';
@@ -111,8 +128,45 @@ export function buildChemicalMenu(onSelectChemical: ChemicalSelectionHandler): v
         details.setAttribute('aria-label', `View ${chem.name} in Chemicals Inventory`);
         details.addEventListener('click', event => event.stopPropagation());
         item.append(card, details);
-        container.appendChild(item);
+        cards.set(chem.id, item);
     });
+
+    for (const group of chemicalGroups) {
+        const groupNode = document.createElement('section');
+        groupNode.className = 'chemical-group';
+        const heading = document.createElement('h3');
+        heading.textContent = group.title;
+        groupNode.append(heading);
+        for (const section of group.sections) {
+            const sectionNode = document.createElement('div');
+            sectionNode.className = 'chemical-subgroup';
+            if (section.title) {
+                const label = document.createElement('h4');
+                label.textContent = section.title;
+                sectionNode.append(label);
+            }
+            const grid = document.createElement('div');
+            grid.className = 'chemical-grid';
+            for (const id of section.ids) {
+                const card = cards.get(id);
+                if (card) { grid.append(card); cards.delete(id); }
+            }
+            sectionNode.append(grid);
+            groupNode.append(sectionNode);
+        }
+        container.append(groupNode);
+    }
+    if (cards.size) {
+        const group = document.createElement('section');
+        group.className = 'chemical-group';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Other chemicals';
+        const grid = document.createElement('div');
+        grid.className = 'chemical-grid';
+        grid.append(...cards.values());
+        group.append(heading, grid);
+        container.append(group);
+    }
 
     refreshChemicalMenuGuidance();
 }
@@ -177,6 +231,12 @@ export function setupSearchFunction(): void {
             const card = cardNode as HTMLElement;
             const name = (card.dataset.name || '').toLowerCase();
             card.hidden = !name.includes(value);
+        });
+        document.querySelectorAll<HTMLElement>('#chem-matrix-target .chemical-subgroup').forEach(section => {
+            section.hidden = !section.querySelector('.chemical-card-item:not([hidden])');
+        });
+        document.querySelectorAll<HTMLElement>('#chem-matrix-target .chemical-group').forEach(group => {
+            group.hidden = !group.querySelector('.chemical-card-item:not([hidden])');
         });
     });
 

@@ -148,7 +148,7 @@
             <input type="text" id="chem-search-input" placeholder="Search chemicals" 
                    style="width: 100%; padding: 10px 14px; border: 2px solid var(--text-color); border-radius: 8px; background: var(--bg-main); color: var(--text-color); font-size: 14px; box-sizing: border-box; outline: none;">
         </div>
-        <div class="chemical-grid" id="chem-matrix-target"></div>
+        <div class="chemical-groups" id="chem-matrix-target"></div>
     </div>
 
     <div class="floating-popover-panel" id="sub-panel-apparatus" role="dialog" aria-modal="true" aria-labelledby="common-tools-title">
@@ -185,6 +185,13 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
+                <div class="lab-lid-controls" id="lab-lid-controls" hidden>
+                    <button type="button" id="lab-lid-trigger" aria-label="Lid controls" aria-expanded="false" aria-controls="lab-lid-menu">Lid</button>
+                    <div id="lab-lid-menu" hidden>
+                        <button type="button" data-lid-action="open">Open</button>
+                        <button type="button" data-lid-action="close">Close</button>
+                    </div>
+                </div>
                 <p id="glassware-status" role="status" aria-live="polite"></p>
                 <div class="second-vessel" id="second-vessel" aria-label="Second beaker" hidden>
                     <span class="second-vessel-letter">B</span>

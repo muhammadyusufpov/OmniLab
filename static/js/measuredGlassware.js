@@ -58,6 +58,11 @@
     } else lidButton.hidden = true;
   }
   lidButton.addEventListener('click', () => { setLid(!lidOpen); save(); });
+  window.addEventListener('omnilab:lid-set', (event) => {
+    if (selected?.label !== event.detail.type || !capped.has(selected.label)) return;
+    setLid(event.detail.open);
+    save();
+  });
   const instruments = new Set(['Burette', 'Graduated Cylinder']);
   const emptyBeakers = {beakers: Object.fromEntries(['b1', 'b2', 'b3'].map((id) =>
     [id, {volume_ml: '0', acid_mmol: '0', base_mmol: '0'}]))};

@@ -6,6 +6,19 @@
   let selected = null;
   let currentResult = null;
   let crucibleLidOpen = false;
+  let updateCrucibleLid = null;
+  window.addEventListener('omnilab:lid-set', (event) => {
+    if (selected !== 'Crucible' || event.detail.type !== 'Crucible') return;
+    crucibleLidOpen = Boolean(event.detail.open);
+    updateCrucibleLid?.();
+    saveCrucibleLid();
+  });
+  function saveCrucibleLid() {
+    try {
+      const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
+      if (saved?.tool === 'Crucible') window.omnilabLabStorage.setItem(storageKey, JSON.stringify({...saved, lidOpen: crucibleLidOpen}));
+    } catch (_) { /* Page still works. */ }
+  }
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -62,7 +75,8 @@
         lid.setAttribute('aria-pressed', String(crucibleLidOpen));
         window.omnilabLidOpen.Crucible = crucibleLidOpen;
       };
-      lid.addEventListener('click', () => { crucibleLidOpen = !crucibleLidOpen; updateLid(); });
+      updateCrucibleLid = updateLid;
+      lid.addEventListener('click', () => { crucibleLidOpen = !crucibleLidOpen; updateLid(); saveCrucibleLid(); });
       updateLid();
       panel.append(lid);
     }

@@ -738,8 +738,85 @@ function engineLoop(now) {
     if (state.filterProgress === 0)
         updateApparatus(now, elapsed);
     render.drawVesselAndFluid();
+    positionLidControls();
     requestAnimationFrame(engineLoop);
 }
+const lidControls = document.getElementById('lab-lid-controls');
+const lidTrigger = document.getElementById('lab-lid-trigger');
+const lidMenu = document.getElementById('lab-lid-menu');
+const cappedGlassware = new Set(['Reagent Bottle', 'Sample Vial', 'Crucible', 'Desiccator']);
+let lidPointerNearby = false;
+function positionLidControls() {
+    if (!lidControls || !config.canvas || !lidTrigger || !lidMenu)
+        return;
+    const state = config.getLabState();
+    const type = state.glasswareType || '';
+    lidControls.hidden = !cappedGlassware.has(type);
+    if (lidControls.hidden) {
+        lidMenu.hidden = true;
+        lidTrigger.setAttribute('aria-expanded', 'false');
+        lidControls.classList.remove('is-near-lid');
+        return;
+    }
+    const scale = Math.min(1.35, Math.max(.8, config.canvas.width / 660));
+    const lidY = type === 'Crucible' ? -10 : type === 'Desiccator' ? -63 : -90;
+    lidControls.style.left = `${config.vesselCenterX() + 56 * scale}px`;
+    lidControls.style.top = `${config.canvas.height / 2 + 50 + state.vesselOffsetY + lidY * scale}px`;
+    lidTrigger.setAttribute('aria-label', `${type} lid controls`);
+    lidControls.classList.toggle('is-near-lid', lidPointerNearby || !lidMenu.hidden);
+    const open = Boolean(window.omnilabLidOpen?.[type]);
+    lidMenu.querySelectorAll('button[data-lid-action]').forEach(button => {
+        button.setAttribute('aria-pressed', String((button.dataset.lidAction === 'open') === open));
+    });
+}
+config.canvas?.addEventListener('pointermove', event => {
+    const canvas = config.canvas;
+    if (!canvas || !lidControls || lidControls.hidden)
+        return;
+    const canvasRect = canvas.getBoundingClientRect();
+    const scale = Math.min(1.35, Math.max(.8, canvas.width / 660));
+    const state = config.getLabState();
+    const lidY = state.glasswareType === 'Crucible' ? -10 : state.glasswareType === 'Desiccator' ? -63 : -90;
+    const lidX = canvasRect.left + config.vesselCenterX();
+    const lidTop = canvasRect.top + canvas.height / 2 + 50 + state.vesselOffsetY + lidY * scale;
+    lidPointerNearby = Math.abs(event.clientX - lidX) < 72 * scale && Math.abs(event.clientY - lidTop) < 35 * scale;
+    lidControls.classList.toggle('is-near-lid', lidPointerNearby);
+});
+config.canvas?.addEventListener('pointerleave', event => {
+    if (!lidControls?.contains(event.relatedTarget) && lidMenu?.hidden) {
+        lidPointerNearby = false;
+        lidControls?.classList.remove('is-near-lid');
+    }
+});
+lidControls?.addEventListener('pointerleave', () => {
+    if (lidMenu?.hidden) {
+        lidPointerNearby = false;
+        lidControls.classList.remove('is-near-lid');
+    }
+});
+lidTrigger?.addEventListener('click', event => {
+    event.stopPropagation();
+    if (!lidMenu)
+        return;
+    lidMenu.hidden = !lidMenu.hidden;
+    lidTrigger.setAttribute('aria-expanded', String(!lidMenu.hidden));
+});
+lidMenu?.addEventListener('click', event => {
+    const button = event.target.closest('button[data-lid-action]');
+    if (!button)
+        return;
+    const type = config.getLabState().glasswareType;
+    window.dispatchEvent(new CustomEvent('omnilab:lid-set', { detail: { type, open: button.dataset.lidAction === 'open' } }));
+    lidMenu.hidden = true;
+    lidTrigger?.setAttribute('aria-expanded', 'false');
+    lidTrigger?.focus();
+});
+document.addEventListener('click', event => {
+    if (lidControls && !lidControls.contains(event.target) && lidMenu && lidTrigger) {
+        lidMenu.hidden = true;
+        lidTrigger.setAttribute('aria-expanded', 'false');
+    }
+});
 window.toggleCustomPopover = ui.toggleCustomPopover;
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type) => {
