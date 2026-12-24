@@ -333,6 +333,7 @@ let state = {
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
+    waterCondensateG: 0,
     waterBoilIntensity: 0,
     clampActive: false,
     watchGlassActive: false,
