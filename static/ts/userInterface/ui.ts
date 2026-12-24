@@ -1,5 +1,6 @@
 import * as config from '../configuration/config.js';
 import { captureLabSetupStarted } from '../analytics/analytics.js';
+import { getHeatingSample } from '../physics/waterHeating.js';
 
 type ChemicalSelectionHandler = (name: string, color: string) => void;
 
@@ -264,10 +265,12 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
         }
         const isActive = !state.burnerActive;
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
-        if (status) status.textContent = state.selectedChemicals.length === 1 && state.selectedChemicals[0] === 'H2O'
-            ? (isActive ? 'Heating pure water. Open vessel at 1 atm; classroom time runs 10 times faster.'
-                : 'Burner off. Water cools gradually; evaporated water stays gone.')
-            : 'Burner is a visual setup for this mixture. No boiling is calculated.';
+        const sample = getHeatingSample(state);
+        if (status) status.textContent = sample
+            ? (isActive
+                ? `${sample.label}: ${sample.isSolution ? 'classroom model assumes ideal starting 0.2 m; actual amount is not measured' : 'pure water'}, open vessel at 1 atm. Classroom time runs 10 times faster.`
+                : 'Burner off. The sample cools gradually; evaporated water stays gone.')
+            : 'Burner is a visual setup for this sample. No boiling is calculated.';
         
         const burnerCard = document.getElementById('opt-burner');
         if (burnerCard) {
