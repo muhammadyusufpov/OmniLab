@@ -2,6 +2,7 @@ import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
+import { getHeatingSample } from '../physics/waterHeating.js';
 function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
     if (!config.ctx)
         return;
@@ -79,7 +80,7 @@ export function drawVesselAndFluid() {
     let b = Math.round(c1[2] + (c2[2] - c1[2]) * 0.18);
     // Keep a hex color so the translucent glass shading uses the real liquid color.
     currentRenderColor = `#${[r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
-    const pureWater = updatedState.selectedChemicals.length === 1 && updatedState.selectedChemicals[0] === 'H2O';
+    const heatingSample = getHeatingSample(updatedState);
     if (updatedState.streamActive && Number.isFinite(updatedState.streamX)) {
         config.ctx.save();
         config.ctx.beginPath();
@@ -92,7 +93,7 @@ export function drawVesselAndFluid() {
         config.ctx.lineCap = 'round';
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
         baseLevel -= burnerLift;
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (pureWater ? 1 - updatedState.waterVaporizedFraction : 1);
+        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
         const streamStartX = Math.max(12, Math.min(config.canvas.width - 12, updatedState.streamX));
         const impactX = cx + Math.sin(updatedState.waveTime * 2) * 2;
         config.ctx.moveTo(streamStartX, 8);
@@ -230,7 +231,7 @@ export function drawVesselAndFluid() {
         config.ctx.fillStyle = liquidGrad;
         config.ctx.beginPath();
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (pureWater ? 1 - updatedState.waterVaporizedFraction : 1);
+        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let amplitude = updatedState.streamActive && !reducedMotion ? 5.5 : 0;
         const surfaceWidth = surfaceHalfWidth(updatedState.currentVessel, liquidTopY, cy);
@@ -269,7 +270,7 @@ export function drawVesselAndFluid() {
         if (updatedState.precipitateColor && updatedState.filterProgress === 0) {
             drawPrecipitate(cx, liquidTopY, baseLevel, startX, endX, updatedState.precipitateColor);
         }
-        if (pureWater && !reducedMotion && updatedState.waterBoilIntensity > .04) {
+        if (heatingSample && !reducedMotion && updatedState.waterBoilIntensity > .04) {
             const intensity = updatedState.waterBoilIntensity;
             const count = Math.ceil(5 + 22 * intensity);
             config.ctx.strokeStyle = `rgba(255,255,255,${.3 + .4 * intensity})`;
@@ -285,7 +286,7 @@ export function drawVesselAndFluid() {
             }
         }
         config.ctx.restore();
-        if (pureWater && !reducedMotion && updatedState.waterBoilIntensity > 0.3) {
+        if (heatingSample && !reducedMotion && updatedState.waterBoilIntensity > 0.3) {
             const steam = Math.min(1, (updatedState.waterBoilIntensity - 0.3) / 0.7);
             config.ctx.save();
             config.ctx.strokeStyle = updatedState.theme === 'dark'
@@ -302,11 +303,15 @@ export function drawVesselAndFluid() {
             }
             config.ctx.restore();
         }
-        if (pureWater && updatedState.waterTemperatureC > 26) {
+        if (heatingSample && updatedState.waterTemperatureC > 26) {
             config.ctx.save();
             config.ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
             config.ctx.fillStyle = updatedState.theme === 'dark' ? '#d7eee4' : '#345448';
-            config.ctx.fillText(`Water · ${updatedState.waterTemperatureC.toFixed(0)} °C · ${Math.round(updatedState.waterVaporizedFraction * 100)}% evaporated`, cx - 125, cy + 145);
+            const reachedLimit = heatingSample.isSolution
+                && updatedState.waterVaporizedFraction >= heatingSample.maxEvaporation;
+            const progress = reachedLimit ? 'model limit at 20% water loss'
+                : `${Math.round(updatedState.waterVaporizedFraction * 100)}% water lost`;
+            config.ctx.fillText(`${heatingSample.label} · ${updatedState.waterTemperatureC.toFixed(1)} °C · ${progress}`, cx - 125, cy + 145);
             config.ctx.restore();
         }
     }
