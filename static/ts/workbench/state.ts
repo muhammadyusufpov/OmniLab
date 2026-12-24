@@ -1,4 +1,6 @@
 // The workbench model contains facts about a setup. Canvas animation stays outside it.
+import {pourFraction} from './interactionPhysics.js';
+
 export type Evidence = 'measured' | 'calculated' | 'reference' | 'unknown';
 export interface Quantity {
     value: number | null;
@@ -25,7 +27,10 @@ export interface WorkbenchState {
     vessels: Vessel[];
     selectedVesselId: string;
     equipment: string[];
+    lessons: Record<string, string>;
 }
+export const LESSON_STATE_KEYS = ['measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1',
+    'experimentalApparatus:v1', 'measurementInstruments:v1'] as const;
 export interface ChemicalRecord {
     id: string;
     formula?: string | null;
@@ -41,7 +46,7 @@ const unknown = (unit: Quantity['unit']): Quantity => ({value: null, unit, evide
 const known = (value: number, unit: Quantity['unit']): Quantity => ({value, unit, evidence: 'measured'});
 
 export function emptyWorkbench(kind = 'flask'): WorkbenchState {
-    return {version: 2, selectedVesselId: 'primary', equipment: [], vessels: [{
+    return {version: 2, selectedVesselId: 'primary', equipment: [], lessons: {}, vessels: [{
         id: 'primary', kind, contents: [], volume: unknown('mL'),
         temperature: unknown('°C'), ph: unknown('pH'), attachments: []
     }]};
@@ -84,7 +89,11 @@ export function parseWorkbench(input: unknown, catalog: ReadonlyMap<string, Chem
             chemicals.add(content.chemicalId);
         }
     }
-    return ids.has(state.selectedVesselId) ? structuredClone(state as WorkbenchState) : null;
+    const lessons = state.lessons ?? {};
+    if (!lessons || typeof lessons !== 'object' || Array.isArray(lessons)
+        || Object.entries(lessons).some(([key, value]) => !LESSON_STATE_KEYS.includes(key as typeof LESSON_STATE_KEYS[number])
+            || typeof value !== 'string' || value.length > 60_000)) return null;
+    return ids.has(state.selectedVesselId) ? structuredClone({...state, lessons} as WorkbenchState) : null;
 }
 
 export function fromLegacy(chemicals: readonly string[], kind: string, catalog: ReadonlyMap<string, ChemicalRecord>): WorkbenchState {
@@ -117,7 +126,10 @@ export function addChemical(state: WorkbenchState, vesselId: string, chemicalId:
     const vessel = state.vessels.find(item => item.id === vesselId);
     if (!vessel) return {state, supported: false, reason: 'Vessel is not in this setup.'};
     if (vessel.contents.some(item => item.chemicalId === chemicalId)) return {state, supported: true};
-    return {state: changeVessel(state, vesselId, item => ({...item, contents: [...item.contents, contentFor(chemicalId, catalog)]})), supported: true};
+    return {state: changeVessel(state, vesselId, item => ({...item,
+        contents: [...item.contents, contentFor(chemicalId, catalog)],
+        volume: unknown('mL'), temperature: unknown('°C'), ph: unknown('pH')
+    })), supported: true};
 }
 
 export function measure(state: WorkbenchState, vesselId: string, field: 'volume' | 'temperature' | 'ph',
@@ -140,13 +152,32 @@ export function transfer(state: WorkbenchState, fromId: string, toId: string, vo
         return {state, supported: false, reason: 'Measure the source volume before transferring.'};
     if (to.volume.value === null)
         return {state, supported: false, reason: 'Measure the destination volume before transferring.'};
-    if (from.contents.some(content => content.moles.value !== null))
-        return {state, supported: false, reason: 'A measured amount model is needed for this transfer.'};
+    if (from.contents.some(content => content.phase !== 'liquid' && content.phase !== 'aqueous'))
+        return {state, supported: false, reason: 'Measured pouring needs a homogeneous liquid or aqueous solution.'};
+    if (to.contents.some(content => content.phase !== 'liquid' && content.phase !== 'aqueous'))
+        return {state, supported: false, reason: 'The destination contains a solid or unsupported phase.'};
+    const fraction = pourFraction(from.volume.value, volumeMl)!;
+    const transferred = from.contents.map(content => ({...content, moles: content.moles.value === null
+        ? unknown('mol') : {...content.moles, value: content.moles.value * fraction, evidence: 'calculated' as Evidence}}));
+    const remaining = fraction === 1 ? [] : from.contents.map(content => ({...content, moles: content.moles.value === null
+        ? unknown('mol') : {...content.moles, value: content.moles.value * (1 - fraction), evidence: 'calculated' as Evidence}}));
+    const combined = [...to.contents];
+    for (const content of transferred) {
+        const index = combined.findIndex(existing => existing.chemicalId === content.chemicalId);
+        if (index < 0) combined.push(content);
+        else {
+            const existing = combined[index];
+            combined[index] = {...existing, moles: existing.moles.value === null || content.moles.value === null
+                ? unknown('mol') : {value: existing.moles.value + content.moles.value, unit: 'mol', evidence: 'calculated'}};
+        }
+    }
     return {state: {...state, vessels: state.vessels.map(vessel => {
-        if (vessel.id === fromId) return {...vessel, volume: known(from.volume.value! - volumeMl, 'mL')};
+        if (vessel.id === fromId) return {...vessel, volume: known(from.volume.value! - volumeMl, 'mL'),
+            temperature: unknown('°C'), ph: unknown('pH'), contents: remaining};
         if (vessel.id === toId) return {...vessel,
             volume: known(to.volume.value! + volumeMl, 'mL'),
-            contents: [...vessel.contents, ...from.contents.filter(item => !vessel.contents.some(existing => existing.chemicalId === item.chemicalId))]
+            temperature: unknown('°C'), ph: unknown('pH'),
+            contents: combined
         };
         return vessel;
     })}, supported: true};

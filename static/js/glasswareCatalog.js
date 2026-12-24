@@ -59,6 +59,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'lab-catalog-card';
+    button.dataset.workbenchItem = `glassware:${name}`;
     button.setAttribute('aria-label', `Place ${name} in the lab workspace`);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
@@ -89,6 +90,7 @@
   ];
   commonItems.forEach(([id, name, use], index) => {
     const button = byId(id);
+    button.dataset.workbenchItem = `common:${id}`;
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
     photo.style.backgroundImage = `url("${commonAtlas}")`;

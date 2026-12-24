@@ -1,9 +1,11 @@
-import {addChemical, emptyWorkbench, fromLegacy, parseWorkbench,
+import {addChemical, emptyWorkbench, fromLegacy, parseWorkbench, LESSON_STATE_KEYS,
     type ChemicalRecord, type Transition, type WorkbenchState} from './state.js';
+import {isWorkbenchItem} from './items.js';
 
 let model: WorkbenchState = emptyWorkbench();
 let catalog = new Map<string, ChemicalRecord>();
 let ready = false;
+const lessonKeys = new Set<string>(LESSON_STATE_KEYS);
 
 export function isWorkbenchReady(): boolean { return ready; }
 
@@ -36,6 +38,10 @@ export function setWorkbenchCatalog(records: ChemicalRecord[], chemicals: string
     model = parseWorkbench(initial, catalog) || fromLegacy(chemicals, kind, catalog);
     ready = true;
     const storage = (window as Window & {omnilabLabStorage?: {getItem: (key: string) => string | null}}).omnilabLabStorage;
+    for (const key of LESSON_STATE_KEYS) {
+        const value = storage?.getItem(key);
+        if (value !== null && value !== undefined && !(key in model.lessons)) model.lessons[key] = value;
+    }
     try {
         const portions = JSON.parse(storage?.getItem('twoVessels') || 'null');
         if (portions?.first && portions?.second) {
@@ -45,6 +51,41 @@ export function setWorkbenchCatalog(records: ChemicalRecord[], chemicals: string
         }
     } catch { /* A bad legacy portion record leaves the validated model intact. */ }
     window.dispatchEvent?.(new Event('omnilab:workbench-ready'));
+}
+
+export function syncLessonState(key: string, value: string | null): void {
+    if (!ready || !lessonKeys.has(key)) return;
+    const lessons = {...model.lessons};
+    if (value === null) delete lessons[key];
+    else if (value.length <= 60_000) lessons[key] = value;
+    model = {...model, lessons};
+}
+
+export function selectWorkbenchItem(id: string): boolean {
+    if (!ready || !isWorkbenchItem(id)) return false;
+    const vesselOptions = ['common:opt-flask', 'common:opt-tube', 'common:opt-beaker', 'common:opt-cylinder'];
+    const group = vesselOptions.includes(id) ? 'common:vessel' : id.split(':')[0] + ':';
+    const exclusive = group !== 'common:';
+    const equipment = exclusive ? model.equipment.filter(item => group === 'common:vessel'
+        ? !vesselOptions.includes(item) : !item.startsWith(group)) : model.equipment;
+    model = {...model, equipment: equipment.includes(id) ? equipment : [...equipment, id]};
+    return true;
+}
+
+export function clearWorkbenchEquipment(): void {
+    if (ready) model = {...model, equipment: []};
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('omnilab:lesson-state-changed', event => {
+        const detail = (event as CustomEvent<{key: string; value: string | null}>).detail;
+        if (detail) syncLessonState(detail.key, detail.value);
+    });
+    document?.addEventListener?.('click', event => {
+        const target = event.target;
+        const button = target instanceof Element ? target.closest<HTMLElement>('[data-workbench-item]') : null;
+        if (button?.dataset.workbenchItem) selectWorkbenchItem(button.dataset.workbenchItem);
+    }, true);
 }
 
 export function syncVesselContents(first: string[], second: string[], secondVisible: boolean): void {
@@ -59,9 +100,18 @@ export function syncVesselContents(first: string[], second: string[], secondVisi
             moles: {value: null, unit: 'mol' as const, evidence: 'unknown' as const}
         });
     };
+    const updated = (vessel: typeof primary, ids: string[]) => {
+        const nextContents = contents(vessel, ids);
+        const changed = nextContents.length !== vessel.contents.length
+            || nextContents.some((item, index) => item.chemicalId !== vessel.contents[index].chemicalId);
+        return {...vessel, contents: nextContents,
+            ...(changed ? {volume: {value: null, unit: 'mL' as const, evidence: 'unknown' as const},
+                temperature: {value: null, unit: '°C' as const, evidence: 'unknown' as const},
+                ph: {value: null, unit: 'pH' as const, evidence: 'unknown' as const}} : {})};
+    };
     model = {...model, vessels: [
-        {...primary, contents: contents(primary, first)},
-        ...(secondVisible ? [{...secondary, contents: contents(secondary, second)}] : [])
+        updated(primary, first),
+        ...(secondVisible ? [updated(secondary, second)] : [])
     ], selectedVesselId: 'primary'};
 }
 
@@ -80,7 +130,11 @@ export function syncLegacy(patch: {selectedChemicals?: string[]; currentVessel?:
                 }
             }
             model = {...model, vessels: model.vessels.map(item => item.id === vessel.id
-                ? {...item, contents: item.contents.filter(content => desired.includes(content.chemicalId))}
+                ? {...item, contents: item.contents.filter(content => desired.includes(content.chemicalId)),
+                    ...(item.contents.some(content => !desired.includes(content.chemicalId))
+                        ? {volume: {value: null, unit: 'mL' as const, evidence: 'unknown' as const},
+                            temperature: {value: null, unit: '°C' as const, evidence: 'unknown' as const},
+                            ph: {value: null, unit: 'pH' as const, evidence: 'unknown' as const}} : {})}
                 : item)};
         }
     }

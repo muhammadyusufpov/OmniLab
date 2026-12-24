@@ -7,7 +7,12 @@ export interface SceneSnapshot {
     chemicalIds: readonly string[];
     visualFill: number;
     liquidColor: string;
+    layers: typeof SCENE_LAYERS;
 }
+
+// Draw order is part of the scene contract. Effects sit above contents while
+// the front glass and instrument overlays stay legible.
+export const SCENE_LAYERS = ['rear', 'contents', 'effects', 'front', 'overlays'] as const;
 
 export function sceneFromWorkbench(model: Readonly<WorkbenchState> | null, visual: {
     currentVessel: string; selectedChemicals: readonly string[];
@@ -18,6 +23,7 @@ export function sceneFromWorkbench(model: Readonly<WorkbenchState> | null, visua
         vesselKind: vessel?.kind || visual.currentVessel,
         chemicalIds: vessel ? vessel.contents.map(item => item.chemicalId) : [...visual.selectedChemicals],
         visualFill: visual.currentLiquidVol,
-        liquidColor: visual.liquidColor
+        liquidColor: visual.liquidColor,
+        layers: SCENE_LAYERS
     };
 }

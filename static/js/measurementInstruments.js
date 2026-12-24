@@ -200,6 +200,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.instrument = id;
+    button.dataset.workbenchItem = `measurement:${id}`;
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${name}" loading="lazy"><strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => select(id));
