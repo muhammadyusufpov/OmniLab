@@ -8,6 +8,7 @@ globalThis.window = {
 };
 
 const { transferHalf, totalPortions } = await import('../static/js/interactions/twoVessels.js');
+const { updateLabState } = await import('../static/js/configuration/config.js');
 
 function setup(first, second = {}, secondVisible = true) {
     return { first, second, secondVisible, secondColor: '#2b9ed8', firstType: 'beaker' };
@@ -40,4 +41,16 @@ test('empty, unsupported, over-capacity and missing second vessel are blocked', 
     assert.equal(transferHalf(setup({ HCl: 30 }, { Na: 30 }), 'first'), null);
     assert.equal(transferHalf(setup({ HCl: 30 }, { HCl: 205 }), 'first'), null);
     assert.equal(transferHalf(setup({ HCl: 30 }, {}, false), 'first'), null);
+});
+
+test('source glassware can pour out but cannot receive a second chemical', () => {
+    for (const type of ['Reagent Bottle', 'Volumetric Flask']) {
+        updateLabState({ glasswareType: type });
+        assert.equal(transferHalf(setup({ HCl: 30 }, { NaOH: 30 }), 'second'), null);
+        const poured = transferHalf(setup({ HCl: 30 }, {}), 'first');
+        assert.ok(poured);
+        assert.equal(poured.first.HCl, 15);
+        assert.equal(poured.second.HCl, 15);
+    }
+    updateLabState({ glasswareType: null });
 });
