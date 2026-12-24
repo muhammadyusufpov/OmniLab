@@ -530,6 +530,26 @@ export function isSupportedReactionSetup(selectedChemicals: string[]): boolean {
     return supportedReactionPairKeys.has([...selectedChemicals].sort().join('+'));
 }
 
+// These are sources for measured work, not vessels for a reaction result.
+export function isSourceGlassware(type: string | null): boolean {
+    return type === 'Reagent Bottle' || type === 'Volumetric Flask';
+}
+
+export function parseSavedSourceGlassware(type: string | null): string | null {
+    return isSourceGlassware(type) ? type : null;
+}
+
+export function canReceiveInGlassware(type: string | null, current: string[], incoming: string[]): boolean {
+    if (!isSourceGlassware(type)) return true;
+    // Keep a source to one substance. Its measured preparation and pouring
+    // remain available in the dedicated glassware panel.
+    return new Set([...current, ...incoming]).size <= 1;
+}
+
+export function canAnalyzeInGlassware(type: string | null, chemicals: string[]): boolean {
+    return !isSourceGlassware(type) && isSupportedReactionSetup(chemicals);
+}
+
 export function getMatchingReactionGuides(
     selectedChemicals: string[]
 ): readonly ReactionGuide[] {
