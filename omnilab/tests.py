@@ -3964,7 +3964,7 @@ class AnalyticsInstrumentationTests(TestCase):
 
         self.assertEqual(
             interactions.count("...config.getLabEntryAttribution()"),
-            2,
+            3,
         )
         self.assertEqual(
             interface.count("...config.getLabEntryAttribution()"),
@@ -4012,7 +4012,7 @@ class AnalyticsInstrumentationTests(TestCase):
             re.DOTALL,
         )
 
-        self.assertEqual(len(captures), 6)
+        self.assertEqual(len(captures), 7)
         for properties in captures:
             property_names = set(
                 re.findall(r"^\s*([a-zA-Z_]+):", properties, re.MULTILINE)
@@ -4479,8 +4479,8 @@ class SupportedSetupAnalysisStateTests(TestCase):
 
         self.assertNotIn("isn't in OmniLab's supported set", ui)
         self.assertNotIn("doesn't mean the combination is chemically impossible", ui)
-        self.assertIn("not supported in OmniLab", interactions)
-        self.assertIn("marked compatible pair", interactions)
+        self.assertIn("check for a verified reaction", interactions)
+        self.assertIn("No modeled reaction", interactions)
 
     def test_disabled_setup_stops_before_analytics_and_network(self):
         interactions = (
@@ -4490,9 +4490,7 @@ class SupportedSetupAnalysisStateTests(TestCase):
             "export function fireAIAnalysis(): void {", 1
         )[1].split('\n}\n\ndocument.addEventListener("DOMContentLoaded"', 1)[0]
 
-        support_guard = analysis_block.index(
-            "if (!config.isSupportedReactionSetup(state.selectedChemicals))"
-        )
+        support_guard = analysis_block.index("if (state.selectedChemicals.length !== 2)")
         capture_position = analysis_block.index(
             "capture('reaction_analysis_started'"
         )
@@ -4785,7 +4783,6 @@ class SupportedReactionBoundaryTests(TestCase):
         ("single input", "Na"),
         ("duplicate input", "Na + Na"),
         ("unknown input", "Na + Xe"),
-        ("unknown pair", "Cu + H2O"),
         ("additional input", "Na + Cl2 + H2O"),
     )
 
@@ -4807,8 +4804,7 @@ class SupportedReactionBoundaryTests(TestCase):
                     {
                         "status": "insufficient_input",
                         "message": (
-                            "Choose two chemicals from a supported reaction "
-                            "pair, then try again."
+                            "Choose two substances from Chemicals, then try again."
                         ),
                     },
                 )
@@ -4828,7 +4824,20 @@ class SupportedReactionBoundaryTests(TestCase):
 
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json()["status"], "success")
-                reaction_rate_limit.assert_called_once()
+        reaction_rate_limit.assert_called_once()
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_unverified_pair_and_missing_ignition_have_no_effect(self, _throttle):
+        for query in ("Cu + HCl", "Cu + H2O", "H2 + O2", "NaCl + H2O"):
+            with self.subTest(query=query):
+                response = self.client.post("/ai_insights/", {"query": query})
+                self.assertEqual(response.json()["status"], "no_reaction")
+                self.assertNotIn("data", response.json())
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_ignition_condition_is_required_for_hydrogen_oxygen(self, _throttle):
+        response = self.client.post("/ai_insights/", {"query": "H2 + O2", "heat": "true"})
+        self.assertEqual(response.json()["status"], "success")
 
 
 class DeterministicReactionMatrixTests(TestCase):
@@ -5576,7 +5585,7 @@ class LabJourneyRepairTests(TestCase):
         self.assertEqual(interactions.count("renderReactionRetry(panel);"), 2)
         self.assertEqual(
             interactions.count("capture('reaction_analysis_completed', {"),
-            1,
+            2,
         )
         self.assertIn("stage: 'response'", interactions)
         self.assertIn("stage: 'network_or_parse'", interactions)
