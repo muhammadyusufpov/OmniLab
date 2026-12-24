@@ -1,4 +1,4 @@
-import {addChemical, emptyWorkbench, fromLegacy, parseWorkbench, LESSON_STATE_KEYS,
+import {addChemical, emptyWorkbench, fromLegacy, parseWorkbench, selectVessel, LESSON_STATE_KEYS,
     type ChemicalRecord, type Transition, type WorkbenchState} from './state.js';
 import {isWorkbenchItem} from './items.js';
 
@@ -28,6 +28,20 @@ export function getAnalysisChemicalIds(): string[] | null {
 export function addSelectedChemical(chemicalId: string): Transition | null {
     if (!ready) return null;
     const result = addChemical(model, model.selectedVesselId, chemicalId, catalog);
+    if (result.supported) model = result.state;
+    return result;
+}
+
+export function selectWorkbenchVessel(id: 'primary' | 'secondary'): Transition | null {
+    if (!ready) return null;
+    const result = selectVessel(model, id);
+    if (result.supported) model = result.state;
+    return result;
+}
+
+export function addChemicalToVessel(id: 'primary' | 'secondary', chemicalId: string): Transition | null {
+    if (!ready) return null;
+    const result = addChemical(model, id, chemicalId, catalog);
     if (result.supported) model = result.state;
     return result;
 }
@@ -112,7 +126,7 @@ export function syncVesselContents(first: string[], second: string[], secondVisi
     model = {...model, vessels: [
         updated(primary, first),
         ...(secondVisible ? [updated(secondary, second)] : [])
-    ], selectedVesselId: 'primary'};
+    ], selectedVesselId: secondVisible && model.selectedVesselId === 'secondary' ? 'secondary' : 'primary'};
 }
 
 export function syncLegacy(patch: {selectedChemicals?: string[]; currentVessel?: string;
@@ -120,7 +134,8 @@ export function syncLegacy(patch: {selectedChemicals?: string[]; currentVessel?:
     if (!ready) return;
     if (patch.selectedChemicals) {
         const desired = [...new Set(patch.selectedChemicals)].filter(id => catalog.has(id));
-        const vessel = model.vessels.find(item => item.id === model.selectedVesselId);
+        // The legacy Canvas always displays vessel A, even when the picker targets B.
+        const vessel = model.vessels.find(item => item.id === 'primary');
         if (vessel) {
             const existing = new Map(vessel.contents.map(content => [content.chemicalId, content]));
             for (const id of desired) {
@@ -140,7 +155,7 @@ export function syncLegacy(patch: {selectedChemicals?: string[]; currentVessel?:
     }
     if (patch.currentVessel || patch.glasswareType !== undefined) {
         const kind = patch.glasswareType || patch.currentVessel;
-        if (kind) model = {...model, vessels: model.vessels.map(item => item.id === model.selectedVesselId
+        if (kind) model = {...model, vessels: model.vessels.map(item => item.id === 'primary'
             ? {...item, kind} : item)};
     }
     if (patch.secondVesselVisible === true && !model.vessels.some(item => item.id === 'secondary')) {
