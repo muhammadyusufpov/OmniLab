@@ -41,7 +41,12 @@ export function getHeatingSample(state: LabState): HeatingSample | null {
 
 export function advanceWaterHeating(state: LabState, elapsedSeconds: number): Partial<LabState> {
     const sample = getHeatingSample(state);
-    if (!sample) return {waterTemperatureC: 25, waterVaporizedFraction: 0, waterBoilIntensity: 0};
+    if (!sample) return {
+        waterTemperatureC: 25,
+        waterVaporizedFraction: state.currentLiquidVol > 0 && state.selectedChemicals.includes('H2O')
+            ? state.waterVaporizedFraction : 0,
+        waterBoilIntensity: 0,
+    };
 
     let temperature = state.waterTemperatureC;
     let vaporized = state.waterVaporizedFraction;
@@ -73,4 +78,12 @@ export function advanceWaterHeating(state: LabState, elapsedSeconds: number): Pa
         waterVaporizedFraction: vaporized,
         waterBoilIntensity: intensity,
     };
+}
+
+// The bounded heating model starts with 100 g of pure water. Only vapor that
+// was made on this bench can enter the condenser.
+export function getCondenserSupply(state: LabState): number {
+    if (state.glasswareType !== 'Condenser' || state.selectedChemicals.length !== 1
+        || state.selectedChemicals[0] !== 'H2O') return 0;
+    return Math.max(0, 100 * state.waterVaporizedFraction - state.waterCondensateG);
 }
