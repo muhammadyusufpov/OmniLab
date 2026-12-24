@@ -9,6 +9,7 @@ import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
 import { advanceWaterHeating } from '../physics/waterHeating.js';
+import { removeStorageValue, writeStorageValue } from '../storage/storage.js';
 
 declare global {
     interface Window {
@@ -761,12 +762,21 @@ document.addEventListener('click', event => {
 window.toggleCustomPopover = ui.toggleCustomPopover;
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type: string): void => {
-    if (!liquidGlassware.has(type) && config.getLabState().selectedChemicals.length) {
+    const selectedChemicals = config.getLabState().selectedChemicals;
+    if (!liquidGlassware.has(type) && selectedChemicals.length) {
         const status = document.getElementById('glassware-status');
         if (status) status.textContent = `Reset the current chemicals before selecting ${type}.`;
         return;
     }
+    if (!config.canReceiveInGlassware(type, [], selectedChemicals)) {
+        const status = document.getElementById('glassware-status');
+        if (status) status.textContent = `${type} cannot hold a reaction pair. Transfer from a source into a reaction vessel.`;
+        return;
+    }
     config.updateLabState({ glasswareType: type, apparatusSelected: true, burnerActive: false, clampActive: false, watchGlassActive: false });
+    const storageKey = config.getLabStorageKey('savedGlasswareType');
+    if (config.isSourceGlassware(type)) writeStorageValue(storageKey, type);
+    else removeStorageValue(storageKey);
     const mixture = document.getElementById('current-mixture');
     if (mixture && !config.getLabState().selectedChemicals.length) mixture.textContent = `${type} · empty`;
     const status = document.getElementById('glassware-status');
