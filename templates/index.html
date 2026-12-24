@@ -261,6 +261,15 @@
                         <label>Source volume (mL)<input name="volume_ml" type="number" min="1" max="100" step="1" value="100" required></label>
                         <button type="submit">Prepare source</button>
                     </form>
+                    <section id="volumetric-preparation" class="volumetric-preparation" hidden aria-label="Prepare sodium chloride solution">
+                        <p id="volumetric-state" role="status" aria-live="polite">Empty flask. Add a measured solid sample.</p>
+                        <label>Solid sodium chloride (g)<input id="volumetric-sample-mass" type="number" min="0.1" max="3" step="0.1" value="0.6"></label>
+                        <button type="button" id="volumetric-add-sample">Add solid sample</button>
+                        <label>First water addition (mL)<input id="volumetric-water-volume" type="number" min="20" max="90" step="1" value="60"></label>
+                        <button type="button" id="volumetric-add-water">Add water</button>
+                        <button type="button" id="volumetric-dissolve">Dissolve sample</button>
+                        <button type="button" id="volumetric-fill-mark">Fill to 100 mL mark and mix</button>
+                    </section>
                     <div class="measured-glassware-transfer" id="measured-glassware-transfer" hidden>
                         <label>Prepared source<select id="measured-glassware-source"></select></label>
                         <label>Transfer to selected beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
@@ -282,7 +291,7 @@
                         </div>
                     </section>
                     <p id="measured-glassware-error" class="measured-glassware-error" role="alert" hidden></p>
-                    <p class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
+                    <p id="measured-glassware-boundary" class="measured-glassware-boundary">Only HCl and NaOH are modeled. Values are calculated learning aids, not measured observations.</p>
                 </section>
 
                 <section class="manual-tool" id="manual-tool" hidden aria-live="polite"></section>
@@ -408,6 +417,7 @@
     <script src="{% static 'js/glasswareCatalog.js' %}" defer></script>
     <script src="{% static 'js/measurementInstruments.js' %}" defer data-gas-url="{% url 'ideal_gas_result' %}" data-kinetics-url="{% url 'peroxide_kinetics_result' %}"></script>
     <script src="{% static 'js/measuredGlassware.js' %}?v=20261212d" defer></script>
+    <script src="{% static 'js/volumetricPreparation.js' %}" defer></script>
     <script src="{% static 'js/manualGlassware.js' %}" defer></script>
     <script src="{% static 'js/physicalToolsModel.js' %}" defer></script>
     <script src="{% static 'js/physicalTools.js' %}" defer></script>
