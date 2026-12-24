@@ -39,6 +39,17 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     ctx.translate(cx, cy);
     const scale = Math.min(1.35, Math.max(.8, ctx.canvas.width / 660));
     ctx.scale(scale, scale);
+    // The contact shadow belongs to the object on the bench, not to its card art.
+    const shallow = ['Evaporating Dish', 'Mortar and Pestle', 'Petri Dish'].includes(type);
+    const shadowY = type === 'Condenser' ? 43 : shallow ? 89 : 106;
+    const shadowWidth = type === 'Condenser' ? 132 : shallow ? 94 : type === 'Desiccator' ? 82 : 65;
+    ctx.save();
+    ctx.filter = 'blur(8px)';
+    ctx.fillStyle = state.theme === 'dark' ? 'rgba(1,20,29,.34)' : 'rgba(35,68,73,.19)';
+    ctx.beginPath();
+    ctx.ellipse(7, shadowY, shadowWidth, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     if (type === 'Condenser') ctx.rotate(.19);
     const body = new Path2D(outline);
     const lids = (window as Window & {omnilabLidOpen?: Record<string, boolean>}).omnilabLidOpen || {};
@@ -47,10 +58,12 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     ctx.shadowOffsetX = 7;
     ctx.shadowOffsetY = 10;
     const glass = ctx.createLinearGradient(-95, 0, 95, 0);
-    glass.addColorStop(0, 'rgba(163,205,224,.35)');
-    glass.addColorStop(.2, 'rgba(239,251,255,.7)');
-    glass.addColorStop(.75, 'rgba(222,244,252,.28)');
-    glass.addColorStop(1, 'rgba(134,191,214,.4)');
+    glass.addColorStop(0, 'rgba(105,166,190,.59)');
+    glass.addColorStop(.09, 'rgba(236,250,255,.9)');
+    glass.addColorStop(.28, 'rgba(223,245,252,.36)');
+    glass.addColorStop(.67, 'rgba(248,253,255,.2)');
+    glass.addColorStop(.91, 'rgba(190,228,241,.53)');
+    glass.addColorStop(1, 'rgba(88,150,178,.64)');
     if (['Evaporating Dish', 'Mortar and Pestle', 'Crucible'].includes(type)) {
         const porcelain = ctx.createLinearGradient(-90, -60, 95, 100);
         porcelain.addColorStop(0, '#f8faf7');
@@ -88,7 +101,8 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         const height = shownSource
             ? Math.min(130, Math.max(0, shownSource.volume_ml / shownSource.capacity_ml * 130))
             : Math.min(130, Math.max(12, state.currentLiquidVol * .85));
-        const top = 98 - height;
+        const top = type === 'Evaporating Dish' || type === 'Petri Dish'
+            ? 77 - Math.min(33, height * .35) : 98 - height;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const wave = (x: number): number => reducedMotion ? 0 : liquidSurfaceDisplacement(state, x, 0, 100, state.waveTime);
         const fluid = ctx.createLinearGradient(-95, 0, 95, 0);
@@ -109,12 +123,28 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.beginPath(); ctx.moveTo(-110, top + wave(-110));
         for (let x = -106; x <= 110; x += 4) ctx.lineTo(x, top + wave(x));
         ctx.stroke();
+        // The curved meniscus shows that the fill has a surface inside the vessel.
+        ctx.strokeStyle = 'rgba(66,133,163,.52)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, top + 2, shallow ? 75 : type === 'Sample Vial' ? 32 : 50, 5, 0, 0, Math.PI);
+        ctx.stroke();
         ctx.restore();
     }
     ctx.strokeStyle = state.theme === 'dark' ? '#b5d8e7' : '#577c90';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.stroke(body);
+    // A second inner contour makes the visible edge read as glass thickness.
+    if (!['Evaporating Dish', 'Mortar and Pestle', 'Crucible', 'Condenser'].includes(type)) {
+        ctx.save();
+        ctx.translate(0, 1);
+        ctx.scale(.955, .975);
+        ctx.strokeStyle = 'rgba(255,255,255,.74)';
+        ctx.lineWidth = 2;
+        ctx.stroke(body);
+        ctx.restore();
+    }
     // The elliptical lip and inner edge give the vessel a visible glass wall.
     if (['Volumetric Flask', 'Round Bottom Flask', 'Florence Flask', 'Separatory Funnel', 'Dropping Funnel', 'Reagent Bottle', 'Gas Collection Jar', 'Sample Vial'].includes(type)) {
         const lipWidth = type === 'Gas Collection Jar' ? 57 : type === 'Reagent Bottle' ? 36 : type === 'Sample Vial' ? 29 : type === 'Dropping Funnel' ? 30 : type === 'Separatory Funnel' ? 20 : 14;
@@ -123,6 +153,8 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.strokeStyle = 'rgba(76,117,137,.86)'; ctx.lineWidth = 1.8; ctx.stroke();
         ctx.beginPath(); ctx.ellipse(0, lipY + 2, Math.max(4, lipWidth - 4), 2.5, 0, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, lipY + 4, lipWidth, 5, 0, 0, Math.PI);
+        ctx.strokeStyle = 'rgba(61,119,143,.58)'; ctx.lineWidth = 1.3; ctx.stroke();
     }
     // A bright edge and curved reflections give the thin glass its depth.
     ctx.save(); ctx.clip(body);
@@ -132,6 +164,12 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     shine.addColorStop(.75, 'rgba(255,255,255,.03)');
     shine.addColorStop(.94, 'rgba(255,255,255,.65)');
     ctx.fillStyle = shine; ctx.fillRect(-100, -110, 200, 225);
+    const edge = ctx.createLinearGradient(-90, 0, 90, 0);
+    edge.addColorStop(0, 'rgba(255,255,255,.7)');
+    edge.addColorStop(.06, 'rgba(255,255,255,.02)');
+    edge.addColorStop(.88, 'rgba(255,255,255,.01)');
+    edge.addColorStop(1, 'rgba(255,255,255,.58)');
+    ctx.fillStyle = edge; ctx.fillRect(-96, -110, 192, 225);
     ctx.restore();
     ctx.lineWidth = 2;
     if (type === 'Volumetric Flask') {
