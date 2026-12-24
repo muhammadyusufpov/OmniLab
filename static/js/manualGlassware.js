@@ -134,4 +134,12 @@
     persist();
     if (selected) render();
   });
+  window.addEventListener('omnilab:lid-set', (event) => {
+    if (selected !== 'Desiccator' || event.detail.type !== 'Desiccator') return;
+    const open = Boolean(event.detail.open);
+    if (open) step = step === 0 || step === 5 ? 1 : step === 3 ? 4 : step;
+    else step = step === 1 ? 0 : step === 2 || step === 4 ? 3 : step;
+    persist();
+    render();
+  });
 })();
