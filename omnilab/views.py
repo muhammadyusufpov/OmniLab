@@ -88,6 +88,9 @@ PUBLIC_CANONICAL_URLS = {
     "dilution_practice": (
         f"{PRODUCTION_BASE_URL}/guides/dilution-practice-problems/"
     ),
+    "molarity_practice": (
+        f"{PRODUCTION_BASE_URL}/guides/molarity-practice-problems/"
+    ),
     "net_ionic_practice": (
         f"{PRODUCTION_BASE_URL}/guides/net-ionic-equation-practice-problems/"
     ),
@@ -4903,6 +4906,14 @@ GUIDE_LIBRARY_GROUPS[0]["guides"].append({
     "canonical_key": "dilution_practice",
 })
 
+GUIDE_LIBRARY_GROUPS[0]["guides"].append({
+    "number": "43",
+    "title": "Molarity practice problems",
+    "summary": "Solve eight mole, mass, and volume questions with worked answers.",
+    "route_name": "molarity_practice",
+    "canonical_key": "molarity_practice",
+})
+
 GUIDE_LIBRARY_GROUPS[2]["guides"].append({
     "number": "38",
     "title": "Observation of a chemical reaction",
@@ -5946,6 +5957,29 @@ def dilution_practice(request):
                      "url": PUBLIC_CANONICAL_URLS["index"]},
     }
     return render(request, "dilution_practice.html", {
+        "canonical_url": canonical_url,
+        "social_preview_url": SOCIAL_PREVIEW_URL,
+        "page_schema_json": json.dumps(page_schema),
+    })
+
+
+def molarity_practice(request):
+    canonical_url = PUBLIC_CANONICAL_URLS["molarity_practice"]
+    description = (
+        "Try eight molarity practice problems with worked answers. "
+        "Find moles, grams, concentration, and final solution volume."
+    )
+    page_schema = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": "Molarity practice problems with worked answers",
+        "description": description,
+        "url": canonical_url,
+        "learningResourceType": "Practice problems",
+        "isPartOf": {"@type": "WebSite", "name": "OmniLab",
+                     "url": PUBLIC_CANONICAL_URLS["index"]},
+    }
+    return render(request, "molarity_practice.html", {
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,
         "page_schema_json": json.dumps(page_schema),

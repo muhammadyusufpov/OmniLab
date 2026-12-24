@@ -93,6 +93,8 @@ urlpatterns = [
          name="acid_base_practice"),
     path('guides/dilution-practice-problems/', views.dilution_practice,
          name="dilution_practice"),
+    path('guides/molarity-practice-problems/', views.molarity_practice,
+         name="molarity_practice"),
     path('guides/net-ionic-equation-practice-problems/', views.net_ionic_practice,
          name="net_ionic_practice"),
     path('guides/balancing-chemical-equations-practice-problems/', views.balancing_equations_practice,
