@@ -577,6 +577,28 @@ SUPPORTED_CHEMICAL_IDS = frozenset(
     for chemical in pair
 )
 
+# A missing model is not evidence that chemistry is impossible. The lab reports
+# only observations justified by its table and the conditions it can measure.
+CONDITIONED_PAIRS = {
+    frozenset({"H2", "O2"}): "ignition",
+    frozenset({"H2", "Cl2"}): "ignition",
+    frozenset({"C", "O2"}): "heat",
+    frozenset({"Cu", "O2"}): "heat",
+    frozenset({"Fe", "O2"}): "heat",
+    frozenset({"CO", "O2"}): "ignition",
+}
+
+
+def observed_reaction(selected_chemicals, conditions=None):
+    """Return a modeled observation only when every required condition exists."""
+    key = reaction_key(selected_chemicals)
+    if key is None or key == frozenset({"NaCl", "H2O"}):
+        return None
+    required = CONDITIONED_PAIRS.get(key)
+    if required and required not in (conditions or set()):
+        return None
+    return get_reaction(selected_chemicals)
+
 
 def reaction_key(selected_chemicals):
     canonical_by_casefold = {
