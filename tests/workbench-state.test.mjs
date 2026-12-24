@@ -5,9 +5,9 @@ import {addChemical, emptyWorkbench, fromLegacy, heat, measure, parseWorkbench, 
 import {SCENE_LAYERS, sceneFromWorkbench} from '../static/js/workbench/scene.js';
 import {readFileSync} from 'node:fs';
 import {nearestStation, pourFraction} from '../static/js/workbench/interactionPhysics.js';
-import {addSelectedChemical, clearWorkbenchEquipment, getAnalysisChemicalIds, getWorkbench,
+import {addChemicalToVessel, addSelectedChemical, clearWorkbenchEquipment, getAnalysisChemicalIds, getWorkbench,
     selectWorkbenchItem, setWorkbenchCatalog, syncLegacy, syncLessonState,
-    syncVesselContents} from '../static/js/workbench/bridge.js';
+    selectWorkbenchVessel, syncVesselContents} from '../static/js/workbench/bridge.js';
 
 const catalog = new Map([
     ['H2O', {id: 'H2O', formula: 'H2O', physical_state: 'liquid'}],
@@ -210,4 +210,24 @@ test('reaction analysis reads vessel A without mixing chemicals in vessel B', ()
     assert.deepEqual(getAnalysisChemicalIds(), ['Na']);
     syncVesselContents([], ['Na', 'Cl2'], true);
     assert.deepEqual(getAnalysisChemicalIds(), []);
+});
+
+test('vessel B selection survives legacy Canvas updates and saved content sync', () => {
+    globalThis.window = {};
+    setWorkbenchCatalog([...catalog.values()], [], 'flask');
+    syncVesselContents([], [], true);
+    assert.equal(selectWorkbenchVessel('secondary')?.supported, true);
+    assert.equal(addChemicalToVessel('secondary', 'NaCl')?.supported, true);
+    syncLegacy({selectedChemicals: ['H2O'], currentVessel: 'beaker'});
+    syncVesselContents(['H2O'], ['NaCl'], true);
+    const model = getWorkbench();
+    assert.equal(model.selectedVesselId, 'secondary');
+    assert.deepEqual(model.vessels[0].contents.map(item => item.chemicalId), ['H2O']);
+    assert.deepEqual(model.vessels[1].contents.map(item => item.chemicalId), ['NaCl']);
+    assert.equal(model.vessels[0].kind, 'beaker');
+    assert.equal(model.vessels[1].kind, 'beaker');
+    assert.equal(selectWorkbenchVessel('primary')?.supported, true);
+    assert.equal(addSelectedChemical('NaCl')?.supported, true);
+    assert.deepEqual(getWorkbench().vessels[0].contents.map(item => item.chemicalId), ['H2O', 'NaCl']);
+    assert.equal(selectWorkbenchVessel('missing')?.supported, false);
 });
