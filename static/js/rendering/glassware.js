@@ -353,6 +353,42 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.moveTo(-98, -12);
         ctx.lineTo(98, -12);
         ctx.stroke();
+        // A separate receiver holds only water actually condensed from heated vapor.
+        const collected = Math.max(0, state.waterCondensateG);
+        ctx.fillStyle = 'rgba(228,247,252,.64)';
+        ctx.strokeStyle = '#7299a6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(97, 31);
+        ctx.lineTo(97, 84);
+        ctx.quadraticCurveTo(120, 96, 143, 84);
+        ctx.lineTo(143, 31);
+        ctx.stroke();
+        if (collected > 0) {
+            const height = Math.min(43, 5 + collected * 1.2);
+            ctx.fillStyle = 'rgba(100,189,227,.7)';
+            ctx.beginPath();
+            ctx.moveTo(99, 86 - height);
+            ctx.lineTo(141, 86 - height);
+            ctx.lineTo(141, 83);
+            ctx.quadraticCurveTo(120, 92, 99, 83);
+            ctx.closePath();
+            ctx.fill();
+        }
+        const effectUntil = window.omnilabCondenserEffectUntil || 0;
+        if (effectUntil > performance.now()) {
+            const travel = 1 - (effectUntil - performance.now()) / 1800;
+            ctx.fillStyle = 'rgba(72,169,210,.86)';
+            for (let i = 0; i < 5; i++) {
+                const x = -68 + ((travel * 180 + i * 31) % 180);
+                ctx.beginPath();
+                ctx.ellipse(x, 2 + Math.sin(i * 2) * 2, 3, 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.ellipse(120, 13 + travel * 34, 3, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
     }
     if (type === 'Crucible') {
         const open = Boolean(lids.Crucible);
