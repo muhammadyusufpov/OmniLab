@@ -230,9 +230,10 @@ export function selectVessel(type) {
         const isActive = !state.burnerActive;
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
         if (status)
-            status.textContent = isActive
-                ? 'Burner lit. Temperature and boiling are not calculated; reaction results use selected chemicals only.'
-                : 'Burner off. No heat outcome is inferred.';
+            status.textContent = state.selectedChemicals.length === 1 && state.selectedChemicals[0] === 'H2O'
+                ? (isActive ? 'Heating pure water. Open vessel at 1 atm; classroom time runs 10 times faster.'
+                    : 'Burner off. Water cools gradually; evaporated water stays gone.')
+                : 'Burner is a visual setup for this mixture. No boiling is calculated.';
         const burnerCard = document.getElementById('opt-burner');
         if (burnerCard) {
             burnerCard.classList.toggle('selected', isActive);
