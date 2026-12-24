@@ -5,6 +5,7 @@
   if (!api || !panel) return;
   let selected = null;
   let currentResult = null;
+  let crucibleLidOpen = false;
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -50,6 +51,21 @@
     panel.append(el('span', 'measured-glassware-kicker', 'BOUNDED EXERCISE'));
     panel.append(el('h2', '', lesson.title));
     panel.append(el('p', '', lesson.material));
+    if (tool === 'Crucible') {
+      crucibleLidOpen = Boolean(saved?.lidOpen);
+      window.omnilabLidOpen ||= {};
+      window.omnilabLidOpen.Crucible = crucibleLidOpen;
+      const lid = el('button', 'glassware-lid-toggle');
+      lid.type = 'button';
+      const updateLid = () => {
+        lid.textContent = crucibleLidOpen ? 'Close crucible lid' : 'Open crucible lid';
+        lid.setAttribute('aria-pressed', String(crucibleLidOpen));
+        window.omnilabLidOpen.Crucible = crucibleLidOpen;
+      };
+      lid.addEventListener('click', () => { crucibleLidOpen = !crucibleLidOpen; updateLid(); });
+      updateLid();
+      panel.append(lid);
+    }
     const form = el('form');
     form.id = 'physical-tool-form';
     for (const field of lesson.fields) {
@@ -116,6 +132,11 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       error.hidden = true;
+      if (tool === 'Crucible' && !crucibleLidOpen) {
+        error.textContent = 'Open the crucible lid before heating the sample.';
+        error.hidden = false;
+        return;
+      }
       if (!form.reportValidity()) return;
       const input = Object.fromEntries(new FormData(form));
       const next = api.calculate(tool, input);
@@ -139,7 +160,7 @@
       drawPhaseChart(chart, next);
       const mixture = document.getElementById('current-mixture');
       if (mixture) mixture.textContent = `${tool} · ${next.result}`;
-      try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next})); } catch (_) { /* Page still works. */ }
+      try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next, lidOpen: crucibleLidOpen})); } catch (_) { /* Page still works. */ }
       window.omnilabMarkLabDirty?.();
     });
   }
@@ -158,7 +179,7 @@
     }
     if (typeof window.selectGlassware !== 'function') return;
     window.selectGlassware(saved.tool);
-    draw(saved.tool, {input: saved.input, result: checked});
-    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool: saved.tool, input: saved.input, result: checked})); } catch (_) { /* Page still works. */ }
+    draw(saved.tool, {input: saved.input, result: checked, lidOpen: saved.lidOpen});
+    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool: saved.tool, input: saved.input, result: checked, lidOpen: saved.lidOpen})); } catch (_) { /* Page still works. */ }
   });
 })();

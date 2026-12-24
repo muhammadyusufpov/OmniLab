@@ -484,10 +484,20 @@ body {
 .manual-tool:not([hidden]){display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-main)}
 .manual-tool h2{margin:0;color:var(--text-color);font-size:16px}.manual-tool p{margin:0;color:var(--text-color);font-size:12px;line-height:1.5}.manual-tool .manual-tool-boundary{color:var(--muted-text)}
 .manual-tool-actions button{min-height:44px;padding:8px 14px;border:1px solid var(--border-color);border-radius:8px;background:var(--text-color);color:var(--bg-main);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.manual-tool-actions button:focus-visible{outline:2px solid #398ac6;outline-offset:2px}
-.manual-tool-stage{position:relative;width:150px;height:84px;overflow:hidden;border:2px solid #7895a1;border-top:0;border-radius:4px 4px 46px 46px;background:linear-gradient(110deg,#e8f4f8,#fff 45%,#daeaf1)}
+.manual-tool-stage{position:relative;width:180px;height:104px;overflow:hidden;border:3px solid #8ba096;border-top:0;border-radius:4px 4px 62px 62px;background:linear-gradient(115deg,#d7e0da,#fff 42%,#b8c8bd);box-shadow:inset 11px -7px 16px #9bada050,9px 11px 19px #193a2b26;touch-action:none}
 .manual-tool-sample{position:absolute;left:30%;right:30%;bottom:9px;height:20px;border-radius:50%;background:#b5a894;opacity:0}.manual-tool-stage.step-1 .manual-tool-sample,.manual-tool-stage.step-2 .manual-tool-sample,.manual-tool-stage.step-3 .manual-tool-sample{opacity:1}
 .manual-tool-stage--mortar-and-pestle.step-2 .manual-tool-sample{left:20%;right:20%;height:9px;background:repeating-linear-gradient(90deg,#b5a894 0 3px,#d1c8b8 3px 5px)}.manual-tool-stage--mortar-and-pestle.step-3 .manual-tool-sample,.manual-tool-stage--petri-dish.step-4 .manual-tool-sample,.manual-tool-stage--desiccator.step-4 .manual-tool-sample{opacity:0}
-.manual-tool-stage--petri-dish{height:62px;border-radius:48% 48% 24px 24px}.manual-tool-stage--petri-dish.step-2::before,.manual-tool-stage--desiccator.step-2::before{content:'';position:absolute;inset:0 0 auto;height:10px;border:2px solid #7895a1;border-radius:50%;background:#dcebf1}.manual-tool-stage--desiccator{border-radius:35px 35px 18px 18px}
+.manual-tool-stage--petri-dish{height:62px;border-radius:48% 48% 24px 24px}.manual-tool-stage--petri-dish.step-2::before{content:'';position:absolute;inset:0 0 auto;height:10px;border:2px solid #7895a1;border-radius:50%;background:#dcebf1}.manual-tool-stage--desiccator{border-radius:35px 35px 18px 18px}
+.manual-tool-stage--mortar-and-pestle::before{content:'';position:absolute;top:-8px;left:-2px;width:calc(100% + 4px);height:25px;border:3px solid #8ba096;border-radius:50%;background:linear-gradient(#fff,#c9d6ce)}
+.manual-tool-pestle{position:absolute;z-index:2;left:82px;top:-24px;width:18px;height:89px;border:2px solid #879c90;border-radius:11px;background:linear-gradient(90deg,#96ab9e,#fff 52%,#8a9e92);transform:rotate(24deg);box-shadow:3px 4px 6px #1c362f35;pointer-events:none}
+.manual-tool-stage--mortar-and-pestle.step-1{cursor:grab}.manual-tool-stage--mortar-and-pestle.step-1:active{cursor:grabbing}
+.manual-tool-stage--desiccator{width:180px;height:112px;overflow:visible;border:2px solid #7895a1;border-radius:12px 12px 25px 25px;background:linear-gradient(110deg,#c6e1eb80,#fff8 50%,#a8cad688)}
+.manual-tool-stage--desiccator::before{content:'';position:absolute;top:0;left:0;width:100%;height:7px;background:#7895a1}
+.manual-tool-stage--desiccator.step-0::after,.manual-tool-stage--desiccator.step-3::after{content:'';position:absolute;top:-12px;left:0;width:100%;height:35px;border:2px solid #7895a1;border-radius:50% 50% 8px 8px;background:linear-gradient(110deg,#c6e1eb,#fff 50%,#a8cad6)}
+.manual-tool-stage--desiccator.step-1 .manual-tool-sample,.manual-tool-stage--desiccator.step-5 .manual-tool-sample{opacity:0}
+.manual-tool-stage--desiccator.step-4 .manual-tool-sample{opacity:1}
+.glassware-lid-toggle{min-height:38px;padding:7px 12px;border:1px solid #6d9282;border-radius:7px;background:#e6f5ec;color:#193f2d;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.glassware-lid-toggle:focus-visible{outline:2px solid #398ac6;outline-offset:2px}
 .physical-tool:not([hidden]){display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-main)}
 .physical-tool h2,.physical-tool p{margin:0;color:var(--text-color)}
 .physical-tool h2{font-size:16px}.physical-tool p{font-size:12px;line-height:1.5}

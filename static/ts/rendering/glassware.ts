@@ -18,7 +18,7 @@ const outlines: Record<string, string> = {
     'Gas Collection Jar': 'M-57 -93 L57 -93 L57 86 Q57 98 44 98 L-44 98 Q-57 98 -57 86 Z',
     'Petri Dish': 'M-96 44 Q-96 81 0 81 Q96 81 96 44 L96 27 Q96 11 0 11 Q-96 11 -96 27 Z',
     'Sample Vial': 'M-29 -90 L29 -90 L29 -64 L38 -58 L38 84 Q38 96 25 96 L-25 96 Q-38 96 -38 84 L-38 -58 L-29 -64 Z',
-    'Desiccator': 'M-80 -1 Q-70 -52 0 -54 Q70 -52 80 -1 L80 76 Q80 91 66 91 L-66 91 Q-80 91 -80 76 Z',
+    'Desiccator': 'M-80 -1 L80 -1 L80 76 Q80 91 66 91 L-66 91 Q-80 91 -80 76 Z',
 };
 
 export const liquidGlassware = new Set([
@@ -40,6 +40,7 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     const scale = Math.min(1.35, Math.max(.8, ctx.canvas.width / 660));
     ctx.scale(scale, scale);
     const body = new Path2D(outline);
+    const lids = (window as Window & {omnilabLidOpen?: Record<string, boolean>}).omnilabLidOpen || {};
     ctx.shadowColor = 'rgba(36,83,105,.22)';
     ctx.shadowBlur = 20;
     ctx.shadowOffsetX = 7;
@@ -49,7 +50,14 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
     glass.addColorStop(.2, 'rgba(239,251,255,.7)');
     glass.addColorStop(.75, 'rgba(222,244,252,.28)');
     glass.addColorStop(1, 'rgba(134,191,214,.4)');
-    ctx.fillStyle = glass;
+    if (['Evaporating Dish', 'Mortar and Pestle', 'Crucible'].includes(type)) {
+        const porcelain = ctx.createLinearGradient(-90, -60, 95, 100);
+        porcelain.addColorStop(0, '#f8faf7');
+        porcelain.addColorStop(.45, '#e4ebe6');
+        porcelain.addColorStop(.75, '#c8d4cd');
+        porcelain.addColorStop(1, '#899d93');
+        ctx.fillStyle = porcelain;
+    } else ctx.fillStyle = glass;
     ctx.fill(body);
     ctx.shadowColor = 'transparent';
     if (shownPhysical) {
@@ -135,17 +143,71 @@ export function drawGlassware(ctx: CanvasRenderingContext2D, cx: number, cy: num
         ctx.beginPath(); ctx.ellipse(0, -95, type === 'Separatory Funnel' ? 21 : 30, 5, 0, 0, Math.PI * 2); ctx.stroke();
     }
     if (type === 'Reagent Bottle' || type === 'Sample Vial') {
-        ctx.fillStyle = '#758d9e'; ctx.fillRect(type === 'Sample Vial' ? -32 : -42, -99, type === 'Sample Vial' ? 64 : 84, 15);
+        const width = type === 'Sample Vial' ? 64 : 84;
+        const open = Boolean(lids[type]);
+        ctx.save();
+        ctx.translate(open ? width * .8 : 0, open ? -34 : 0);
+        if (open) ctx.rotate(.35);
+        const cap = ctx.createLinearGradient(-width / 2, 0, width / 2, 0);
+        cap.addColorStop(0, '#566d77'); cap.addColorStop(.4, '#a4bbc3'); cap.addColorStop(1, '#49616b');
+        ctx.fillStyle = cap; ctx.fillRect(-width / 2, -99, width, 17);
+        ctx.strokeStyle = '#4c6570'; ctx.lineWidth = 1;
+        for (let x = -width / 2 + 5; x < width / 2; x += 8) {
+            ctx.beginPath(); ctx.moveTo(x, -97); ctx.lineTo(x, -83); ctx.stroke();
+        }
+        ctx.restore();
     }
     if (type === 'Crucible' || type === 'Petri Dish' || type === 'Desiccator') {
-        ctx.beginPath(); ctx.ellipse(0, type === 'Desiccator' ? -3 : type === 'Petri Dish' ? 20 : -6, type === 'Petri Dish' ? 95 : 62, 13, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, type === 'Desiccator' ? -3 : type === 'Petri Dish' ? 20 : -6, type === 'Petri Dish' ? 95 : type === 'Desiccator' ? 80 : 62, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (type === 'Evaporating Dish' || type === 'Mortar and Pestle') {
+        const width = type === 'Evaporating Dish' ? 93 : 85;
+        ctx.fillStyle = 'rgba(255,255,255,.76)';
+        ctx.beginPath(); ctx.ellipse(0, 16, width, 19, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#879d94'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 19, width - 13, 10, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(93,116,106,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (type === 'Evaporating Dish') {
+            ctx.beginPath(); ctx.moveTo(83, 14); ctx.quadraticCurveTo(100, 8, 107, 16);
+            ctx.strokeStyle = '#879d94'; ctx.lineWidth = 3; ctx.stroke();
+        }
     }
     if (type === 'Mortar and Pestle') {
-        ctx.save(); ctx.rotate(-.36); ctx.fillStyle = '#aab8c2'; ctx.fillRect(13, -84, 14, 106); ctx.restore();
+        ctx.save(); ctx.translate(24, -16); ctx.rotate(-.38);
+        const pestle = ctx.createLinearGradient(-10, 0, 11, 0);
+        pestle.addColorStop(0, '#869b90'); pestle.addColorStop(.45, '#f8faf7'); pestle.addColorStop(1, '#aab8ae');
+        ctx.fillStyle = pestle; ctx.beginPath(); ctx.roundRect(-10, -77, 20, 105, 9); ctx.fill();
+        ctx.strokeStyle = '#81968c'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
     }
     if (type === 'Condenser') {
-        ctx.beginPath(); ctx.moveTo(-108, 0); ctx.lineTo(108, 0); ctx.moveTo(-37, -26); ctx.lineTo(-37, -58); ctx.moveTo(42, 26); ctx.lineTo(42, 58); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-98, -10); ctx.lineTo(98, -10); ctx.moveTo(-98, 10); ctx.lineTo(98, 10); ctx.stroke();
+        ctx.fillStyle = 'rgba(180,226,241,.36)'; ctx.fillRect(-98, -22, 196, 44);
+        ctx.strokeStyle = '#5d8190'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-112, 0); ctx.lineTo(112, 0); ctx.stroke();
+        ctx.strokeStyle = '#83b4c7'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-42, -26); ctx.lineTo(-42, -59); ctx.lineTo(-23, -59);
+        ctx.moveTo(42, 26); ctx.lineTo(42, 59); ctx.lineTo(23, 59); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-94, -19, 188, 5);
+    }
+    if (type === 'Crucible') {
+        const open = Boolean(lids.Crucible);
+        ctx.save(); ctx.translate(open ? 75 : 0, open ? -37 : 0);
+        if (open) ctx.rotate(.25);
+        ctx.fillStyle = '#e8efeb'; ctx.beginPath(); ctx.ellipse(0, -8, 67, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#839a8e'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#d1ddd5'; ctx.beginPath(); ctx.ellipse(0, -18, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+    if (type === 'Desiccator') {
+        const open = Boolean(lids.Desiccator);
+        ctx.fillStyle = '#708b93'; ctx.fillRect(-79, -7, 158, 7);
+        ctx.save(); ctx.translate(open ? 67 : 0, open ? -63 : 0);
+        if (open) ctx.rotate(.18);
+        const dome = ctx.createLinearGradient(-80, -64, 80, 0);
+        dome.addColorStop(0, 'rgba(202,234,243,.85)'); dome.addColorStop(.55, 'rgba(255,255,255,.45)'); dome.addColorStop(1, 'rgba(139,189,207,.8)');
+        ctx.fillStyle = dome; ctx.beginPath(); ctx.moveTo(-80, -7); ctx.quadraticCurveTo(-64, -58, 0, -62); ctx.quadraticCurveTo(64, -58, 80, -7); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#5e8291'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#7e9daa'; ctx.beginPath(); ctx.ellipse(0, -63, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
     }
     ctx.restore();
 }

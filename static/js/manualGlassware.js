@@ -24,11 +24,12 @@
     },
     'Desiccator': {
       title: 'Store a dry sample',
-      start: 'Place an already dry practice sample inside the chamber.',
+      start: 'Open the lid before placing an already dry practice sample.',
       actions: [
+        ['Open lid', 'The lid is open.'],
         ['Place dry sample', 'The dry practice sample is in the chamber.'],
-        ['Seal chamber', 'The lid is closed around the dry sample.'],
-        ['Open chamber', 'The chamber is open.'],
+        ['Close lid', 'The lid is closed around the dry sample.'],
+        ['Open lid', 'The chamber is open.'],
         ['Remove sample', 'The sample has been removed.'],
       ],
       limit: 'This exercise models enclosure only. It does not calculate moisture removal or drying time.',
@@ -36,6 +37,7 @@
   };
   let selected = null;
   let step = 0;
+  let grindStrokes = 0;
   const storageKey = 'manualGlassware:v1';
   try {
     const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
@@ -43,6 +45,7 @@
         && saved.step >= 0 && saved.step <= lessons[saved.selected].actions.length) {
       selected = saved.selected;
       step = saved.step;
+      grindStrokes = Math.min(5, Math.max(0, Number(saved.grindStrokes) || 0));
       panel.hidden = false;
       render();
     }
@@ -50,7 +53,7 @@
 
   function persist() {
     try {
-      if (selected) window.omnilabLabStorage.setItem(storageKey, JSON.stringify({selected, step}));
+      if (selected) window.omnilabLabStorage.setItem(storageKey, JSON.stringify({selected, step, grindStrokes}));
       else window.omnilabLabStorage.removeItem(storageKey);
     } catch (_) { /* Storage may be unavailable. */ }
   }
@@ -58,8 +61,11 @@
   function render() {
     if (!selected) return;
     const lesson = lessons[selected];
+    window.omnilabLidOpen ||= {};
+    if (selected === 'Desiccator') window.omnilabLidOpen.Desiccator = [1, 2, 4].includes(step);
     const mixture = document.getElementById('current-mixture');
-    if (mixture) mixture.textContent = `${selected} · ${step === 0 || step === lesson.actions.length ? 'empty' : 'practice sample'}`;
+    const hasSample = selected === 'Desiccator' ? step >= 2 && step < 5 : step > 0 && step < lesson.actions.length;
+    if (mixture) mixture.textContent = `${selected} · ${hasSample ? 'practice sample' : 'empty'}`;
     panel.replaceChildren();
     const heading = document.createElement('h2');
     heading.textContent = lesson.title;
@@ -70,17 +76,46 @@
     const sample = document.createElement('span');
     sample.className = 'manual-tool-sample';
     stage.append(sample);
+    if (selected === 'Mortar and Pestle' && step === 1) {
+      const pestle = document.createElement('span');
+      pestle.className = 'manual-tool-pestle';
+      stage.append(pestle);
+      let lastX = null;
+      stage.addEventListener('pointerdown', (event) => {
+        lastX = event.clientX;
+        stage.setPointerCapture(event.pointerId);
+      });
+      stage.addEventListener('pointermove', (event) => {
+        if (lastX === null) return;
+        pestle.style.left = `${Math.max(25, Math.min(120, event.offsetX))}px`;
+        if (Math.abs(event.clientX - lastX) < 16) return;
+        lastX = event.clientX;
+        grindStrokes = Math.min(5, grindStrokes + 1);
+        if (grindStrokes === 5) { step = 2; persist(); render(); }
+        else { persist(); status.textContent = `Use the pestle across the sample · ${grindStrokes}/5 strokes.`; }
+      });
+      stage.addEventListener('pointerup', () => { lastX = null; });
+      stage.addEventListener('pointercancel', () => { lastX = null; });
+    }
     const status = document.createElement('p');
     status.id = 'manual-tool-status';
     status.setAttribute('role', 'status');
-    status.textContent = step === 0 ? lesson.start : lesson.actions[step - 1][1];
+    status.textContent = selected === 'Mortar and Pestle' && step === 1
+      ? `Use the pestle across the sample · ${grindStrokes}/5 strokes.`
+      : step === 0 ? lesson.start : lesson.actions[step - 1][1];
     const controls = document.createElement('div');
     controls.className = 'manual-tool-actions';
     const next = document.createElement('button');
     next.type = 'button';
-    next.textContent = step < lesson.actions.length ? lesson.actions[step][0] : 'Start again';
+    next.textContent = selected === 'Mortar and Pestle' && step === 1
+      ? `Press pestle · ${grindStrokes}/5`
+      : step < lesson.actions.length ? lesson.actions[step][0] : 'Start again';
     next.addEventListener('click', () => {
-      step = step < lesson.actions.length ? step + 1 : 0;
+      if (selected === 'Mortar and Pestle' && step === 1) {
+        grindStrokes = Math.min(5, grindStrokes + 1);
+        if (grindStrokes === 5) step = 2;
+      } else step = step < lesson.actions.length ? step + 1 : 0;
+      if (step === 0) grindStrokes = 0;
       persist();
       render();
     });
@@ -94,6 +129,7 @@
   window.addEventListener('omnilab:glassware-selected', (event) => {
     selected = Object.hasOwn(lessons, event.detail.type) ? event.detail.type : null;
     step = 0;
+    grindStrokes = 0;
     panel.hidden = !selected;
     persist();
     if (selected) render();
