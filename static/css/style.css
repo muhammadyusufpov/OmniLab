@@ -288,7 +288,7 @@ body {
 .chemical-group > h3 { margin: 0 0 16px; color: var(--text-color); font-size: 19px; font-weight: 700; }
 .chemical-subgroup + .chemical-subgroup { margin-top: 24px; }
 .chemical-subgroup > h4 { margin: 0 0 12px; color: var(--muted-text); font-size: 13px; font-weight: 700; }
-.chemical-group .chemical-grid { padding: 2px; }
+.chemical-group .chemical-grid { padding: 2px 2px 22px; row-gap: 23px; }
 .lab-lid-controls { position: absolute; z-index: 4; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .lab-lid-controls[hidden], .lab-lid-controls #lab-lid-menu[hidden] { display: none; }
 .lab-lid-controls.is-near-lid, .lab-lid-controls:focus-within { opacity: 1; pointer-events: auto; }
@@ -338,9 +338,14 @@ body {
     line-height: 1.35;
 }
 .chemical-card-illustration { position: relative; background-repeat: no-repeat; }
+.chemical-card-item { position: relative; }
 .chemical-card-item[hidden] { display: none; }
-.chemical-card-details { display: block; width: fit-content; margin: 5px auto 0; color: var(--text-color); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+.chemical-card-details { position: absolute; top: calc(100% + 2px); left: 50%; z-index: 1; width: max-content; color: var(--text-color); font-size: 11px; font-weight: 400; text-decoration: none; opacity: 0; pointer-events: none; transform: translate(-50%, -5px); transition: opacity .18s ease, transform .18s ease; }
+.chemical-card-item:hover .chemical-card-details, .chemical-card-item:focus-within .chemical-card-details { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.chemical-card-details:hover, .chemical-card-details:focus-visible { text-decoration: none; }
 .chemical-card-details:focus-visible { outline: 2px solid #1c6c3b; outline-offset: 3px; border-radius: 2px; }
+@media (hover: none) { .chemical-card-details { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .chemical-card-details { transition: none; transform: translate(-50%, 0); } }
 .chemical-inventory-entry a span { display: inline; margin: 0; }
 
 .lab-guides-link-wrap {
@@ -384,15 +389,18 @@ body {
 
 .chemical-symbol {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 300;
     display: block;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.chemical-symbol sub, .chemical-name sub { font-size: .7em; line-height: 0; vertical-align: sub; font-weight: inherit; }
+
 .chemical-name {
     font-size: 10px;
+    font-weight: 300;
     opacity: 0.7;
     display: block;
     white-space: nowrap;
