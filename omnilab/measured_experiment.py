@@ -14,16 +14,16 @@ SODIUM_CHLORIDE_MOLAR_MASS = Decimal("58.44")
 MAX_ADDITIONS = 12
 MAX_ACTIONS = 24
 GLASSWARE = {
-    "burette": {"label": "50 mL burette", "capacity_ml": Decimal("50")},
-    "graduated_cylinder": {"label": "100 mL graduated cylinder", "capacity_ml": Decimal("100")},
-    "reagent_bottle": {"label": "Reagent bottle", "capacity_ml": Decimal("100")},
-    "volumetric_flask": {"label": "100 mL volumetric flask", "capacity_ml": Decimal("100"), "fixed_volume_ml": Decimal("100")},
-    "separatory_funnel": {"label": "Separatory funnel", "capacity_ml": Decimal("100")},
-    "distillation_flask": {"label": "Round-bottom distillation flask", "capacity_ml": Decimal("100")},
-    "round_bottom_flask": {"label": "Round-bottom flask", "capacity_ml": Decimal("100")},
-    "florence_flask": {"label": "Florence flask", "capacity_ml": Decimal("100")},
-    "dropping_funnel": {"label": "Dropping funnel", "capacity_ml": Decimal("50")},
-    "sample_vial": {"label": "Sample vial", "capacity_ml": Decimal("25")},
+    "burette": {"label": "50 mL burette", "capacity_ml": Decimal("50"), "role": "dispenser"},
+    "graduated_cylinder": {"label": "100 mL graduated cylinder", "capacity_ml": Decimal("100"), "role": "measurer"},
+    "reagent_bottle": {"label": "Reagent bottle", "capacity_ml": Decimal("100"), "role": "storage"},
+    "volumetric_flask": {"label": "100 mL volumetric flask", "capacity_ml": Decimal("100"), "fixed_volume_ml": Decimal("100"), "role": "measurer"},
+    "separatory_funnel": {"label": "Separatory funnel", "capacity_ml": Decimal("100"), "role": "separator"},
+    "distillation_flask": {"label": "Round-bottom distillation flask", "capacity_ml": Decimal("100"), "role": "reaction_vessel"},
+    "round_bottom_flask": {"label": "Round-bottom flask", "capacity_ml": Decimal("100"), "role": "reaction_vessel"},
+    "florence_flask": {"label": "Florence flask", "capacity_ml": Decimal("100"), "role": "reaction_vessel"},
+    "dropping_funnel": {"label": "Dropping funnel", "capacity_ml": Decimal("50"), "role": "dispenser"},
+    "sample_vial": {"label": "Sample vial", "capacity_ml": Decimal("25"), "role": "storage"},
 }
 
 
@@ -242,6 +242,7 @@ def calculate_measured_transfers(actions):
         {"source_id": source_id, "chemical": source["chemical"],
          "molarity": str(source["molarity"]), "vessel": source["vessel"],
          "vessel_label": GLASSWARE[source["vessel"]]["label"],
+         "role": GLASSWARE[source["vessel"]]["role"],
          "capacity_ml": str(GLASSWARE[source["vessel"]]["capacity_ml"]),
          "initial_ml": str(source["initial_ml"]),
          "remaining_ml": str(source["remaining_ml"])}
