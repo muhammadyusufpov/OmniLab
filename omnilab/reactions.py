@@ -588,6 +588,19 @@ CONDITIONED_PAIRS = {
     frozenset({"CO", "O2"}): "ignition",
 }
 
+# Timings are bounded teaching cues, not predictions for unknown quantities or
+# concentrations. The final description remains after transient effects stop.
+OBSERVATION_PROFILES = {
+    frozenset({"CH3COOH", "NaHCO3"}): (0, 30, "Bubbles settle. A clear acetate solution remains; excess solid may remain."),
+    frozenset({"HCl", "Na2CO3"}): (0, 15, "Bubbles settle. A clear salt solution remains; excess solid may remain."),
+    frozenset({"Zn", "HCl"}): (2, 180, "Hydrogen release slows. The zinc shrinks and a clear zinc chloride solution remains."),
+    frozenset({"Fe", "HCl"}): (10, 3600, "Hydrogen release slows. Iron may remain in a pale green iron(II) solution."),
+    frozenset({"Na", "H2O"}): (0, 10, "Gas and heat effects stop. A warm, clear sodium hydroxide solution remains."),
+    frozenset({"AgNO3", "NaCl"}): (0, 180, "White silver chloride settles beneath a clear solution."),
+    frozenset({"AgNO3", "KI"}): (0, 180, "Yellow silver iodide settles beneath a clear solution."),
+    frozenset({"CuSO4", "KOH"}): (0, 600, "Blue copper hydroxide remains as a gelatinous solid."),
+}
+
 
 def observed_reaction(selected_chemicals, conditions=None):
     """Return a modeled observation only when every required condition exists."""
@@ -597,7 +610,15 @@ def observed_reaction(selected_chemicals, conditions=None):
     required = CONDITIONED_PAIRS.get(key)
     if required and required not in (conditions or set()):
         return None
-    return get_reaction(selected_chemicals)
+    reaction = get_reaction(selected_chemicals)
+    if reaction is not None and key in OBSERVATION_PROFILES:
+        onset, duration, remains = OBSERVATION_PROFILES[key]
+        reaction["observation"] = {
+            "onset_seconds": onset,
+            "duration_seconds": duration,
+            "remains": remains,
+        }
+    return reaction
 
 
 def reaction_key(selected_chemicals):

@@ -4778,6 +4778,16 @@ class ReactionRateLimitTests(TestCase):
 
 
 class SupportedReactionBoundaryTests(TestCase):
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_observation_profile_reaches_client_without_extra_effects(self, _throttle):
+        response = self.client.post("/ai_insights/", {"query": "HCl + Na2CO3"})
+        self.assertEqual(response.json()["status"], "success")
+        result = response.json()["data"]
+        self.assertEqual(result["effect"], "bubble")
+        self.assertEqual(result["observation"]["onset_seconds"], 0)
+        self.assertEqual(result["observation"]["duration_seconds"], 15)
+        self.assertIn("clear salt solution", result["observation"]["remains"])
+
     rejection_cases = (
         ("missing", ""),
         ("single input", "Na"),

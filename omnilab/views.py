@@ -5358,6 +5358,20 @@ def validate_complete_reaction_response(data, selected_chemicals):
     }
     if effect == "precipitate":
         reaction["precipitate_color"] = precipitate_color
+    observation = data.get("observation")
+    if observation is not None:
+        if (
+            not isinstance(observation, dict)
+            or not isinstance(observation.get("onset_seconds"), (int, float))
+            or not isinstance(observation.get("duration_seconds"), (int, float))
+            or not isinstance(observation.get("remains"), str)
+            or observation["onset_seconds"] < 0
+            or observation["duration_seconds"] <= 0
+            or observation["duration_seconds"] > 3600
+            or not observation["remains"].strip()
+        ):
+            return None
+        reaction["observation"] = observation
     return reaction
 
 
