@@ -17,6 +17,7 @@ DEFAULT_ALLOWED_HOSTS = (
     "dashboard.omnilab.ink",
 )
 DEFAULT_PUBLIC_ORIGIN = "https://omnilab.ink"
+RETIRED_PREVIEW_HOSTS = {"organic-spoon-69pr65qqvvqjc5x6g-8000.app.github.dev"}
 
 
 def get_public_origin(
@@ -99,6 +100,6 @@ def get_allowed_hosts(
     hosts = [
         host.strip()
         for host in configured_hosts.split(",")
-        if host.strip()
+        if host.strip() and host.strip().lower() not in RETIRED_PREVIEW_HOSTS
     ]
     return hosts or list(DEFAULT_ALLOWED_HOSTS)
