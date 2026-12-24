@@ -144,6 +144,12 @@ export function drawVesselAndFluid() {
         config.ctx.save();
         config.ctx.shadowBlur = 6;
         config.ctx.shadowColor = 'rgba(0,0,0,0.15)';
+        config.ctx.fillStyle = 'rgba(22,42,54,.22)';
+        config.ctx.filter = 'blur(6px)';
+        config.ctx.beginPath();
+        config.ctx.ellipse(cx + 7, burnerY + 72, 53, 7, 0, 0, Math.PI * 2);
+        config.ctx.fill();
+        config.ctx.filter = 'none';
         let tubeGrad = config.ctx.createLinearGradient(cx - 10, 0, cx + 10, 0);
         tubeGrad.addColorStop(0, '#4a5568');
         tubeGrad.addColorStop(0.3, '#718096');
@@ -151,6 +157,18 @@ export function drawVesselAndFluid() {
         tubeGrad.addColorStop(1, '#2d3748');
         config.ctx.fillStyle = tubeGrad;
         config.ctx.fillRect(cx - 10, burnerY, 20, 60);
+        config.ctx.strokeStyle = 'rgba(255,255,255,.62)';
+        config.ctx.lineWidth = 2;
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx - 6, burnerY + 5);
+        config.ctx.lineTo(cx - 6, burnerY + 56);
+        config.ctx.stroke();
+        config.ctx.fillStyle = '#8195a2';
+        config.ctx.beginPath();
+        config.ctx.ellipse(cx, burnerY, 10, 3.5, 0, 0, Math.PI * 2);
+        config.ctx.fill();
+        config.ctx.strokeStyle = '#364e5d';
+        config.ctx.stroke();
         config.ctx.fillStyle = updatedState.burnerActive ? '#22c55e' : '#ef4444';
         config.ctx.beginPath();
         config.ctx.arc(cx, burnerY + 48, 6, 0, Math.PI * 2);
@@ -163,7 +181,15 @@ export function drawVesselAndFluid() {
         baseGrad.addColorStop(0.5, '#4a5568');
         baseGrad.addColorStop(1, '#1a202c');
         config.ctx.fillStyle = baseGrad;
-        config.ctx.fillRect(cx - 35, burnerY + 60, 70, 12);
+        config.ctx.beginPath();
+        config.ctx.roundRect(cx - 35, burnerY + 60, 70, 12, 5);
+        config.ctx.fill();
+        config.ctx.strokeStyle = 'rgba(204,226,236,.58)';
+        config.ctx.lineWidth = 1.5;
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx - 29, burnerY + 62);
+        config.ctx.lineTo(cx + 29, burnerY + 62);
+        config.ctx.stroke();
         config.ctx.strokeStyle = '#718096';
         config.ctx.lineWidth = 4;
         config.ctx.beginPath();
@@ -177,7 +203,8 @@ export function drawVesselAndFluid() {
         config.ctx.beginPath();
         let shadowWidth = updatedState.currentVessel === 'flask' ? 120 : (updatedState.currentVessel === 'beaker' ? 100 : 45);
         config.ctx.ellipse(cx, cy + 110, shadowWidth, 10, 0, 0, Math.PI * 2);
-        config.ctx.fillStyle = updatedState.theme === 'dark' ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.06)';
+        config.ctx.filter = 'blur(7px)';
+        config.ctx.fillStyle = updatedState.theme === 'dark' ? 'rgba(0, 0, 0, 0.38)' : 'rgba(35, 68, 73, 0.2)';
         config.ctx.fill();
         config.ctx.restore();
     }
@@ -325,12 +352,13 @@ export function drawVesselAndFluid() {
         config.ctx.strokeStyle = 'rgba(210, 225, 240, 0.5)';
     }
     else {
-        glassGrad.addColorStop(0, 'rgba(150, 175, 200, 0.25)');
-        glassGrad.addColorStop(0.1, 'rgba(180, 200, 220, 0.08)');
-        glassGrad.addColorStop(0.4, 'rgba(255, 255, 255, 0.01)');
-        glassGrad.addColorStop(0.9, 'rgba(180, 200, 220, 0.08)');
-        glassGrad.addColorStop(1, 'rgba(150, 175, 200, 0.25)');
-        config.ctx.strokeStyle = 'rgba(70, 90, 110, 0.4)';
+        glassGrad.addColorStop(0, 'rgba(101, 160, 187, 0.51)');
+        glassGrad.addColorStop(0.09, 'rgba(229, 249, 255, 0.76)');
+        glassGrad.addColorStop(0.32, 'rgba(228, 246, 253, 0.12)');
+        glassGrad.addColorStop(0.72, 'rgba(255, 255, 255, 0.04)');
+        glassGrad.addColorStop(0.92, 'rgba(184, 223, 238, 0.51)');
+        glassGrad.addColorStop(1, 'rgba(94, 151, 177, 0.56)');
+        config.ctx.strokeStyle = 'rgba(67, 113, 134, 0.7)';
     }
     config.ctx.fillStyle = glassGrad;
     config.ctx.lineWidth = 3.5;
@@ -413,6 +441,38 @@ export function drawVesselAndFluid() {
         config.ctx.ellipse(cx - 68, cy + 50, 5, 35, 0.45, 0, Math.PI * 2);
     }
     config.ctx.fill();
+    // Glass thickness and light follow the placed vessel, including its motion.
+    config.ctx.save();
+    config.ctx.lineCap = 'round';
+    config.ctx.lineWidth = 2;
+    config.ctx.strokeStyle = 'rgba(255,255,255,.76)';
+    const vessel = updatedState.currentVessel;
+    const rim = vessel === 'beaker' ? { width: 82, y: -76, depth: 7 }
+        : vessel === 'flask' ? { width: 20, y: -97, depth: 4 }
+            : { width: 30, y: -97, depth: 5 };
+    config.ctx.beginPath();
+    config.ctx.ellipse(cx, cy + rim.y + 3, rim.width, rim.depth, 0, 0, Math.PI * 2);
+    config.ctx.stroke();
+    config.ctx.strokeStyle = 'rgba(65,125,150,.46)';
+    config.ctx.beginPath();
+    config.ctx.ellipse(cx, cy + rim.y + 5, rim.width + 3, rim.depth + 2, 0, 0, Math.PI);
+    config.ctx.stroke();
+    config.ctx.strokeStyle = 'rgba(255,255,255,.62)';
+    config.ctx.beginPath();
+    if (vessel === 'flask') {
+        config.ctx.moveTo(cx - 20, cy - 68);
+        config.ctx.lineTo(cx - 20, cy - 31);
+        config.ctx.lineTo(cx - 98, cy + 97);
+        config.ctx.quadraticCurveTo(cx - 97, cy + 101, cx - 83, cy + 101);
+    }
+    else {
+        const x = vessel === 'beaker' ? 80 : 28;
+        config.ctx.moveTo(cx - x, cy - 70);
+        config.ctx.lineTo(cx - x, cy + 77);
+        config.ctx.quadraticCurveTo(cx - x, cy + 98, cx - x + 12, cy + 99);
+    }
+    config.ctx.stroke();
+    config.ctx.restore();
     drawApparatus(config.ctx, cx, cy, updatedState);
 }
 export function triggerThermalBlast() {
