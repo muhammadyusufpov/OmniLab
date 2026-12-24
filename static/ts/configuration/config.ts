@@ -50,6 +50,7 @@ export interface LabState {
     burnerActive: boolean;
     waterTemperatureC: number;
     waterVaporizedFraction: number;
+    waterCondensateG: number;
     waterBoilIntensity: number;
     clampActive: boolean;
     watchGlassActive: boolean;
@@ -442,6 +443,7 @@ let state: LabState = {
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
+    waterCondensateG: 0,
     waterBoilIntensity: 0,
     clampActive: false,
     watchGlassActive: false,
