@@ -107,6 +107,25 @@ class ChatProviderTests(TestCase):
         self.assertEqual(payload["max_completion_tokens"], 512)
 
     @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
+    @patch.object(chat_providers, "provider_request")
+    def test_methane_chat_corrects_the_observed_oxygen_count(self, upstream, counter):
+        upstream.return_value = {"choices": [{"message": {"content": (
+            "CH₄ + 2O₂ → CO₂ + 2H₂O. There are eight oxygen atoms on each side."
+        )}}]}
+        response = self.client.post("/api/chat/", data=json.dumps({
+            "model": "qwen/qwen3.8-27b",
+            "question": "How do I balance methane combustion?",
+            "history": [],
+        }), content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("four oxygen atoms on each side", response.json()["answer"])
+        self.assertNotIn("eight oxygen atoms", response.json()["answer"])
+        self.assertIn("four oxygen atoms on each side", upstream.call_args.args[3]["messages"][0]["content"])
+        self.assertEqual(chat_providers.correct_methane_atom_count(
+            "Another equation has eight oxygen atoms on each side."
+        ), "Another equation has eight oxygen atoms on each side.")
+
+    @patch.object(chat_providers, "increment_reaction_request_count", return_value=1)
     @patch.object(chat_providers.urlrequest, "urlopen")
     def test_429_logs_status_and_reason_without_exposing_secret(self, urlopen, counter):
         urlopen.side_effect = error.HTTPError("https://openrouter.ai/api/v1/chat/completions", 429, "Too Many Requests", {}, BytesIO(b'{"error":{"message":"Quota for router-test reached"}}'))
