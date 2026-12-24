@@ -52,14 +52,14 @@ function getAnalysisAvailabilityMessage(selectedChemicals) {
         return 'Choose a compatible partner marked in Chemicals.';
     }
     if (selectedChemicals.length > 1) {
-        return 'This setup is not supported in OmniLab. Reset and choose a marked compatible pair.';
+        return 'Analyze this pair to check for a verified reaction.';
     }
     return 'Add two chemicals from a supported reaction pair.';
 }
 function updateAnalysisAvailability() {
     const selectedChemicals = config.getLabState().selectedChemicals;
     syncMolecularAtoms(selectedChemicals);
-    const setupIsSupported = config.isSupportedReactionSetup(selectedChemicals);
+    const setupIsSupported = selectedChemicals.length === 2;
     const analyzeBtn = document.getElementById('btn-fire-analysis');
     const availabilityMessage = document.getElementById('analysis-availability-message');
     if (analyzeBtn) {
@@ -523,7 +523,7 @@ export function fireAIAnalysis() {
     if (activeAnalysisController)
         return;
     const state = config.getLabState();
-    if (!config.isSupportedReactionSetup(state.selectedChemicals)) {
+    if (state.selectedChemicals.length !== 2) {
         updateAnalysisAvailability();
         return;
     }
@@ -544,6 +544,7 @@ export function fireAIAnalysis() {
     panel.innerHTML = '<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 fw-bold text-body-secondary">Analyzing chemical reaction...</p></div>';
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
+    formData.append('heat', String(state.burnerActive));
     fetch('/ai_insights/', {
         method: 'POST',
         headers: {
@@ -565,6 +566,20 @@ export function fireAIAnalysis() {
                 duration_ms: Math.round(performance.now() - analysisStartedAt)
             });
             renderStatusMessage(panel, 'Please wait before trying again', resData.message || 'This network has reached its reaction analysis limit.', 'info');
+        }
+        else if (resData.status === 'no_reaction') {
+            currentChatResult = null;
+            removeStorageValue(config.getLabStorageKey('savedReaction'));
+            cancelReactionEffects();
+            config.updateLabState({ isBubbling: false, precipitateColor: null });
+            renderStatusMessage(panel, 'No modeled reaction', resData.message || 'The substances remain mixed.', 'info');
+            capture('reaction_analysis_completed', {
+                chemical_count: state.selectedChemicals.length,
+                vessel: state.currentVessel,
+                effect: 'no_reaction',
+                duration_ms: Math.round(performance.now() - analysisStartedAt),
+                ...config.getLabEntryAttribution()
+            });
         }
         else if (resData.status === 'insufficient_input') {
             capture('reaction_analysis_failed', {
