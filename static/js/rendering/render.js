@@ -36,6 +36,8 @@ function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
 }
 let currentRenderColor = null;
 let thermalBlastTimer = null;
+let burnerLift = 0;
+let lastDrawAt = 0;
 export function cancelReactionEffects() {
     if (thermalBlastTimer !== null) {
         clearInterval(thermalBlastTimer);
@@ -57,6 +59,11 @@ export function drawVesselAndFluid() {
         return;
     }
     const updatedState = config.getLabState();
+    const now = performance.now();
+    const elapsed = lastDrawAt ? Math.min((now - lastDrawAt) / 1000, 0.05) : 0;
+    lastDrawAt = now;
+    const targetLift = updatedState.burnerActive ? 40 : 0;
+    burnerLift += (targetLift - burnerLift) * (1 - Math.exp(-elapsed / 0.35));
     let targetColor = updatedState.liquidColor;
     // Heating is a setup choice, not a chemical observation. Keep the selected liquid color.
     // An empty or first-filled vessel has nothing to blend with.
@@ -72,6 +79,7 @@ export function drawVesselAndFluid() {
     let b = Math.round(c1[2] + (c2[2] - c1[2]) * 0.18);
     // Keep a hex color so the translucent glass shading uses the real liquid color.
     currentRenderColor = `#${[r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+    const pureWater = updatedState.selectedChemicals.length === 1 && updatedState.selectedChemicals[0] === 'H2O';
     if (updatedState.streamActive && Number.isFinite(updatedState.streamX)) {
         config.ctx.save();
         config.ctx.beginPath();
@@ -83,10 +91,8 @@ export function drawVesselAndFluid() {
         config.ctx.lineWidth = 5;
         config.ctx.lineCap = 'round';
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
-        if (updatedState.burnerActive) {
-            baseLevel -= 40;
-        }
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol;
+        baseLevel -= burnerLift;
+        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (pureWater ? 1 - updatedState.waterVaporizedFraction : 1);
         const streamStartX = Math.max(12, Math.min(config.canvas.width - 12, updatedState.streamX));
         const impactX = cx + Math.sin(updatedState.waveTime * 2) * 2;
         config.ctx.moveTo(streamStartX, 8);
@@ -94,9 +100,7 @@ export function drawVesselAndFluid() {
         config.ctx.stroke();
         config.ctx.restore();
     }
-    if (updatedState.burnerActive) {
-        cy = cy - 40;
-    }
+    cy -= burnerLift;
     if (updatedState.burnerActive) {
         const burnerY = cy + 110;
         config.ctx.save();
@@ -225,7 +229,7 @@ export function drawVesselAndFluid() {
         config.ctx.fillStyle = liquidGrad;
         config.ctx.beginPath();
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol;
+        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (pureWater ? 1 - updatedState.waterVaporizedFraction : 1);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let amplitude = updatedState.streamActive && !reducedMotion ? 5.5 : 0;
         const surfaceWidth = surfaceHalfWidth(updatedState.currentVessel, liquidTopY, cy);
@@ -264,8 +268,46 @@ export function drawVesselAndFluid() {
         if (updatedState.precipitateColor && updatedState.filterProgress === 0) {
             drawPrecipitate(cx, liquidTopY, baseLevel, startX, endX, updatedState.precipitateColor);
         }
-        // Do not show boiling without a measured temperature or liquid properties.
+        if (pureWater && !reducedMotion && updatedState.waterBoilIntensity > .04) {
+            const intensity = updatedState.waterBoilIntensity;
+            const count = Math.ceil(5 + 22 * intensity);
+            config.ctx.strokeStyle = `rgba(255,255,255,${.3 + .4 * intensity})`;
+            config.ctx.lineWidth = 1.3;
+            for (let bubble = 0; bubble < count; bubble++) {
+                const phase = updatedState.waveTime * (1.6 + bubble % 4 * .28) + bubble * 1.93;
+                const x = cx + Math.sin(bubble * 12.78) * (updatedState.currentVessel === 'beaker' ? 72 : 78);
+                const y = baseLevel - 8 - ((phase * 23) % Math.max(1, baseLevel - liquidTopY));
+                const radius = 1.7 + (bubble % 4) * .8 * intensity;
+                config.ctx.beginPath();
+                config.ctx.arc(x, y, radius, 0, Math.PI * 2);
+                config.ctx.stroke();
+            }
+        }
         config.ctx.restore();
+        if (pureWater && !reducedMotion && updatedState.waterBoilIntensity > 0.3) {
+            const steam = Math.min(1, (updatedState.waterBoilIntensity - 0.3) / 0.7);
+            config.ctx.save();
+            config.ctx.strokeStyle = updatedState.theme === 'dark'
+                ? `rgba(220,238,247,${0.18 * steam})`
+                : `rgba(115,145,157,${0.16 * steam})`;
+            config.ctx.lineWidth = 3;
+            for (let plume = -1; plume <= 1; plume++) {
+                const drift = Math.sin(updatedState.waveTime * 1.4 + plume) * 7;
+                const mouthY = cy - (updatedState.currentVessel === 'flask' ? 91 : 80);
+                config.ctx.beginPath();
+                config.ctx.moveTo(cx + plume * 13, mouthY);
+                config.ctx.bezierCurveTo(cx + plume * 13 + drift, mouthY - 18, cx + plume * 13 - drift, mouthY - 32, cx + plume * 13 + drift, mouthY - 48);
+                config.ctx.stroke();
+            }
+            config.ctx.restore();
+        }
+        if (pureWater && updatedState.waterTemperatureC > 26) {
+            config.ctx.save();
+            config.ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+            config.ctx.fillStyle = updatedState.theme === 'dark' ? '#d7eee4' : '#345448';
+            config.ctx.fillText(`Water · ${updatedState.waterTemperatureC.toFixed(0)} °C · ${Math.round(updatedState.waterVaporizedFraction * 100)}% evaporated`, cx - 125, cy + 145);
+            config.ctx.restore();
+        }
     }
     let glassGrad = config.ctx.createLinearGradient(cx - 120, 0, cx + 120, 0);
     if (updatedState.theme === 'dark') {
