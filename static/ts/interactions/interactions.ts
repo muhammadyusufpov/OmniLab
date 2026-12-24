@@ -77,7 +77,7 @@ function getAnalysisAvailabilityMessage(selectedChemicals: string[]): string {
         return 'Choose a compatible partner marked in Chemicals.';
     }
     if (selectedChemicals.length > 1) {
-        return 'This setup is not supported in OmniLab. Reset and choose a marked compatible pair.';
+        return 'Analyze this pair to check for a verified reaction.';
     }
     return 'Add two chemicals from a supported reaction pair.';
 }
@@ -85,7 +85,7 @@ function getAnalysisAvailabilityMessage(selectedChemicals: string[]): string {
 function updateAnalysisAvailability(): void {
     const selectedChemicals = config.getLabState().selectedChemicals;
     syncMolecularAtoms(selectedChemicals);
-    const setupIsSupported = config.isSupportedReactionSetup(selectedChemicals);
+    const setupIsSupported = selectedChemicals.length === 2;
     const analyzeBtn = document.getElementById('btn-fire-analysis') as HTMLButtonElement | null;
     const availabilityMessage = document.getElementById('analysis-availability-message');
 
@@ -114,7 +114,7 @@ interface IncomingReactionResult extends Omit<ReactionResult, 'effect' | 'precip
 }
 
 interface ReactionData {
-    status: 'success' | 'error' | 'insufficient_input' | 'rate_limited';
+    status: 'success' | 'error' | 'insufficient_input' | 'rate_limited' | 'no_reaction';
     message?: string;
     data?: IncomingReactionResult;
     result_token?: string;
@@ -615,7 +615,7 @@ export function fireAIAnalysis(): void {
     if (activeAnalysisController) return;
 
     const state = config.getLabState();
-    if (!config.isSupportedReactionSetup(state.selectedChemicals)) {
+    if (state.selectedChemicals.length !== 2) {
         updateAnalysisAvailability();
         return;
     }
@@ -639,6 +639,7 @@ export function fireAIAnalysis(): void {
 
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
+    formData.append('heat', String(state.burnerActive));
 
     fetch('/ai_insights/', {
         method: 'POST',
@@ -666,6 +667,19 @@ export function fireAIAnalysis(): void {
                 resData.message || 'This network has reached its reaction analysis limit.',
                 'info'
             );
+        } else if (resData.status === 'no_reaction') {
+            currentChatResult = null;
+            removeStorageValue(config.getLabStorageKey('savedReaction'));
+            cancelReactionEffects();
+            config.updateLabState({ isBubbling: false, precipitateColor: null });
+            renderStatusMessage(panel, 'No modeled reaction', resData.message || 'The substances remain mixed.', 'info');
+            capture('reaction_analysis_completed', {
+                chemical_count: state.selectedChemicals.length,
+                vessel: state.currentVessel,
+                effect: 'no_reaction',
+                duration_ms: Math.round(performance.now() - analysisStartedAt),
+                ...config.getLabEntryAttribution()
+            });
         } else if (resData.status === 'insufficient_input') {
             capture('reaction_analysis_failed', {
                 stage: 'insufficient_input',
