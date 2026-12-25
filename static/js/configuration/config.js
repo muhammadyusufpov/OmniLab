@@ -330,6 +330,7 @@ let state = {
     explosionParticles: [],
     isBubbling: false,
     precipitateColor: null,
+    precipitateStartedAtMs: 0,
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,

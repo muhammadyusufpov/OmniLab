@@ -10,7 +10,8 @@ function drawPrecipitate(
     liquidBottomY: number,
     startX: number,
     endX: number,
-    color: string
+    color: string,
+    progress: number
 ): void {
     if (!config.ctx) return;
 
@@ -20,10 +21,12 @@ function drawPrecipitate(
     config.ctx.shadowColor = config.hexToRgbA(color, 0.3);
     config.ctx.shadowBlur = 2;
 
-    for (let index = 0; index < 42; index++) {
+    for (let index = 0; index < Math.ceil(42 * Math.max(0.1, progress)); index++) {
         const x = startX + 9 + ((index * 37) % width);
         const depth = ((index * 29) % height) / height;
-        const y = liquidBottomY - 6 - depth * height * 0.82;
+        const suspendedY = liquidTopY + 8 + depth * height * 0.75;
+        const settledY = liquidBottomY - 6 - depth * height * 0.82;
+        const y = suspendedY + (settledY - suspendedY) * progress;
         const radiusX = 2.2 + (index % 4) * 0.65;
         const radiusY = 1.4 + (index % 3) * 0.45;
 
@@ -41,7 +44,7 @@ function drawPrecipitate(
         config.ctx.stroke();
     }
 
-    const sedimentHeight = Math.min(13, Math.max(6, height * 0.12));
+    const sedimentHeight = Math.min(13, Math.max(6, height * 0.12)) * progress;
     const sedimentGradient = config.ctx.createLinearGradient(
         cx,
         liquidBottomY - sedimentHeight,
@@ -351,13 +354,19 @@ export function drawVesselAndFluid(): void {
         }
 
         if (updatedState.precipitateColor && updatedState.filterProgress === 0) {
+            // Speed up the visual settling cue. The observation text carries the
+            // bounded classroom duration; this drawing is not a timed experiment.
+            const settlingProgress = updatedState.precipitateStartedAtMs > 0
+                ? Math.min(1, (performance.now() - updatedState.precipitateStartedAtMs) / 6000)
+                : 1;
             drawPrecipitate(
                 cx,
                 liquidTopY,
                 baseLevel,
                 startX,
                 endX,
-                updatedState.precipitateColor
+                updatedState.precipitateColor,
+                settlingProgress
             );
         }
 

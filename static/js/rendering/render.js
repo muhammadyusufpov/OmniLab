@@ -3,7 +3,7 @@ import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
-function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
+function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color, progress) {
     if (!config.ctx)
         return;
     const width = Math.max(20, endX - startX - 18);
@@ -11,10 +11,12 @@ function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
     config.ctx.save();
     config.ctx.shadowColor = config.hexToRgbA(color, 0.3);
     config.ctx.shadowBlur = 2;
-    for (let index = 0; index < 42; index++) {
+    for (let index = 0; index < Math.ceil(42 * Math.max(0.1, progress)); index++) {
         const x = startX + 9 + ((index * 37) % width);
         const depth = ((index * 29) % height) / height;
-        const y = liquidBottomY - 6 - depth * height * 0.82;
+        const suspendedY = liquidTopY + 8 + depth * height * 0.75;
+        const settledY = liquidBottomY - 6 - depth * height * 0.82;
+        const y = suspendedY + (settledY - suspendedY) * progress;
         const radiusX = 2.2 + (index % 4) * 0.65;
         const radiusY = 1.4 + (index % 3) * 0.45;
         config.ctx.fillStyle = config.hexToRgbA(color, 0.58 + (index % 3) * 0.1);
@@ -27,7 +29,7 @@ function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color) {
         config.ctx.fill();
         config.ctx.stroke();
     }
-    const sedimentHeight = Math.min(13, Math.max(6, height * 0.12));
+    const sedimentHeight = Math.min(13, Math.max(6, height * 0.12)) * progress;
     const sedimentGradient = config.ctx.createLinearGradient(cx, liquidBottomY - sedimentHeight, cx, liquidBottomY);
     sedimentGradient.addColorStop(0, config.hexToRgbA(color, 0.15));
     sedimentGradient.addColorStop(1, config.hexToRgbA(color, 0.78));
@@ -295,7 +297,12 @@ export function drawVesselAndFluid() {
             }
         }
         if (updatedState.precipitateColor && updatedState.filterProgress === 0) {
-            drawPrecipitate(cx, liquidTopY, baseLevel, startX, endX, updatedState.precipitateColor);
+            // Speed up the visual settling cue. The observation text carries the
+            // bounded classroom duration; this drawing is not a timed experiment.
+            const settlingProgress = updatedState.precipitateStartedAtMs > 0
+                ? Math.min(1, (performance.now() - updatedState.precipitateStartedAtMs) / 6000)
+                : 1;
+            drawPrecipitate(cx, liquidTopY, baseLevel, startX, endX, updatedState.precipitateColor, settlingProgress);
         }
         if (heatingSample && !reducedMotion && updatedState.waterBoilIntensity > .04) {
             const intensity = updatedState.waterBoilIntensity;

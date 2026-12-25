@@ -491,7 +491,7 @@ export function addChemicalToLab(
         activeAnalysisController = null;
         removeStorageValue(config.getLabStorageKey('savedReaction'));
         cancelReactionEffects();
-        config.updateLabState({ isBubbling: false, precipitateColor: null });
+        config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
         const resultPanel = document.getElementById('ai-response-content');
         if (resultPanel) resultPanel.innerHTML = getDefaultReactionInstruction();
         setAnalysisPending(false);
@@ -597,6 +597,7 @@ export function resetLaboratory(): void {
         explosionParticles: [],
         isBubbling: false,
         precipitateColor: null,
+        precipitateStartedAtMs: 0,
         streamActive: false,
         vesselOffsetX: 0,
         vesselOffsetY: 0,
@@ -647,7 +648,7 @@ window.addEventListener?.('omnilab:vessel-transfer', () => {
     activeAnalysisController = null;
     removeStorageValue(config.getLabStorageKey('savedReaction'));
     cancelReactionEffects();
-    config.updateLabState({ isBubbling: false, precipitateColor: null });
+    config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
     const panel = document.getElementById('ai-response-content');
     if (panel) panel.innerHTML = getDefaultReactionInstruction();
     setAnalysisPending(false);
@@ -730,7 +731,7 @@ export function fireAIAnalysis(): void {
             currentChatResult = null;
             removeStorageValue(config.getLabStorageKey('savedReaction'));
             cancelReactionEffects();
-            config.updateLabState({ isBubbling: false, precipitateColor: null });
+            config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
             renderStatusMessage(panel, 'No modeled reaction', resData.message || 'The substances remain mixed.', 'info');
             capture('reaction_analysis_completed', {
                 chemical_count: state.selectedChemicals.length,
@@ -774,7 +775,8 @@ export function fireAIAnalysis(): void {
                 ...(reaction.solution_color ? { liquidColor: reaction.solution_color } : {}),
                 precipitateColor: reaction.effect === 'precipitate'
                     ? reaction.precipitate_color || null
-                    : null
+                    : null,
+                precipitateStartedAtMs: reaction.effect === 'precipitate' ? performance.now() : 0
             });
 
             if (reaction.effect === 'explosion') {
@@ -901,7 +903,8 @@ document.addEventListener("DOMContentLoaded", () => {
         renderReactionResult(panel, savedReaction, preparedChemicals);
         if (savedReaction.effect === 'precipitate') {
             config.updateLabState({
-                precipitateColor: savedReaction.precipitate_color || null
+                precipitateColor: savedReaction.precipitate_color || null,
+                precipitateStartedAtMs: 0
             });
             drawVesselAndFluid();
         }
