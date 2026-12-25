@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const script = readFileSync(new URL('../static/js/saveChemicals.js', import.meta.url), 'utf8');
 
-async function saveSnapshot({ reactionDemo = null, firstExperiment = false, entries }) {
+async function saveSnapshot({ reactionDemo = null, firstExperiment = false, vessel = null, entries }) {
     const handlers = new Map();
     const elements = new Map();
     for (const id of [
@@ -26,6 +26,7 @@ async function saveSnapshot({ reactionDemo = null, firstExperiment = false, entr
         document: { getElementById: id => elements.get(id) ?? null, cookie: 'csrftoken=test' },
         window: {
             reactionDemo, firstExperiment,
+            omnilabGetWorkbenchVessel: () => vessel,
             omnilabLabStorage: { getItem: key => saved.get(key) ?? null },
             dispatchEvent() {}, omnilabMarkLabSaved() {}
         },
@@ -42,6 +43,7 @@ async function saveSnapshot({ reactionDemo = null, firstExperiment = false, entr
 test('prepared reaction saves its scoped chemicals under notebook restore keys', async () => {
     const storage = await saveSnapshot({
         reactionDemo: { id: 'sodium-chlorine' },
+        vessel: 'beaker',
         entries: {
             savedChemicals: '["H2O"]',
             'reactionDemo:sodium-chlorine:savedChemicals': '["Na","Cl2"]',
@@ -51,6 +53,7 @@ test('prepared reaction saves its scoped chemicals under notebook restore keys',
     });
     assert.equal(storage.savedChemicals, '["Na","Cl2"]');
     assert.equal(storage.savedReaction, '{"equation":"2Na + Cl2"}');
+    assert.equal(storage.savedWorkbenchVessel, 'beaker');
     assert.equal(storage['measurementInstruments:v1'], '{"active":null}');
     assert.equal(Object.keys(storage).some(key => key.startsWith('reactionDemo:')), false);
 });
@@ -72,6 +75,7 @@ test('first experiment saves its scoped chemicals', async () => {
 });
 
 test('ordinary experiments keep their base storage keys', async () => {
-    const storage = await saveSnapshot({ entries: { savedChemicals: '["Na"]' } });
+    const storage = await saveSnapshot({ vessel: 'tube', entries: { savedChemicals: '["Na"]' } });
     assert.equal(storage.savedChemicals, '["Na"]');
+    assert.equal(storage.savedWorkbenchVessel, 'tube');
 });

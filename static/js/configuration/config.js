@@ -426,6 +426,17 @@ export function isSourceGlassware(type) {
 export function parseSavedSourceGlassware(type) {
     return isSourceGlassware(type) ? type : null;
 }
+const workbenchVesselTypes = new Set([
+    'flask', 'beaker', 'tube', 'cylinder',
+    'Volumetric Flask', 'Round Bottom Flask', 'Florence Flask',
+    'Separatory Funnel', 'Dropping Funnel', 'Reagent Bottle',
+    'Evaporating Dish', 'Crucible', 'Mortar and Pestle', 'Condenser',
+    'Distillation Flask', 'Gas Collection Jar', 'Petri Dish',
+    'Sample Vial', 'Desiccator'
+]);
+export function parseSavedWorkbenchVessel(type) {
+    return type && workbenchVesselTypes.has(type) ? type : null;
+}
 export function canReceiveInGlassware(type, current, incoming) {
     if (!isSourceGlassware(type))
         return true;

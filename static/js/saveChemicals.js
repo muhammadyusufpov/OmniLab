@@ -43,6 +43,8 @@ form?.addEventListener('submit', async event => {
         const value = window.omnilabLabStorage.getItem(storageKey);
         if (value !== null) storage[key] = value;
     }
+    const vessel = window.omnilabGetWorkbenchVessel?.();
+    if (vessel) storage.savedWorkbenchVessel = vessel;
     const csrf = document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.slice(10) || '';
     submit.disabled = true;
     error.hidden = true;
