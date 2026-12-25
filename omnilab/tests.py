@@ -86,6 +86,7 @@ from .reactions import (
     REACTION_MATRIX,
     SUPPORTED_CHEMICAL_IDS,
     get_reaction,
+    observed_reaction,
     supported_reaction_pairs,
 )
 
@@ -5088,6 +5089,12 @@ class DeterministicReactionMatrixTests(TestCase):
                 reaction = precipitate_reactions[pair]
                 self.assertEqual(reaction["precipitate_color"], expected_color)
                 self.assertIn(reaction["precipitate_color"], PRECIPITATE_COLORS)
+                observed = observed_reaction(list(pair))
+                self.assertEqual(observed["effect"], "precipitate")
+                self.assertEqual(observed["precipitate_color"], expected_color)
+                self.assertEqual(observed["observation"]["onset_seconds"], 0)
+                self.assertGreater(observed["observation"]["duration_seconds"], 0)
+                self.assertTrue(observed["observation"]["remains"])
 
     def test_conditional_peroxone_result_does_not_claim_visible_bubbles(self):
         reaction = REACTION_MATRIX[frozenset({"O3", "H2O2"})]
