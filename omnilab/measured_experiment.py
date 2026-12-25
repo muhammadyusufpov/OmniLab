@@ -169,7 +169,7 @@ def calculate_measured_transfers(actions):
             history.append({"type": "prepare", "source_id": source_id, "vessel": vessel,
                             "chemical": action["chemical"], "volume_ml": str(volume),
                             "beakers": snapshot(), "sources_remaining_ml": source_snapshot()})
-        elif kind == "transfer":
+        elif kind in ("transfer", "drip"):
             source_id = action.get("source_id")
             destination_id = action.get("destination_id", "b1")
             if not isinstance(source_id, str) or source_id not in sources and source_id not in beakers:
@@ -179,10 +179,15 @@ def calculate_measured_transfers(actions):
             source = sources.get(source_id) or beakers[source_id]
             is_burette = source_id in sources and source["vessel"] == "burette"
             volume = _bounded_decimal(action.get("volume_ml"), "Transfer volume (mL)",
-                                      Decimal("0.1") if is_burette else Decimal("1"), Decimal("100"))
+                                      Decimal("0.05") if kind == "drip" else Decimal("0.1") if is_burette else Decimal("1"), Decimal("100"))
+            if kind == "drip":
+                if source_id not in sources or source["vessel"] != "dropping_funnel":
+                    raise UnsupportedExperiment("Only a prepared dropping funnel can deliver drops.")
+                if volume > 5 or volume / Decimal("0.05") != (volume / Decimal("0.05")).to_integral_value():
+                    raise UnsupportedExperiment("The dropping funnel delivers 0.05 mL drops, up to 5 mL per opening.")
             if is_burette and (volume > 5 or volume * 10 != (volume * 10).to_integral_value()):
                 raise UnsupportedExperiment("The burette delivers 0.1 to 5.0 mL in 0.1 mL steps.")
-            if source_id in sources and source["vessel"] == "dropping_funnel" and volume > 5:
+            if kind == "transfer" and source_id in sources and source["vessel"] == "dropping_funnel" and volume > 5:
                 raise UnsupportedExperiment("The dropping funnel supports portions of 1 to 5 mL.")
             available = source["remaining_ml"] if source_id in sources else source["volume_ml"]
             if volume > available:
@@ -204,7 +209,7 @@ def calculate_measured_transfers(actions):
             destination["base_mmol"] += base
             destination["volume_ml"] += volume
             stirred = False
-            history.append({"type": "transfer", "source_id": source_id, "destination_id": destination_id,
+            history.append({"type": kind, "source_id": source_id, "destination_id": destination_id,
                             "volume_ml": str(volume), "beakers": snapshot(),
                             "sources_remaining_ml": source_snapshot()})
             if destination_id == "b1" or source_id == "b1":

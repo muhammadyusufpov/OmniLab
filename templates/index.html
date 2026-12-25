@@ -264,7 +264,9 @@
                     <div class="measured-glassware-transfer" id="measured-glassware-transfer" hidden>
                         <label>Prepared source<select id="measured-glassware-source"></select></label>
                         <label>Transfer to selected beaker (mL)<input id="measured-glassware-amount" type="number" min="1" max="100" step="1" value="10"></label>
+                        <label id="measured-drip-rate-label" hidden>Drop rate<select id="measured-drip-rate"><option value="5">5 drops per second</option><option value="10" selected>10 drops per second</option><option value="20">20 drops per second</option></select></label>
                         <button type="button" id="measured-glassware-pour">Transfer</button>
+                        <button type="button" id="measured-drip-close" hidden>Close tap</button>
                         <p id="measured-delivery-progress" class="measured-delivery-progress" role="status" aria-live="polite" hidden></p>
                         <p id="measured-glassware-result" role="status" aria-live="polite"></p>
                     </div>
