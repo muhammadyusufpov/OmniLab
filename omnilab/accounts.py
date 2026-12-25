@@ -347,8 +347,14 @@ def update_account_settings(request):
 
 
 LAB_SNAPSHOT_KEYS = frozenset({
-    "savedChemicals", "savedLiquidColor", "savedReaction", "savedGlasswareType", "twoVessels",
+    "savedChemicals", "savedLiquidColor", "savedReaction", "savedGlasswareType", "savedWorkbenchVessel", "twoVessels",
     "measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
+})
+LAB_WORKBENCH_VESSELS = frozenset({
+    "flask", "beaker", "tube", "cylinder", "Volumetric Flask", "Round Bottom Flask",
+    "Florence Flask", "Separatory Funnel", "Dropping Funnel", "Reagent Bottle",
+    "Evaporating Dish", "Crucible", "Mortar and Pestle", "Condenser",
+    "Distillation Flask", "Gas Collection Jar", "Petri Dish", "Sample Vial", "Desiccator",
 })
 
 
@@ -379,6 +385,8 @@ def save_lab_notebook(request):
             raise ValueError("Invalid experiment state.")
         if "savedGlasswareType" in state and state["savedGlasswareType"] not in ("Reagent Bottle", "Volumetric Flask"):
             raise ValueError("Invalid source glassware.")
+        if "savedWorkbenchVessel" in state and state["savedWorkbenchVessel"] not in LAB_WORKBENCH_VESSELS:
+            raise ValueError("Invalid workbench vessel.")
         if "savedChemicals" in state:
             chemicals = json.loads(state["savedChemicals"])
             if not isinstance(chemicals, list) or len(chemicals) > 20 or any(
