@@ -777,47 +777,17 @@ class HomepageResponsiveLayoutTests(SimpleTestCase):
             ),
         )
 
-    def test_homepage_first_experiment_entry_stays_visible_on_mobile(self):
+    def test_homepage_has_no_demo_entry_on_mobile(self):
         homepage = self.client.get("/lab/")
+        self.assertEqual(homepage.status_code, 200)
+        self.assertNotContains(homepage, 'class="home-first-experiment-entry"')
+        self.assertNotContains(homepage, 'href="/first-experiment/"')
 
-        self.assertContains(
-            homepage,
-            '<a class="home-first-experiment-entry" href="/first-experiment/">',
-        )
-        self.assertEqual(
-            homepage.content.decode().count("Run your first experiment"),
-            1,
-        )
-        self.assertRegex(
-            self.css,
-            re.compile(
-                r"\.home-first-experiment-entry\s*\{[^}]*"
-                r"min-height:\s*44px;[^}]*"
-                r"display:\s*inline-flex;",
-                re.DOTALL,
-            ),
-        )
-        self.assertIn(".home-first-experiment-entry:focus-visible", self.css)
-        self.assertRegex(
-            self.css,
-            re.compile(
-                r"@media\s*\(max-width:\s*991\.98px\)\s*\{.*?"
-                r"\.home-page \.app-title-card:not\("
-                r"\.app-title-card--guided\)\s*\{[^}]*"
-                r"display:\s*block;[^}]*\}.*?"
-                r"\.home-page \.app-title-card:not\("
-                r"\.app-title-card--guided\) > :not\("
-                r"\.home-first-experiment-entry\)\s*\{\s*display:\s*none;",
-                re.DOTALL,
-            ),
-        )
-
-    def test_guided_demo_keeps_its_mobile_instruction_card(self):
+    def test_legacy_demo_url_redirects_to_plain_lab(self):
         homepage = self.client.get("/lab/")
         guided_demo = self.client.get("/lab/?demo=sodium-chlorine")
-
         self.assertContains(homepage, '<header class="app-title-card">')
-        self.assertContains(guided_demo, '<header class="app-title-card">')
+        self.assertRedirects(guided_demo, "/lab/", fetch_redirect_response=False)
 
 
 class GuideLibraryPageTests(TestCase):
@@ -1082,68 +1052,17 @@ class GuideLibraryPageTests(TestCase):
                 self.assertNotIn("{% for related_guide in related_guides %}", template)
 
     def test_every_guide_navigation_destination_returns_success(self):
-        prepared_demo_routes = {
-            "chemical_reaction_virtual_lab": "chemistry_lab",
-            **{
-                guide["canonical_key"]: "chemistry_lab"
-                for guide in GUIDED_EXPERIMENT_PAGES.values()
-            },
-            **{
-                guide["canonical_key"]: guide["demo_route_name"]
-                for guide in OBSERVATION_GUIDE_PAGES.values()
-            },
-        }
-        visit_sources = {
-            "chemical_reaction_virtual_lab": (
-                CHEMICAL_REACTION_VIRTUAL_LAB_VISIT_SOURCE
-            ),
-            **{
-                guide["canonical_key"]: guide["visit_source"]
-                for guide in GUIDED_EXPERIMENT_PAGES.values()
-            },
-            **{
-                guide["canonical_key"]: guide["visit_source"]
-                for guide in OBSERVATION_GUIDE_PAGES.values()
-            },
-        }
-
-        self.assertEqual(
-            set(prepared_demo_routes),
-            set(GUIDE_PAGE_REFERENCES),
-        )
-
         for guide_key, guide in GUIDE_PAGE_REFERENCES.items():
             with self.subTest(guide_key=guide_key):
                 response = self.client.get(reverse(guide["route_name"]))
                 self.assertEqual(response.status_code, 200)
-
-                demo_path = reverse(prepared_demo_routes[guide_key])
-                demo_query = (
-                    'demo=sodium-chlorine&'
-                    if prepared_demo_routes[guide_key] == "chemistry_lab" else ''
-                )
-                prepared_href = f'{demo_path}?{demo_query}source={visit_sources[guide_key]}'
-                self.assertContains(
-                    response,
-                    f'href="{prepared_href.replace("&", "&amp;")}"',
-                )
-                self.assertEqual(
-                    self.client.get(prepared_href, follow=True).status_code,
-                    200,
-                )
-
+                self.assertContains(response, 'href="/lab/"')
+                self.assertNotIn('href="/demo/', response.content.decode())
+                self.assertNotIn('href="/lab/?demo=', response.content.decode())
                 for related_key, _reason in GUIDE_RELATIONSHIPS[guide_key]:
-                    related_path = reverse(
-                        GUIDE_PAGE_REFERENCES[related_key]["route_name"]
-                    )
-                    self.assertContains(
-                        response,
-                        f'href="{related_path}"',
-                    )
-                    self.assertEqual(
-                        self.client.get(related_path).status_code,
-                        200,
-                    )
+                    related_path = reverse(GUIDE_PAGE_REFERENCES[related_key]["route_name"])
+                    self.assertContains(response, f'href="{related_path}"')
+                    self.assertEqual(self.client.get(related_path).status_code, 200)
 
     def test_virtual_lab_guide_uses_shared_metadata_and_related_links(self):
         response = self.client.get(
@@ -1289,12 +1208,9 @@ class HomepageGuideLibraryTests(TestCase):
         self.assertNotContains(response, 'class="guide-primary"')
         self.assertNotContains(response, 'class="btn guide-library-link"')
 
-    def test_demo_stays_focused_on_the_prepared_reaction(self):
+    def test_demo_address_returns_to_plain_lab(self):
         response = self.client.get("/lab/?demo=sodium-chlorine")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Thirty chemistry guides")
-        self.assertNotContains(response, 'class="guide-library-link"')
+        self.assertRedirects(response, "/lab/", fetch_redirect_response=False)
 
 
 @override_settings(
@@ -1963,10 +1879,10 @@ class SearchDiscoveryTests(TestCase):
             html=True,
         )
         self.assertContains(response, "Virtual lab for chemistry reactions | OmniLab")
-        self.assertEqual(response.content.decode().count("Try this pair"), 6)
+        self.assertEqual(response.content.decode().count("Open chemistry lab"), 7)
         self.assertContains(response, "34 supported reaction pairs")
         self.assertContains(response, "38 available substances")
-        self.assertContains(response, "Try Sodium + Chlorine")
+        self.assertContains(response, "Open chemistry lab")
         self.assertContains(
             response,
             (
@@ -1986,8 +1902,7 @@ class SearchDiscoveryTests(TestCase):
         self.assertEqual(html.count('class="guide-primary"'), 1)
         self.assertEqual(
             html.count(
-                'href="/lab/?demo=sodium-chlorine&amp;'
-                f'source={CHEMICAL_REACTION_VIRTUAL_LAB_VISIT_SOURCE}"'
+                'class="guide-primary" href="/lab/"'
             ),
             1,
         )
@@ -2204,23 +2119,15 @@ class GuidedExperimentPageTests(TestCase):
 
         self.assertEqual(len(titles), 3)
 
-    def test_each_guide_has_one_primary_path_to_the_prepared_lab(self):
-        for path, guide_key in self.routes.items():
+    def test_each_guide_has_one_primary_path_to_the_lab(self):
+        for path, _guide_key in self.routes.items():
             with self.subTest(path=path):
                 response = self.client.get(path)
                 html = response.content.decode()
-                visit_source = GUIDED_EXPERIMENT_PAGES[guide_key]["visit_source"]
-
                 self.assertEqual(html.count('class="guide-primary"'), 1)
-                self.assertContains(response, "Try Sodium + Chlorine")
-                self.assertNotContains(response, "Open the prepared lab")
-                self.assertEqual(
-                    html.count(
-                        'href="/lab/?demo=sodium-chlorine&amp;'
-                        f'source={visit_source}"'
-                    ),
-                    1,
-                )
+                self.assertContains(response, "Open chemistry lab")
+                self.assertIn('class="guide-primary" href="/lab/"', html)
+                self.assertNotIn('?demo=', html)
 
     def test_each_guide_links_to_three_related_chemistry_questions(self):
         for path, guide_key in self.routes.items():
@@ -2501,11 +2408,11 @@ class ObservationGuidePageTests(TestCase):
         for phrase in (
             "NH3(aq) + HNO3(aq) -&gt; NH4NO3(aq)",
             "Cancel the nitrate spectator", "Do not isolate or heat",
-            "does not show pH", "/demo/ammonia-nitric-acid/",
+            "does not show pH", "/lab/",
         ):
             self.assertContains(response, phrase)
         demo = self.client.get("/demo/ammonia-nitric-acid/", follow=True)
-        self.assertContains(demo, '"selectedChemicals": ["NH3", "HNO3"]')
+        self.assertContains(demo, "window.reactionDemo = null;")
 
     def test_carbon_dioxide_sodium_hydroxide_guide_answers_query_completely(self):
         response = self.client.get(
@@ -2534,10 +2441,7 @@ class ObservationGuidePageTests(TestCase):
         self.assertContains(response, "No dramatic visible change")
         self.assertContains(
             response,
-            (
-                'href="/demo/carbon-dioxide-sodium-hydroxide/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
             html=False,
         )
         self.assertEqual(
@@ -2714,7 +2618,7 @@ class ObservationGuidePageTests(TestCase):
                     "@type": "Answer", "text": answer,
                 })
                 self.assertIn(warning, answer)
-                self.assertIn(f'href="{demo_path}?source=', html)
+                self.assertIn('class="guide-primary" href="/lab/"', html)
                 self.assertIn("The result can be incomplete or wrong.", html)
 
     def test_hydrogen_oxygen_guide_answers_the_target_query_completely(self):
@@ -2783,7 +2687,7 @@ class ObservationGuidePageTests(TestCase):
                 self.assertContains(response, guide["opening_boundary"])
                 self.assertContains(
                     response,
-                    f'href="{demo_path}"',
+                    'href="/lab/"',
                 )
 
                 heading_index = html.index(guide["title"])
@@ -2792,7 +2696,7 @@ class ObservationGuidePageTests(TestCase):
                     guide["equation"].replace(">", "&gt;")
                 )
                 boundary_index = html.index(guide["opening_boundary"])
-                action_index = html.index(f'href="{demo_path}"')
+                action_index = html.index('class="guide-primary" href="/lab/"')
                 self.assertLess(heading_index, answer_index)
                 self.assertLess(answer_index, equation_index)
                 self.assertLess(equation_index, boundary_index)
@@ -2867,10 +2771,7 @@ class ObservationGuidePageTests(TestCase):
         self.assertContains(response, "Why can the copper sample gain mass?")
         self.assertContains(
             response,
-            (
-                'href="/demo/copper-oxygen/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -2914,10 +2815,7 @@ class ObservationGuidePageTests(TestCase):
         self.assertContains(response, "does not render the brown solid")
         self.assertContains(
             response,
-            (
-                'href="/demo/potassium-permanganate-hydrogen-peroxide/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -2962,10 +2860,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/hydrochloric-acid-sodium-hydroxide/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3006,10 +2901,7 @@ class ObservationGuidePageTests(TestCase):
         self.assertContains(response, "What type of reaction is AgNO3 with NaCl?")
         self.assertContains(
             response,
-            (
-                'href="/demo/silver-nitrate-sodium-chloride/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3074,10 +2966,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/carbon-monoxide-oxygen/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3111,10 +3000,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/carbon-dioxide-water/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3155,10 +3041,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/nitrogen-dioxide-water/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3217,10 +3100,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/hydrogen-chlorine/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3276,7 +3156,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            'href="/demo/carbon-oxygen/?source=guide_virtual_lab"',
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3325,10 +3205,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/iron-hydrochloric-acid/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3361,10 +3238,7 @@ class ObservationGuidePageTests(TestCase):
         )
         self.assertContains(
             response,
-            (
-                'href="/demo/sodium-chloride-water/'
-                '?source=guide_virtual_lab"'
-            ),
+            'href="/lab/"',
         )
         self.assertEqual(
             html.count('class="observation-guide-question-list"'),
@@ -3393,51 +3267,21 @@ class ObservationGuidePageTests(TestCase):
                     },
                 )
 
-    def test_each_guide_has_one_exact_prepared_lab_action(self):
-        for path, (guide_key, demo_path) in self.routes.items():
+    def test_each_guide_has_one_plain_lab_action(self):
+        for path, (_guide_key, _demo_path) in self.routes.items():
             with self.subTest(path=path):
-                guide = OBSERVATION_GUIDE_PAGES[guide_key]
                 html = self.client.get(path).content.decode()
-
                 self.assertEqual(html.count('class="guide-primary"'), 1)
-                self.assertEqual(
-                    html.count(
-                        f'href="{demo_path}?source={guide["visit_source"]}"'
-                    ),
-                    1,
-                )
-                self.assertIn(
-                    "Its result appears there.",
-                    html,
-                )
+                self.assertIn('class="guide-primary" href="/lab/"', html)
+                self.assertIn("Select this pair in the lab, then analyze it.", html)
 
-    def test_prepared_demos_open_the_exact_pair_in_the_lab(self):
-        for _path, (guide_key, demo_path) in self.routes.items():
+    def test_legacy_demos_redirect_to_empty_lab(self):
+        for _path, (_guide_key, demo_path) in self.routes.items():
             with self.subTest(demo_path=demo_path):
-                guide = OBSERVATION_GUIDE_PAGES[guide_key]
-                demo_key = demo_path.removeprefix("/demo/").removesuffix("/")
-                demo = REACTION_DEMOS[demo_key]
-                redirect = self.client.get(
-                    f"{demo_path}?source={guide['visit_source']}"
-                )
-                self.assertRedirects(
-                    redirect,
-                    f"/lab/?demo={demo_key}&source={guide['visit_source']}",
-                    fetch_redirect_response=False,
-                )
-                response = self.client.get(redirect.url)
-                html = response.content.decode()
-                selected_chemicals = [
-                    reactant["formula"] for reactant in guide["reactants"]
-                ]
-
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(demo["selectedChemicals"], selected_chemicals)
-                self.assertContains(
-                    response,
-                    f"window.reactionDemo = {json.dumps(demo)};",
-                )
-                self.assertContains(response, "Analyze Chemical Reaction")
+                response = self.client.get(f"{demo_path}?source=guide")
+                self.assertRedirects(response, "/lab/", fetch_redirect_response=False)
+                lab = self.client.get(response.url)
+                self.assertContains(lab, "window.reactionDemo = null;")
 
     def test_guides_use_fixed_sources_and_ignore_query_values(self):
         expected_sources = {
@@ -4150,102 +3994,40 @@ class AnalyticsInstrumentationTests(TestCase):
 
 
 class ShareableReactionDemoTests(TestCase):
-    def test_demo_route_prepares_supported_inputs_and_beaker(self):
+    def test_demo_query_redirects_to_plain_lab(self):
         response = self.client.get("/lab/?demo=sodium-chlorine")
+        self.assertRedirects(response, "/lab/", fetch_redirect_response=False)
+        lab = self.client.get(response.url)
+        self.assertContains(lab, "window.reactionDemo = null;")
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Test chemical reactions in a virtual lab")
-        self.assertContains(response, "Na + Cl2")
-        self.assertContains(
-            response,
-            '<button type="button" class="apparatus-option-card selected" '
-            'id="opt-beaker" aria-pressed="true">Laboratory Beaker</button>',
-            html=True,
-        )
-        self.assertContains(
-            response,
-            f"window.reactionDemo = {json.dumps(SODIUM_CHLORINE_DEMO)};",
-        )
-
-    def test_demo_is_shareable_without_becoming_a_search_page(self):
-        response = self.client.get("/lab/?demo=sodium-chlorine")
-
-        self.assertContains(
-            response,
-            f'<link rel="canonical" href="{PUBLIC_CANONICAL_URLS["chemistry_lab"]}">',
-            html=True,
-        )
-        self.assertNotContains(response, 'name="robots"')
-        self.assertContains(
-            response,
-            f'<meta property="og:url" content="{PUBLIC_CANONICAL_URLS["chemistry_lab"]}">',
-            html=True,
-        )
+    def test_legacy_demo_url_is_not_in_sitemap(self):
         sitemap = self.client.get("/sitemap.xml").content.decode()
-        self.assertNotIn(SODIUM_CHLORINE_DEMO_URL, sitemap)
+        self.assertNotIn("?demo=", sitemap)
+        self.assertNotIn("/demo/", sitemap)
 
     def test_homepage_keeps_its_empty_unscripted_start(self):
         response = self.client.get("/lab/")
-
-        self.assertContains(
-            response,
-            "<title>Virtual chemistry lab | OmniLab</title>",
-            html=True,
-        )
+        self.assertContains(response, "<title>Virtual chemistry lab | OmniLab</title>", html=True)
         self.assertContains(response, "Test chemical reactions in a virtual lab")
         self.assertContains(response, "Empty Vessel")
         self.assertContains(response, "window.reactionDemo = null;")
-        self.assertContains(
-            response,
-            "Choose a supported pair from Chemicals. Try "
-            "<strong>Hydrogen and Oxygen</strong> or "
-            "<strong>Hydrochloric acid and Sodium hydroxide</strong>.",
-            html=True,
-        )
-        self.assertContains(
-            response,
-            '<a class="lab-demo-link" href="/lab/?demo=sodium-chlorine">'
-            ' Open the prepared Sodium and Chlorine demo '
-            '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>'
-            '</a>',
-            html=True,
-        )
-        self.assertNotContains(
-            response,
-            '<meta name="robots" content="noindex, follow">',
-            html=True,
-        )
+        self.assertNotContains(response, 'class="lab-demo-link"')
         self.assertNotContains(response, 'name="robots"')
 
-    def test_default_instruction_keeps_demo_link_after_normal_lab_reset(self):
-        interactions = (
-            settings.BASE_DIR / "static/ts/interactions/interactions.ts"
-        ).read_text()
-        default_instruction = interactions.split(
-            "const DEFAULT_REACTION_INSTRUCTION =", 1
-        )[1].split("const DEMO_REACTION_INSTRUCTION =", 1)[0]
+    def test_default_instruction_does_not_restore_demo_link(self):
+        interactions = (settings.BASE_DIR / "static/ts/interactions/interactions.ts").read_text()
+        default_instruction = interactions.split("const DEFAULT_REACTION_INSTRUCTION =", 1)[1].split("const DEMO_REACTION_INSTRUCTION =", 1)[0]
+        self.assertIn("Hydrogen and Oxygen", default_instruction)
+        self.assertNotIn("?demo=", default_instruction)
+        self.assertNotIn("lab-demo-link", default_instruction)
 
-        self.assertIn("Sodium and Chlorine", default_instruction)
-        self.assertIn('href="/lab/?demo=sodium-chlorine"', default_instruction)
-        self.assertIn(
-            '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>',
-            default_instruction,
-        )
-        self.assertNotIn("window.reactionDemo", default_instruction)
-
-    def test_lab_pages_do_not_request_unused_icon_or_three_dimensional_assets(self):
-        for path in ("/lab/", "/lab/?demo=sodium-chlorine"):
-            with self.subTest(path=path):
-                response = self.client.get(path)
-
-                self.assertEqual(response.status_code, 200)
-                self.assertContains(
-                    response,
-                    "bootstrap@5.3.0/dist/css/bootstrap.min.css",
-                )
-                self.assertNotContains(response, "bootstrap-icons")
-                self.assertNotContains(response, "three.min.js")
-                self.assertNotContains(response, "cdnjs.cloudflare.com/ajax/libs/three")
+    def test_lab_does_not_request_unused_icon_or_three_dimensional_assets(self):
+        response = self.client.get("/lab/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "bootstrap@5.3.0/dist/css/bootstrap.min.css")
+        self.assertNotContains(response, "bootstrap-icons")
+        self.assertNotContains(response, "three.min.js")
+        self.assertNotContains(response, "cdnjs.cloudflare.com/ajax/libs/three")
 
     def test_demo_uses_isolated_storage_and_auto_analyzes(self):
         configuration = (
@@ -4272,7 +4054,7 @@ class ShareableReactionDemoTests(TestCase):
 
 class PredictionInputClarityTests(TestCase):
     def test_normal_lab_and_demo_hide_old_input_note(self):
-        for path in ("/lab/", "/lab/?demo=sodium-chlorine"):
+        for path in ("/lab/",):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 html = response.content.decode()
@@ -4296,22 +4078,13 @@ class PredictionInputClarityTests(TestCase):
 
 class AccessibleLabSetupTests(TestCase):
     def test_apparatus_choices_are_native_pressed_buttons(self):
-        normal_html = self.client.get("/lab/").content.decode()
-        demo_html = self.client.get("/lab/?demo=sodium-chlorine").content.decode()
-
-        for html in (normal_html, demo_html):
-            with self.subTest(path="normal" if html is normal_html else "demo"):
-                self.assertIn('role="group" aria-label="Choose lab apparatus"', html)
-                for option_id in ("flask", "tube", "beaker", "burner"):
-                    self.assertIn(
-                        f'<button type="button" class="apparatus-option-card',
-                        html,
-                    )
-                    self.assertIn(f'id="opt-{option_id}" aria-pressed=', html)
-
-        self.assertIn('id="opt-flask" aria-pressed="false"', normal_html)
-        self.assertNotIn('apparatus-option-card selected', normal_html)
-        self.assertIn('id="opt-beaker" aria-pressed="true"', demo_html)
+        html = self.client.get("/lab/").content.decode()
+        self.assertIn('role="group" aria-label="Choose lab apparatus"', html)
+        for option_id in ("flask", "tube", "beaker", "burner"):
+            self.assertIn('class="apparatus-option-card', html)
+            self.assertIn(f'id="opt-{option_id}" aria-pressed=', html)
+        self.assertIn('id="opt-flask" aria-pressed="false"', html)
+        self.assertNotIn('apparatus-option-card selected', html)
 
     def test_chemical_buttons_share_one_pointer_keyboard_and_drag_path(self):
         ui = (settings.BASE_DIR / "static/ts/userInterface/ui.ts").read_text()
@@ -4360,26 +4133,11 @@ class AccessibleLabSetupTests(TestCase):
 
 
 class SupportedSetupAnalysisStateTests(TestCase):
-    def test_first_experiment_starts_empty_and_guides_the_supported_path(self):
+    def test_first_experiment_redirects_to_plain_lab(self):
         response = self.client.get("/first-experiment/")
-        html = response.content.decode()
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            '<meta name="robots" content="noindex, follow">',
-            html=True,
-        )
-        self.assertContains(response, 'src="/static/images/omnilab-logo.png" alt="OmniLab"')
-        self.assertContains(response, "first experiment</span>")
-        self.assertContains(response, "Step 1 of 4")
-        self.assertContains(response, "Add sodium")
-        self.assertContains(response, "Empty Vessel")
-        self.assertContains(response, "window.firstExperiment = true;")
-        self.assertContains(response, 'href="/lab/">Use the open lab instead</a>')
-        self.assertNotContains(response, "Thirty chemistry guides")
-        button = html.split('id="btn-fire-analysis"', 1)[1].split(">", 1)[0]
-        self.assertIn("disabled", button)
+        self.assertRedirects(response, "/lab/", fetch_redirect_response=False)
+        lab = self.client.get(response.url)
+        self.assertContains(lab, "window.reactionDemo = null;")
 
     def test_first_experiment_preserves_focus_and_touch_targets(self):
         css = (settings.BASE_DIR / "static/css/style.css").read_text()
@@ -4423,14 +4181,11 @@ class SupportedSetupAnalysisStateTests(TestCase):
             'id="btn-fire-analysis" disabled',
         )
 
-    def test_prepared_demo_starts_ready_to_analyze(self):
+    def test_legacy_demo_does_not_start_analysis(self):
         response = self.client.get("/lab/?demo=sodium-chlorine")
-        html = response.content.decode()
-        button = html.split('id="btn-fire-analysis"', 1)[1].split(">", 1)[0]
-
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Ready to analyze this supported reaction pair.")
-        self.assertNotIn("disabled", button)
+        self.assertRedirects(response, "/lab/", fetch_redirect_response=False)
+        lab = self.client.get(response.url)
+        self.assertContains(lab, 'id="btn-fire-analysis" disabled')
 
     def test_browser_uses_one_exact_order_independent_support_rule(self):
         configuration = (
@@ -5305,7 +5060,7 @@ class ReactionCsrfProtectionTests(TestCase):
     def test_public_https_origin_works_behind_http_proxy(self):
         host = "omnilab.ink"
         origin = f"https://{host}"
-        page = self.client.get("/first-experiment/", HTTP_HOST=host)
+        page = self.client.get("/lab/", HTTP_HOST=host)
         self.assertEqual(page.status_code, 200)
         token = page.cookies["csrftoken"].value
 
@@ -5329,11 +5084,9 @@ class ReactionCsrfProtectionTests(TestCase):
         )
         self.assertEqual(forged.status_code, 403)
 
-    def test_demo_page_sets_token_for_the_same_browser_client(self):
-        token = self.get_token("/lab/?demo=sodium-chlorine")
-
+    def test_plain_lab_sets_token_for_the_same_browser_client(self):
+        token = self.get_token("/lab/")
         response = self.post_reaction(token)
-
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "success")
 
