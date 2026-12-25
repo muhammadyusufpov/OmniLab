@@ -1586,6 +1586,12 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
     display: none;
 }
 
+.reaction-conditions { color: var(--text-color); font-size: 12px; }
+.reaction-conditions summary { cursor: pointer; color: var(--muted-text); }
+.reaction-condition-options { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; }
+.reaction-condition-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.reaction-condition-options input { accent-color: #58b785; }
+
 .action-btn-primary {
     background: var(--text-color);
     color: var(--bg-main);

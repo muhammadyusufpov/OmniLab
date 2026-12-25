@@ -325,6 +325,14 @@
                     </div>
                 </div>
 
+                <details class="reaction-conditions">
+                    <summary>Reaction conditions</summary>
+                    <div class="reaction-condition-options">
+                        <label><input type="checkbox" id="reaction-dilute"> Dilute acid</label>
+                        <label><input type="checkbox" id="reaction-concentrated"> Concentrated reagent</label>
+                        <label><input type="checkbox" id="reaction-excess"> Excess ammonia</label>
+                    </div>
+                </details>
                 <p id="analysis-availability-message" class="analysis-availability-message" aria-live="polite" hidden></p>
                 <button class="btn action-btn-primary w-100 py-3" id="btn-fire-analysis"{% if not reaction_demo %} disabled{% endif %}>
                     Analyze Chemical Reaction

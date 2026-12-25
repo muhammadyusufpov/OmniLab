@@ -7,6 +7,7 @@ export interface ReactionResult {
     safety: string;
     effect: SupportedReactionEffect;
     precipitate_color?: SupportedPrecipitateColor;
+    solution_color?: string;
     observation?: { onset_seconds: number; duration_seconds: number; remains: string };
 }
 
@@ -100,6 +101,8 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
             candidate.precipitate_color
         );
         const observation = normalizeObservation(candidate.observation);
+        const solutionColor = typeof candidate.solution_color === 'string' && /^#[0-9a-f]{6}$/i.test(candidate.solution_color)
+            ? candidate.solution_color : undefined;
 
         return {
             equation,
@@ -107,6 +110,7 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
             safety,
             effect,
             ...(observation ? { observation } : {}),
+            ...(solutionColor ? { solution_color: solutionColor } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})

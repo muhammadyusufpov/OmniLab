@@ -67,12 +67,15 @@ export function parseSavedReactionResult(serializedReaction) {
         const effect = normalizeReactionEffect(candidate.effect, candidate.precipitate_color);
         const precipitateColor = normalizePrecipitateColor(effect, candidate.precipitate_color);
         const observation = normalizeObservation(candidate.observation);
+        const solutionColor = typeof candidate.solution_color === 'string' && /^#[0-9a-f]{6}$/i.test(candidate.solution_color)
+            ? candidate.solution_color : undefined;
         return {
             equation,
             explanation,
             safety,
             effect,
             ...(observation ? { observation } : {}),
+            ...(solutionColor ? { solution_color: solutionColor } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})

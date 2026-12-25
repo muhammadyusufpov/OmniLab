@@ -5276,6 +5276,9 @@ def equation_uses_only_selected_reactants(equation, selected_chemicals):
     selected = {
         normalize_reactant(chemical) for chemical in selected_chemicals
     }
+    # Aqueous ammonia uses water as the solvent and hydroxide source.
+    if selected == {"cuso4", "nh3"}:
+        selected.add("h2o")
     equation_steps = [
         step.strip() for step in equation.split("|") if step.strip()
     ]
@@ -5359,6 +5362,11 @@ def validate_complete_reaction_response(data, selected_chemicals):
     }
     if effect == "precipitate":
         reaction["precipitate_color"] = precipitate_color
+    solution_color = data.get("solution_color")
+    if solution_color is not None:
+        if not isinstance(solution_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", solution_color):
+            return None
+        reaction["solution_color"] = solution_color
     observation = data.get("observation")
     if observation is not None:
         if (
@@ -6386,6 +6394,9 @@ def ai_insights(request):
         conditions = set()
         if request.POST.get("heat") == "true":
             conditions.update({"heat", "ignition"})
+        for condition in ("concentrated", "dilute", "excess"):
+            if request.POST.get(condition) == "true":
+                conditions.add(condition)
         reaction = observed_reaction(selected_chemicals, conditions)
         if reaction is None:
             return JsonResponse({

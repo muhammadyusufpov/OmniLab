@@ -630,6 +630,32 @@ for (first, second), (equation, solid, color, liquid) in ADDITIONAL_PRECIPITATES
     )
 
 
+# These are bounded classroom observations. A pair alone never establishes
+# concentration, excess reagent, or ignition; those are explicit conditions.
+REQUESTED_CASES = {
+    ("Zn", "H2SO4"): ("bubble", "Zn(s) + H2SO4(aq) -> ZnSO4(aq) + H2(g)", "Zinc releases hydrogen into dilute sulfuric acid. The clear zinc sulfate solution remains after bubbling slows.", None, (2, 180, "Bubbles stop. Zinc shrinks; a clear zinc sulfate solution remains.")),
+    ("Fe", "H2SO4"): ("bubble", "Fe(s) + H2SO4(aq) -> FeSO4(aq) + H2(g)", "Iron releases hydrogen slowly into dilute sulfuric acid. Iron(II) sulfate gives the liquid a pale green tint.", None, (10, 3600, "Bubbles stop. Iron may remain in a pale green iron(II) solution.")),
+    ("H2O2", "KI"): ("bubble", "2H2O2(aq) -> 2H2O(l) + O2(g)", "Iodide can catalyze peroxide decomposition. Oxygen escapes; the catalyst is not consumed in this net equation. Brown iodine may appear in acidic peroxide mixtures, which this pathway does not model.", None, (1, 20, "Foam subsides. Water and dissolved iodide remain.")),
+    ("CuSO4", "NH3"): ("precipitate", "CuSO4(aq) + 2NH3(aq) + 2H2O(l) -> Cu(OH)2(s) + (NH4)2SO4(aq)", "A small amount of aqueous ammonia forms pale blue copper(II) hydroxide. Excess ammonia can dissolve it as a deep-blue complex.", "#5ba7d1", (0, 600, "Pale blue copper hydroxide settles beneath the liquid.")),
+    ("CuSO4", "Fe"): ("none", "Fe(s) + CuSO4(aq) -> FeSO4(aq) + Cu(s)", "Iron displaces copper. Reddish copper coats the metal while the blue liquid gradually becomes pale green.", None, (10, 1800, "Reddish copper remains on the metal or bottom; a pale green iron(II) solution remains.")),
+    ("CuSO4", "Zn"): ("none", "Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)", "Zinc displaces copper. Reddish copper coats the metal while the blue liquid gradually clears.", None, (10, 1800, "Reddish copper remains on the metal or bottom; a clear zinc solution remains.")),
+    ("NH3", "HCl"): ("none", "NH3(g) + HCl(g) -> NH4Cl(s)", "Concentrated ammonia and hydrogen chloride vapors meet above the liquids and form a white ammonium chloride aerosol. Mixing dilute solutions does not give this visible fume effect.", None, (1, 20, "White fumes disperse; a thin white ammonium chloride deposit may remain.")),
+    ("AlCl3", "H2O"): ("none", "AlCl3(s) + 3H2O(l) -> Al(OH)3(s) + 3HCl(aq)", "Anhydrous aluminum chloride hydrolyzes and releases heat. This simplified net result does not predict a visible HCl fume cloud from an unknown sample.", None, (0, 10, "A warm acidic mixture remains; a pale solid may persist.")),
+    ("Cu", "HNO3"): ("none", "Cu(s) + 4HNO3(aq) -> Cu(NO3)2(aq) + 2NO2(g) + 2H2O(l)", "Concentrated nitric acid oxidizes copper. Toxic brown nitrogen dioxide escapes and a blue-green copper solution remains.", None, (1, 60, "Brown gas disperses. A blue-green copper(II) nitrate solution remains.")),
+    ("Na", "HCl"): ("bubble", "2Na(s) + 2HCl(aq) -> 2NaCl(aq) + H2(g)", "Sodium reacts strongly with aqueous acid and releases hydrogen. Heat can ignite the gas; the model does not predict a blast without sample size and containment.", None, (0, 3, "Gas stops. A warm sodium chloride solution remains if the vessel remains intact.")),
+    ("Na", "H2SO4"): ("bubble", "2Na(s) + H2SO4(aq) -> Na2SO4(aq) + H2(g)", "Sodium reacts strongly with dilute sulfuric acid and releases hydrogen. Concentrated acid can follow other paths, which this model does not show.", None, (0, 3, "Gas stops. A warm sodium sulfate solution remains if the vessel remains intact.")),
+}
+
+for (first, second), (effect, equation, explanation, color, profile) in REQUESTED_CASES.items():
+    REACTION_MATRIX[frozenset({first, second})] = _reaction(
+        effect, equation, explanation,
+        ("This is a virtual observation, not a procedure for real handling.",
+         "Use trained supervision and suitable ventilation for real reagents.",
+         "Keep the vessel open and avoid contact with gases and splashes."),
+        precipitate_color=color,
+    )
+
+
 SUPPORTED_CHEMICAL_IDS = frozenset(
     chemical
     for pair in REACTION_MATRIX
@@ -645,6 +671,11 @@ CONDITIONED_PAIRS = {
     frozenset({"Cu", "O2"}): "heat",
     frozenset({"Fe", "O2"}): "heat",
     frozenset({"CO", "O2"}): "ignition",
+    frozenset({"NH3", "HCl"}): "concentrated",
+    frozenset({"Cu", "HNO3"}): "concentrated",
+    frozenset({"Zn", "H2SO4"}): "dilute",
+    frozenset({"Fe", "H2SO4"}): "dilute",
+    frozenset({"Na", "H2SO4"}): "dilute",
 }
 
 # Timings are bounded teaching cues, not predictions for unknown quantities or
@@ -659,6 +690,9 @@ OBSERVATION_PROFILES = {
     frozenset({"AgNO3", "KI"}): (0, 180, "Yellow silver iodide settles beneath a clear solution."),
     frozenset({"CuSO4", "KOH"}): (0, 600, "Blue copper hydroxide remains as a gelatinous solid."),
 }
+
+for (first, second), (*_, profile) in REQUESTED_CASES.items():
+    OBSERVATION_PROFILES[frozenset({first, second})] = profile
 
 for acid in ("HCl", "H2SO4", "HNO3", "CH3COOH", "C6H8O7"):
     for carbonate in ("Na2CO3", "NaHCO3", "CALCITE"):
@@ -690,10 +724,42 @@ def observed_reaction(selected_chemicals, conditions=None):
     key = reaction_key(selected_chemicals)
     if key is None or key == frozenset({"NaCl", "H2O"}):
         return None
+    conditions = conditions or set()
     required = CONDITIONED_PAIRS.get(key)
-    if required and required not in (conditions or set()):
+    if required and required not in conditions:
         return None
     reaction = get_reaction(selected_chemicals)
+    if reaction is not None and key == frozenset({"H2", "O2"}) and "ignition" in conditions:
+        reaction["effect"] = "explosion"
+        reaction["explanation"] += " An ignited premixed sample can flash violently. This is a virtual-only cue."
+    if reaction is not None and key == frozenset({"H2", "Cl2"}) and "ignition" in conditions:
+        reaction["effect"] = "explosion"
+        reaction["explanation"] += " An ignited premixed sample can flash violently. This is a virtual-only cue."
+    if reaction is not None and key == frozenset({"CuSO4", "NH3"}) and "excess" in conditions:
+        reaction = _reaction(
+            "none",
+            "CuSO4(aq) + 4NH3(aq) -> [Cu(NH3)4]SO4(aq)",
+            "Excess ammonia dissolves the initial pale blue solid. A clear deep-blue copper ammine solution remains.",
+            ("This is a virtual observation, not a real procedure.",
+             "Avoid breathing ammonia vapor.",
+             "Collect copper-containing waste for proper disposal."),
+        )
+        reaction["observation"] = {
+            "onset_seconds": 0,
+            "duration_seconds": 1,
+            "remains": "No solid remains. A clear deep-blue solution persists.",
+        }
+        reaction["solution_color"] = "#172e9e"
+        return reaction
+    final_colors = {
+        frozenset({"Fe", "HCl"}): "#b5cfa2",
+        frozenset({"Fe", "H2SO4"}): "#b5cfa2",
+        frozenset({"CuSO4", "Fe"}): "#b5cfa2",
+        frozenset({"CuSO4", "Zn"}): "#e7f6fa",
+        frozenset({"Cu", "HNO3"}): "#317f94",
+    }
+    if reaction is not None and key in final_colors:
+        reaction["solution_color"] = final_colors[key]
     if reaction is not None and key in OBSERVATION_PROFILES:
         onset, duration, remains = OBSERVATION_PROFILES[key]
         reaction["observation"] = {
