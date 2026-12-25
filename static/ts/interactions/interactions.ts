@@ -707,9 +707,9 @@ export function fireAIAnalysis(): void {
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
     formData.append('heat', String(state.burnerActive));
-    for (const condition of ['dilute', 'concentrated', 'excess']) {
+    for (const condition of ['dilute', 'concentrated', 'excess', 'excess-base', 'excess-metal']) {
         const selected = document.getElementById(`reaction-${condition}`) as HTMLInputElement | null;
-        formData.append(condition, String(selected?.checked === true));
+        formData.append(condition.replace('-', '_'), String(selected?.checked === true));
     }
 
     fetch('/ai_insights/', {
