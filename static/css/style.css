@@ -1318,6 +1318,7 @@ body {
 .analysis-result-heading { margin-top: 4px; }
 .analysis-result-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .analysis-expand-result { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; color: var(--text-color); background: transparent; cursor: pointer; }
+.analysis-expand-result[hidden] { display: none; }
 .analysis-expand-result:hover { background: var(--bg-canvas); }
 .analysis-expand-result svg { width: 19px; height: 19px; }
 .analysis-expand-result:focus-visible, .analysis-result-modal-heading button:focus-visible { outline: 3px solid #e3384f; outline-offset: 2px; }
