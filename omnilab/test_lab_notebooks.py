@@ -69,6 +69,18 @@ class LabNotebookTests(TestCase):
         self.assertEqual(self.save().status_code, 400)
         self.assertFalse(LabNotebook.objects.exists())
 
+    def test_workbench_vessel_survives_save_and_restore(self):
+        self.snapshot["storage"]["savedWorkbenchVessel"] = "beaker"
+        notebook_id = self.save(title="Sodium and chlorine").json()["id"]
+        lab = self.client.get(reverse("chemistry_lab") + f"?notebook={notebook_id}")
+        self.assertContains(lab, 'savedWorkbenchVessel')
+        self.assertContains(lab, 'beaker')
+
+    def test_invalid_workbench_vessel_is_rejected(self):
+        self.snapshot["storage"]["savedWorkbenchVessel"] = "invalid"
+        self.assertEqual(self.save().status_code, 400)
+        self.assertFalse(LabNotebook.objects.exists())
+
     def test_delete_requires_confirmation_and_ownership(self):
         notebook_id = self.save(title="Keep me").json()["id"]
         url = reverse("delete_lab_notebook", args=[notebook_id])
