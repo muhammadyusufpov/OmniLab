@@ -1,20 +1,20 @@
 (() => {
   const items = [
-    ['Volumetric Flask', 'For preparing a solution to one marked volume.'],
-    ['Round Bottom Flask', 'For even heating in a supported setup.'],
-    ['Florence Flask', 'For holding and heating liquids.'],
-    ['Separatory Funnel', 'For separating immiscible liquid layers.'],
-    ['Dropping Funnel', 'For adding liquid in small portions.'],
-    ['Reagent Bottle', 'For storing a labelled reagent.'],
-    ['Evaporating Dish', 'For evaporating a small liquid sample.'],
-    ['Crucible', 'For heating a small solid sample.'],
-    ['Mortar and Pestle', 'For crushing a solid sample.'],
-    ['Condenser', 'For cooling vapor in distillation.'],
-    ['Distillation Flask', 'For heating a mixture during distillation.'],
-    ['Gas Collection Jar', 'For collecting gas in a supported setup.'],
-    ['Petri Dish', 'For holding a small sample.'],
-    ['Sample Vial', 'For storing a small labelled sample.'],
-    ['Desiccator', 'For keeping a sample dry.'],
+    ['Volumetric Flask', 'For preparing a solution to one marked volume.', 'measurer'],
+    ['Round Bottom Flask', 'For even heating in a supported setup.', 'reaction_vessel'],
+    ['Florence Flask', 'For holding and heating liquids.', 'reaction_vessel'],
+    ['Separatory Funnel', 'For separating immiscible liquid layers.', 'separator'],
+    ['Dropping Funnel', 'For adding liquid in small portions.', 'dispenser'],
+    ['Reagent Bottle', 'For storing a labelled reagent.', 'storage'],
+    ['Evaporating Dish', 'For evaporating a small liquid sample.', 'heater'],
+    ['Crucible', 'For heating a small solid sample.', 'heater'],
+    ['Mortar and Pestle', 'For crushing a solid sample.', 'grinder'],
+    ['Condenser', 'For cooling vapor in distillation.', 'condenser'],
+    ['Distillation Flask', 'For heating a mixture during distillation.', 'reaction_vessel'],
+    ['Gas Collection Jar', 'For collecting gas in a supported setup.', 'storage'],
+    ['Petri Dish', 'For holding a small sample.', 'storage'],
+    ['Sample Vial', 'For storing a small labelled sample.', 'storage'],
+    ['Desiccator', 'For keeping a sample dry.', 'storage'],
   ];
   const byId = (id) => document.getElementById(id);
   const backdrop = byId('lab-catalog-backdrop');
@@ -55,10 +55,12 @@
       (dialog.querySelector('button') || dialog).focus();
     }
   }
-  items.forEach(([name, use], index) => {
+  const roles = Object.fromEntries(items.map(([name, , role]) => [name, role]));
+  items.forEach(([name, use, role], index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'lab-catalog-card';
+    button.dataset.role = role;
     button.setAttribute('aria-label', `Place ${name} in the lab workspace`);
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
@@ -81,14 +83,16 @@
     grid.append(button);
   });
   const commonItems = [
-    ['opt-flask', 'Erlenmeyer Flask', 'Holds and swirls a liquid sample.'], ['opt-tube', 'Graduated Test Tube', 'Holds a small sample with volume marks.'],
-    ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.'], ['opt-burner', 'Bunsen Burner', 'Heats water and bounded salt-water or sugar-water samples in an open flask or beaker.'],
-    ['opt-cylinder', 'Graduated Cylinder', 'Measures liquid volume with graduation marks.'], ['tool-clamp', 'Clamp stand', 'Holds a compatible vessel in place.'],
-    ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.'],
-    ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.'],
+    ['opt-flask', 'Erlenmeyer Flask', 'Holds and swirls a liquid sample.', 'reaction_vessel'], ['opt-tube', 'Graduated Test Tube', 'Holds a small sample with volume marks.', 'reaction_vessel'],
+    ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.', 'reaction_vessel'], ['opt-burner', 'Bunsen Burner', 'Heats water and bounded salt-water or sugar-water samples in an open flask or beaker.', 'heater'],
+    ['opt-cylinder', 'Graduated Cylinder', 'Measures liquid volume with graduation marks.', 'measurer'], ['tool-clamp', 'Clamp stand', 'Holds a compatible vessel in place.', 'storage'],
+    ['tool-watch-glass', 'Watch glass', 'Covers a compatible vessel.', 'storage'], ['tool-pipette', 'Pipette', 'Takes a small sample in a supported setup.', 'dispenser'],
+    ['tool-stir', 'Glass stirring rod', 'Stirs the selected liquid.', 'stirrer'], ['tool-filter', 'Filter funnel', 'Filters a supported precipitate.', 'separator'],
   ];
-  commonItems.forEach(([id, name, use], index) => {
+  commonItems.forEach(([id, name, use, role], index) => {
+    roles[name] = role;
     const button = byId(id);
+    button.dataset.role = role;
     const photo = document.createElement('span');
     photo.className = 'lab-catalog-photo';
     photo.style.backgroundImage = `url("${commonAtlas}")`;
@@ -104,6 +108,7 @@
     button.replaceChildren(photo, label, explanation);
     button.addEventListener('click', () => setTimeout(close, 0));
   });
+  window.omnilabApparatusRoles = Object.freeze(roles);
   const triggerToDialog = {
     'trigger-glassware': 'glassware-dialog',
     'trigger-measurement': 'measurement-dialog',
