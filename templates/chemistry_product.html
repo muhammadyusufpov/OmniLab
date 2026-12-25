@@ -24,7 +24,7 @@
                 <p>Choose supported chemicals, use virtual lab tools, and study the equation and explanation.</p>
                 <a class="landing-primary" href="{% url 'chemistry_lab' %}">Open chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a>
             </div>
-            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-result-clean.png' %}?v=20261216d" alt="Current guest Chemistry Lab with an Erlenmeyer flask and a prepared sodium and chlorine result"><div class="chemistry-product-preview-label"><strong>Test chemical reactions in a virtual lab</strong><p>For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p><a href="{% url 'first_experiment' %}">Run your first experiment <span aria-hidden="true">&rarr;</span></a></div><figcaption>The Chemistry Lab workspace and its educational result.</figcaption></figure>
+            <figure class="chemistry-product-visual"><img src="{% static 'media/chemistry-lab-result-clean.png' %}?v=20261216d" alt="Current guest Chemistry Lab with an Erlenmeyer flask and a prepared sodium and chlorine result"><div class="chemistry-product-preview-label"><strong>Test chemical reactions in a virtual lab</strong><p>For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p><a href="{% url 'chemistry_lab' %}">Open chemistry lab <span aria-hidden="true">&rarr;</span></a></div><figcaption>The Chemistry Lab workspace and its educational result.</figcaption></figure>
         </section>
         <section class="chemistry-product-demo" aria-labelledby="chemistry-demo-title">
             <div class="chemistry-demo-heading"><div><p class="landing-eyebrow">SEE THE LAB IN ACTION</p><h2 id="chemistry-demo-title">A reaction, from setup to result.</h2></div><p>Watch a short recording made in the chemistry lab. It shows a vessel, two chemicals, and the reaction analysis.</p></div>
@@ -48,7 +48,7 @@
         </section>
         <section class="chemistry-product-next" aria-labelledby="product-next-title">
             <div><p class="landing-eyebrow">START LEARNING</p><h2 id="product-next-title">Choose your path.</h2><p>Start with a guided exercise or explore the supported reactions.</p></div>
-            <div class="chemistry-product-links"><a href="{% url 'first_experiment' %}">Follow your first experiment {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'guide_library' %}">Read chemistry guides {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'water_molecule' %}">Explore a water molecule {% include 'partials/icon_arrow_up_right.html' %}</a></div>
+            <div class="chemistry-product-links"><a href="{% url 'chemistry_lab' %}">Open chemistry lab {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'reaction_pair_index' %}">Browse 34 reaction pairs {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'guide_library' %}">Read chemistry guides {% include 'partials/icon_arrow_up_right.html' %}</a><a href="{% url 'water_molecule' %}">Explore a water molecule {% include 'partials/icon_arrow_up_right.html' %}</a></div>
             <p class="chemistry-product-boundary">Results help with learning. They are not verified simulations. They do not replace instructor supervision or a physical lab.</p>
         </section>
     </main>
