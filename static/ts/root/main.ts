@@ -120,6 +120,15 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const resultBackdrop = document.getElementById('analysis-result-backdrop');
     const expandResultBtn = document.getElementById('btn-expand-result') as HTMLButtonElement | null;
     const closeResultBtn = document.getElementById('btn-close-result') as HTMLButtonElement | null;
+    // Only a rendered reaction result can be expanded. Instructions, loading,
+    // and error messages stay in the panel.
+    function syncResultExpand(): void {
+        if (expandResultBtn) expandResultBtn.hidden = !resultContent?.querySelector('.reaction-equation');
+    }
+    if (resultContent) {
+        new MutationObserver(syncResultExpand).observe(resultContent, { childList: true, subtree: true });
+    }
+    syncResultExpand();
     function closeResultModal(): void {
         if (!resultModal || resultModal.hidden) return;
         if (resultContent && resultPanel) resultPanel.appendChild(resultContent);
@@ -182,6 +191,14 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const modelPicker = document.getElementById('chat-model-picker');
     const versionPicker = document.getElementById('chat-version-picker');
     const chatOutput = document.getElementById('chat-preview-output');
+    function syncChatExpand(): void {
+        // Model availability errors and the pending reply are not a chat yet.
+        if (expandChatBtn) expandChatBtn.hidden = !chatOutput?.querySelector('.chat-preview-question');
+    }
+    if (chatOutput) {
+        new MutationObserver(syncChatExpand).observe(chatOutput, { childList: true, subtree: true });
+    }
+    syncChatExpand();
     const availableVersions: Record<string, Array<{ id: string; label: string; provider: string }>> = { Qwen: [], "OpenAI OSS": [], DeepSeek: [] };
     let sendingChat = false;
     let chatHistory: Array<{ role: 'user' | 'assistant'; content: string }> = [];
