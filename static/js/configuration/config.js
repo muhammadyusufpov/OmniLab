@@ -311,6 +311,7 @@ let state = {
     targetLiquidVol: 0,
     currentLiquidVol: 0,
     liquidColor: '#3399ff',
+    solidSampleColor: null,
     waveTime: 0,
     streamActive: false,
     streamX: 0,
