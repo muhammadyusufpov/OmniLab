@@ -8,11 +8,10 @@
     water: {name: 'Distilled water', density: 0.997},
     hexane: {name: 'n-Hexane', density: 0.6606},
   };
-  const initial = () => ({funnel: {}, receiver: {}});
+  const initial = () => ({funnel: {}, receiver: {}, layerReadyAt: 0});
   const storageKey = 'separatoryFunnel:v1';
   const settlingMs = 3000; // Accelerated visual cue, not a measured physical settling time.
   let state = initial();
-  let layerReadyAt = 0;
   let settlingTimer = null;
   try {
     const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
@@ -24,7 +23,8 @@
         && Object.values(saved.receiver).reduce((sum, volume) => sum + volume, 0) <= 100
         && !Object.hasOwn(saved.receiver, 'hexane')
         && !(Object.hasOwn(saved.receiver, 'water') && Object.hasOwn(saved.funnel, 'water'))) {
-      state = saved;
+      state = {...saved, layerReadyAt: Number.isFinite(saved.layerReadyAt) && saved.layerReadyAt > 0
+        ? saved.layerReadyAt : 0};
     }
   } catch (_) { /* Invalid notebook data starts an empty exercise. */ }
   const persist = () => {
@@ -66,16 +66,18 @@
     const total = Object.values(current.funnel).reduce((sum, value) => sum + value, 0);
     if (total + amount > 100) throw Error('The 100 mL funnel is full.');
     if (Object.keys(current.receiver).length) throw Error('Reset before starting another separation.');
-    return {...current, funnel: {...current.funnel, [id]: (current.funnel[id] || 0) + amount}};
+    const funnel = {...current.funnel, [id]: (current.funnel[id] || 0) + amount};
+    return {...current, funnel, layerReadyAt: funnel.water && funnel.hexane ? Date.now() + settlingMs : 0};
   }
 
-  function drainLower(current) {
+  function drainLower(current, now = Date.now()) {
     const ids = Object.keys(current.funnel).filter((id) => current.funnel[id] > 0);
     if (ids.length !== 2 || ids.some((id) => !Object.hasOwn(liquids, id))) throw Error('Add both immiscible liquids before draining.');
+    if (current.layerReadyAt > now) throw Error('Wait for the two liquid layers to settle before draining.');
     if (Object.keys(current.receiver).length) throw Error('The lower layer has already been drained.');
     const bottom = ids.sort((a, b) => liquids[b].density - liquids[a].density)[0];
     return {funnel: Object.fromEntries(ids.filter((id) => id !== bottom).map((id) => [id, current.funnel[id]])),
-      receiver: {[bottom]: current.funnel[bottom]}};
+      receiver: {[bottom]: current.funnel[bottom]}, layerReadyAt: 0};
   }
 
   function render(message) {
@@ -83,7 +85,7 @@
     const hexane = state.funnel.hexane || 0;
     const received = state.receiver.water || 0;
     const layered = water > 0 && hexane > 0;
-    const settling = layered && performance.now() < layerReadyAt;
+    const settling = layered && Date.now() < state.layerReadyAt;
     lower.style.height = `${water}%`;
     upper.style.height = `${hexane}%`;
     upper.style.bottom = `${water}%`;
@@ -113,8 +115,7 @@
       const values = new FormData(form);
       state = addLiquid(state, values.get('liquid'), Number(values.get('volume')));
       clearTimeout(settlingTimer);
-      layerReadyAt = state.funnel.water && state.funnel.hexane ? performance.now() + settlingMs : 0;
-      if (layerReadyAt) settlingTimer = setTimeout(() => render(), settlingMs);
+      if (state.layerReadyAt) settlingTimer = setTimeout(() => render(), settlingMs);
       persist();
       render();
     } catch (error) { render(error.message); }
@@ -125,7 +126,6 @@
   });
   section.querySelector('#separatory-reset').addEventListener('click', () => {
     clearTimeout(settlingTimer);
-    layerReadyAt = 0;
     state = initial();
     try { window.omnilabLabStorage.removeItem(storageKey); } catch (_) { /* Optional storage. */ }
     render();
@@ -139,5 +139,6 @@
     }
   });
   window.omnilabLayerModel = {addLiquid, drainLower};
+  if (state.layerReadyAt > Date.now()) settlingTimer = setTimeout(() => render(), state.layerReadyAt - Date.now());
   render();
 })();
