@@ -7,6 +7,7 @@
   let currentResult = null;
   let crucibleLidOpen = false;
   let updateCrucibleLid = null;
+  let phaseTimer = null;
   window.addEventListener('omnilab:lid-set', (event) => {
     if (selected !== 'Crucible' || event.detail.type !== 'Crucible') return;
     crucibleLidOpen = Boolean(event.detail.open);
@@ -54,6 +55,8 @@
       el('p', 'physical-tool-chart-caption', `0–${maxHeat.toFixed(1)} J · 0–${maxMass.toFixed(3)} g · 100 °C throughout`));
   }
   function draw(tool, saved) {
+    clearTimeout(phaseTimer);
+    phaseTimer = null;
     const lesson = api.lessons[tool];
     selected = lesson ? tool : null;
     currentResult = tool === 'Condenser' ? null : saved?.result || null;
@@ -154,6 +157,7 @@
     }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (phaseTimer) return;
       error.hidden = true;
       if (tool === 'Crucible' && !crucibleLidOpen) {
         error.textContent = 'Open the crucible lid before heating the sample.';
@@ -173,28 +177,43 @@
         clear();
         return;
       }
-      if (tool === 'Condenser' && !window.omnilabCondenser?.collect(next.changedG)) {
-        error.textContent = 'The heated vapor changed. Check the amount and try again.';
-        error.hidden = false;
+      const finish = () => {
+        phaseTimer = null;
+        button.disabled = false;
+        if (tool === 'Condenser' && !window.omnilabCondenser?.collect(next.changedG)) {
+          error.textContent = 'The heated vapor changed. Check the amount and try again.';
+          error.hidden = false;
+          result.hidden = true;
+          updateSupply();
+          return;
+        }
+        currentResult = next;
+        if (tool === 'Condenser') window.omnilabCondenserEffectUntil = performance.now() + 1800;
+        window.omnilabPhysicalView = {type: tool, fraction: next.fraction, phase: next.phase};
+        fill.style.width = `${Math.min(100, Math.max(0, next.fraction * 100))}%`;
+        stage.setAttribute('aria-label', next.result);
+        result.textContent = next.result;
+        detail.textContent = next.detail;
+        stage.hidden = result.hidden = detail.hidden = false;
+        drawPhaseChart(chart, next);
         updateSupply();
-        return;
-      }
-      currentResult = next;
-      if (tool === 'Condenser') window.omnilabCondenserEffectUntil = performance.now() + 1800;
-      window.omnilabPhysicalView = {type: tool, fraction: next.fraction, phase: next.phase};
-      fill.style.width = `${Math.min(100, Math.max(0, next.fraction * 100))}%`;
-      stage.setAttribute('aria-label', next.result);
-      result.textContent = next.result;
-      detail.textContent = next.detail;
-      stage.hidden = result.hidden = detail.hidden = false;
-      drawPhaseChart(chart, next);
-      updateSupply();
-      const mixture = document.getElementById('current-mixture');
-      if (mixture) mixture.textContent = `${tool} · ${next.result}`;
-      if (tool !== 'Condenser') {
-        try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next, lidOpen: crucibleLidOpen})); } catch (_) { /* Page still works. */ }
-      }
-      window.omnilabMarkLabDirty?.();
+        const mixture = document.getElementById('current-mixture');
+        if (mixture) mixture.textContent = `${tool} · ${next.result}`;
+        if (tool !== 'Condenser') {
+          try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next, lidOpen: crucibleLidOpen})); } catch (_) { /* Page still works. */ }
+        }
+        window.omnilabMarkLabDirty?.();
+      };
+      if (next.visualMs && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        currentResult = null;
+        window.omnilabPhysicalView = null;
+        button.disabled = true;
+        result.textContent = `${tool === 'Condenser' ? 'Cooling vapor' : 'Heating water'} · ${next.modelSeconds.toFixed(2)} model seconds`;
+        result.hidden = false;
+        stage.hidden = detail.hidden = true;
+        drawPhaseChart(chart, null);
+        phaseTimer = setTimeout(finish, next.visualMs);
+      } else finish();
     });
   }
   window.addEventListener('omnilab:glassware-selected', (event) => {
