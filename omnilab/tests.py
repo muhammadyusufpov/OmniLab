@@ -4853,6 +4853,29 @@ class SupportedReactionBoundaryTests(TestCase):
         self.assertEqual(response.json()["status"], "success")
 
     @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_heat_cases_require_burner_and_report_bounded_final_products(self, _throttle):
+        cases = {
+            "H2 + O2": ("Water may condense", "explosion"),
+            "H2 + Cl2": ("Hydrogen chloride gas forms", "explosion"),
+            "C + O2": ("Carbon dioxide gas forms", "none"),
+            "Cu + O2": ("black copper(II) oxide", "none"),
+            "Fe + O2": ("Iron oxide may remain", "none"),
+            "CO + O2": ("No reliable visible cue", "none"),
+        }
+        for query, (final_product, effect) in cases.items():
+            with self.subTest(query=query):
+                without_heat = self.client.post("/ai_insights/", {"query": query}).json()
+                heated = self.client.post("/ai_insights/", {
+                    "query": query, "heat": "true",
+                }).json()
+                self.assertEqual(without_heat["status"], "no_reaction")
+                self.assertEqual(heated["status"], "success")
+                self.assertEqual(heated["data"]["effect"], effect)
+                observation = heated["data"]["observation"]
+                self.assertIn(final_product, observation["remains"])
+                self.assertGreater(observation["duration_seconds"], 0)
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
     def test_concentration_gates_visible_hazardous_results(self, _throttle):
         for query, condition in (("Cu + HNO3", "concentrated"),
                                  ("NH3 + HCl", "concentrated"),
