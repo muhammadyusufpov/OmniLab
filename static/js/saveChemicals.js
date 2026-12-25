@@ -7,6 +7,7 @@ const noteInput = document.getElementById('save-experiment-note');
 const error = document.getElementById('save-experiment-error');
 const submit = document.getElementById('save-experiment-submit');
 const keys = ['savedChemicals', 'savedLiquidColor', 'savedReaction', 'savedGlasswareType', 'twoVessels', 'measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1', 'experimentalApparatus:v1', 'measurementInstruments:v1'];
+const scopedKeys = new Set(['savedChemicals', 'savedLiquidColor', 'savedReaction', 'savedGlasswareType', 'twoVessels']);
 
 button?.addEventListener('click', () => {
     status.textContent = '';
@@ -34,8 +35,12 @@ form?.addEventListener('submit', async event => {
     }
     window.dispatchEvent(new Event('omnilab:before-save'));
     const storage = {};
+    const scopedPrefix = window.reactionDemo?.id
+        ? `reactionDemo:${window.reactionDemo.id}:`
+        : window.firstExperiment ? 'firstExperiment:v1:' : '';
     for (const key of keys) {
-        const value = window.omnilabLabStorage.getItem(key);
+        const storageKey = scopedPrefix && scopedKeys.has(key) ? `${scopedPrefix}${key}` : key;
+        const value = window.omnilabLabStorage.getItem(storageKey);
         if (value !== null) storage[key] = value;
     }
     const csrf = document.cookie.split('; ').find(part => part.startsWith('csrftoken='))?.slice(10) || '';
