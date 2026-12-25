@@ -34,9 +34,9 @@
         </nav>
         <section class="guide-index-hero" aria-labelledby="pair-index-heading">
             <div class="guide-index-hero-copy">
-                <p class="guide-context">34 supported pairs · 34 study paths</p>
+                <p class="guide-context">{{ pairs|length }} supported pairs</p>
                 <h1 id="pair-index-heading">Find your reaction pair.</h1>
-                <p>Choose the two chemicals in your question. Each pair leads to a guide with its result.</p>
+                <p>Choose the two chemicals in your question. Open a guide or test the pair in the virtual lab.</p>
                 <a class="guide-primary" href="{% url 'chemistry_lab' %}#lab-workspace">Open the virtual lab {% include "partials/icon_arrow_right.html" %}</a>
             </div>
             <figure class="guide-index-preview">
@@ -51,7 +51,7 @@
             <div class="reaction-pair-list-intro">
                 <p class="guide-section-label">Supported reactions</p>
                 <h2 id="pair-list-heading">Every pair in one place</h2>
-                <p>Pairs are listed by chemical formula. Select one to open its study guide.</p>
+                <p>Pairs are listed by chemical formula. Select one to learn more.</p>
             </div>
             <ol class="reaction-pair-list">
                 {% for pair in pairs %}

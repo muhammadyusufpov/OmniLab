@@ -570,6 +570,65 @@ REACTION_MATRIX = {
     ),
 }
 
+# The following classroom cases use the same bounded result contract as the
+# original table. Equations and solubility follow OpenStax Chemistry 2e,
+# sections 4.2 and 18.6. Timings below are teaching cues, not rate predictions.
+def _add_carbonate_cases():
+    # Citric acid's three acidic protons need three bicarbonate ions or three
+    # carbonate ions per two acid molecules. Keep the stoichiometry explicit.
+    equations = {
+        ("HCl", "Na2CO3"): "Na2CO3(aq) + 2HCl(aq) -> 2NaCl(aq) + CO2(g) + H2O(l)",
+        ("HCl", "NaHCO3"): "NaHCO3(s) + HCl(aq) -> NaCl(aq) + CO2(g) + H2O(l)",
+        ("HCl", "CALCITE"): "CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + CO2(g) + H2O(l)",
+        ("H2SO4", "Na2CO3"): "Na2CO3(aq) + H2SO4(aq) -> Na2SO4(aq) + CO2(g) + H2O(l)",
+        ("H2SO4", "NaHCO3"): "2NaHCO3(s) + H2SO4(aq) -> Na2SO4(aq) + 2CO2(g) + 2H2O(l)",
+        ("H2SO4", "CALCITE"): "CaCO3(s) + H2SO4(aq) -> CaSO4(s) + CO2(g) + H2O(l)",
+        ("HNO3", "Na2CO3"): "Na2CO3(aq) + 2HNO3(aq) -> 2NaNO3(aq) + CO2(g) + H2O(l)",
+        ("HNO3", "NaHCO3"): "NaHCO3(s) + HNO3(aq) -> NaNO3(aq) + CO2(g) + H2O(l)",
+        ("HNO3", "CALCITE"): "CaCO3(s) + 2HNO3(aq) -> Ca(NO3)2(aq) + CO2(g) + H2O(l)",
+        ("CH3COOH", "Na2CO3"): "Na2CO3(aq) + 2CH3COOH(aq) -> 2CH3COONa(aq) + CO2(g) + H2O(l)",
+        ("CH3COOH", "NaHCO3"): "NaHCO3(s) + CH3COOH(aq) -> CH3COONa(aq) + CO2(g) + H2O(l)",
+        ("CH3COOH", "CALCITE"): "CaCO3(s) + 2CH3COOH(aq) -> Ca(CH3COO)2(aq) + CO2(g) + H2O(l)",
+        ("C6H8O7", "Na2CO3"): "2C6H8O7(aq) + 3Na2CO3(aq) -> 2Na3C6H5O7(aq) + 3CO2(g) + 3H2O(l)",
+        ("C6H8O7", "NaHCO3"): "C6H8O7(aq) + 3NaHCO3(s) -> Na3C6H5O7(aq) + 3CO2(g) + 3H2O(l)",
+        ("C6H8O7", "CALCITE"): "2C6H8O7(aq) + 3CaCO3(s) -> Ca3(C6H5O7)2(s) + 3CO2(g) + 3H2O(l)",
+    }
+    for (acid, carbonate), equation in equations.items():
+        key = frozenset({acid, carbonate})
+        if key in REACTION_MATRIX:
+            continue
+        solid_product = carbonate == "CALCITE" and acid in {"H2SO4", "C6H8O7"}
+        REACTION_MATRIX[key] = _reaction(
+            "bubble", equation,
+            "Acid and carbonate release carbon dioxide bubbles. The carbonate is consumed as a salt and water form."
+            + (" An insoluble calcium salt may coat remaining calcite." if solid_product else ""),
+            ("Use small, dilute samples in a supervised lab.",
+             "Keep the vessel open so carbon dioxide cannot build pressure.",
+             "Wear splash goggles and collect the mixture for proper disposal."),
+        )
+
+
+_add_carbonate_cases()
+
+
+ADDITIONAL_PRECIPITATES = {
+    ("AgNO3", "HCl"): ("AgNO3(aq) + HCl(aq) -> AgCl(s) + HNO3(aq)", "silver chloride", "#f5f3ea", "clear"),
+    ("AgNO3", "BaCl2"): ("2AgNO3(aq) + BaCl2(aq) -> 2AgCl(s) + Ba(NO3)2(aq)", "silver chloride", "#f5f3ea", "clear"),
+    ("BaCl2", "H2SO4"): ("BaCl2(aq) + H2SO4(aq) -> BaSO4(s) + 2HCl(aq)", "barium sulfate", "#f5f3ea", "clear"),
+    ("BaCl2", "CuSO4"): ("BaCl2(aq) + CuSO4(aq) -> BaSO4(s) + CuCl2(aq)", "barium sulfate", "#f5f3ea", "blue-green"),
+    ("BaCl2", "MgSO4"): ("BaCl2(aq) + MgSO4(aq) -> BaSO4(s) + MgCl2(aq)", "barium sulfate", "#f5f3ea", "clear"),
+    ("CuSO4", "NaOH"): ("CuSO4(aq) + 2NaOH(aq) -> Cu(OH)2(s) + Na2SO4(aq)", "copper(II) hydroxide", "#5ba7d1", "clear"),
+}
+for (first, second), (equation, solid, color, liquid) in ADDITIONAL_PRECIPITATES.items():
+    REACTION_MATRIX[frozenset({first, second})] = _reaction(
+        "precipitate", equation,
+        f"A {solid} solid forms when the dissolved ions meet. No gas or flame is produced. A {liquid} liquid remains above the solid.",
+        ("Wear splash goggles and gloves.",
+         "Do not inhale or ingest the reagents.",
+         "Collect metal-containing waste for approved disposal."),
+        precipitate_color=color,
+    )
+
 
 SUPPORTED_CHEMICAL_IDS = frozenset(
     chemical
@@ -600,6 +659,30 @@ OBSERVATION_PROFILES = {
     frozenset({"AgNO3", "KI"}): (0, 180, "Yellow silver iodide settles beneath a clear solution."),
     frozenset({"CuSO4", "KOH"}): (0, 600, "Blue copper hydroxide remains as a gelatinous solid."),
 }
+
+for acid in ("HCl", "H2SO4", "HNO3", "CH3COOH", "C6H8O7"):
+    for carbonate in ("Na2CO3", "NaHCO3", "CALCITE"):
+        key = frozenset({acid, carbonate})
+        if key in OBSERVATION_PROFILES:
+            continue
+        slow = carbonate == "CALCITE" or acid in {"CH3COOH", "C6H8O7"}
+        remains = (
+            "Bubbles stop. An insoluble calcium salt and possible excess calcite remain in the liquid."
+            if carbonate == "CALCITE" and acid in {"H2SO4", "C6H8O7"}
+            else "Bubbles stop. A clear salt solution remains; excess solid may remain."
+        )
+        OBSERVATION_PROFILES[key] = (0, 180 if slow else 15, remains)
+
+for first, second in ADDITIONAL_PRECIPITATES:
+    key = frozenset({first, second})
+    solid = "Blue copper hydroxide" if first == "CuSO4" else (
+        "White barium sulfate" if first == "BaCl2" else "White silver chloride"
+    )
+    OBSERVATION_PROFILES[key] = (
+        0,
+        600 if first == "CuSO4" else 300 if first == "BaCl2" else 180,
+        f"{solid} settles beneath a " + ("blue-green" if second == "CuSO4" else "clear") + " solution.",
+    )
 
 
 def observed_reaction(selected_chemicals, conditions=None):

@@ -5268,7 +5268,8 @@ def normalize_reactant(reactant):
     normalized = reactant.strip()
     normalized = re.sub(r"^\d+(?:\.\d+)?\s*", "", normalized)
     normalized = re.sub(r"\((?:s|l|g|aq)\)\s*$", "", normalized, flags=re.I)
-    return re.sub(r"\s+", "", normalized).casefold()
+    formula = re.sub(r"\s+", "", normalized).casefold()
+    return "caco3" if formula == "calcite" else formula
 
 
 def equation_uses_only_selected_reactants(equation, selected_chemicals):
@@ -5836,20 +5837,19 @@ def reaction_pair_index(request):
     pairs = []
     for number, pair in enumerate(supported_reaction_pairs(), start=1):
         family = "+".join(pair)
-        guide = guides_by_family[family]
+        guide = guides_by_family.get(family)
         pairs.append({
             "number": number,
             "formula": " + ".join(pair),
             "names": " + ".join(chemical_names[chemical] for chemical in pair),
-            "guide_title": guide["title"],
-            "guide_url": reverse(guide["route_name"]),
+            "guide_title": guide["title"] if guide else "Virtual lab",
+            "guide_url": reverse(guide["route_name"]) if guide else reverse("chemistry_lab") + "#lab-workspace",
         })
 
     canonical_url = PUBLIC_CANONICAL_URLS["reaction_pairs"]
     description = (
-        "Browse all 34 supported chemistry lab reaction pairs. "
-        "Open the matching student guide for each pair and study its "
-        "educational result and safety limits."
+        f"Browse all {len(pairs)} supported chemistry lab reaction pairs. "
+        "Open a matching study guide or test the pair safely in the virtual lab."
     )
     page_schema = {
         "@context": "https://schema.org",
@@ -5871,7 +5871,7 @@ def reaction_pair_index(request):
         },
     }
     return render(request, "reaction_pair_index.html", {
-        "page_title": "34 chemistry reaction pairs and guides | OmniLab",
+        "page_title": f"Explore {len(pairs)} supported chemistry reaction pairs | OmniLab",
         "page_description": description,
         "canonical_url": canonical_url,
         "social_preview_url": SOCIAL_PREVIEW_URL,

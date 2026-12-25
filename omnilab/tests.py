@@ -4904,7 +4904,7 @@ class DeterministicReactionMatrixTests(TestCase):
         self.assertTrue(set(SUPPORTED_CHEMICAL_IDS).issubset(catalog_ids))
         self.assertEqual(
             set(catalog_ids) - set(SUPPORTED_CHEMICAL_IDS),
-            {"C12H22O11", "C6H12O6", "C6H8O7", "C6H10O5", "MIX-FOOD-COLOR", "BTB", "CALCITE", "GLY"},
+            {"C12H22O11", "C6H12O6", "C6H10O5", "MIX-FOOD-COLOR", "BTB", "GLY"},
         )
 
     def test_matrix_preserves_existing_pair_and_required_reactions(self):
@@ -4991,7 +4991,7 @@ class DeterministicReactionMatrixTests(TestCase):
                 self.assertEqual(REACTION_MATRIX[pair]["equation"], equation)
 
     def test_every_matrix_entry_has_a_complete_safe_contract(self):
-        self.assertEqual(len(REACTION_MATRIX), 34)
+        self.assertEqual(len(REACTION_MATRIX), 53)
 
         for pair, reaction in REACTION_MATRIX.items():
             with self.subTest(pair=pair):
@@ -5009,7 +5009,7 @@ class DeterministicReactionMatrixTests(TestCase):
                     )
                 )
 
-    def test_eight_precipitation_reactions_have_bounded_colors(self):
+    def test_precipitation_reactions_have_bounded_colors(self):
         expected_precipitates = {
             frozenset({"Ca(OH)2", "CO2"}): "#f5f3ea",
             frozenset({"CuSO4", "KOH"}): "#5ba7d1",
@@ -5019,6 +5019,12 @@ class DeterministicReactionMatrixTests(TestCase):
             frozenset({"AlCl3", "NaOH"}): "#f5f3ea",
             frozenset({"MgSO4", "NaOH"}): "#f5f3ea",
             frozenset({"HgCl2", "NaOH"}): "#f2c94c",
+            frozenset({"AgNO3", "HCl"}): "#f5f3ea",
+            frozenset({"AgNO3", "BaCl2"}): "#f5f3ea",
+            frozenset({"BaCl2", "H2SO4"}): "#f5f3ea",
+            frozenset({"BaCl2", "CuSO4"}): "#f5f3ea",
+            frozenset({"BaCl2", "MgSO4"}): "#f5f3ea",
+            frozenset({"CuSO4", "NaOH"}): "#5ba7d1",
         }
 
         precipitate_reactions = {
@@ -5730,21 +5736,21 @@ class PublicPageTrackingTests(TestCase):
 
 
 class ReactionPairIndexTests(TestCase):
-    def test_every_supported_pair_has_one_working_guide_link(self):
+    def test_every_supported_pair_has_one_working_learning_link(self):
         from .reactions import supported_reaction_pairs
 
         response = self.client.get(reverse("reaction_pair_index"))
         self.assertEqual(response.status_code, 200)
         pairs = response.context["pairs"]
-        self.assertEqual(len(pairs), 34)
+        self.assertEqual(len(pairs), len(REACTION_MATRIX))
         self.assertEqual(
             [pair["formula"] for pair in pairs],
             [" + ".join(pair) for pair in supported_reaction_pairs()],
         )
-        self.assertEqual(len({pair["formula"] for pair in pairs}), 34)
+        self.assertEqual(len({pair["formula"] for pair in pairs}), len(REACTION_MATRIX))
         for pair in pairs:
             with self.subTest(pair=pair["formula"]):
-                self.assertContains(response, f'href="{pair["guide_url"]}"', count=1)
+                self.assertContains(response, f'aria-label="{pair["names"]}: {pair["guide_title"]}"', count=1)
                 self.assertEqual(self.client.get(pair["guide_url"]).status_code, 200)
         self.assertContains(response, "educational results")
         self.assertContains(response, "trained laboratory supervision")
