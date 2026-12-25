@@ -428,7 +428,7 @@ export function canReceiveInGlassware(type, current, incoming) {
     return new Set([...current, ...incoming]).size <= 1;
 }
 export function canAnalyzeInGlassware(type, chemicals) {
-    return !isSourceGlassware(type) && isSupportedReactionSetup(chemicals);
+    return !isSourceGlassware(type) && chemicals.length === 2;
 }
 export function getMatchingReactionGuides(selectedChemicals) {
     if (selectedChemicals.length !== 2)

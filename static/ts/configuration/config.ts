@@ -5,6 +5,7 @@ export interface Chemical {
     id: string;
     name: string;
     color: string;
+    state: 'solid' | 'liquid' | 'gas' | 'aqueous';
     photo?: string;
 }
 
@@ -547,7 +548,7 @@ export function canReceiveInGlassware(type: string | null, current: string[], in
 }
 
 export function canAnalyzeInGlassware(type: string | null, chemicals: string[]): boolean {
-    return !isSourceGlassware(type) && isSupportedReactionSetup(chemicals);
+    return !isSourceGlassware(type) && chemicals.length === 2;
 }
 
 export function getMatchingReactionGuides(

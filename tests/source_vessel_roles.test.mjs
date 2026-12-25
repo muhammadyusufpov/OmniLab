@@ -21,6 +21,8 @@ test('source selection keeps one substance and blocks direct reaction analysis',
 test('reaction vessel accepts a supported pair; invalid saved source type is rejected', () => {
     assert.equal(canReceiveInGlassware(null, ['HCl'], ['NaOH']), true);
     assert.equal(canAnalyzeInGlassware(null, ['HCl', 'NaOH']), true);
+    assert.equal(canAnalyzeInGlassware(null, ['Cu', 'HCl']), true);
+    assert.equal(canAnalyzeInGlassware('Reagent Bottle', ['Cu', 'HCl']), false);
     assert.equal(parseSavedSourceGlassware('Beaker'), null);
     assert.equal(parseSavedSourceGlassware(null), null);
 });

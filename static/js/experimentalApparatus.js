@@ -29,6 +29,13 @@
     ['electrodes', 'Electrodes', 'Connect anode and cathode', 'electrolysis', '<path d="M7 3v15m10-15v15M4 21h16M4 8h6m4 0h6"/>'],
     ['sensor', 'Gas Sensor', 'Read ideal gas pressure', 'gas', '<circle cx="12" cy="13" r="8"/><path d="m12 13 4-4M9 3h6m-3 0v2"/>'],
   ];
+  const roles = {
+    burette: 'dispenser', stand: 'storage', stirrer: 'stirrer', hotplate: 'heater',
+    centrifuge: 'separator', vacuum: 'separator', reflux: 'condenser', waterbath: 'heater',
+    icebath: 'heater', electrophoresis: 'separator', chromatography: 'separator',
+    cell: 'reaction_vessel', electrodes: 'dispenser', sensor: 'measurer',
+  };
+  window.omnilabExperimentalRoles = Object.freeze(Object.fromEntries(tools.map(([id, name]) => [name, roles[id]])));
   const initialState = () => ({mounted: null, electrodes: false, buretteMl: 0, refluxMl: 20, stirTurns: 0, cellCharge: 0, fractionMl: 0, waterTemp: 25, waterMass: 100, filterSandMass: null});
   let state = initialState();
   let active = null;
@@ -227,7 +234,7 @@
   }
   tools.forEach(([id,name,use,,path]) => {
     const button = document.createElement('button');
-    button.type = 'button'; button.dataset.tool = id; button.setAttribute('aria-pressed','false');
+    button.type = 'button'; button.dataset.tool = id; button.dataset.role = roles[id]; button.setAttribute('aria-pressed','false');
     button.innerHTML = `<img class="tool-reference-photo" src="${photoRoot}${id}.jpg" alt="Reference image of ${name}" loading="lazy"><strong>${name}</strong><small>${use}</small>`;
     button.addEventListener('click', () => show(id));
     grid.append(button);
