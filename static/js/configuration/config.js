@@ -333,6 +333,7 @@ let state = {
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
+    waterCondensateG: 0,
     waterBoilIntensity: 0,
     clampActive: false,
     watchGlassActive: false,
@@ -412,6 +413,23 @@ export function isSupportedReactionSetup(selectedChemicals) {
     if (selectedChemicals.length !== 2)
         return false;
     return supportedReactionPairKeys.has([...selectedChemicals].sort().join('+'));
+}
+// These are sources for measured work, not vessels for a reaction result.
+export function isSourceGlassware(type) {
+    return type === 'Reagent Bottle' || type === 'Volumetric Flask';
+}
+export function parseSavedSourceGlassware(type) {
+    return isSourceGlassware(type) ? type : null;
+}
+export function canReceiveInGlassware(type, current, incoming) {
+    if (!isSourceGlassware(type))
+        return true;
+    // Keep a source to one substance. Its measured preparation and pouring
+    // remain available in the dedicated glassware panel.
+    return new Set([...current, ...incoming]).size <= 1;
+}
+export function canAnalyzeInGlassware(type, chemicals) {
+    return !isSourceGlassware(type) && chemicals.length === 2;
 }
 export function getMatchingReactionGuides(selectedChemicals) {
     if (selectedChemicals.length !== 2)

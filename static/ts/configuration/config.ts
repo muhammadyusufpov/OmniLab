@@ -5,6 +5,7 @@ export interface Chemical {
     id: string;
     name: string;
     color: string;
+    state: 'solid' | 'liquid' | 'gas' | 'aqueous';
     photo?: string;
 }
 
@@ -50,6 +51,7 @@ export interface LabState {
     burnerActive: boolean;
     waterTemperatureC: number;
     waterVaporizedFraction: number;
+    waterCondensateG: number;
     waterBoilIntensity: number;
     clampActive: boolean;
     watchGlassActive: boolean;
@@ -442,6 +444,7 @@ let state: LabState = {
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
+    waterCondensateG: 0,
     waterBoilIntensity: 0,
     clampActive: false,
     watchGlassActive: false,
@@ -528,6 +531,26 @@ export function getLabEntryAttribution(): LabEntryAttribution {
 export function isSupportedReactionSetup(selectedChemicals: string[]): boolean {
     if (selectedChemicals.length !== 2) return false;
     return supportedReactionPairKeys.has([...selectedChemicals].sort().join('+'));
+}
+
+// These are sources for measured work, not vessels for a reaction result.
+export function isSourceGlassware(type: string | null): boolean {
+    return type === 'Reagent Bottle' || type === 'Volumetric Flask';
+}
+
+export function parseSavedSourceGlassware(type: string | null): string | null {
+    return isSourceGlassware(type) ? type : null;
+}
+
+export function canReceiveInGlassware(type: string | null, current: string[], incoming: string[]): boolean {
+    if (!isSourceGlassware(type)) return true;
+    // Keep a source to one substance. Its measured preparation and pouring
+    // remain available in the dedicated glassware panel.
+    return new Set([...current, ...incoming]).size <= 1;
+}
+
+export function canAnalyzeInGlassware(type: string | null, chemicals: string[]): boolean {
+    return !isSourceGlassware(type) && chemicals.length === 2;
 }
 
 export function getMatchingReactionGuides(

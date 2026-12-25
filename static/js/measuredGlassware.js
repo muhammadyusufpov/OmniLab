@@ -40,6 +40,7 @@
   let selectedBeaker = 'b1';
   let replayIndex = 0;
   let lidOpen = false;
+  let dripOpen = false;
   const capped = new Set(['Sample Vial', 'Reagent Bottle']);
   const lidButton = document.createElement('button');
   lidButton.type = 'button';
@@ -83,7 +84,7 @@
 
   function sourceChoices(result) {
     return [
-      ...result.sources.map((source) => ({id: source.source_id, label: `${source.chemical} · ${source.remaining_ml} mL in ${source.vessel_label}`, volume: Number(source.remaining_ml)})),
+      ...result.sources.map((source) => ({id: source.source_id, label: `${source.chemical} · ${source.remaining_ml} mL in ${source.vessel_label}`, volume: Number(source.remaining_ml), vessel: source.vessel})),
       ...Object.entries(result.beakers).slice(0, visibleBeakers).map(([id, beaker]) => ({
         id, label: `Beaker ${id.slice(1)} · ${beaker.volume_ml} mL`, volume: Number(beaker.volume_ml),
       })),
@@ -99,10 +100,10 @@
       const option = document.createElement('option');
       option.value = choice.id;
       option.textContent = choice.label;
-      option.disabled = choice.volume < (choice.id.startsWith('b') ? 1 : 0.1) || choice.id === selectedBeaker;
+      option.disabled = choice.volume < (choice.id.startsWith('b') ? 1 : choice.vessel === 'dropping_funnel' ? 0.05 : 0.1) || choice.id === selectedBeaker;
       sourceSelect.append(option);
     });
-    const available = choices.filter((choice) => choice.volume >= (choice.id.startsWith('b') ? 1 : 0.1) && choice.id !== selectedBeaker);
+    const available = choices.filter((choice) => choice.volume >= (choice.id.startsWith('b') ? 1 : choice.vessel === 'dropping_funnel' ? 0.05 : 0.1) && choice.id !== selectedBeaker);
     sourceSelect.value = available.some((choice) => choice.id === previous) ? previous : (available[0]?.id || '');
     const source = current.sources.find((item) => item.source_id === sourceSelect.value);
     window.omnilabMeasuredSource = source && selected
@@ -114,12 +115,18 @@
     transfer.hidden = choices.length === 0;
     byId('measured-glassware-pour').disabled = available.length === 0;
     const chosen = available.find((choice) => choice.id === sourceSelect.value);
-    amountInput.max = String(Math.min(100, chosen?.volume || 100, source?.vessel === 'dropping_funnel' ? 5 : 100));
+    const isDrip = source?.vessel === 'dropping_funnel';
+    byId('measured-drip-rate-label').hidden = !isDrip;
+    amountInput.max = String(Math.min(100, chosen?.volume || 100, isDrip ? 5 : 100));
     if (source?.vessel === 'burette') {
       amountInput.min = '0.1';
       amountInput.max = String(Math.min(5, chosen?.volume || 5));
       amountInput.step = '0.1';
       byId('measured-glassware-pour').textContent = 'Open stopcock';
+    } else if (isDrip) {
+      amountInput.min = '0.05';
+      amountInput.step = '0.05';
+      byId('measured-glassware-pour').textContent = 'Open tap';
     } else {
       amountInput.min = '1';
       amountInput.step = '1';
@@ -185,7 +192,7 @@
   }
 
   function renderRoutes(result) {
-    const transfers = (result.actions || []).filter((action) => action.type === 'transfer');
+    const transfers = (result.actions || []).filter((action) => action.type === 'transfer' || action.type === 'drip');
     routes.hidden = transfers.length === 0;
     routeList.replaceChildren();
     const sourceNames = new Map((result.sources || []).map((source) => [
@@ -200,7 +207,7 @@
       const path = document.createElement('span');
       path.textContent = `${from} → ${to}`;
       const amount = document.createElement('strong');
-      amount.textContent = ` · ${transfer.volume_ml} mL`;
+      amount.textContent = ` · ${transfer.volume_ml} mL${transfer.type === 'drip' ? ' by drops' : ''}`;
       item.append(path, amount);
       routeList.append(item);
     });
@@ -234,9 +241,9 @@
       if (step.type === 'prepare') {
         title.textContent = `Prepare ${step.chemical}`;
         detail.textContent = `${step.volume_ml} mL in source ${step.source_id}. ${step.sources_remaining_ml[step.source_id]} mL available.`;
-      } else if (step.type === 'transfer') {
+      } else if (step.type === 'transfer' || step.type === 'drip') {
         const beaker = step.beakers[step.destination_id];
-        title.textContent = `Transfer ${step.volume_ml} mL to Beaker ${step.destination_id.slice(1)}`;
+        title.textContent = `${step.type === 'drip' ? 'Add drops' : 'Transfer'} ${step.volume_ml} mL to Beaker ${step.destination_id.slice(1)}`;
         detail.textContent = `From ${step.source_id}. Calculated state: ${beaker.volume_ml} mL, HCl ${beaker.acid_mmol} mmol, NaOH ${beaker.base_mmol} mmol, theoretical NaCl ${beaker.theoretical_nacl_g} g.`;
       } else {
         title.textContent = 'Stir solution';
@@ -265,7 +272,7 @@
     const action = byId('measured-replay-action');
     if (step.type === 'prepare') {
       action.textContent = `${step.chemical} source ${step.source_id} prepared. No beaker changed.`;
-    } else if (step.type === 'transfer') {
+    } else if (step.type === 'transfer' || step.type === 'drip') {
       action.textContent = `${step.volume_ml} mL moved from ${step.source_id} to Beaker ${step.destination_id.slice(1)}. Calculated state after transfer:`;
     } else {
       action.textContent = 'Solution stirred. Calculated chemical amounts did not change.';
@@ -348,6 +355,67 @@
     }
   }
 
+  async function drip() {
+    if (dripOpen || !current || !amountInput.reportValidity() || !sourceSelect.value) return;
+    if (actions.length >= 24) {
+      showError('This exercise supports up to 24 preparation and transfer actions. Reset to start again.');
+      return;
+    }
+    const sourceId = sourceSelect.value;
+    const destinationId = selectedBeaker;
+    const source = current.sources.find((item) => item.source_id === sourceId);
+    if (source?.vessel !== 'dropping_funnel') return;
+    const targetDrops = Math.min(Math.round(Number(amountInput.value) * 20), Math.floor(Number(source.remaining_ml) * 20));
+    if (!targetDrops) return;
+    const rate = Number(byId('measured-drip-rate').value);
+    const actionGeneration = generation;
+    const progress = byId('measured-delivery-progress');
+    const close = byId('measured-drip-close');
+    const controls = [...panel.querySelectorAll('button')].filter((button) => button !== close);
+    const fields = [sourceSelect, amountInput, byId('measured-drip-rate')];
+    error.hidden = true;
+    dripOpen = true;
+    close.hidden = false;
+    progress.hidden = false;
+    controls.forEach((button) => { button.disabled = true; });
+    fields.forEach((field) => { field.disabled = true; });
+    let delivered = 0;
+    try {
+      for (let drop = 1; dripOpen && drop <= targetDrops; drop += 1) {
+        const volume = (drop / 20).toFixed(2);
+        const action = {type: 'drip', source_id: sourceId, destination_id: destinationId, volume_ml: volume};
+        const response = await fetch(panel.dataset.apiUrl, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value},
+          body: JSON.stringify({actions: [...(delivered ? actions.slice(0, -1) : actions), action]}),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'The drop could not be delivered.');
+        if (actionGeneration !== generation) return;
+        // The last action is this tap opening. Replace its cumulative amount after each confirmed drop.
+        if (delivered) actions.pop();
+        actions.push(action);
+        delivered = drop;
+        render(result);
+        progress.textContent = `Tap open · ${drop} drop${drop === 1 ? '' : 's'} · ${volume} mL delivered · ${result.sources.find((item) => item.source_id === sourceId).remaining_ml} mL left`;
+        controls.forEach((button) => { button.disabled = true; });
+        save();
+        if (drop < targetDrops && dripOpen) await new Promise((resolve) => setTimeout(resolve, 1000 / rate));
+      }
+    } catch (reason) {
+      if (actionGeneration === generation) showError(reason.message || 'The tap stopped.');
+    } finally {
+      if (actionGeneration === generation) {
+        dripOpen = false;
+        close.hidden = true;
+        fields.forEach((field) => { field.disabled = false; });
+        controls.forEach((button) => { button.disabled = false; });
+        if (current) updateSelection();
+        progress.textContent = `Tap closed · ${delivered} drop${delivered === 1 ? '' : 's'} delivered`;
+      }
+    }
+  }
+
   window.addEventListener('omnilab:glassware-selected', (event) => {
     const next = vessels[event.detail.type] || null;
     if (current && instruments.has(selected?.label) && instruments.has(event.detail.type)) {
@@ -381,6 +449,9 @@
     routeList.replaceChildren();
     byId('measured-glassware-transfer').hidden = true;
     byId('measured-instrument-reading').hidden = true;
+    dripOpen = false;
+    byId('measured-drip-close').hidden = true;
+    byId('measured-drip-rate-label').hidden = true;
     byId('measured-delivery-progress').hidden = true;
     error.hidden = true;
     for (const button of panel.querySelectorAll('button')) button.disabled = false;
@@ -416,8 +487,13 @@
   });
   byId('measured-glassware-pour').addEventListener('click', () => {
     if (!current || !amountInput.reportValidity() || !sourceSelect.value) return;
+    if (current.sources.some((item) => item.source_id === sourceSelect.value && item.vessel === 'dropping_funnel')) {
+      drip();
+      return;
+    }
     act({type: 'transfer', source_id: sourceSelect.value, destination_id: selectedBeaker, volume_ml: amountInput.value});
   });
+  byId('measured-drip-close').addEventListener('click', () => { dripOpen = false; });
   byId('measured-add-beaker').addEventListener('click', () => {
     if (visibleBeakers >= 3) return;
     visibleBeakers += 1;
