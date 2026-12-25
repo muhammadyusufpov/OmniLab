@@ -689,6 +689,26 @@ OBSERVATION_PROFILES = {
     frozenset({"AgNO3", "NaCl"}): (0, 180, "White silver chloride settles beneath a clear solution."),
     frozenset({"AgNO3", "KI"}): (0, 180, "Yellow silver iodide settles beneath a clear solution."),
     frozenset({"CuSO4", "KOH"}): (0, 600, "Blue copper hydroxide remains as a gelatinous solid."),
+    frozenset({"Ca(OH)2", "CO2"}): (
+        0, 300,
+        "White calcium carbonate remains suspended or settles in the water. Excess carbon dioxide can change this result.",
+    ),
+    frozenset({"BaCl2", "Na2CO3"}): (
+        0, 300,
+        "White barium carbonate settles beneath a clear sodium chloride solution.",
+    ),
+    frozenset({"AlCl3", "NaOH"}): (
+        0, 600,
+        "White gelatinous aluminum hydroxide settles beneath a clear sodium chloride solution. Excess hydroxide can dissolve it.",
+    ),
+    frozenset({"MgSO4", "NaOH"}): (
+        0, 600,
+        "White magnesium hydroxide settles beneath a clear sodium sulfate solution.",
+    ),
+    frozenset({"HgCl2", "NaOH"}): (
+        0, 300,
+        "Yellow mercury(II) oxide settles beneath a clear sodium chloride solution. Keep the entire virtual mixture designated as hazardous waste.",
+    ),
 }
 
 for (first, second), (*_, profile) in REQUESTED_CASES.items():
