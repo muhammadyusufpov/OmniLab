@@ -3,9 +3,17 @@
   const panel = byId('volumetric-preparation');
   const parent = byId('measured-glassware');
   const key = 'volumetricPreparation:v1';
+  const groundSampleKey = 'groundNaClSample:v1';
   const actions = [];
   let selected = false;
   let busy = false;
+
+  function hasGroundSample() {
+    try {
+      const sample = JSON.parse(window.omnilabLabStorage.getItem(groundSampleKey) || 'null');
+      return sample?.chemical === 'NaCl' && sample.mass_g === 0.6 && sample.form === 'powder';
+    } catch (_) { return false; }
+  }
 
   function save() {
     try { window.omnilabLabStorage.setItem(key, JSON.stringify(actions)); }
@@ -25,10 +33,12 @@
     byId('volumetric-dissolve').disabled = busy || stage !== 2;
     byId('volumetric-fill-mark').disabled = busy || stage !== 3;
     byId('volumetric-sample-mass').disabled = stage !== 0;
+    byId('volumetric-use-ground-sample').hidden = stage !== 0 || !hasGroundSample();
+    byId('volumetric-use-ground-sample').disabled = busy;
     byId('volumetric-water-volume').disabled = stage !== 1;
     const messages = [
       'Empty flask. Add a measured solid sodium chloride sample.',
-      `${result.sample_mass_g} g NaCl in the flask. Add water.`,
+      `${result.sample_mass_g} g ${actions[0]?.source === 'ground_sample' ? 'ground ' : ''}NaCl in the flask. Add water.`,
       `${result.sample_mass_g} g NaCl with ${result.water_added_ml} mL added water. Dissolve the sample.`,
       `NaCl dissolved. Fill to the single 100 mL mark and mix.`,
       `Homogeneous NaCl solution at 100 mL · calculated concentration ${result.molarity_mol_l} mol/L.`,
@@ -57,6 +67,9 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'This flask step could not run.');
       actions.push(action);
+      if (action.source === 'ground_sample') {
+        try { window.omnilabLabStorage.removeItem(groundSampleKey); } catch (_) { /* Optional storage. */ }
+      }
       save();
       busy = false;
       render(result);
@@ -106,6 +119,10 @@
     const input = byId('volumetric-sample-mass');
     if (input.reportValidity()) act({type: 'add_sample', chemical: 'NaCl', mass_g: input.value});
   });
+  byId('volumetric-use-ground-sample').addEventListener('click', () => {
+    if (hasGroundSample()) act({type: 'add_sample', chemical: 'NaCl', mass_g: '0.6', source: 'ground_sample'});
+  });
+  window.addEventListener('omnilab:ground-sample-ready', () => { if (selected) readCurrent().then(render); });
   byId('volumetric-add-water').addEventListener('click', () => {
     const input = byId('volumetric-water-volume');
     if (input.reportValidity()) act({type: 'add_water', volume_ml: input.value});
