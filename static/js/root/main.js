@@ -10,6 +10,10 @@ import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
 import { liquidGlassware } from '../rendering/glassware.js';
 import { advanceWaterHeating, getCondenserSupply } from '../physics/waterHeating.js';
 import { removeStorageValue, writeStorageValue } from '../storage/storage.js';
+window.omnilabGetWorkbenchVessel = () => {
+    const state = config.getLabState();
+    return state.apparatusSelected ? state.glasswareType || state.currentVessel : null;
+};
 document.addEventListener("DOMContentLoaded", function () {
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
