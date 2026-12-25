@@ -45,6 +45,7 @@ globalThis.window = {
 };
 globalThis.document = {
     addEventListener() {},
+    dispatchEvent() {},
     getElementById: id => id === 'lab-canvas' ? canvas : [...cards, ...tools].find(card => card.id === id) || null,
     querySelector: () => null,
     querySelectorAll: selector => selector === '.apparatus-option-card[id^="opt-"]' ? cards : [],
