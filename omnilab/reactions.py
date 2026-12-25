@@ -197,7 +197,9 @@ REACTION_MATRIX = {
             "Sodium chloride dissolves in water and dissociates into hydrated "
             "sodium and chloride ions. Water is the solvent and is not "
             "consumed, so it appears on both sides of this process equation. "
-            "This is dissolution rather than formation of a new compound."
+            "This is dissolution rather than formation of a new compound. "
+            "Without sample mass and water volume, the model cannot say "
+            "that all crystals dissolve or calculate a concentration."
         ),
         (
             "Wear eye protection when handling laboratory solutions.",
@@ -637,8 +639,8 @@ REQUESTED_CASES = {
     ("Fe", "H2SO4"): ("bubble", "Fe(s) + H2SO4(aq) -> FeSO4(aq) + H2(g)", "Iron releases hydrogen slowly into dilute sulfuric acid. Iron(II) sulfate gives the liquid a pale green tint.", None, (10, 3600, "Bubbles stop. Iron may remain in a pale green iron(II) solution.")),
     ("H2O2", "KI"): ("bubble", "2H2O2(aq) -> 2H2O(l) + O2(g)", "Iodide can catalyze peroxide decomposition. Oxygen escapes; the catalyst is not consumed in this net equation. Brown iodine may appear in acidic peroxide mixtures, which this pathway does not model.", None, (1, 20, "Foam subsides. Water and dissolved iodide remain.")),
     ("CuSO4", "NH3"): ("precipitate", "CuSO4(aq) + 2NH3(aq) + 2H2O(l) -> Cu(OH)2(s) + (NH4)2SO4(aq)", "A small amount of aqueous ammonia forms pale blue copper(II) hydroxide. Excess ammonia can dissolve it as a deep-blue complex.", "#5ba7d1", (0, 600, "Pale blue copper hydroxide settles beneath the liquid.")),
-    ("CuSO4", "Fe"): ("none", "Fe(s) + CuSO4(aq) -> FeSO4(aq) + Cu(s)", "Iron displaces copper. Reddish copper coats the metal while the blue liquid gradually becomes pale green.", None, (10, 1800, "Reddish copper remains on the metal or bottom; a pale green iron(II) solution remains.")),
-    ("CuSO4", "Zn"): ("none", "Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)", "Zinc displaces copper. Reddish copper coats the metal while the blue liquid gradually clears.", None, (10, 1800, "Reddish copper remains on the metal or bottom; a clear zinc solution remains.")),
+    ("CuSO4", "Fe"): ("none", "Fe(s) + CuSO4(aq) -> FeSO4(aq) + Cu(s)", "Iron displaces copper. Reddish copper coats the metal. With excess iron, the blue liquid can become pale green; without amounts, the final color is unknown.", None, (10, 1800, "Reddish copper may coat the metal; the final liquid color depends on how much iron reacted.")),
+    ("CuSO4", "Zn"): ("none", "Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)", "Zinc displaces copper. Reddish copper coats the metal. With excess zinc, the blue liquid can clear; without amounts, the final color is unknown.", None, (10, 1800, "Reddish copper may coat the metal; the final liquid color depends on how much zinc reacted.")),
     ("NH3", "HCl"): ("fume", "NH3(g) + HCl(g) -> NH4Cl(s)", "Concentrated ammonia and hydrogen chloride vapors meet above the liquids and form a white ammonium chloride aerosol. Mixing dilute solutions does not give this visible fume effect.", None, (1, 20, "White fumes disperse; a thin white ammonium chloride deposit may remain.")),
     ("AlCl3", "H2O"): ("none", "AlCl3(s) + 3H2O(l) -> Al(OH)3(s) + 3HCl(aq)", "Anhydrous aluminum chloride hydrolyzes and releases heat. This simplified net result does not predict a visible HCl fume cloud from an unknown sample.", None, (0, 10, "A warm acidic mixture remains; a pale solid may persist.")),
     ("Cu", "HNO3"): ("fume", "Cu(s) + 4HNO3(aq) -> Cu(NO3)2(aq) + 2NO2(g) + 2H2O(l)", "Concentrated nitric acid oxidizes copper. Toxic brown nitrogen dioxide escapes and a blue-green copper solution remains.", None, (1, 60, "Brown gas disperses. A blue-green copper(II) nitrate solution remains.")),
@@ -673,6 +675,9 @@ CONDITIONED_PAIRS = {
     frozenset({"CO", "O2"}): "ignition",
     frozenset({"NH3", "HCl"}): "concentrated",
     frozenset({"Cu", "HNO3"}): "concentrated",
+    frozenset({"AgCl", "NH3"}): "excess",
+    frozenset({"CO2", "NaOH"}): "excess_base",
+    frozenset({"H2S", "NaOH"}): "excess_base",
     frozenset({"Zn", "H2SO4"}): "dilute",
     frozenset({"Fe", "H2SO4"}): "dilute",
     frozenset({"Na", "H2SO4"}): "dilute",
@@ -681,6 +686,8 @@ CONDITIONED_PAIRS = {
 # Timings are bounded teaching cues, not predictions for unknown quantities or
 # concentrations. The final description remains after transient effects stop.
 OBSERVATION_PROFILES = {
+    frozenset({"NaCl", "H2O"}): (0, 30, "Dissolved ions remain in water; undissolved salt may remain when the amount is unknown."),
+    frozenset({"HCl", "NaOH"}): (0, 30, "Water and dissolved sodium chloride form where the reagents meet. Final pH and excess reagent are unknown without measured amounts."),
     frozenset({"CH3COOH", "NaHCO3"}): (0, 30, "Bubbles settle. A clear acetate solution remains; excess solid may remain."),
     frozenset({"HCl", "Na2CO3"}): (0, 15, "Bubbles settle. A clear salt solution remains; excess solid may remain."),
     frozenset({"Zn", "HCl"}): (2, 180, "Hydrogen release slows. The zinc shrinks and a clear zinc chloride solution remains."),
@@ -742,7 +749,7 @@ for first, second in ADDITIONAL_PRECIPITATES:
 def observed_reaction(selected_chemicals, conditions=None):
     """Return a modeled observation only when every required condition exists."""
     key = reaction_key(selected_chemicals)
-    if key is None or key == frozenset({"NaCl", "H2O"}):
+    if key is None:
         return None
     conditions = conditions or set()
     required = CONDITIONED_PAIRS.get(key)
@@ -774,15 +781,27 @@ def observed_reaction(selected_chemicals, conditions=None):
     final_colors = {
         frozenset({"Fe", "HCl"}): "#b5cfa2",
         frozenset({"Fe", "H2SO4"}): "#b5cfa2",
-        frozenset({"CuSO4", "Fe"}): "#b5cfa2",
-        frozenset({"CuSO4", "Zn"}): "#e7f6fa",
         frozenset({"Cu", "HNO3"}): "#317f94",
     }
+    if "excess_metal" in conditions and key == frozenset({"CuSO4", "Fe"}):
+        final_colors[key] = "#b5cfa2"
+        reaction["observation"] = {
+            "onset_seconds": 10,
+            "duration_seconds": 1800,
+            "remains": "Reddish copper remains on the iron. A pale green iron(II) solution remains.",
+        }
+    if "excess_metal" in conditions and key == frozenset({"CuSO4", "Zn"}):
+        final_colors[key] = "#e7f6fa"
+        reaction["observation"] = {
+            "onset_seconds": 10,
+            "duration_seconds": 1800,
+            "remains": "Reddish copper remains on the zinc. The zinc solution has cleared.",
+        }
     if reaction is not None and key in final_colors:
         reaction["solution_color"] = final_colors[key]
     if reaction is not None and reaction["effect"] == "fume":
         reaction["fume_color"] = "#a25c36" if key == frozenset({"Cu", "HNO3"}) else "#e8ecef"
-    if reaction is not None and key in OBSERVATION_PROFILES:
+    if reaction is not None and key in OBSERVATION_PROFILES and "observation" not in reaction:
         onset, duration, remains = OBSERVATION_PROFILES[key]
         reaction["observation"] = {
             "onset_seconds": onset,
