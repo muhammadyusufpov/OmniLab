@@ -339,6 +339,7 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
         }
         const isActive = !state.burnerActive;
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
+        document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
         if (status) status.textContent = sample
             ? (isActive

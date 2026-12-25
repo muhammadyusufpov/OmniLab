@@ -20,7 +20,7 @@ const DEFAULT_REACTION_INSTRUCTION = `
         </a>
     </div>
 `;
-const DEMO_REACTION_INSTRUCTION = '<p class="text-center mt-5 lab-instruction">This setup is ready. Select Analyze Chemical Reaction to see the result.</p>';
+const DEMO_REACTION_INSTRUCTION = '<p class="text-center mt-5 lab-instruction">Loading this reaction in the lab...</p>';
 const FIRST_EXPERIMENT_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
         <p class="lab-instruction mb-2">Follow the highlighted control through four short steps. Your equation, explanation, and safety rules will appear here.</p>
@@ -243,7 +243,7 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
         const timing = observationBlock.querySelector('.reaction-observation-timing');
         const remains = observationBlock.querySelector('.reaction-observation-remains');
         if (timing)
-            timing.textContent = `Teaching cue: starts after about ${reaction.observation.onset_seconds} s and lasts about ${reaction.observation.duration_seconds} s. Actual timing depends on the setup.`;
+            timing.textContent = `Starts after about ${reaction.observation.onset_seconds} s; visible process lasts about ${reaction.observation.duration_seconds} s. Timing depends on amount and concentration.`;
         if (remains)
             remains.textContent = `At the end: ${reaction.observation.remains}`;
     }
@@ -468,6 +468,9 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
     refreshChemicalMenuGuidance();
     updateAnalysisAvailability();
     closeAllPopovers();
+    if (config.getLabState().selectedChemicals.length === 2) {
+        fireAIAnalysis();
+    }
 }
 export function drop(ev) {
     ev.preventDefault();
@@ -612,10 +615,7 @@ export function fireAIAnalysis() {
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
     formData.append('heat', String(state.burnerActive));
-    for (const condition of ['dilute', 'concentrated', 'excess', 'excess-base', 'excess-metal']) {
-        const selected = document.getElementById(`reaction-${condition}`);
-        formData.append(condition.replace('-', '_'), String(selected?.checked === true));
-    }
+    formData.append('lab_sample', 'true');
     fetch('/ai_insights/', {
         method: 'POST',
         headers: {
@@ -714,7 +714,7 @@ export function fireAIAnalysis() {
                 stage: 'response',
                 duration_ms: Math.round(performance.now() - analysisStartedAt)
             });
-            renderReactionRetry(panel);
+            renderStatusMessage(panel, 'Reaction unavailable', resData.message || REACTION_RETRY_MESSAGE, 'info');
         }
     })
         .catch(() => {
@@ -734,6 +734,17 @@ export function fireAIAnalysis() {
     });
 }
 document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener('lab:burner-changed', () => {
+        if (config.getLabState().selectedChemicals.length !== 2)
+            return;
+        activeAnalysisController?.abort();
+        activeAnalysisController = null;
+        currentAnalysisRunId += 1;
+        setAnalysisPending(false);
+        stopObservationTimer();
+        cancelReactionEffects();
+        fireAIAnalysis();
+    });
     const reactionDemo = config.getReactionDemoConfig();
     const chemicalsStorageKey = config.getLabStorageKey('savedChemicals');
     const liquidColorStorageKey = config.getLabStorageKey('savedLiquidColor');
@@ -825,6 +836,8 @@ document.addEventListener("DOMContentLoaded", () => {
         panel.innerHTML = reactionDemo && preparedChemicals.length > 0
             ? DEMO_REACTION_INSTRUCTION
             : getDefaultReactionInstruction();
+        if (reactionDemo && preparedChemicals.length === 2)
+            fireAIAnalysis();
     }
 });
 //# sourceMappingURL=interactions.js.map

@@ -306,6 +306,7 @@ export function selectVessel(type) {
         }
         const isActive = !state.burnerActive;
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
+        document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
         if (status)
             status.textContent = sample

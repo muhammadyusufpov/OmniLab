@@ -206,7 +206,7 @@ for content in _GUIDE_CONTENT:
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": " + ".join(formula for _name, formula in content["pair"]),
-        "title": "Prepared chemistry example, ready to analyze",
+        "title": "Prepared chemistry example, ready to explore",
         "page_title": content["page_title"],
-        "page_description": "Open the supported pair, then select Analyze for an educational prediction.",
+        "page_description": "Open the supported pair to see an educational reaction result in the lab.",
     }

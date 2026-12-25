@@ -209,9 +209,9 @@ for item in CONTENT:
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": " + ".join(part["formula"] for part in reactants),
-        "title": f"{name}, ready to analyze",
+        "title": f"{name}, ready to explore",
         "page_title": f"OmniLab - {name} prepared example",
-        "page_description": "Open the supported pair, then select Analyze for an educational prediction.",
+        "page_description": "Open the supported pair to see an educational reaction result in the lab.",
     }
 
 # Preserve the full researched guide already staged in PR #132.
@@ -234,7 +234,7 @@ CYCLE47_GUIDES["silver-chloride-ammonia"] = {'route_name': 'guide_silver_chlorid
                 'the silver has vanished.',
  'reactants': [{'name': 'Silver chloride', 'formula': 'AgCl'},
                {'name': 'Ammonia', 'formula': 'NH3'}],
- 'setup_summary': 'The browser selects silver chloride and ammonia. Select Analyze to read the '
+ 'setup_summary': 'The browser selects silver chloride and ammonia. Read the '
                   'supported equation and three safety notes.',
  'cta_label': 'Try the prepared reaction',
  'equation': 'AgCl(s) + 2NH3(aq) -> [Ag(NH3)2]+(aq) + Cl-(aq)',
