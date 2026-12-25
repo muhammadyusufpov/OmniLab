@@ -6,7 +6,7 @@ const nameInput = document.getElementById('save-experiment-name');
 const noteInput = document.getElementById('save-experiment-note');
 const error = document.getElementById('save-experiment-error');
 const submit = document.getElementById('save-experiment-submit');
-const keys = ['savedChemicals', 'savedLiquidColor', 'savedReaction', 'twoVessels', 'measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1', 'experimentalApparatus:v1', 'measurementInstruments:v1'];
+const keys = ['savedChemicals', 'savedLiquidColor', 'savedReaction', 'savedGlasswareType', 'twoVessels', 'measuredGlassware:v1', 'manualGlassware:v1', 'physicalTools:v1', 'experimentalApparatus:v1', 'measurementInstruments:v1'];
 
 button?.addEventListener('click', () => {
     status.textContent = '';

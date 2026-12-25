@@ -7,6 +7,22 @@ export interface ReactionResult {
     safety: string;
     effect: SupportedReactionEffect;
     precipitate_color?: SupportedPrecipitateColor;
+    observation?: { onset_seconds: number; duration_seconds: number; remains: string };
+}
+
+export function normalizeObservation(value: unknown): ReactionResult['observation'] {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+    const candidate = value as Record<string, unknown>;
+    return typeof candidate.onset_seconds === 'number'
+        && Number.isFinite(candidate.onset_seconds)
+        && candidate.onset_seconds >= 0
+        && typeof candidate.duration_seconds === 'number'
+        && Number.isFinite(candidate.duration_seconds)
+        && candidate.duration_seconds > 0
+        && candidate.duration_seconds <= 3600
+        && isNonEmptyString(candidate.remains)
+        ? { onset_seconds: candidate.onset_seconds, duration_seconds: candidate.duration_seconds, remains: candidate.remains.trim() }
+        : undefined;
 }
 
 const SUPPORTED_REACTION_EFFECTS = new Set<SupportedReactionEffect>([
@@ -83,12 +99,14 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
             effect,
             candidate.precipitate_color
         );
+        const observation = normalizeObservation(candidate.observation);
 
         return {
             equation,
             explanation,
             safety,
             effect,
+            ...(observation ? { observation } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})
