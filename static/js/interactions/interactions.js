@@ -243,7 +243,7 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
         const timing = observationBlock.querySelector('.reaction-observation-timing');
         const remains = observationBlock.querySelector('.reaction-observation-remains');
         if (timing)
-            timing.textContent = `Starts after about ${reaction.observation.onset_seconds} s; visible process lasts about ${reaction.observation.duration_seconds} s. Timing depends on amount and concentration.`;
+            timing.textContent = `Teaching cue: starts after about ${reaction.observation.onset_seconds} s and lasts about ${reaction.observation.duration_seconds} s. Actual timing depends on the setup.`;
         if (remains)
             remains.textContent = `At the end: ${reaction.observation.remains}`;
     }
