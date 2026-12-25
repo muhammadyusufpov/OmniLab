@@ -1,6 +1,7 @@
 import * as config from '../configuration/config.js';
 import { captureLabSetupStarted } from '../analytics/analytics.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
+import { removeStorageValue } from '../storage/storage.js';
 const illustratedSamples = new Map([
     ['H2O', 0], ['HCl', 1], ['NH3', 2], ['H2SO4', 3],
     ['HNO3', 4], ['CH3COOH', 5], ['CuSO4', 6], ['AgNO3', 7],
@@ -334,6 +335,7 @@ export function selectVessel(type) {
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
             burnerActive: state.burnerActive
         });
+        removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
         window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', {
             detail: { type: type === 'cylinder' ? 'Graduated Cylinder' : null }
         }));

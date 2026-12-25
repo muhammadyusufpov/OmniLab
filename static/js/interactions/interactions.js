@@ -63,18 +63,22 @@ function getAnalysisAvailabilityMessage(selectedChemicals) {
     return 'Add two chemicals from a supported reaction pair.';
 }
 function updateAnalysisAvailability() {
-    const selectedChemicals = config.getLabState().selectedChemicals;
+    const state = config.getLabState();
+    const selectedChemicals = state.selectedChemicals;
     syncMolecularAtoms(selectedChemicals);
-    const setupIsSupported = selectedChemicals.length === 2;
+    const setupIsSupported = config.canAnalyzeInGlassware(state.glasswareType, selectedChemicals);
     const analyzeBtn = document.getElementById('btn-fire-analysis');
     const availabilityMessage = document.getElementById('analysis-availability-message');
     if (analyzeBtn) {
         analyzeBtn.disabled = activeAnalysisController !== null || !setupIsSupported;
     }
     if (availabilityMessage) {
-        availabilityMessage.textContent = getAnalysisAvailabilityMessage(selectedChemicals);
-        availabilityMessage.hidden = !(selectedChemicals.length === 1
-            && config.getCompatibleReactionPartners(selectedChemicals[0]).length === 0);
+        availabilityMessage.textContent = config.isSourceGlassware(state.glasswareType)
+            ? `${state.glasswareType} is for preparation or pouring. Transfer into a reaction vessel to analyze.`
+            : getAnalysisAvailabilityMessage(selectedChemicals);
+        availabilityMessage.hidden = !config.isSourceGlassware(state.glasswareType)
+            && !(selectedChemicals.length === 1
+                && config.getCompatibleReactionPartners(selectedChemicals[0]).length === 0);
     }
 }
 function setAnalysisPending(pending) {
@@ -368,6 +372,12 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
             status.textContent = `${state.glasswareType} cannot receive a liquid chemical in this lab setup.`;
         return;
     }
+    if (!isSecondDestination() && !config.canReceiveInGlassware(state.glasswareType, state.selectedChemicals, [name])) {
+        const status = document.getElementById('glassware-status');
+        if (status)
+            status.textContent = `${state.glasswareType} holds one substance. Use a reaction vessel to combine chemicals.`;
+        return;
+    }
     currentChatResult = null;
     if (isSecondDestination()) {
         addToSecond(name, color);
@@ -461,6 +471,7 @@ export function resetLaboratory() {
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));
     removeStorageValue(config.getLabStorageKey('savedReaction'));
+    removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
     currentAnalysisRunId += 1;
     activeAnalysisController?.abort();
     activeAnalysisController = null;
@@ -523,6 +534,7 @@ export function resetLaboratory() {
     drawVesselAndFluid();
 }
 window.addEventListener?.('omnilab:vessels-changed', updateAnalysisAvailability);
+window.addEventListener?.('omnilab:apparatus-changed', updateAnalysisAvailability);
 window.addEventListener?.('omnilab:vessel-transfer', () => {
     currentAnalysisRunId += 1;
     activeAnalysisController?.abort();
@@ -549,7 +561,7 @@ export function fireAIAnalysis() {
     if (activeAnalysisController)
         return;
     const state = config.getLabState();
-    if (state.selectedChemicals.length !== 2) {
+    if (!config.canAnalyzeInGlassware(state.glasswareType, state.selectedChemicals)) {
         updateAnalysisAvailability();
         return;
     }
@@ -686,6 +698,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const chemicalsStorageKey = config.getLabStorageKey('savedChemicals');
     const liquidColorStorageKey = config.getLabStorageKey('savedLiquidColor');
     const reactionStorageKey = config.getLabStorageKey('savedReaction');
+    const glasswareStorageKey = config.getLabStorageKey('savedGlasswareType');
+    const savedGlasswareType = readStorageValue(glasswareStorageKey);
+    const restoredGlasswareType = config.parseSavedSourceGlassware(savedGlasswareType);
+    if (savedGlasswareType && !restoredGlasswareType) {
+        removeStorageValue(glasswareStorageKey);
+    }
+    if (restoredGlasswareType) {
+        config.updateLabState({ glasswareType: restoredGlasswareType, apparatusSelected: true });
+    }
     const storedChemicals = readStorageValue(chemicalsStorageKey);
     const savedChemicals = config.parseSavedChemicals(storedChemicals);
     const storedLiquidColor = readStorageValue(liquidColorStorageKey);
@@ -739,7 +760,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     const savedData = readStorageValue(reactionStorageKey);
     const savedReaction = parseSavedReactionResult(savedData);
-    if (savedReaction) {
+    if (savedReaction && !config.isSourceGlassware(config.getLabState().glasswareType)) {
         writeStorageValue(reactionStorageKey, JSON.stringify(savedReaction));
         renderReactionResult(panel, savedReaction, preparedChemicals);
         if (savedReaction.effect === 'precipitate') {
