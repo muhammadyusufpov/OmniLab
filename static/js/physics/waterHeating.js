@@ -33,7 +33,12 @@ export function getHeatingSample(state) {
 export function advanceWaterHeating(state, elapsedSeconds) {
     const sample = getHeatingSample(state);
     if (!sample)
-        return { waterTemperatureC: 25, waterVaporizedFraction: 0, waterBoilIntensity: 0 };
+        return {
+            waterTemperatureC: 25,
+            waterVaporizedFraction: state.currentLiquidVol > 0 && state.selectedChemicals.includes('H2O')
+                ? state.waterVaporizedFraction : 0,
+            waterBoilIntensity: 0,
+        };
     let temperature = state.waterTemperatureC;
     let vaporized = state.waterVaporizedFraction;
     // The solute remains while water evaporates, so molality rises.
@@ -66,5 +71,13 @@ export function advanceWaterHeating(state, elapsedSeconds) {
         waterVaporizedFraction: vaporized,
         waterBoilIntensity: intensity,
     };
+}
+// The bounded heating model starts with 100 g of pure water. Only vapor that
+// was made on this bench can enter the condenser.
+export function getCondenserSupply(state) {
+    if (state.glasswareType !== 'Condenser' || state.selectedChemicals.length !== 1
+        || state.selectedChemicals[0] !== 'H2O')
+        return 0;
+    return Math.max(0, 100 * state.waterVaporizedFraction - state.waterCondensateG);
 }
 //# sourceMappingURL=waterHeating.js.map
