@@ -757,6 +757,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const chemicalsStorageKey = config.getLabStorageKey('savedChemicals');
     const liquidColorStorageKey = config.getLabStorageKey('savedLiquidColor');
     const reactionStorageKey = config.getLabStorageKey('savedReaction');
+    const workbenchVesselKey = config.getLabStorageKey('savedWorkbenchVessel');
+    const savedWorkbenchVessel = readStorageValue(workbenchVesselKey);
+    const restoredWorkbenchVessel = config.parseSavedWorkbenchVessel(savedWorkbenchVessel);
+    if (savedWorkbenchVessel && !restoredWorkbenchVessel) {
+        removeStorageValue(workbenchVesselKey);
+    }
     const glasswareStorageKey = config.getLabStorageKey('savedGlasswareType');
     const savedGlasswareType = readStorageValue(glasswareStorageKey);
     const restoredGlasswareType = config.parseSavedSourceGlassware(savedGlasswareType);
@@ -781,21 +787,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const preparedChemicals = savedChemicals
         ?? reactionDemo?.selectedChemicals
         ?? [];
+    const sodiumChlorineSetup = preparedChemicals.includes('Na') &&
+        preparedChemicals.every(chemical => chemical === 'Na' || chemical === 'Cl2');
+    const previousVessel = config.getLabState();
+    const vesselType = restoredWorkbenchVessel || restoredGlasswareType || reactionDemo?.vessel
+        || (previousVessel.apparatusSelected ? previousVessel.glasswareType || previousVessel.currentVessel : null)
+        || (preparedChemicals.length ? (sodiumChlorineSetup ? 'beaker' : 'flask') : null);
+    if (vesselType) {
+        const standardVessel = ['flask', 'beaker', 'tube', 'cylinder'].includes(vesselType);
+        config.updateLabState({
+            currentVessel: standardVessel ? vesselType : previousVessel.currentVessel,
+            glasswareType: standardVessel ? null : vesselType,
+            apparatusSelected: true
+        });
+    }
     if (savedChemicals === null && reactionDemo) {
         writeStorageValue(chemicalsStorageKey, JSON.stringify(reactionDemo.selectedChemicals));
         writeStorageValue(liquidColorStorageKey, reactionDemo.liquidColor);
     }
     if (preparedChemicals.length > 0) {
         config.updateLabState({
-            selectedChemicals: preparedChemicals,
-            currentVessel: reactionDemo?.vessel || config.getLabState().currentVessel
+            selectedChemicals: preparedChemicals
         });
         const mixtureEl = document.getElementById('current-mixture');
         if (mixtureEl) {
             mixtureEl.innerText = preparedChemicals.join(' + ');
         }
-        const sodiumChlorineSetup = preparedChemicals.includes('Na') &&
-            preparedChemicals.every(chemical => chemical === 'Na' || chemical === 'Cl2');
         const vol = sodiumChlorineSetup ? 0 : Math.min(preparedChemicals.length * 30, 210);
         config.updateLabState({
             targetLiquidVol: vol,
@@ -814,7 +831,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (preparedLiquidColor) {
         config.updateLabState({ liquidColor: preparedLiquidColor });
     }
-    if (preparedChemicals.length > 0 || preparedLiquidColor) {
+    if (vesselType) {
         drawVesselAndFluid();
     }
     const panel = document.getElementById('ai-response-content');
