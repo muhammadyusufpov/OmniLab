@@ -124,6 +124,10 @@ function filter() {
         announce('Analyze a supported reaction that forms a precipitate before filtering.');
         return;
     }
+    if (state.precipitateStartedAtMs > 0 && performance.now() - state.precipitateStartedAtMs < 6000) {
+        announce('Let the visible solid settle before filtering.');
+        return;
+    }
     if (state.pipetteAmount > 0) {
         announce('Return the pipette sample before filtering.');
         return;

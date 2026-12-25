@@ -48,6 +48,7 @@ export interface LabState {
     explosionParticles: Particle[];
     isBubbling: boolean;
     precipitateColor: '#5ba7d1' | '#f2c94c' | '#f5f3ea' | null;
+    precipitateStartedAtMs: number;
     burnerActive: boolean;
     waterTemperatureC: number;
     waterVaporizedFraction: number;
@@ -441,6 +442,7 @@ let state: LabState = {
     explosionParticles: [],
     isBubbling: false,
     precipitateColor: null,
+    precipitateStartedAtMs: 0,
     burnerActive: false,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
