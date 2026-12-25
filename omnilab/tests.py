@@ -1128,7 +1128,7 @@ class GuideLibraryPageTests(TestCase):
                     f'href="{prepared_href.replace("&", "&amp;")}"',
                 )
                 self.assertEqual(
-                    self.client.get(prepared_href).status_code,
+                    self.client.get(prepared_href, follow=True).status_code,
                     200,
                 )
 
@@ -2504,7 +2504,7 @@ class ObservationGuidePageTests(TestCase):
             "does not show pH", "/demo/ammonia-nitric-acid/",
         ):
             self.assertContains(response, phrase)
-        demo = self.client.get("/demo/ammonia-nitric-acid/")
+        demo = self.client.get("/demo/ammonia-nitric-acid/", follow=True)
         self.assertContains(demo, '"selectedChemicals": ["NH3", "HNO3"]')
 
     def test_carbon_dioxide_sodium_hydroxide_guide_answers_query_completely(self):
@@ -3407,19 +3407,25 @@ class ObservationGuidePageTests(TestCase):
                     1,
                 )
                 self.assertIn(
-                    "Nothing runs until you select Analyze.",
+                    "Its result appears there.",
                     html,
                 )
 
-    def test_prepared_demos_select_the_exact_pair_without_auto_analysis(self):
+    def test_prepared_demos_open_the_exact_pair_in_the_lab(self):
         for _path, (guide_key, demo_path) in self.routes.items():
             with self.subTest(demo_path=demo_path):
                 guide = OBSERVATION_GUIDE_PAGES[guide_key]
                 demo_key = demo_path.removeprefix("/demo/").removesuffix("/")
                 demo = REACTION_DEMOS[demo_key]
-                response = self.client.get(
+                redirect = self.client.get(
                     f"{demo_path}?source={guide['visit_source']}"
                 )
+                self.assertRedirects(
+                    redirect,
+                    f"/lab/?demo={demo_key}&source={guide['visit_source']}",
+                    fetch_redirect_response=False,
+                )
+                response = self.client.get(redirect.url)
                 html = response.content.decode()
                 selected_chemicals = [
                     reactant["formula"] for reactant in guide["reactants"]
@@ -3431,7 +3437,6 @@ class ObservationGuidePageTests(TestCase):
                     response,
                     f"window.reactionDemo = {json.dumps(demo)};",
                 )
-                self.assertNotIn("fireAIAnalysis()", html)
                 self.assertContains(response, "Analyze Chemical Reaction")
 
     def test_guides_use_fixed_sources_and_ignore_query_values(self):
@@ -4242,7 +4247,7 @@ class ShareableReactionDemoTests(TestCase):
                 self.assertNotContains(response, "three.min.js")
                 self.assertNotContains(response, "cdnjs.cloudflare.com/ajax/libs/three")
 
-    def test_demo_uses_isolated_storage_and_never_auto_submits(self):
+    def test_demo_uses_isolated_storage_and_auto_analyzes(self):
         configuration = (
             settings.BASE_DIR / "static/ts/configuration/config.ts"
         ).read_text()
@@ -4262,7 +4267,7 @@ class ShareableReactionDemoTests(TestCase):
         demo_initialization = interactions.split(
             'document.addEventListener("DOMContentLoaded", () => {', 1
         )[1]
-        self.assertNotIn("fireAIAnalysis", demo_initialization)
+        self.assertIn("fireAIAnalysis", demo_initialization)
 
 
 class PredictionInputClarityTests(TestCase):
@@ -5223,6 +5228,20 @@ class DeterministicReactionMatrixTests(TestCase):
                     self.assertTrue(forward_token)
                     self.assertTrue(reverse_token)
 
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_lab_samples_return_a_result_for_every_supported_pair(
+        self, _reaction_rate_limit
+    ):
+        for first, second in supported_reaction_pairs():
+            with self.subTest(pair=(first, second)):
+                response = self.client.post("/ai_insights/", {
+                    "query": f"{first} + {second}",
+                    "heat": "true",
+                    "lab_sample": "true",
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["status"], "success")
+
     def test_matrix_lookup_returns_defensive_copies(self):
         first = get_reaction(["H2", "O2"])
         second = get_reaction(["O2", "H2"])
@@ -5734,7 +5753,7 @@ class LabJourneyRepairTests(TestCase):
             "OmniLab couldn't complete this analysis. Please try again.",
             interactions,
         )
-        self.assertEqual(interactions.count("renderReactionRetry(panel);"), 2)
+        self.assertEqual(interactions.count("renderReactionRetry(panel);"), 1)
         self.assertEqual(
             interactions.count("capture('reaction_analysis_completed', {"),
             2,
@@ -5851,13 +5870,13 @@ class PublicPageTrackingTests(TestCase):
         routes = ['/'] + ['/' + str(p.pattern) for p in urlpatterns if p.name not in excluded]
         for route in routes:
             with self.subTest(route=route):
-                response = self.client.get(route, HTTP_HOST='omnilab.ink')
+                response = self.client.get(route, HTTP_HOST='omnilab.ink', follow=True)
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'capturePageView();', count=1)
                 self.assertContains(response, 'before_send: sanitizePayload', count=1)
                 self.assertContains(response, 'gtag/js?id=GTM-N2BZDWR5', count=1)
                 self.assertContains(response, "gtag('config', 'GTM-N2BZDWR5')", count=1)
-                preview = self.client.get(route, HTTP_HOST='localhost')
+                preview = self.client.get(route, HTTP_HOST='localhost', follow=True)
                 self.assertNotContains(preview, 'posthog.init(')
                 self.assertNotContains(preview, 'gtag/js?id=GTM-N2BZDWR5')
 

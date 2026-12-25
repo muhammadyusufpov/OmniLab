@@ -27,9 +27,11 @@ from .email_delivery import (
 )
 from .forms import ContactForm, REACTION_FEEDBACK_SOURCE
 from .reactions import (
+    CONDITIONED_PAIRS,
     PRECIPITATE_COLORS,
     get_reaction,
     observed_reaction,
+    reaction_key,
     SUPPORTED_CHEMICAL_IDS,
     supported_reaction_pairs,
 )
@@ -220,7 +222,7 @@ SODIUM_CHLORINE_DEMO = {
     "vessel": "beaker",
     "liquidColor": "#89a83b",
     "mixture_label": "Na + Cl2",
-    "title": "Sodium and chlorine, ready to analyze",
+    "title": "Sodium and chlorine, ready to explore",
     "page_title": "OmniLab - Sodium and chlorine reaction demo",
     "page_description": (
         "Open a prepared Sodium and Chlorine setup, then choose whether to "
@@ -245,7 +247,7 @@ REACTION_DEMOS = {
      'vessel': 'beaker',
      'liquidColor': '#cbdce8',
      'mixture_label': 'BaCl2 + Na2CO3',
-     'title': 'Barium chloride and sodium carbonate, ready to analyze',
+     'title': 'Barium chloride and sodium carbonate, ready to explore',
      'page_title': 'OmniLab - Barium carbonate precipitation demo',
      'page_description': 'Open a prepared Barium chloride and Sodium carbonate setup for '
                          'an educational result.',
@@ -258,7 +260,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#6d7782",
         "mixture_label": "Ca(OH)2 + CO2",
-        "title": "Limewater and carbon dioxide, ready to analyze",
+        "title": "Limewater and carbon dioxide, ready to explore",
         "page_title": "OmniLab - Limewater and carbon dioxide demo",
         "page_description": (
             "Open a prepared Calcium hydroxide and Carbon dioxide setup, then "
@@ -276,7 +278,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d0a22f",
         "mixture_label": "Na2CO3 + HCl",
-        "title": "Sodium carbonate and hydrochloric acid, ready to analyze",
+        "title": "Sodium carbonate and hydrochloric acid, ready to explore",
         "page_title": "OmniLab - Sodium carbonate and hydrochloric acid demo",
         "page_description": (
             "Open a prepared Sodium carbonate and Hydrochloric acid setup, "
@@ -294,7 +296,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#a77742",
         "mixture_label": "AgNO3 + KI",
-        "title": "Silver nitrate and potassium iodide, ready to analyze",
+        "title": "Silver nitrate and potassium iodide, ready to explore",
         "page_title": "OmniLab - Silver nitrate and potassium iodide demo",
         "page_description": (
             "Open a prepared Silver nitrate and Potassium iodide setup, then "
@@ -313,7 +315,7 @@ REACTION_DEMOS = {
         "liquidColor": "#5ba7d1",
         "mixture_label": "CuSO4 + KOH",
         "title": (
-            "Copper(II) sulfate and potassium hydroxide, ready to analyze"
+            "Copper(II) sulfate and potassium hydroxide, ready to explore"
         ),
         "page_title": (
             "OmniLab - Copper(II) sulfate and potassium hydroxide demo"
@@ -335,7 +337,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#2b9ed8",
         "mixture_label": "Na + H2O",
-        "title": "Sodium and water, ready to analyze",
+        "title": "Sodium and water, ready to explore",
         "page_title": "OmniLab - Sodium and water reaction demo",
         "page_description": (
             "Open a prepared Sodium and Water setup, then choose whether to "
@@ -350,7 +352,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#8d98a3",
         "mixture_label": "Zn + HCl",
-        "title": "Zinc and hydrochloric acid, ready to analyze",
+        "title": "Zinc and hydrochloric acid, ready to explore",
         "page_title": "OmniLab - Zinc and hydrochloric acid demo",
         "page_description": (
             "Open a prepared Zinc and Hydrochloric acid setup, then choose "
@@ -367,7 +369,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#b9c4cc",
         "mixture_label": "CH3COOH + NaHCO3",
-        "title": "Acetic acid and sodium bicarbonate, ready to analyze",
+        "title": "Acetic acid and sodium bicarbonate, ready to explore",
         "page_title": (
             "OmniLab - Acetic acid and sodium bicarbonate demo"
         ),
@@ -387,7 +389,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": "H2 + O2",
-        "title": "Hydrogen and oxygen, ready to analyze",
+        "title": "Hydrogen and oxygen, ready to explore",
         "page_title": "OmniLab - Hydrogen and oxygen reaction demo",
         "page_description": (
             "Open a prepared Hydrogen and Oxygen setup, then choose whether "
@@ -402,7 +404,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#9b6958",
         "mixture_label": "Fe + O2",
-        "title": "Iron and oxygen, ready to analyze",
+        "title": "Iron and oxygen, ready to explore",
         "page_title": "OmniLab - Iron and oxygen reaction demo",
         "page_description": (
             "Open a prepared Iron and Oxygen setup, then choose whether to "
@@ -418,7 +420,7 @@ REACTION_DEMOS = {
         "liquidColor": "#d7edf7",
         "mixture_label": "HCl + NaOH",
         "title": (
-            "Hydrochloric acid and sodium hydroxide, ready to analyze"
+            "Hydrochloric acid and sodium hydroxide, ready to explore"
         ),
         "page_title": (
             "OmniLab - Hydrochloric acid and sodium hydroxide demo"
@@ -439,7 +441,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": "AgNO3 + NaCl",
-        "title": "Silver nitrate and sodium chloride, ready to analyze",
+        "title": "Silver nitrate and sodium chloride, ready to explore",
         "page_title": "OmniLab - Silver nitrate and sodium chloride demo",
         "page_description": (
             "Open a prepared Silver nitrate and Sodium chloride setup, then "
@@ -457,7 +459,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": "CO + O2",
-        "title": "Carbon monoxide and oxygen, ready to analyze",
+        "title": "Carbon monoxide and oxygen, ready to explore",
         "page_title": "OmniLab - Carbon monoxide and oxygen reaction demo",
         "page_description": (
             "Open a prepared Carbon monoxide and Oxygen setup, then choose "
@@ -472,7 +474,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#2b9ed8",
         "mixture_label": "CO2 + H2O",
-        "title": "Carbon dioxide and water, ready to analyze",
+        "title": "Carbon dioxide and water, ready to explore",
         "page_title": "OmniLab - Carbon dioxide and water reaction demo",
         "page_description": (
             "Open a prepared Carbon dioxide and Water setup, then choose "
@@ -487,7 +489,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#a85f32",
         "mixture_label": "NO2 + H2O",
-        "title": "Nitrogen dioxide and water, ready to analyze",
+        "title": "Nitrogen dioxide and water, ready to explore",
         "page_title": "OmniLab - Nitrogen dioxide and water demo",
         "page_description": (
             "Open a prepared Nitrogen dioxide and Water setup, then choose "
@@ -502,7 +504,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#9cab4f",
         "mixture_label": "H2 + Cl2",
-        "title": "Hydrogen and chlorine, ready to analyze",
+        "title": "Hydrogen and chlorine, ready to explore",
         "page_title": "OmniLab - Hydrogen and chlorine demo",
         "page_description": (
             "Open a prepared Hydrogen and Chlorine setup, then choose "
@@ -517,7 +519,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#465b66",
         "mixture_label": "C + O2",
-        "title": "Carbon and oxygen, ready to analyze",
+        "title": "Carbon and oxygen, ready to explore",
         "page_title": "OmniLab - Carbon and oxygen demo",
         "page_description": (
             "Open a prepared Carbon and Oxygen setup, then choose whether "
@@ -532,7 +534,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d0a22f",
         "mixture_label": "Fe + HCl",
-        "title": "Iron and hydrochloric acid, ready to analyze",
+        "title": "Iron and hydrochloric acid, ready to explore",
         "page_title": "OmniLab - Iron and hydrochloric acid reaction demo",
         "page_description": (
             "Open a prepared Iron and Hydrochloric acid setup, then choose "
@@ -547,7 +549,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#b86938",
         "mixture_label": "Cu + O2",
-        "title": "Copper and oxygen, ready to analyze",
+        "title": "Copper and oxygen, ready to explore",
         "page_title": "OmniLab - Copper and oxygen reaction demo",
         "page_description": (
             "Open a prepared Copper and Oxygen setup, then choose whether "
@@ -563,7 +565,7 @@ REACTION_DEMOS = {
         "liquidColor": "#7f3f98",
         "mixture_label": "KMnO4 + H2O2",
         "title": (
-            "Potassium permanganate and hydrogen peroxide, ready to analyze"
+            "Potassium permanganate and hydrogen peroxide, ready to explore"
         ),
         "page_title": (
             "OmniLab - Potassium permanganate and hydrogen peroxide demo"
@@ -585,7 +587,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": "NaCl + H2O",
-        "title": "Sodium chloride and water, ready to analyze",
+        "title": "Sodium chloride and water, ready to explore",
         "page_title": "OmniLab - Sodium chloride and water demo",
         "page_description": (
             "Open a prepared Sodium chloride and Water setup, then choose "
@@ -600,7 +602,7 @@ REACTION_DEMOS = {
         "vessel": "beaker",
         "liquidColor": "#d7edf7",
         "mixture_label": "CO2 + NaOH",
-        "title": "Carbon dioxide and sodium hydroxide, ready to analyze",
+        "title": "Carbon dioxide and sodium hydroxide, ready to explore",
         "page_title": "OmniLab - Carbon dioxide and sodium hydroxide demo",
         "page_description": (
             "Open a prepared Carbon dioxide and Sodium hydroxide setup, then "
@@ -619,7 +621,7 @@ REACTION_DEMOS = {
                      'educational reaction result.',
  'page_title': 'Ammonia and nitric acid demo | OmniLab',
  'selectedChemicals': ['NH3', 'HNO3'],
- 'title': 'Ammonia and nitric acid, ready to analyze',
+ 'title': 'Ammonia and nitric acid, ready to explore',
  'version': 'v1',
  'vessel': 'beaker'},
 }
@@ -2749,7 +2751,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Potassium permanganate and Hydrogen "
-            "peroxide. Nothing runs until you select Analyze."
+            "peroxide. The reaction result appears in the lab."
         ),
         "cta_label": "Try the potassium permanganate and peroxide setup",
         "equation": (
@@ -2896,8 +2898,8 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Sodium chloride and Water. Nothing runs "
-            "until you select Analyze."
+            "A beaker is prepared with Sodium chloride and Water. The result "
+            "appears in the lab."
         ),
         "cta_label": "Try the sodium chloride and water setup",
         "equation": (
@@ -3032,7 +3034,7 @@ OBSERVATION_GUIDE_PAGES = {
         ],
         "setup_summary": (
             "A beaker is prepared with Carbon dioxide and Sodium hydroxide. "
-            "Nothing runs until you select Analyze."
+            "The reaction result appears in the lab."
         ),
         "cta_label": "Try the carbon dioxide and sodium hydroxide setup",
         "equation": "CO2(g) + 2NaOH(aq) -> Na2CO3(aq) + H2O(l)",
@@ -3238,8 +3240,8 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Nitrogen dioxide and Water. Nothing runs "
-            "until you select Analyze."
+            "A beaker is prepared with Nitrogen dioxide and Water. The reaction "
+            "result appears in the lab."
         ),
         "cta_label": "Try the nitrogen dioxide and water setup",
         "equation": "2NO2(g) + H2O(l) -> HNO2(aq) + HNO3(aq)",
@@ -3366,8 +3368,8 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Chlorine", "formula": "Cl2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Hydrogen and Chlorine. Nothing runs "
-            "until you select Analyze."
+            "A beaker is prepared with Hydrogen and Chlorine. Turn on the "
+            "burner to start the modeled reaction."
         ),
         "cta_label": "Try the hydrogen and chlorine setup",
         "equation": "H2(g) + Cl2(g) -> 2HCl(g)",
@@ -3485,8 +3487,8 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Carbon and Oxygen. The burner stays "
-            "off, and nothing runs until you select Analyze."
+            "A beaker is prepared with Carbon and Oxygen. Turn on the burner "
+            "to start the modeled reaction."
         ),
         "cta_label": "Try the carbon and oxygen setup",
         "equation": "C(s) + O2(g) -> CO2(g)",
@@ -3596,6 +3598,8 @@ REACTION_DEMOS.update({
     key: {**demo, "url": f"{PRODUCTION_BASE_URL}/demo/{key}/"}
     for key, demo in CYCLE47_DEMOS.items()
 })
+for demo_key, demo in REACTION_DEMOS.items():
+    demo["url"] = f"{PRODUCTION_BASE_URL}/lab/?demo={demo_key}"
 
 CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
     "route_name": "chemical_reaction_virtual_lab",
@@ -4959,8 +4963,8 @@ CHEMICAL_REACTION_LAB_FAQS = [
         "question": "How do I start a reaction in the simulator?",
         "answer": (
             "Choose a chemical from the searchable menu, then select a "
-            "marked partner. Select Analyze Chemical Reaction to request "
-            "the educational result. A prepared Sodium and Chlorine "
+            "marked partner. The educational result appears after the "
+            "second selection. A prepared Sodium and Chlorine "
             "example is available if you want to start with a known pair."
         ),
     },
@@ -5538,9 +5542,10 @@ def water_molecule(request):
 @ensure_csrf_cookie
 def chemistry_lab(request):
     context = homepage_context()
-    if request.GET.get("demo") == "sodium-chlorine":
-        context["reaction_demo"] = SODIUM_CHLORINE_DEMO
-        context["reaction_demo_json"] = json.dumps(SODIUM_CHLORINE_DEMO)
+    demo = REACTION_DEMOS.get(request.GET.get("demo"))
+    if demo:
+        context["reaction_demo"] = demo
+        context["reaction_demo_json"] = json.dumps(demo)
         context["inline_demo"] = True
     if request.GET.get("saved_chemicals") and request.user.is_authenticated:
         from .models import SavedExperiment
@@ -5650,11 +5655,15 @@ def first_experiment(request):
 
 @ensure_csrf_cookie
 def prepared_reaction_demo(request, demo_key):
-    return render(
-        request,
-        "index.html",
-        homepage_context(REACTION_DEMOS[demo_key]),
-    )
+    from django.urls import reverse
+    from urllib.parse import urlencode
+
+    if demo_key not in REACTION_DEMOS:
+        raise Http404
+    params = {"demo": demo_key}
+    if request.GET.get("source"):
+        params["source"] = request.GET["source"]
+    return redirect(f"{reverse('chemistry_lab')}?{urlencode(params)}")
 
 
 def guided_experiment(request, guide_key):
@@ -6411,6 +6420,15 @@ def ai_insights(request):
             return insufficient_input_response(
                 "Choose either dilute acid or concentrated reagent, then try again."
             )
+        # The lab picker represents a bounded virtual sample. Concentration and
+        # excess cannot be measured by this UI, so state the assumed sample in
+        # the result instead of making an invisible checkbox a prerequisite.
+        assumed_condition = None
+        if request.POST.get("lab_sample") == "true":
+            required = CONDITIONED_PAIRS.get(reaction_key(selected_chemicals))
+            if required in {"concentrated", "dilute", "excess", "excess_base", "excess_metal"}:
+                conditions.add(required)
+                assumed_condition = required
         reaction = observed_reaction(selected_chemicals, conditions)
         if reaction is None:
             return JsonResponse({
@@ -6423,6 +6441,15 @@ def ai_insights(request):
         )
         if data is None:
             return reaction_retry_response()
+        if assumed_condition:
+            labels = {
+                "concentrated": "a concentrated reagent",
+                "dilute": "a dilute acid",
+                "excess": "excess ammonia",
+                "excess_base": "excess sodium hydroxide",
+                "excess_metal": "excess metal",
+            }
+            data["explanation"] += f" This virtual sample assumes {labels[assumed_condition]}; actual amounts are not measured."
 
         result_token = signing.dumps(
             {"chemicals": sorted(selected_chemicals)}, salt="omnilab-chat-result"

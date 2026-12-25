@@ -56,7 +56,7 @@
         {% elif reaction_demo and not inline_demo %}
         <a class="app-wordmark app-wordmark--logo" href="{% if user.is_authenticated %}{{ dashboard_url }}{% else %}{% url 'index' %}{% endif %}" aria-label="OmniLab {% if user.is_authenticated %}dashboard{% else %}home{% endif %}"><img class="omnilab-wordmark" src="{% static 'images/omnilab-logo.png' %}" alt="OmniLab"><span>guided demo</span></a>
         <h1>{{ reaction_demo.title }}</h1>
-        <p class="app-subheadline">The supported inputs and a beaker are prepared. Select Analyze Chemical Reaction to see an educational result.</p>
+        <p class="app-subheadline">The supported inputs and a beaker are prepared. The educational result appears in the lab.</p>
         {% else %}
         <h1>Test chemical reactions in a virtual lab</h1>
         <p class="app-subheadline">For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p>
@@ -309,7 +309,7 @@
                 <div class="response-container">
                     <div id="ai-response-content" style="color: var(--text-color);">
                         {% if reaction_demo %}
-                        <p class="text-center mt-5 lab-instruction">This setup is ready. Select Analyze Chemical Reaction to see the result.</p>
+                        <p class="text-center mt-5 lab-instruction">Loading this reaction in the lab...</p>
                         {% elif first_experiment %}
                         <div class="text-center mt-5 lab-empty-state">
                             <p class="lab-instruction mb-2">Follow the highlighted control through four short steps. Your equation, explanation, and safety rules will appear here.</p>
@@ -326,16 +326,6 @@
                     </div>
                 </div>
 
-                <details class="reaction-conditions">
-                    <summary>Reaction conditions</summary>
-                    <div class="reaction-condition-options">
-                        <label><input type="checkbox" id="reaction-dilute"> Dilute acid</label>
-                        <label><input type="checkbox" id="reaction-concentrated"> Concentrated reagent</label>
-                        <label><input type="checkbox" id="reaction-excess"> Excess ammonia</label>
-                        <label><input type="checkbox" id="reaction-excess-base"> Excess sodium hydroxide</label>
-                        <label><input type="checkbox" id="reaction-excess-metal"> Excess iron or zinc</label>
-                    </div>
-                </details>
                 <p id="analysis-availability-message" class="analysis-availability-message" aria-live="polite" hidden></p>
                 <button class="btn action-btn-primary w-100 py-3" id="btn-fire-analysis"{% if not reaction_demo %} disabled{% endif %}>
                     Analyze Chemical Reaction
