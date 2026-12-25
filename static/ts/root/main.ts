@@ -26,6 +26,10 @@ declare global {
         allowDrop: typeof interactions.allowDrop;
         drop: typeof interactions.drop;
         omnilabGetWorkbenchVessel: () => string | null;
+        omnilabHasActiveExperiment: () => boolean;
+        omnilabMarkLabDirty?: () => void;
+        omnilabMarkLabSaved?: () => void;
+        omnilabPhysicalView?: {type: string; fraction: number; phase?: string} | null;
         omnilabCondenser: {
             getSupply: () => {availableG: number; collectedG: number};
             collect: (massG: number) => boolean;
@@ -36,6 +40,24 @@ declare global {
 window.omnilabGetWorkbenchVessel = (): string | null => {
     const state = config.getLabState();
     return state.apparatusSelected ? state.glasswareType || state.currentVessel : null;
+};
+window.omnilabHasActiveExperiment = (): boolean => {
+    const state = config.getLabState();
+    if (state.selectedChemicals.length > 0 || window.omnilabPhysicalView
+        || state.waterVaporizedFraction > 0 || state.waterCondensateG > 0) return true;
+    const read = (key: string): any => {
+        try { return JSON.parse(window.omnilabLabStorage.getItem(key) || 'null'); }
+        catch { return null; }
+    };
+    const vessels = read(config.getLabStorageKey('twoVessels'));
+    if (vessels?.second && Object.values(vessels.second).some(amount => typeof amount === 'number' && amount > 0)) return true;
+    if (read('measuredGlassware:v1')?.actions?.length > 0) return true;
+    const manual = read('manualGlassware:v1');
+    if (manual?.step > 0 || manual?.grindStrokes > 0) return true;
+    if (read('physicalTools:v1')?.result) return true;
+    const experimental = read('experimentalApparatus:v1');
+    if (experimental?.results && Object.keys(experimental.results).length > 0) return true;
+    return false;
 };
 
 document.addEventListener("DOMContentLoaded", function(): void {
@@ -250,11 +272,6 @@ document.addEventListener("DOMContentLoaded", function(): void {
         restoredModel = '';
         chatOutput?.replaceChildren();
         clearStoredChat();
-    });
-    window.addEventListener('beforeunload', (event: BeforeUnloadEvent) => {
-        if (!chatUser || !chatHistory.length) return;
-        event.preventDefault();
-        event.returnValue = '';
     });
     function modelDisplayName(modelId: string): string {
         for (const versions of Object.values(availableVersions)) {
