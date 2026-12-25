@@ -1367,6 +1367,10 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
 }
 
 .lab-demo-link {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
