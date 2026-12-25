@@ -59,11 +59,11 @@
                     {% if guide.student_job %}
                     <p class="guide-student-job"><strong>Your study goal:</strong> {{ guide.student_job }}</p>
                     {% endif %}
-                    <a class="guide-primary" href="{% url guide.demo_route_name %}?source={{ guide.visit_source }}">
+                    <a class="guide-primary" href="{% url 'chemistry_lab' %}">
                         {{ guide.cta_label }}
                         {% include "partials/icon_arrow_right.html" %}
                     </a>
-                    <p class="guide-cta-note">The exact supported pair opens in the lab. Its result appears there.</p>
+                    <p class="guide-cta-note">Select this pair in the lab, then analyze it.</p>
                     {% if guide.show_result_jump %}
                     <p class="guide-cta-note"><a href="#equation-heading">Read this pair's result</a></p>
                     {% endif %}
