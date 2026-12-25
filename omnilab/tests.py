@@ -4841,11 +4841,52 @@ class SupportedReactionBoundaryTests(TestCase):
 
     @patch("omnilab.views.reaction_rate_limit", return_value=None)
     def test_unverified_pair_and_missing_ignition_have_no_effect(self, _throttle):
-        for query in ("Cu + HCl", "Cu + H2O", "H2 + O2", "NaCl + H2O"):
+        for query in ("Cu + HCl", "Cu + H2O", "H2 + O2"):
             with self.subTest(query=query):
                 response = self.client.post("/ai_insights/", {"query": query})
                 self.assertEqual(response.json()["status"], "no_reaction")
                 self.assertNotIn("data", response.json())
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_salt_dissolution_does_not_claim_complete_dissolution(self, _throttle):
+        result = self.client.post("/ai_insights/", {"query": "NaCl + H2O"}).json()
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["data"]["effect"], "none")
+        self.assertIn("undissolved salt may remain", result["data"]["observation"]["remains"])
+        self.assertIn("cannot say that all crystals dissolve", result["data"]["explanation"])
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_neutralization_keeps_final_ph_unknown_without_amounts(self, _throttle):
+        result = self.client.post("/ai_insights/", {"query": "HCl + NaOH"}).json()
+        self.assertEqual(result["status"], "success")
+        self.assertIn("Final pH and excess reagent are unknown", result["data"]["observation"]["remains"])
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_excess_dependent_solution_products_need_explicit_input(self, _throttle):
+        for query, condition, wrong_condition in (
+            ("AgCl + NH3", "excess", "excess_base"),
+            ("CO2 + NaOH", "excess_base", "excess"),
+            ("H2S + NaOH", "excess_base", "excess"),
+        ):
+            with self.subTest(query=query):
+                plain = self.client.post("/ai_insights/", {"query": query}).json()
+                wrong = self.client.post("/ai_insights/", {
+                    "query": query, wrong_condition: "true",
+                }).json()
+                marked = self.client.post("/ai_insights/", {
+                    "query": query, condition: "true",
+                }).json()
+                self.assertEqual(plain["status"], "no_reaction")
+                self.assertEqual(wrong["status"], "no_reaction")
+                self.assertEqual(marked["status"], "success")
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_contradictory_concentration_inputs_are_rejected(self, _throttle):
+        result = self.client.post("/ai_insights/", {
+            "query": "Cu + HNO3", "concentrated": "true", "dilute": "true",
+        }).json()
+        self.assertEqual(result["status"], "insufficient_input")
+        self.assertNotIn("data", result)
 
     @patch("omnilab.views.reaction_rate_limit", return_value=None)
     def test_ignition_condition_is_required_for_hydrogen_oxygen(self, _throttle):
@@ -4894,9 +4935,15 @@ class SupportedReactionBoundaryTests(TestCase):
         for query, color in (("CuSO4 + Fe", "#b5cfa2"),
                              ("CuSO4 + Zn", "#e7f6fa")):
             with self.subTest(query=query):
-                result = self.client.post("/ai_insights/", {"query": query}).json()
-                self.assertEqual(result["status"], "success")
-                self.assertEqual(result["data"]["solution_color"], color)
+                unknown = self.client.post("/ai_insights/", {"query": query}).json()
+                marked = self.client.post("/ai_insights/", {
+                    "query": query, "excess_metal": "true",
+                }).json()
+                self.assertEqual(unknown["status"], "success")
+                self.assertNotIn("solution_color", unknown["data"])
+                self.assertIn("depends on how much", unknown["data"]["observation"]["remains"])
+                self.assertEqual(marked["status"], "success")
+                self.assertEqual(marked["data"]["solution_color"], color)
         peroxide = self.client.post("/ai_insights/", {"query": "H2O2 + KI"}).json()
         self.assertEqual(peroxide["status"], "success")
         self.assertEqual(peroxide["data"]["effect"], "bubble")
