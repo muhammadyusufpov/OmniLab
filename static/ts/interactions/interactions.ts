@@ -49,7 +49,6 @@ const FIRST_EXPERIMENT_INSTRUCTION = `
         <p class="lab-instruction mb-2">Follow the highlighted control through four short steps. Your equation, explanation, and safety rules will appear here.</p>
     </div>
 `;
-const REACTION_RETRY_MESSAGE = "OmniLab couldn't complete this analysis. Please try again.";
 let currentChatResult: { token: string; chemicals: string[] } | null = null;
 
 export function getCurrentChatResultToken(): string | null {
@@ -381,12 +380,12 @@ function renderStatusMessage(
 }
 
 function renderReactionRetry(panel: HTMLElement): void {
-    renderStatusMessage(
-        panel,
-        'Reaction unavailable',
-        REACTION_RETRY_MESSAGE,
-        'danger'
-    );
+    panel.innerHTML = `
+        <div class="lab-analysis-fallback" role="status">
+            <p>We couldn't complete this analysis. Please try again.</p>
+            <a href="/guides/">Guides</a>
+        </div>
+    `;
 }
 
 export function setupCanvasDrag(): void {
@@ -829,7 +828,7 @@ export function fireAIAnalysis(): void {
                 stage: 'response',
                 duration_ms: Math.round(performance.now() - analysisStartedAt)
             });
-            renderStatusMessage(panel, 'Reaction unavailable', resData.message || REACTION_RETRY_MESSAGE, 'info');
+            renderReactionRetry(panel);
         }
     })
     .catch(() => {
