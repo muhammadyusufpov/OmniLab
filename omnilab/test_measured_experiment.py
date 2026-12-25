@@ -4,10 +4,50 @@ from decimal import Decimal
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers
+from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers, calculate_flask_preparation
 
 
 class MeasuredExperimentTests(TestCase):
+    def test_volumetric_flask_requires_each_step_before_concentration(self):
+        actions = [
+            {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.5844"},
+            {"type": "add_water", "volume_ml": "60"},
+            {"type": "dissolve"},
+            {"type": "fill_to_mark"},
+        ]
+        for count in range(4):
+            partial = calculate_flask_preparation(actions[:count])
+            self.assertIsNone(partial["marked_volume_ml"])
+            self.assertIsNone(partial["molarity_mol_l"])
+        result = calculate_flask_preparation(actions)
+        self.assertEqual(result["marked_volume_ml"], "100")
+        self.assertEqual(result["molarity_mol_l"], "0.1000")
+        self.assertTrue(result["homogeneous"])
+        self.assertEqual(result["steps"][-1]["water_added_ml"], "60")
+        self.assertEqual(result, calculate_flask_preparation(actions))
+
+    def test_volumetric_flask_rejects_invalid_inputs_and_heat(self):
+        sample = {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.6"}
+        for actions in ([{"type": "add_water", "volume_ml": "60"}],
+                        [dict(sample, chemical="NaOH")], [dict(sample, mass_g="4")],
+                        [sample, {"type": "heat"}],
+                        [sample, {"type": "add_water", "volume_ml": "100"}],
+                        [sample, {"type": "add_water", "volume_ml": "60"}, {"type": "fill_to_mark"}]):
+            with self.subTest(actions=actions), self.assertRaises(UnsupportedExperiment):
+                calculate_flask_preparation(actions)
+
+    def test_volumetric_flask_api_and_controls_are_available(self):
+        page = self.client.get(reverse("chemistry_lab"))
+        self.assertContains(page, 'id="volumetric-preparation"')
+        response = self.client.post(reverse("measured_neutralization_result"),
+                                    data=json.dumps({"flask_actions": [
+                                        {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.5844"},
+                                        {"type": "add_water", "volume_ml": "60"},
+                                        {"type": "dissolve"}, {"type": "fill_to_mark"}]}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["molarity_mol_l"], "0.1000")
+
     def test_old_experiment_pages_return_to_lab(self):
         lab_url = reverse("chemistry_lab")
         for route in ("experiments_library", "measured_neutralization", "filtration_experiment", "peroxide_kinetics", "ideal_gas_lesson"):

@@ -444,6 +444,11 @@ export function addChemicalToLab(
     streamX: number = config.canvas ? config.canvas.width / 2 : 0
 ): void {
     const state = config.getLabState();
+    if (state.glasswareType === 'Volumetric Flask') {
+        const status = document.getElementById('glassware-status');
+        if (status) status.textContent = 'Use the measured NaCl preparation steps for this flask. Other additions and reactions are blocked.';
+        return;
+    }
     if (state.glasswareType && !liquidGlassware.has(state.glasswareType)) {
         const status = document.getElementById('glassware-status');
         if (status) status.textContent = `${state.glasswareType} cannot receive a liquid chemical in this lab setup.`;

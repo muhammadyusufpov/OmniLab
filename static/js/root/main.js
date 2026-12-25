@@ -835,6 +835,11 @@ window.omnilabCondenser = {
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type) => {
     const selectedChemicals = config.getLabState().selectedChemicals;
+    if (type === 'Volumetric Flask' && selectedChemicals.length) {
+        const status = document.getElementById('glassware-status');
+        if (status) status.textContent = 'Reset the current chemicals before preparing a measured solution in the flask.';
+        return;
+    }
     if (!liquidGlassware.has(type) && selectedChemicals.length
         && !(type === 'Condenser' && selectedChemicals.length === 1 && selectedChemicals[0] === 'H2O')) {
         const status = document.getElementById('glassware-status');
