@@ -87,6 +87,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const chatTab = document.getElementById('analysis-tab-chat');
     const resultView = document.getElementById('analysis-view-result');
     const resultContent = document.getElementById('ai-response-content');
+    resultContent?.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest('[data-prepare-sodium-chlorine]'))
+            return;
+        // Use the same selection and analysis path as the Chemicals menu.
+        interactions.resetLaboratory();
+        ui.selectVessel('beaker');
+        interactions.addChemicalToLab('Na', '#e09f25');
+        interactions.addChemicalToLab('Cl2', '#89a83b');
+    });
     const resultPanel = document.querySelector('#analysis-view-result .response-container');
     const resultModal = document.getElementById('analysis-result-modal');
     const resultModalContent = document.getElementById('analysis-result-modal-content');
