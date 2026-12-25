@@ -14,6 +14,34 @@ window.omnilabGetWorkbenchVessel = () => {
     const state = config.getLabState();
     return state.apparatusSelected ? state.glasswareType || state.currentVessel : null;
 };
+window.omnilabHasActiveExperiment = () => {
+    const state = config.getLabState();
+    if (state.selectedChemicals.length > 0 || window.omnilabPhysicalView
+        || state.waterVaporizedFraction > 0 || state.waterCondensateG > 0)
+        return true;
+    const read = (key) => {
+        try {
+            return JSON.parse(window.omnilabLabStorage.getItem(key) || 'null');
+        }
+        catch {
+            return null;
+        }
+    };
+    const vessels = read(config.getLabStorageKey('twoVessels'));
+    if (vessels?.second && Object.values(vessels.second).some(amount => typeof amount === 'number' && amount > 0))
+        return true;
+    if (read('measuredGlassware:v1')?.actions?.length > 0)
+        return true;
+    const manual = read('manualGlassware:v1');
+    if (manual?.step > 0 || manual?.grindStrokes > 0)
+        return true;
+    if (read('physicalTools:v1')?.result)
+        return true;
+    const experimental = read('experimentalApparatus:v1');
+    if (experimental?.results && Object.keys(experimental.results).length > 0)
+        return true;
+    return false;
+};
 document.addEventListener("DOMContentLoaded", function () {
     setupTwoVessels();
     capture('lab_viewed', { route: window.location.pathname });
@@ -253,12 +281,6 @@ document.addEventListener("DOMContentLoaded", function () {
         restoredModel = '';
         chatOutput?.replaceChildren();
         clearStoredChat();
-    });
-    window.addEventListener('beforeunload', (event) => {
-        if (!chatUser || !chatHistory.length)
-            return;
-        event.preventDefault();
-        event.returnValue = '';
     });
     function modelDisplayName(modelId) {
         for (const versions of Object.values(availableVersions)) {
@@ -860,7 +882,8 @@ window.selectGlassware = (type) => {
     const selectedChemicals = config.getLabState().selectedChemicals;
     if (type === 'Volumetric Flask' && selectedChemicals.length) {
         const status = document.getElementById('glassware-status');
-        if (status) status.textContent = 'Reset the current chemicals before preparing a measured solution in the flask.';
+        if (status)
+            status.textContent = 'Reset the current chemicals before preparing a measured solution in the flask.';
         return;
     }
     if (!liquidGlassware.has(type) && selectedChemicals.length
