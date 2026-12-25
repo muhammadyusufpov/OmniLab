@@ -435,6 +435,26 @@ export function drawVesselAndFluid(): void {
         }
     }
 
+    if (updatedState.solidSampleColor && updatedState.currentLiquidVol === 0) {
+        const powder = updatedState.solidSampleColor === '#f5f3ea';
+        const spread = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? 23 : 48;
+        const bottom = updatedState.currentVessel === 'tube' ? cy + 81 : cy + 100;
+        config.ctx.save();
+        config.ctx.fillStyle = updatedState.solidSampleColor;
+        config.ctx.strokeStyle = powder ? 'rgba(69, 82, 78, 0.38)' : 'rgba(111, 70, 17, 0.55)';
+        config.ctx.lineWidth = 1;
+        for (let index = 0; index < (powder ? 23 : 9); index++) {
+            const x = cx + ((index * 37) % (spread * 2)) - spread;
+            const y = bottom - 3 - ((index * 11) % (powder ? 12 : 16));
+            const radius = powder ? 2.7 + (index % 3) * 0.6 : 5 + (index % 3);
+            config.ctx.beginPath();
+            config.ctx.ellipse(x, y, radius, radius * 0.68, (index % 4) * 0.3, 0, Math.PI * 2);
+            config.ctx.fill();
+            config.ctx.stroke();
+        }
+        config.ctx.restore();
+    }
+
     let glassGrad = config.ctx.createLinearGradient(cx - 120, 0, cx + 120, 0);
     if (updatedState.theme === 'dark') {
         glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
