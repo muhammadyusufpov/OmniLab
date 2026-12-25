@@ -2907,7 +2907,9 @@ OBSERVATION_GUIDE_PAGES = {
             "Sodium chloride dissolves in water and dissociates into hydrated "
             "sodium and chloride ions. Water is the solvent and is not consumed, "
             "so it appears on both sides of this process equation. This is "
-            "dissolution rather than formation of a new compound."
+            "dissolution rather than formation of a new compound. Without "
+            "sample mass and water volume, the model cannot say that all "
+            "crystals dissolve or calculate a concentration."
         ),
         "observation_title": "A clear solution with dissolved ions",
         "observation": (
@@ -6402,9 +6404,13 @@ def ai_insights(request):
         conditions = set()
         if request.POST.get("heat") == "true":
             conditions.update({"heat", "ignition"})
-        for condition in ("concentrated", "dilute", "excess"):
+        for condition in ("concentrated", "dilute", "excess", "excess_base", "excess_metal"):
             if request.POST.get(condition) == "true":
                 conditions.add(condition)
+        if {"concentrated", "dilute"}.issubset(conditions):
+            return insufficient_input_response(
+                "Choose either dilute acid or concentrated reagent, then try again."
+            )
         reaction = observed_reaction(selected_chemicals, conditions)
         if reaction is None:
             return JsonResponse({
