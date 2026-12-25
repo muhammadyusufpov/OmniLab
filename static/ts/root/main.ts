@@ -25,12 +25,18 @@ declare global {
         fireAIAnalysis: typeof interactions.fireAIAnalysis;
         allowDrop: typeof interactions.allowDrop;
         drop: typeof interactions.drop;
+        omnilabGetWorkbenchVessel: () => string | null;
         omnilabCondenser: {
             getSupply: () => {availableG: number; collectedG: number};
             collect: (massG: number) => boolean;
         };
     }
 }
+
+window.omnilabGetWorkbenchVessel = (): string | null => {
+    const state = config.getLabState();
+    return state.apparatusSelected ? state.glasswareType || state.currentVessel : null;
+};
 
 document.addEventListener("DOMContentLoaded", function(): void {
     setupTwoVessels();
