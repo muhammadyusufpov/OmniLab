@@ -56,7 +56,7 @@
   function draw(tool, saved) {
     const lesson = api.lessons[tool];
     selected = lesson ? tool : null;
-    currentResult = saved?.result || null;
+    currentResult = tool === 'Condenser' ? null : saved?.result || null;
     window.omnilabPhysicalView = currentResult ? {type: tool, fraction: currentResult.fraction} : null;
     panel.hidden = !lesson;
     panel.replaceChildren();
@@ -64,6 +64,15 @@
     panel.append(el('span', 'measured-glassware-kicker', 'BOUNDED EXERCISE'));
     panel.append(el('h2', '', lesson.title));
     panel.append(el('p', '', lesson.material));
+    const supplyStatus = tool === 'Condenser' ? el('p', 'physical-tool-supply') : null;
+    const updateSupply = () => {
+      if (!supplyStatus) return;
+      const supply = window.omnilabCondenser?.getSupply();
+      supplyStatus.textContent = supply?.availableG > 0
+        ? `${supply.availableG.toFixed(3)} g heated vapor available · ${supply.collectedG.toFixed(3)} g water in receiver`
+        : `${(supply?.collectedG || 0).toFixed(3)} g water in receiver · No heated vapor remains`;
+    };
+    if (supplyStatus) { updateSupply(); panel.append(supplyStatus); }
     if (tool === 'Crucible') {
       crucibleLidOpen = Boolean(saved?.lidOpen);
       window.omnilabLidOpen ||= {};
@@ -153,7 +162,7 @@
       }
       if (!form.reportValidity()) return;
       const input = Object.fromEntries(new FormData(form));
-      const next = api.calculate(tool, input);
+      const next = api.calculate(tool, input, tool === 'Condenser' ? window.omnilabCondenser?.getSupply() : undefined);
       if (next.error) {
         error.textContent = next.error;
         error.hidden = false;
@@ -164,7 +173,14 @@
         clear();
         return;
       }
+      if (tool === 'Condenser' && !window.omnilabCondenser?.collect(next.changedG)) {
+        error.textContent = 'The heated vapor changed. Check the amount and try again.';
+        error.hidden = false;
+        updateSupply();
+        return;
+      }
       currentResult = next;
+      if (tool === 'Condenser') window.omnilabCondenserEffectUntil = performance.now() + 1800;
       window.omnilabPhysicalView = {type: tool, fraction: next.fraction};
       fill.style.width = `${Math.min(100, Math.max(0, next.fraction * 100))}%`;
       stage.setAttribute('aria-label', next.result);
@@ -172,9 +188,12 @@
       detail.textContent = next.detail;
       stage.hidden = result.hidden = detail.hidden = false;
       drawPhaseChart(chart, next);
+      updateSupply();
       const mixture = document.getElementById('current-mixture');
       if (mixture) mixture.textContent = `${tool} · ${next.result}`;
-      try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next, lidOpen: crucibleLidOpen})); } catch (_) { /* Page still works. */ }
+      if (tool !== 'Condenser') {
+        try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify({tool, input, result: next, lidOpen: crucibleLidOpen})); } catch (_) { /* Page still works. */ }
+      }
       window.omnilabMarkLabDirty?.();
     });
   }
@@ -185,7 +204,10 @@
   document.addEventListener('DOMContentLoaded', async () => {
     let saved;
     try { saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null'); } catch (_) { clear(); return; }
-    if (!saved || !api.lessons[saved.tool] || !saved.input || !saved.result) return;
+    if (!saved || saved.tool === 'Condenser' || !api.lessons[saved.tool] || !saved.input || !saved.result) {
+      if (saved?.tool === 'Condenser') clear();
+      return;
+    }
     const checked = api.calculate(saved.tool, saved.input);
     if (checked.error) { clear(); return; }
     for (let attempt = 0; attempt < 50 && typeof window.selectGlassware !== 'function'; attempt += 1) {
