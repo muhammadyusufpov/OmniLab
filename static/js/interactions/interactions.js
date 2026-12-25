@@ -430,16 +430,19 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
             resultPanel.innerHTML = getDefaultReactionInstruction();
         setAnalysisPending(false);
         const updatedChemicals = [...state.selectedChemicals, name];
-        const targetVol = Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
+        const sodiumChlorineSetup = updatedChemicals.includes('Na') &&
+            updatedChemicals.every(chemical => chemical === 'Na' || chemical === 'Cl2');
+        const targetVol = sodiumChlorineSetup ? 0 : Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
         config.updateLabState({
             selectedChemicals: updatedChemicals,
             waterTemperatureC: 25,
             waterVaporizedFraction: 0,
             waterCondensateG: 0,
             waterBoilIntensity: 0,
-            liquidColor: color,
+            liquidColor: sodiumChlorineSetup ? state.liquidColor : color,
+            solidSampleColor: sodiumChlorineSetup ? '#e09f25' : null,
             streamColor: color,
-            streamActive: true,
+            streamActive: !sodiumChlorineSetup,
             streamX,
             targetLiquidVol: targetVol,
             filterProgress: 0,
@@ -513,6 +516,7 @@ export function resetLaboratory() {
         targetLiquidVol: 0,
         currentLiquidVol: 0,
         liquidColor: '#3399ff',
+        solidSampleColor: null,
         streamColor: '#ffffff',
         splashParticles: [],
         ambientBubbles: [],
@@ -678,6 +682,10 @@ export function fireAIAnalysis() {
             const fumeEndsAt = fumeStartsAt + (reaction.observation?.duration_seconds ?? 15) * 1000;
             config.updateLabState({
                 isBubbling: false,
+                solidSampleColor: reaction.equation.includes('NaCl(s)') &&
+                    state.selectedChemicals.length === 2 &&
+                    state.selectedChemicals.includes('Na') && state.selectedChemicals.includes('Cl2')
+                    ? '#f5f3ea' : null,
                 ...(reaction.solution_color ? { liquidColor: reaction.solution_color } : {}),
                 precipitateColor: reaction.effect === 'precipitate'
                     ? reaction.precipitate_color || null
@@ -786,10 +794,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (mixtureEl) {
             mixtureEl.innerText = preparedChemicals.join(' + ');
         }
-        const vol = Math.min(preparedChemicals.length * 30, 210);
+        const sodiumChlorineSetup = preparedChemicals.includes('Na') &&
+            preparedChemicals.every(chemical => chemical === 'Na' || chemical === 'Cl2');
+        const vol = sodiumChlorineSetup ? 0 : Math.min(preparedChemicals.length * 30, 210);
         config.updateLabState({
             targetLiquidVol: vol,
-            currentLiquidVol: vol
+            currentLiquidVol: vol,
+            solidSampleColor: sodiumChlorineSetup ? '#e09f25' : null
         });
     }
     else {
@@ -814,6 +825,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (savedReaction && !config.isSourceGlassware(config.getLabState().glasswareType)) {
         writeStorageValue(reactionStorageKey, JSON.stringify(savedReaction));
         renderReactionResult(panel, savedReaction, preparedChemicals);
+        if (savedReaction.equation.includes('NaCl(s)') &&
+            preparedChemicals.length === 2 &&
+            preparedChemicals.includes('Na') && preparedChemicals.includes('Cl2')) {
+            config.updateLabState({ solidSampleColor: '#f5f3ea' });
+            drawVesselAndFluid();
+        }
         if (savedReaction.effect === 'precipitate') {
             config.updateLabState({
                 precipitateColor: savedReaction.precipitate_color || null,
