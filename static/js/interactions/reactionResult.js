@@ -17,6 +17,7 @@ const SUPPORTED_REACTION_EFFECTS = new Set([
     'explosion',
     'bubble',
     'precipitate',
+    'fume',
     'none'
 ]);
 const SUPPORTED_PRECIPITATE_COLORS = new Set([
@@ -64,11 +65,17 @@ export function parseSavedReactionResult(serializedReaction) {
         if (safetyRules.length !== 3 || !safetyRules.every(rule => rule.length > 0)) {
             return null;
         }
-        const effect = normalizeReactionEffect(candidate.effect, candidate.precipitate_color);
+        const normalizedEffect = normalizeReactionEffect(candidate.effect, candidate.precipitate_color);
+        const effect = normalizedEffect === 'fume'
+            && candidate.fume_color !== '#a25c36'
+            && candidate.fume_color !== '#e8ecef'
+            ? 'none' : normalizedEffect;
         const precipitateColor = normalizePrecipitateColor(effect, candidate.precipitate_color);
         const observation = normalizeObservation(candidate.observation);
         const solutionColor = typeof candidate.solution_color === 'string' && /^#[0-9a-f]{6}$/i.test(candidate.solution_color)
             ? candidate.solution_color : undefined;
+        const fumeColor = effect === 'fume' && (candidate.fume_color === '#a25c36' || candidate.fume_color === '#e8ecef')
+            ? candidate.fume_color : undefined;
         return {
             equation,
             explanation,
@@ -76,6 +83,7 @@ export function parseSavedReactionResult(serializedReaction) {
             effect,
             ...(observation ? { observation } : {}),
             ...(solutionColor ? { solution_color: solutionColor } : {}),
+            ...(fumeColor ? { fume_color: fumeColor } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})

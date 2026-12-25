@@ -90,11 +90,17 @@ function setAnalysisPending(pending) {
     window.dispatchEvent(new Event('omnilab:analysis-state-changed'));
 }
 function normalizeReactionResult(reaction) {
-    const effect = normalizeReactionEffect(reaction.effect, reaction.precipitate_color);
+    const normalizedEffect = normalizeReactionEffect(reaction.effect, reaction.precipitate_color);
+    const effect = normalizedEffect === 'fume'
+        && reaction.fume_color !== '#a25c36'
+        && reaction.fume_color !== '#e8ecef'
+        ? 'none' : normalizedEffect;
     const precipitateColor = normalizePrecipitateColor(effect, reaction.precipitate_color);
     const observation = normalizeObservation(reaction.observation);
     const solutionColor = typeof reaction.solution_color === 'string' && isSupportedLiquidColor(reaction.solution_color)
         ? reaction.solution_color : undefined;
+    const fumeColor = effect === 'fume' && (reaction.fume_color === '#a25c36' || reaction.fume_color === '#e8ecef')
+        ? reaction.fume_color : undefined;
     return {
         equation: reaction.equation,
         explanation: reaction.explanation,
@@ -102,6 +108,7 @@ function normalizeReactionResult(reaction) {
         effect,
         ...(observation ? { observation } : {}),
         ...(solutionColor ? { solution_color: solutionColor } : {}),
+        ...(fumeColor ? { fume_color: fumeColor } : {}),
         ...(precipitateColor
             ? { precipitate_color: precipitateColor }
             : {})
@@ -417,7 +424,7 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
         activeAnalysisController = null;
         removeStorageValue(config.getLabStorageKey('savedReaction'));
         cancelReactionEffects();
-        config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
+        config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0, fumeColor: null, fumeStartedAtMs: 0, fumeEndsAtMs: 0 });
         const resultPanel = document.getElementById('ai-response-content');
         if (resultPanel)
             resultPanel.innerHTML = getDefaultReactionInstruction();
@@ -511,6 +518,9 @@ export function resetLaboratory() {
         isBubbling: false,
         precipitateColor: null,
         precipitateStartedAtMs: 0,
+        fumeColor: null,
+        fumeStartedAtMs: 0,
+        fumeEndsAtMs: 0,
         streamActive: false,
         vesselOffsetX: 0,
         vesselOffsetY: 0,
@@ -559,7 +569,7 @@ window.addEventListener?.('omnilab:vessel-transfer', () => {
     activeAnalysisController = null;
     removeStorageValue(config.getLabStorageKey('savedReaction'));
     cancelReactionEffects();
-    config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
+    config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0, fumeColor: null, fumeStartedAtMs: 0, fumeEndsAtMs: 0 });
     const panel = document.getElementById('ai-response-content');
     if (panel)
         panel.innerHTML = getDefaultReactionInstruction();
@@ -632,7 +642,7 @@ export function fireAIAnalysis() {
             currentChatResult = null;
             removeStorageValue(config.getLabStorageKey('savedReaction'));
             cancelReactionEffects();
-            config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0 });
+            config.updateLabState({ isBubbling: false, precipitateColor: null, precipitateStartedAtMs: 0, fumeColor: null, fumeStartedAtMs: 0, fumeEndsAtMs: 0 });
             renderStatusMessage(panel, 'No modeled reaction', resData.message || 'The substances remain mixed.', 'info');
             capture('reaction_analysis_completed', {
                 chemical_count: state.selectedChemicals.length,
@@ -664,13 +674,18 @@ export function fireAIAnalysis() {
             });
             writeStorageValue(config.getLabStorageKey('savedReaction'), JSON.stringify(reaction));
             renderReactionResult(panel, reaction, state.selectedChemicals);
+            const fumeStartsAt = performance.now() + (reaction.observation?.onset_seconds ?? 0) * 1000;
+            const fumeEndsAt = fumeStartsAt + (reaction.observation?.duration_seconds ?? 15) * 1000;
             config.updateLabState({
                 isBubbling: false,
                 ...(reaction.solution_color ? { liquidColor: reaction.solution_color } : {}),
                 precipitateColor: reaction.effect === 'precipitate'
                     ? reaction.precipitate_color || null
                     : null,
-                precipitateStartedAtMs: reaction.effect === 'precipitate' ? performance.now() : 0
+                precipitateStartedAtMs: reaction.effect === 'precipitate' ? performance.now() : 0,
+                fumeColor: reaction.effect === 'fume' ? reaction.fume_color || null : null,
+                fumeStartedAtMs: reaction.effect === 'fume' ? fumeStartsAt : 0,
+                fumeEndsAtMs: reaction.effect === 'fume' ? fumeEndsAt : 0
             });
             if (reaction.effect === 'explosion') {
                 triggerThermalBlast();
@@ -795,6 +810,9 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             drawVesselAndFluid();
         }
+        // Transient fumes end when the page is reopened. Only the final
+        // description and solution color persist.
+        config.updateLabState({ fumeColor: null, fumeStartedAtMs: 0, fumeEndsAtMs: 0 });
         if (savedReaction.solution_color) {
             config.updateLabState({ liquidColor: savedReaction.solution_color });
             drawVesselAndFluid();

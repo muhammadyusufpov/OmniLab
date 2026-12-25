@@ -1,4 +1,4 @@
-export type SupportedReactionEffect = 'explosion' | 'bubble' | 'precipitate' | 'none';
+export type SupportedReactionEffect = 'explosion' | 'bubble' | 'precipitate' | 'fume' | 'none';
 export type SupportedPrecipitateColor = '#5ba7d1' | '#f2c94c' | '#f5f3ea';
 
 export interface ReactionResult {
@@ -7,6 +7,7 @@ export interface ReactionResult {
     safety: string;
     effect: SupportedReactionEffect;
     precipitate_color?: SupportedPrecipitateColor;
+    fume_color?: '#a25c36' | '#e8ecef';
     solution_color?: string;
     observation?: { onset_seconds: number; duration_seconds: number; remains: string };
 }
@@ -30,6 +31,7 @@ const SUPPORTED_REACTION_EFFECTS = new Set<SupportedReactionEffect>([
     'explosion',
     'bubble',
     'precipitate',
+    'fume',
     'none'
 ]);
 const SUPPORTED_PRECIPITATE_COLORS = new Set<SupportedPrecipitateColor>([
@@ -92,10 +94,14 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
             return null;
         }
 
-        const effect = normalizeReactionEffect(
+        const normalizedEffect = normalizeReactionEffect(
             candidate.effect,
             candidate.precipitate_color
         );
+        const effect = normalizedEffect === 'fume'
+            && candidate.fume_color !== '#a25c36'
+            && candidate.fume_color !== '#e8ecef'
+            ? 'none' : normalizedEffect;
         const precipitateColor = normalizePrecipitateColor(
             effect,
             candidate.precipitate_color
@@ -103,6 +109,8 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
         const observation = normalizeObservation(candidate.observation);
         const solutionColor = typeof candidate.solution_color === 'string' && /^#[0-9a-f]{6}$/i.test(candidate.solution_color)
             ? candidate.solution_color : undefined;
+        const fumeColor = effect === 'fume' && (candidate.fume_color === '#a25c36' || candidate.fume_color === '#e8ecef')
+            ? candidate.fume_color : undefined;
 
         return {
             equation,
@@ -111,6 +119,7 @@ export function parseSavedReactionResult(serializedReaction: string | null): Rea
             effect,
             ...(observation ? { observation } : {}),
             ...(solutionColor ? { solution_color: solutionColor } : {}),
+            ...(fumeColor ? { fume_color: fumeColor } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})

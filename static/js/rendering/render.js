@@ -37,6 +37,25 @@ function drawPrecipitate(cx, liquidTopY, liquidBottomY, startX, endX, color, pro
     config.ctx.fillRect(startX, liquidBottomY - sedimentHeight, endX - startX, sedimentHeight);
     config.ctx.restore();
 }
+function drawFumes(cx, rimY, state, now) {
+    if (!config.ctx || !state.fumeColor || now < state.fumeStartedAtMs || now >= state.fumeEndsAtMs)
+        return;
+    const duration = state.fumeEndsAtMs - state.fumeStartedAtMs;
+    const progress = (now - state.fumeStartedAtMs) / duration;
+    const fade = Math.min(1, progress * 8, (1 - progress) * 8);
+    config.ctx.save();
+    for (let index = 0; index < 9; index++) {
+        const drift = (progress * 52 + index * 13) % 60;
+        const x = cx + Math.sin(index * 2.7 + now / 1700) * (10 + drift * 0.55);
+        const y = rimY - 12 - drift;
+        const radius = 9 + drift * 0.25;
+        config.ctx.fillStyle = config.hexToRgbA(state.fumeColor, fade * (0.08 + (index % 3) * 0.035));
+        config.ctx.beginPath();
+        config.ctx.arc(x, y, radius, 0, Math.PI * 2);
+        config.ctx.fill();
+    }
+    config.ctx.restore();
+}
 let currentRenderColor = null;
 let thermalBlastTimer = null;
 let burnerLift = 0;
@@ -59,6 +78,7 @@ export function drawVesselAndFluid() {
     let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
     if (state.glasswareType) {
         drawGlassware(config.ctx, cx, cy, state);
+        drawFumes(cx, cy - 90, state, performance.now());
         return;
     }
     const updatedState = config.getLabState();
@@ -481,6 +501,7 @@ export function drawVesselAndFluid() {
     config.ctx.stroke();
     config.ctx.restore();
     drawApparatus(config.ctx, cx, cy, updatedState);
+    drawFumes(cx, cy + rim.y, updatedState, now);
 }
 export function triggerThermalBlast() {
     cancelReactionEffects();
@@ -503,9 +524,6 @@ export function triggerThermalBlast() {
             drawVesselAndFluid();
         }
     }, 80);
-}
-export function triggerSmokeEffect() {
-    console.log("Smoke effect triggered");
 }
 export function renderChemicalVessel(app) {
     const ctx = config.ctx;
