@@ -1,3 +1,18 @@
+export function normalizeObservation(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        return undefined;
+    const candidate = value;
+    return typeof candidate.onset_seconds === 'number'
+        && Number.isFinite(candidate.onset_seconds)
+        && candidate.onset_seconds >= 0
+        && typeof candidate.duration_seconds === 'number'
+        && Number.isFinite(candidate.duration_seconds)
+        && candidate.duration_seconds > 0
+        && candidate.duration_seconds <= 3600
+        && isNonEmptyString(candidate.remains)
+        ? { onset_seconds: candidate.onset_seconds, duration_seconds: candidate.duration_seconds, remains: candidate.remains.trim() }
+        : undefined;
+}
 const SUPPORTED_REACTION_EFFECTS = new Set([
     'explosion',
     'bubble',
@@ -51,11 +66,13 @@ export function parseSavedReactionResult(serializedReaction) {
         }
         const effect = normalizeReactionEffect(candidate.effect, candidate.precipitate_color);
         const precipitateColor = normalizePrecipitateColor(effect, candidate.precipitate_color);
+        const observation = normalizeObservation(candidate.observation);
         return {
             equation,
             explanation,
             safety,
             effect,
+            ...(observation ? { observation } : {}),
             ...(precipitateColor
                 ? { precipitate_color: precipitateColor }
                 : {})

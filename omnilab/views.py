@@ -29,6 +29,8 @@ from .forms import ContactForm, REACTION_FEEDBACK_SOURCE
 from .reactions import (
     PRECIPITATE_COLORS,
     get_reaction,
+    observed_reaction,
+    SUPPORTED_CHEMICAL_IDS,
     supported_reaction_pairs,
 )
 
@@ -5356,6 +5358,20 @@ def validate_complete_reaction_response(data, selected_chemicals):
     }
     if effect == "precipitate":
         reaction["precipitate_color"] = precipitate_color
+    observation = data.get("observation")
+    if observation is not None:
+        if (
+            not isinstance(observation, dict)
+            or not isinstance(observation.get("onset_seconds"), (int, float))
+            or not isinstance(observation.get("duration_seconds"), (int, float))
+            or not isinstance(observation.get("remains"), str)
+            or observation["onset_seconds"] < 0
+            or observation["duration_seconds"] <= 0
+            or observation["duration_seconds"] > 3600
+            or not observation["remains"].strip()
+        ):
+            return None
+        reaction["observation"] = observation
     return reaction
 
 
@@ -6350,17 +6366,30 @@ def ai_insights(request):
     if request.method == "POST":
         user_query = request.POST.get("query", "")
         selected_chemicals = parse_selected_chemicals(user_query)
-        reaction = get_reaction(selected_chemicals)
-
-        if reaction is None:
+        selectable = SUPPORTED_CHEMICAL_IDS | {
+            "C12H22O11", "C6H12O6", "C6H8O7", "C6H10O5",
+            "MIX-FOOD-COLOR", "BTB", "CALCITE", "GLY",
+        }
+        if len(selected_chemicals) != 2 or len(set(selected_chemicals)) != 2 or any(
+            chemical not in selectable for chemical in selected_chemicals
+        ):
             return insufficient_input_response(
-                "Choose two chemicals from a supported reaction pair, "
-                "then try again."
+                "Choose two substances from Chemicals, then try again."
             )
 
         rate_limit_response = reaction_rate_limit(request)
         if rate_limit_response is not None:
             return rate_limit_response
+
+        conditions = set()
+        if request.POST.get("heat") == "true":
+            conditions.update({"heat", "ignition"})
+        reaction = observed_reaction(selected_chemicals, conditions)
+        if reaction is None:
+            return JsonResponse({
+                "status": "no_reaction",
+                "message": "No verified reaction is modeled for this pair under these conditions. The substances may mix or dissolve without a visible change.",
+            })
 
         data = validate_complete_reaction_response(
             reaction, selected_chemicals

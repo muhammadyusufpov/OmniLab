@@ -3,7 +3,7 @@ import { closeAllPopovers, refreshChemicalMenuGuidance, selectVessel } from '../
 import { cancelReactionEffects, drawVesselAndFluid, triggerThermalBlast } from '../rendering/render.js';
 import { capture, captureLabSetupStarted } from '../analytics/analytics.js';
 import { bindFeedbackOpenCapture, buildFeedbackContactUrl, captureFeedbackPromptViewed } from './feedback.js';
-import { normalizeReactionEffect, normalizePrecipitateColor, parseSavedReactionResult } from './reactionResult.js';
+import { normalizeReactionEffect, normalizeObservation, normalizePrecipitateColor, parseSavedReactionResult } from './reactionResult.js';
 import { readStorageValue, removeStorageValue, writeStorageValue } from '../storage/storage.js';
 import { moveLiquid, pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { liquidGlassware } from '../rendering/glassware.js';
@@ -36,6 +36,12 @@ export function getCurrentChatResultToken() {
 }
 let activeAnalysisController = null;
 let currentAnalysisRunId = 0;
+let observationTimer = null;
+function stopObservationTimer() {
+    if (observationTimer !== null)
+        clearTimeout(observationTimer);
+    observationTimer = null;
+}
 function getDefaultReactionInstruction() {
     return window.firstExperiment
         ? FIRST_EXPERIMENT_INSTRUCTION
@@ -52,14 +58,14 @@ function getAnalysisAvailabilityMessage(selectedChemicals) {
         return 'Choose a compatible partner marked in Chemicals.';
     }
     if (selectedChemicals.length > 1) {
-        return 'This setup is not supported in OmniLab. Reset and choose a marked compatible pair.';
+        return 'Analyze this pair to check for a verified reaction.';
     }
     return 'Add two chemicals from a supported reaction pair.';
 }
 function updateAnalysisAvailability() {
     const selectedChemicals = config.getLabState().selectedChemicals;
     syncMolecularAtoms(selectedChemicals);
-    const setupIsSupported = config.isSupportedReactionSetup(selectedChemicals);
+    const setupIsSupported = selectedChemicals.length === 2;
     const analyzeBtn = document.getElementById('btn-fire-analysis');
     const availabilityMessage = document.getElementById('analysis-availability-message');
     if (analyzeBtn) {
@@ -82,11 +88,13 @@ function setAnalysisPending(pending) {
 function normalizeReactionResult(reaction) {
     const effect = normalizeReactionEffect(reaction.effect, reaction.precipitate_color);
     const precipitateColor = normalizePrecipitateColor(effect, reaction.precipitate_color);
+    const observation = normalizeObservation(reaction.observation);
     return {
         equation: reaction.equation,
         explanation: reaction.explanation,
         safety: reaction.safety,
         effect,
+        ...(observation ? { observation } : {}),
         ...(precipitateColor
             ? { precipitate_color: precipitateColor }
             : {})
@@ -177,6 +185,12 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
                 <div class="text-body-emphasis reaction-explanation" style="text-align: justify; text-justify: inter-word;"></div>
             </div>
 
+            <div class="mb-4 px-2 reaction-observation" hidden>
+                <h3 class="h6 text-body-secondary text-uppercase small fw-bold mb-2">Observation</h3>
+                <p class="reaction-observation-timing"></p>
+                <p class="reaction-observation-remains"></p>
+            </div>
+
             <div class="alert alert-warning bg-warning-subtle border-warning border-start border-5 shadow-sm p-3 safety-matrix-block rounded-end">
                 <h3 class="h6 text-uppercase small fw-bold mb-2 safety-heading">
                     <span class="result-heading-mark me-2 text-warning" aria-hidden="true">!</span>Safety rules
@@ -209,6 +223,16 @@ export function renderReactionResult(panel, reaction, selectedChemicals) {
     if (species)
         equation.closest('.core-equation-block')?.insertAdjacentElement('afterend', species);
     explanation.textContent = reaction.explanation;
+    const observationBlock = panel.querySelector('.reaction-observation');
+    if (reaction.observation && observationBlock) {
+        observationBlock.hidden = false;
+        const timing = observationBlock.querySelector('.reaction-observation-timing');
+        const remains = observationBlock.querySelector('.reaction-observation-remains');
+        if (timing)
+            timing.textContent = `Starts after about ${reaction.observation.onset_seconds} s; visible process lasts about ${reaction.observation.duration_seconds} s. Timing depends on amount and concentration.`;
+        if (remains)
+            remains.textContent = `At the end: ${reaction.observation.remains}`;
+    }
     feedbackLink.href = buildFeedbackContactUrl();
     bindFeedbackOpenCapture(feedbackLink);
     captureFeedbackPromptViewed(feedbackLink);
@@ -369,6 +393,7 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
         // A result belongs to the exact setup that produced it. Clear its cues
         // before the new chemical enters the vessel, including any running effect.
         currentAnalysisRunId += 1;
+        stopObservationTimer();
         activeAnalysisController?.abort();
         activeAnalysisController = null;
         removeStorageValue(config.getLabStorageKey('savedReaction'));
@@ -431,6 +456,7 @@ export function drop(ev) {
 }
 export function resetLaboratory() {
     currentChatResult = null;
+    stopObservationTimer();
     resetTwoVessels();
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));
@@ -523,13 +549,14 @@ export function fireAIAnalysis() {
     if (activeAnalysisController)
         return;
     const state = config.getLabState();
-    if (!config.isSupportedReactionSetup(state.selectedChemicals)) {
+    if (state.selectedChemicals.length !== 2) {
         updateAnalysisAvailability();
         return;
     }
     const panel = document.getElementById('ai-response-content');
     if (!panel)
         return;
+    stopObservationTimer();
     const requestController = new AbortController();
     activeAnalysisController = requestController;
     setAnalysisPending(true);
@@ -544,6 +571,7 @@ export function fireAIAnalysis() {
     panel.innerHTML = '<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 fw-bold text-body-secondary">Analyzing chemical reaction...</p></div>';
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
+    formData.append('heat', String(state.burnerActive));
     fetch('/ai_insights/', {
         method: 'POST',
         headers: {
@@ -565,6 +593,20 @@ export function fireAIAnalysis() {
                 duration_ms: Math.round(performance.now() - analysisStartedAt)
             });
             renderStatusMessage(panel, 'Please wait before trying again', resData.message || 'This network has reached its reaction analysis limit.', 'info');
+        }
+        else if (resData.status === 'no_reaction') {
+            currentChatResult = null;
+            removeStorageValue(config.getLabStorageKey('savedReaction'));
+            cancelReactionEffects();
+            config.updateLabState({ isBubbling: false, precipitateColor: null });
+            renderStatusMessage(panel, 'No modeled reaction', resData.message || 'The substances remain mixed.', 'info');
+            capture('reaction_analysis_completed', {
+                chemical_count: state.selectedChemicals.length,
+                vessel: state.currentVessel,
+                effect: 'no_reaction',
+                duration_ms: Math.round(performance.now() - analysisStartedAt),
+                ...config.getLabEntryAttribution()
+            });
         }
         else if (resData.status === 'insufficient_input') {
             capture('reaction_analysis_failed', {
@@ -600,7 +642,19 @@ export function fireAIAnalysis() {
             else if (reaction.effect === 'bubble') {
                 // Gas is a qualitative cue. The pair lookup does not calculate
                 // gas volume, so it must not raise the liquid level.
-                config.updateLabState({ isBubbling: true });
+                const onset = Math.round((reaction.observation?.onset_seconds ?? 0) * 1000);
+                const duration = Math.round((reaction.observation?.duration_seconds ?? 15) * 1000);
+                observationTimer = setTimeout(() => {
+                    if (analysisRunId !== currentAnalysisRunId)
+                        return;
+                    config.updateLabState({ isBubbling: true });
+                    observationTimer = setTimeout(() => {
+                        if (analysisRunId !== currentAnalysisRunId)
+                            return;
+                        config.updateLabState({ isBubbling: false });
+                        observationTimer = null;
+                    }, duration);
+                }, onset);
             }
         }
         else {
