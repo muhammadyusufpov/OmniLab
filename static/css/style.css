@@ -1335,6 +1335,23 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
     color: var(--muted-text);
 }
 
+.lab-analysis-fallback {
+    padding: 16px 4px;
+    color: var(--muted-text);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.lab-analysis-fallback p { margin: 0 0 8px; }
+.lab-analysis-fallback a {
+    color: inherit;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.lab-analysis-fallback a:hover { color: var(--text-color); }
+.lab-analysis-fallback a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
 .lab-empty-state {
     max-width: 34ch;
     margin-inline: auto;
