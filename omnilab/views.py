@@ -625,7 +625,7 @@ REACTION_DEMOS = {
 }
 CHEMICAL_REACTION_VIRTUAL_LAB_VISIT_SOURCE = "guide_virtual_lab"
 SUPPORTED_REACTION_EFFECTS = frozenset(
-    {"explosion", "bubble", "precipitate", "none"}
+    {"explosion", "bubble", "precipitate", "fume", "none"}
 )
 
 GUIDED_EXPERIMENT_PAGES = {
@@ -5353,6 +5353,12 @@ def validate_complete_reaction_response(data, selected_chemicals):
             return None
     elif precipitate_color is not None:
         return None
+    fume_color = data.get("fume_color")
+    if effect == "fume":
+        if fume_color not in {"#a25c36", "#e8ecef"}:
+            return None
+    elif fume_color is not None:
+        return None
 
     reaction = {
         "effect": effect,
@@ -5362,6 +5368,8 @@ def validate_complete_reaction_response(data, selected_chemicals):
     }
     if effect == "precipitate":
         reaction["precipitate_color"] = precipitate_color
+    if effect == "fume":
+        reaction["fume_color"] = fume_color
     solution_color = data.get("solution_color")
     if solution_color is not None:
         if not isinstance(solution_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", solution_color):

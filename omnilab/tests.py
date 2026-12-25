@@ -4867,6 +4867,18 @@ class SupportedReactionBoundaryTests(TestCase):
                 self.assertIn("remains", prepared["data"]["observation"])
 
     @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_conditioned_fumes_have_distinct_colors_and_bounded_timing(self, _throttle):
+        for query, color in (("Cu + HNO3", "#a25c36"),
+                             ("NH3 + HCl", "#e8ecef")):
+            with self.subTest(query=query):
+                result = self.client.post("/ai_insights/", {
+                    "query": query, "concentrated": "true",
+                }).json()["data"]
+                self.assertEqual(result["effect"], "fume")
+                self.assertEqual(result["fume_color"], color)
+                self.assertGreater(result["observation"]["duration_seconds"], 0)
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
     def test_ammonia_excess_changes_copper_result_and_persistent_color(self, _throttle):
         small = self.client.post("/ai_insights/", {"query": "CuSO4 + NH3"}).json()
         excess = self.client.post("/ai_insights/", {
@@ -5036,7 +5048,7 @@ class DeterministicReactionMatrixTests(TestCase):
                 self.assertTrue(pair.issubset(SUPPORTED_CHEMICAL_IDS))
                 self.assertIn(
                     reaction["effect"],
-                    {"explosion", "bubble", "precipitate", "none"},
+                    {"explosion", "bubble", "precipitate", "fume", "none"},
                 )
                 self.assertTrue(reaction["explanation"].strip())
                 self.assertEqual(len(reaction["safety"].split("|")), 3)
