@@ -686,6 +686,14 @@ OBSERVATION_PROFILES = {
     frozenset({"Zn", "HCl"}): (2, 180, "Hydrogen release slows. The zinc shrinks and a clear zinc chloride solution remains."),
     frozenset({"Fe", "HCl"}): (10, 3600, "Hydrogen release slows. Iron may remain in a pale green iron(II) solution."),
     frozenset({"Na", "H2O"}): (0, 10, "Gas and heat effects stop. A warm, clear sodium hydroxide solution remains."),
+    # These are product cues after initiation, not measured rates or
+    # guaranteed full conversion.
+    frozenset({"H2", "O2"}): (0, 2, "The flash ends. Water may condense; unreacted gas may remain."),
+    frozenset({"H2", "Cl2"}): (0, 2, "The flash ends. Hydrogen chloride gas forms; unreacted gas may remain."),
+    frozenset({"C", "O2"}): (0, 30, "Heating ends. Carbon dioxide gas forms; unburned carbon may remain."),
+    frozenset({"Cu", "O2"}): (0, 60, "Heating stops. A black copper(II) oxide coating may remain on copper."),
+    frozenset({"Fe", "O2"}): (0, 60, "Heating stops. Iron oxide may remain on iron; the extent is not calculated."),
+    frozenset({"CO", "O2"}): (0, 5, "Carbon dioxide gas forms. No reliable visible cue confirms carbon monoxide is gone."),
     frozenset({"AgNO3", "NaCl"}): (0, 180, "White silver chloride settles beneath a clear solution."),
     frozenset({"AgNO3", "KI"}): (0, 180, "Yellow silver iodide settles beneath a clear solution."),
     frozenset({"CuSO4", "KOH"}): (0, 600, "Blue copper hydroxide remains as a gelatinous solid."),
