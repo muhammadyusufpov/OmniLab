@@ -134,7 +134,7 @@
 .menu-avatar .avatar-monogram,.settings-avatar .avatar-monogram{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:#e9ddff;color:#5b2ca6;font-weight:700;line-height:1}
 .menu-avatar .avatar-monogram{font-size:14px}.settings-avatar .avatar-monogram{font-size:29px}
 .dashboard-account-menu{height:72px;display:flex;align-items:center}
-.dashboard-menu-popover{top:72px;right:-34px;border-radius:0 0 3px 3px;padding:14px;box-shadow:0 8px 18px #15371e1c}
+.dashboard-menu-popover{top:72px;right:0;border-radius:0 0 3px 3px;padding:14px;box-shadow:0 8px 18px #15371e1c}
 .dashboard-menu-popover [hidden],.settings-avatar-control [hidden]{display:none!important}
 .dashboard-menu-identity{padding:8px 5px 14px}.dashboard-menu-identity strong{font-size:13px}
 .dashboard-menu-popover .menu-next{margin-left:auto;font-size:22px;font-weight:400;line-height:12px}
@@ -152,7 +152,7 @@
 .settings-avatar-popover .settings-reset{color:#b1262b}.settings-avatar-popover .settings-reset:hover{background:#fff0f0}
 #avatar-upload-form{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .settings-monogram-form{width:100%;margin-top:6px}.settings-monogram-form label{font-size:11px;color:#627769}.settings-monogram-form>div{display:flex;gap:8px;margin-top:6px}.settings-monogram-form input{width:58px!important;text-align:center;text-transform:uppercase}.settings-monogram-form button{cursor:pointer}
-@media(max-width:850px){.dashboard-account-menu{height:72px}.dashboard-menu-popover{right:-20px}}
+@media(max-width:850px){.dashboard-account-menu{height:72px}}
 @media(max-width:620px){.dashboard-account-menu{height:60px}.dashboard-menu-popover{top:60px}}
 /* The theme choice applies to the Dashboard only. */
 html[data-dashboard-theme="dark"] .dashboard-page{background:#151b17;color:#e6eee8}
@@ -265,7 +265,7 @@ html[data-dashboard-theme="dark"] .sidebar-collapse:hover{background:#344b3a;col
   .dashboard-mobile-brand img{max-width:112px;max-height:28px;object-fit:contain}
   .dashboard-location{display:none}
   .dashboard-account-menu{height:60px}
-  .dashboard-menu-popover{top:60px;right:-16px}
+  .dashboard-menu-popover{top:60px;right:0}
   .dashboard-sidebar{position:fixed;top:60px;left:0;bottom:0;width:min(290px,85vw);height:auto;z-index:40;display:flex;flex-direction:column;align-items:stretch;gap:0;overflow-y:auto;padding:20px 14px 14px;transform:translateX(-105%);transition:transform .18s ease-out;box-shadow:12px 0 28px #12241e16}
   html.dashboard-mobile-open .dashboard-sidebar{transform:translateX(0)}
   .dashboard-sidebar .account-brand{display:none}
@@ -289,7 +289,7 @@ html[data-dashboard-theme="dark"] .sidebar-collapse:hover{background:#344b3a;col
 /* Workspace settings and Render-inspired dashboard structure. */
 .dashboard-layout{grid-template-columns:var(--dashboard-sidebar-width,270px) minmax(0,1fr)}
 .dashboard-main{padding-top:72px}
-.dashboard-top{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;justify-content:flex-start;gap:0;padding:0;height:72px}
+.dashboard-top{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;justify-content:flex-start;gap:0;padding:0 24px 0 0;height:72px}
 .dashboard-top-brand{width:72px;height:100%;display:flex;align-items:center;justify-content:center;flex:none;border-right:1px solid #e3e9e4}
 .dashboard-top-brand img{width:31px;height:31px;object-fit:contain}
 .dashboard-workspace{height:100%;width:calc(var(--dashboard-sidebar-width,270px) - 72px);max-width:none;display:flex;align-items:center;justify-content:center;padding:0 12px;border-right:1px solid #e3e9e4;color:#4d5e51!important;font-size:14px;font-weight:600;white-space:nowrap;transition:width .18s ease-out}
@@ -340,7 +340,7 @@ html[data-dashboard-theme="dark"].dashboard-sidebar-collapsed .sidebar-link::bef
 }
 @media(max-width:850px){
   .dashboard-main{padding-top:60px}
-  .dashboard-top{height:60px;padding:0 12px}
+  .dashboard-top{height:60px;padding:0 20px 0 12px}
   .dashboard-top-brand{width:45px;border-right:0}
   .dashboard-top-brand img{width:27px;height:27px}
   .dashboard-workspace{width:auto;max-width:calc(100vw - 160px);justify-content:flex-start;padding:0 10px;font-size:12px;margin-right:auto}
