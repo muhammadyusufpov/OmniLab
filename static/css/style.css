@@ -867,11 +867,9 @@ body {
 }
 
 .ai-sidebar {
-    height: 100vh;
+    height: 100dvh;
     min-width: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: none;
+    overflow: hidden;
     padding: 24px;
     border-left: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
     background: var(--bg-main);
@@ -881,8 +879,6 @@ body {
     gap: 16px;
     position: relative;
 }
-
-.ai-sidebar::-webkit-scrollbar { display: none; }
 
 .lab-workspace { position: relative; }
 
@@ -1011,6 +1007,18 @@ body {
     border-radius: 12px;
     background: var(--bg-canvas);
 }
+
+.analysis-context {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 16px;
+    min-height: min(120px, 17dvh);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.analysis-context > * { flex-shrink: 0; }
 
 .analysis-section-heading {
     display: flex;
@@ -1168,14 +1176,14 @@ body {
     flex: 1;
 }
 
-.analysis-view-result { display: flex; flex: 0 0 auto; flex-direction: column; gap: 16px; height: min(430px, 55vh); }
+.analysis-view-result { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; padding-bottom: 12px; }
 .analysis-view-result[hidden],
 .analysis-view-chat[hidden] { display: none; }
 .analysis-view-chat { display: flex; flex-direction: column; overflow: hidden; }
-.ai-sidebar.is-chat-view > .molecular-atoms,
-.ai-sidebar.is-chat-view > .measured-glassware,
-.ai-sidebar.is-chat-view > .manual-tool,
-.ai-sidebar.is-chat-view > .physical-tool { display: none; }
+.ai-sidebar.is-chat-view .analysis-context > .molecular-atoms,
+.ai-sidebar.is-chat-view .analysis-context > .measured-glassware,
+.ai-sidebar.is-chat-view .analysis-context > .manual-tool,
+.ai-sidebar.is-chat-view .analysis-context > .physical-tool { display: none; }
 .chat-panel-heading { display: flex; justify-content: flex-end; flex: 0 0 auto; }
 .chat-composer-preview { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 16px; }
 .chat-composer {
@@ -1965,7 +1973,7 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
 @media (max-width: 991.98px) {
     body { overflow-y: auto; height: auto; }
     #canvas-zone { height: 500px; }
-    .ai-sidebar { height: auto; border-left: none; border-top: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent); }
+    .ai-sidebar { height: 100dvh; z-index: 1051; border-left: none; border-top: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent); }
     .excalidraw-floating-toolbar {
         position: sticky;
         top: 10px;
@@ -2003,6 +2011,13 @@ html[data-theme="light"] #trigger-theme .theme-moon-icon, html[data-theme="dark"
         margin-top: 10px;
         margin-left: 0;
     }
+}
+
+@media (max-width: 991.98px) and (max-height: 600px) {
+    .ai-sidebar { gap: 12px; padding-block: 16px; }
+    .analysis-header { padding-bottom: 12px; }
+    .analysis-setup { padding: 10px; }
+    .analysis-mixture-row { margin-top: 6px; }
 }
 
 @media (min-width: 1200px) {
