@@ -29,6 +29,7 @@ export interface LabState {
     targetLiquidVol: number;
     currentLiquidVol: number;
     liquidColor: string;
+    solidSampleColor: string | null;
     waveTime: number;
     streamActive: boolean;
     streamX: number;
@@ -426,6 +427,7 @@ let state: LabState = {
     targetLiquidVol: 0,
     currentLiquidVol: 0,
     liquidColor: '#3399ff',
+    solidSampleColor: null,
     waveTime: 0,
     streamActive: false,
     streamX: 0,
