@@ -11,12 +11,13 @@
       ],
     },
     'Crucible': {
-      title: 'Heat a copper sample', action: 'Apply heat', material: 'Copper at 20 °C',
-      safety: 'A heated crucible and copper can burn skin.',
-      source: 'https://openstax.org/books/college-physics-2e/pages/14-2-temperature-change-and-heat-capacity',
+      title: 'Oxidize copper in air', action: 'Heat, then cool',
+      material: 'A dry copper sample in an open crucible, heated in air. The selected temperature and time are classroom conditions.',
+      safety: 'A heated crucible can burn skin. Let it cool before handling the solid.',
+      source: 'https://openstax.org/books/chemistry-2e/pages/17-6-corrosion',
       fields: [
-        {name: 'mass', label: 'Copper mass (g)', min: 1, max: 10, step: 0.1, value: 5},
-        {name: 'energy', label: 'Heat supplied (J)', min: 1, max: 100, step: 1, value: 50},
+        {name: 'temperature', label: 'Crucible temperature (°C)', min: 20, max: 700, step: 10, value: 500},
+        {name: 'seconds', label: 'Heating time (s)', min: 1, max: 600, step: 1, value: 120},
       ],
     },
     'Condenser': {
@@ -96,13 +97,17 @@
       };
     }
     if (tool === 'Crucible') {
-      // Copper's specific heat is 0.387 J/(g °C) (OpenStax, College Physics 2e 14.2).
-      const final = 20 + Number(input.energy) / (Number(input.mass) * 0.387);
-      if (final > 200) return {error: 'This copper model stops at 200 °C. Reduce heat or increase mass.'};
+      // OpenStax Chemistry 2e 17.6: air oxidizes copper to red Cu2O, then black CuO.
+      // This is a bounded qualitative surface observation, not a conversion-rate model.
+      const temperature = Number(input.temperature);
+      const seconds = Number(input.seconds);
+      if (temperature < 500 || seconds < 120) {
+        return {error: 'This exercise needs high heat (at least 500 °C) for at least 120 s in air. No oxide result is shown yet.'};
+      }
       return {
-        tool, fraction: (final - 20) / 180,
-        result: `Copper reaches ${fixed(final, 1)} °C. Its mass remains ${fixed(Number(input.mass), 2)} g.`,
-        detail: 'Ideal heat balance: Q = m × 0.387 J/(g °C) × ΔT. No heat loss, oxidation, or melting is modeled.',
+        tool, fraction: 1, phase: 'solid',
+        result: `After ${seconds} s at ${temperature} °C in air, cool the crucible. Copper remains with a black copper(II) oxide surface residue.`,
+        detail: 'Copper reacts with oxygen at its surface: 2Cu(s) + O2(g) → 2CuO(s). The black oxide remains after cooling. The extent of oxidation and final mass are not calculated.',
       };
     }
     // Zn + 2HCl → ZnCl₂ + H₂. Collect over water at 25 °C and 1 atm.

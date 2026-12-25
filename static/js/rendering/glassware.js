@@ -83,8 +83,17 @@ export function drawGlassware(ctx, cx, cy, state) {
             ctx.fillRect(-95, 85 - (1 - fraction) * 52, 190, 55);
         }
         else if (type === 'Crucible') {
-            ctx.fillStyle = `rgba(180, 105, 70, ${.55 + fraction * .4})`;
-            ctx.fillRect(-55, 49, 110, 44);
+            // Heated copper remains a solid with a thin dark oxide surface.
+            ctx.fillStyle = '#aa6b4d';
+            ctx.beginPath();
+            ctx.ellipse(0, 77, 37, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (shownPhysical.phase === 'solid') {
+                ctx.fillStyle = '#343537';
+                ctx.beginPath();
+                ctx.ellipse(0, 71, 34, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
         else if (type === 'Condenser') {
             ctx.fillStyle = 'rgba(105, 190, 226, .8)';

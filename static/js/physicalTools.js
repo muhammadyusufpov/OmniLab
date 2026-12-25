@@ -57,7 +57,7 @@
     const lesson = api.lessons[tool];
     selected = lesson ? tool : null;
     currentResult = tool === 'Condenser' ? null : saved?.result || null;
-    window.omnilabPhysicalView = currentResult ? {type: tool, fraction: currentResult.fraction} : null;
+    window.omnilabPhysicalView = currentResult ? {type: tool, fraction: currentResult.fraction, phase: currentResult.phase} : null;
     panel.hidden = !lesson;
     panel.replaceChildren();
     if (!lesson) return;
@@ -181,7 +181,7 @@
       }
       currentResult = next;
       if (tool === 'Condenser') window.omnilabCondenserEffectUntil = performance.now() + 1800;
-      window.omnilabPhysicalView = {type: tool, fraction: next.fraction};
+      window.omnilabPhysicalView = {type: tool, fraction: next.fraction, phase: next.phase};
       fill.style.width = `${Math.min(100, Math.max(0, next.fraction * 100))}%`;
       stage.setAttribute('aria-label', next.result);
       result.textContent = next.result;

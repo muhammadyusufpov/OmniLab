@@ -25,9 +25,13 @@ test('condenser rejects cold inputs and cannot collect more than generated vapor
   assert.match(calculate('Condenser', {energy: 2257}, {availableG: 1, collectedG: 1}).error, /Only 1 g/);
 });
 
-test('crucible heat follows copper heat capacity and rejects model overrun', () => {
-  assert.match(calculate('Crucible', {mass: 5, energy: 50}).result, /45\.8 °C/);
-  assert.match(calculate('Crucible', {mass: 1, energy: 100}).error, /200 °C/);
+test('crucible needs sustained high heat and retains solid oxide after cooling', () => {
+  assert.match(calculate('Crucible', {temperature: 200, seconds: 120}).error, /high heat/);
+  assert.match(calculate('Crucible', {temperature: 500, seconds: 60}).error, /120 s/);
+  const heated = calculate('Crucible', {temperature: 500, seconds: 120});
+  assert.match(heated.result, /cool the crucible.*black copper\(II\) oxide surface residue/);
+  assert.equal(heated.phase, 'solid');
+  assert.match(heated.detail, /extent of oxidation and final mass are not calculated/);
 });
 
 test('gas jar takes the limiting reagent and includes water vapor pressure', () => {
