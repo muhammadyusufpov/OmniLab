@@ -347,7 +347,7 @@ def update_account_settings(request):
 
 
 LAB_SNAPSHOT_KEYS = frozenset({
-    "savedChemicals", "savedLiquidColor", "savedReaction", "twoVessels",
+    "savedChemicals", "savedLiquidColor", "savedReaction", "savedGlasswareType", "twoVessels",
     "measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
 })
 
@@ -377,6 +377,8 @@ def save_lab_notebook(request):
             raise ValueError("Invalid experiment state.")
         if any(not isinstance(value, str) or len(value) > 60_000 for value in state.values()):
             raise ValueError("Invalid experiment state.")
+        if "savedGlasswareType" in state and state["savedGlasswareType"] not in ("Reagent Bottle", "Volumetric Flask"):
+            raise ValueError("Invalid source glassware.")
         if "savedChemicals" in state:
             chemicals = json.loads(state["savedChemicals"])
             if not isinstance(chemicals, list) or len(chemicals) > 20 or any(

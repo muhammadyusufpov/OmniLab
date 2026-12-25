@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers
+from .measured_experiment import UnsupportedExperiment, calculate_neutralization, calculate_measured_transfers, calculate_flask_preparation
 
 
 class MeasuredExperimentTests(TestCase):
@@ -26,6 +26,46 @@ class MeasuredExperimentTests(TestCase):
         self.assertEqual(result["beakers"]["b1"]["volume_ml"], "10")
         self.assertEqual(result["beakers"]["b1"]["acid_mmol"], "1.00")
         self.assertEqual(result, calculate_measured_transfers(capped + [{"type": "set_bottle_cap", "open": True}, pour]))
+
+    def test_volumetric_flask_requires_each_step_before_concentration(self):
+        actions = [
+            {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.5844"},
+            {"type": "add_water", "volume_ml": "60"},
+            {"type": "dissolve"},
+            {"type": "fill_to_mark"},
+        ]
+        for count in range(4):
+            partial = calculate_flask_preparation(actions[:count])
+            self.assertIsNone(partial["marked_volume_ml"])
+            self.assertIsNone(partial["molarity_mol_l"])
+        result = calculate_flask_preparation(actions)
+        self.assertEqual(result["marked_volume_ml"], "100")
+        self.assertEqual(result["molarity_mol_l"], "0.1000")
+        self.assertTrue(result["homogeneous"])
+        self.assertEqual(result["steps"][-1]["water_added_ml"], "60")
+        self.assertEqual(result, calculate_flask_preparation(actions))
+
+    def test_volumetric_flask_rejects_invalid_inputs_and_heat(self):
+        sample = {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.6"}
+        for actions in ([{"type": "add_water", "volume_ml": "60"}],
+                        [dict(sample, chemical="NaOH")], [dict(sample, mass_g="4")],
+                        [sample, {"type": "heat"}],
+                        [sample, {"type": "add_water", "volume_ml": "100"}],
+                        [sample, {"type": "add_water", "volume_ml": "60"}, {"type": "fill_to_mark"}]):
+            with self.subTest(actions=actions), self.assertRaises(UnsupportedExperiment):
+                calculate_flask_preparation(actions)
+
+    def test_volumetric_flask_api_and_controls_are_available(self):
+        page = self.client.get(reverse("chemistry_lab"))
+        self.assertContains(page, 'id="volumetric-preparation"')
+        response = self.client.post(reverse("measured_neutralization_result"),
+                                    data=json.dumps({"flask_actions": [
+                                        {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.5844"},
+                                        {"type": "add_water", "volume_ml": "60"},
+                                        {"type": "dissolve"}, {"type": "fill_to_mark"}]}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["molarity_mol_l"], "0.1000")
 
     def test_old_experiment_pages_return_to_lab(self):
         lab_url = reverse("chemistry_lab")
@@ -117,6 +157,30 @@ class MeasuredExperimentTests(TestCase):
             calculate_measured_transfers([
                 {"type": "prepare", "vessel": "dropping_funnel", "chemical": "HCl", "molarity": "0.10", "volume_ml": "50"},
                 {"type": "transfer", "source_id": "s1", "volume_ml": "6"},
+            ])
+
+    def test_dropping_funnel_updates_each_confirmed_drop_and_stops_at_empty(self):
+        prepare = {"type": "prepare", "vessel": "dropping_funnel", "chemical": "HCl",
+                   "molarity": "0.10", "volume_ml": "1"}
+        first = {"type": "drip", "source_id": "s1", "destination_id": "b1", "volume_ml": "0.05"}
+        next_drop = dict(first, volume_ml="0.10")
+        one = calculate_measured_transfers([prepare, first])
+        two = calculate_measured_transfers([prepare, next_drop])
+        self.assertEqual(one["sources"][0]["remaining_ml"], "0.95")
+        self.assertEqual(one["beakers"]["b1"]["volume_ml"], "0.05")
+        self.assertEqual(two["sources"][0]["remaining_ml"], "0.90")
+        self.assertEqual(two["beakers"]["b1"]["volume_ml"], "0.10")
+        full = calculate_measured_transfers([prepare, dict(first, volume_ml="1.00")])
+        self.assertEqual(full["sources"][0]["remaining_ml"], "0.00")
+        self.assertEqual(full["beakers"]["b1"]["acid_mmol"], "0.1000")
+        with self.assertRaisesRegex(UnsupportedExperiment, "solution left"):
+            calculate_measured_transfers([prepare, dict(first, volume_ml="1.00"), first])
+        for invalid in ("0.01", "0.06", "5.05"):
+            with self.subTest(invalid=invalid), self.assertRaises(UnsupportedExperiment):
+                calculate_measured_transfers([prepare, dict(first, volume_ml=invalid)])
+        with self.assertRaisesRegex(UnsupportedExperiment, "Only a prepared dropping funnel"):
+            calculate_measured_transfers([
+                {"type": "set_bottle_cap", "open": True}, dict(prepare, vessel="reagent_bottle"), first,
             ])
 
     def test_burette_and_cylinder_share_calibrated_beaker_state(self):
