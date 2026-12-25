@@ -9,7 +9,28 @@
     hexane: {name: 'n-Hexane', density: 0.6606},
   };
   const initial = () => ({funnel: {}, receiver: {}});
+  const storageKey = 'separatoryFunnel:v1';
+  const settlingMs = 3000; // Accelerated visual cue, not a measured physical settling time.
   let state = initial();
+  let layerReadyAt = 0;
+  let settlingTimer = null;
+  try {
+    const saved = JSON.parse(window.omnilabLabStorage.getItem(storageKey) || 'null');
+    const validVolumes = (contents) => contents && typeof contents === 'object'
+      && Object.entries(contents).every(([id, volume]) => Object.hasOwn(liquids, id)
+        && Number.isInteger(volume) && volume > 0 && volume <= 100);
+    if (saved && validVolumes(saved.funnel) && validVolumes(saved.receiver)
+        && Object.values(saved.funnel).reduce((sum, volume) => sum + volume, 0) <= 100
+        && Object.values(saved.receiver).reduce((sum, volume) => sum + volume, 0) <= 100
+        && !Object.hasOwn(saved.receiver, 'hexane')
+        && !(Object.hasOwn(saved.receiver, 'water') && Object.hasOwn(saved.funnel, 'water'))) {
+      state = saved;
+    }
+  } catch (_) { /* Invalid notebook data starts an empty exercise. */ }
+  const persist = () => {
+    try { window.omnilabLabStorage.setItem(storageKey, JSON.stringify(state)); }
+    catch (_) { /* The exercise still works without storage. */ }
+  };
   const section = document.createElement('section');
   section.id = 'separatory-exercise';
   section.className = 'separatory-exercise';
@@ -29,7 +50,7 @@
     <p id="separatory-state" role="status" aria-live="polite"></p>
     <button type="button" id="separatory-drain" disabled>Drain lower layer to beaker</button>
     <button type="button" id="separatory-reset" class="separatory-reset">Reset separation</button>
-    <p class="separatory-note">Ideal water and n-hexane handling lesson at 25 °C. Small mutual solubility, emulsions, and losses are not modeled. n-Hexane is flammable and harmful. Use this virtual aid for learning, never as a substitute for supervision. <a href="https://pubchem.ncbi.nlm.nih.gov/compound/962" target="_blank" rel="noopener noreferrer">Water data</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/8058" target="_blank" rel="noopener noreferrer">n-Hexane data</a></p>`;
+    <p class="separatory-note">Ideal water and n-hexane handling lesson at 25 °C. Layer formation uses an accelerated visual cue, not measured time. Small mutual solubility, emulsions, and losses are not modeled. n-Hexane is flammable and harmful. Use this virtual aid for learning, never as a substitute for supervision. <a href="https://pubchem.ncbi.nlm.nih.gov/compound/962" target="_blank" rel="noopener noreferrer">Water data</a> · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/8058" target="_blank" rel="noopener noreferrer">n-Hexane data</a></p>`;
   panel.after(section);
   const form = section.querySelector('#separatory-add');
   const status = section.querySelector('#separatory-state');
@@ -44,7 +65,7 @@
     if (!Object.hasOwn(liquids, id) || !Number.isInteger(amount) || amount < 1 || amount > 100) throw Error('Choose 1 to 100 mL of a listed liquid.');
     const total = Object.values(current.funnel).reduce((sum, value) => sum + value, 0);
     if (total + amount > 100) throw Error('The 100 mL funnel is full.');
-    if (current.receiver[id]) throw Error('Reset before starting another separation.');
+    if (Object.keys(current.receiver).length) throw Error('Reset before starting another separation.');
     return {...current, funnel: {...current.funnel, [id]: (current.funnel[id] || 0) + amount}};
   }
 
@@ -62,18 +83,20 @@
     const hexane = state.funnel.hexane || 0;
     const received = state.receiver.water || 0;
     const layered = water > 0 && hexane > 0;
+    const settling = layered && performance.now() < layerReadyAt;
     lower.style.height = `${water}%`;
     upper.style.height = `${hexane}%`;
     upper.style.bottom = `${water}%`;
     receiverFill.style.height = `${received / 2.5}%`;
     funnel.classList.toggle('has-two-layers', layered);
+    funnel.classList.toggle('is-settling', settling);
     funnel.setAttribute('aria-label', layered
       ? `Separatory funnel: ${hexane} mL n-hexane above ${water} mL water`
       : `${water || hexane ? `${water || hexane} mL ${water ? 'water' : 'n-hexane'}` : 'Empty'} in separatory funnel`);
     receiver.setAttribute('aria-label', received ? `Receiving beaker: ${received} mL water` : 'Empty receiving beaker');
-    drain.disabled = !layered || received > 0;
+    drain.disabled = !layered || settling || received > 0;
     status.textContent = message || (layered
-      ? `Upper: n-hexane ${hexane} mL. Lower: water ${water} mL. Beaker: empty.`
+      ? `${settling ? 'Layers forming in this accelerated view. ' : ''}Upper: n-hexane ${hexane} mL. Lower: water ${water} mL. Beaker: empty.`
       : received
         ? `Beaker: water ${received} mL. Funnel: n-hexane ${hexane} mL.`
         : water || hexane ? `Funnel: ${water ? 'water' : 'n-hexane'} ${water || hexane} mL. Add the other liquid.` : 'Funnel and beaker are empty.');
@@ -89,14 +112,24 @@
     try {
       const values = new FormData(form);
       state = addLiquid(state, values.get('liquid'), Number(values.get('volume')));
+      clearTimeout(settlingTimer);
+      layerReadyAt = state.funnel.water && state.funnel.hexane ? performance.now() + settlingMs : 0;
+      if (layerReadyAt) settlingTimer = setTimeout(() => render(), settlingMs);
+      persist();
       render();
     } catch (error) { render(error.message); }
   });
   drain.addEventListener('click', () => {
-    try { state = drainLower(state); render(); }
+    try { state = drainLower(state); persist(); render(); }
     catch (error) { render(error.message); }
   });
-  section.querySelector('#separatory-reset').addEventListener('click', () => { state = initial(); render(); });
+  section.querySelector('#separatory-reset').addEventListener('click', () => {
+    clearTimeout(settlingTimer);
+    layerReadyAt = 0;
+    state = initial();
+    try { window.omnilabLabStorage.removeItem(storageKey); } catch (_) { /* Optional storage. */ }
+    render();
+  });
   window.addEventListener('omnilab:glassware-selected', (event) => {
     const selected = event.detail.type === 'Separatory Funnel';
     section.hidden = !selected;
