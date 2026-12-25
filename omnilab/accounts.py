@@ -415,7 +415,12 @@ def delete_lab_notebook(request, pk):
 
 
 def _notebook_result(notebook):
-    return calculate_measured_transfers(notebook.actions)
+    actions = notebook.actions
+    legacy_bottle_cap_open = any(
+        action.get("type") == "prepare" and action.get("vessel", "reagent_bottle") == "reagent_bottle"
+        for action in actions if isinstance(action, dict)
+    ) and not any(action.get("type") == "set_bottle_cap" for action in actions if isinstance(action, dict))
+    return calculate_measured_transfers(actions, legacy_bottle_cap_open=legacy_bottle_cap_open)
 
 
 @login_required(login_url="sign_in")

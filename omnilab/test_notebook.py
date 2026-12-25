@@ -13,6 +13,7 @@ class NotebookTests(TestCase):
         self.student = get_user_model().objects.create_user(username='student@example.com', password='secret123')
         self.other = get_user_model().objects.create_user(username='other@example.com', password='secret123')
         self.actions = [
+            {'type': 'set_bottle_cap', 'open': True},
             {'type': 'prepare', 'chemical': 'HCl', 'molarity': '0.10', 'volume_ml': '25', 'vessel': 'reagent_bottle'},
             {'type': 'prepare', 'chemical': 'NaOH', 'molarity': '0.10', 'volume_ml': '25', 'vessel': 'reagent_bottle'},
             {'type': 'transfer', 'source_id': 's1', 'volume_ml': '10'},
@@ -48,6 +49,16 @@ class NotebookTests(TestCase):
         self.assertEqual(ExperimentNotebook.objects.count(), 1)
         self.assertRedirects(self.client.post(reverse('delete_notebook', args=[notebook.pk])), reverse('dashboard'))
         self.assertFalse(ExperimentNotebook.objects.exists())
+
+    def test_old_bottle_notebook_still_opens(self):
+        notebook = ExperimentNotebook.objects.create(
+            owner=self.student, title='Earlier bottle work', experiment_date='2026-12-09',
+            duration_minutes=12, actions=self.actions[1:])
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('open_notebook', args=[notebook.pk])).status_code, 200)
+        export = self.client.get(reverse('export_notebook', args=[notebook.pk]))
+        self.assertEqual(export.status_code, 200)
+        self.assertEqual(json.loads(export.content)['result']['theoretical_nacl_g'], '0.05844')
 
     def test_rejects_invalid_or_uncomputed_notebook(self):
         self.client.force_login(self.student)

@@ -8,6 +8,25 @@ from .measured_experiment import UnsupportedExperiment, calculate_neutralization
 
 
 class MeasuredExperimentTests(TestCase):
+    def test_reagent_bottle_cap_preserves_contents_and_guards_pour(self):
+        prepare = {"type": "prepare", "vessel": "reagent_bottle", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
+        pour = {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "10"}
+        with self.assertRaisesRegex(UnsupportedExperiment, "Open the Reagent Bottle cap"):
+            calculate_measured_transfers([prepare])
+        opened = [{"type": "set_bottle_cap", "open": True}, prepare]
+        capped = opened + [{"type": "set_bottle_cap", "open": False}]
+        closed_state = calculate_measured_transfers(capped)
+        self.assertEqual(closed_state["sources"][0]["remaining_ml"], "25")
+        self.assertEqual(closed_state["beakers"]["b1"]["volume_ml"], "0")
+        self.assertFalse(closed_state["bottle_cap_open"])
+        with self.assertRaisesRegex(UnsupportedExperiment, "Open the Reagent Bottle cap"):
+            calculate_measured_transfers(capped + [pour])
+        result = calculate_measured_transfers(capped + [{"type": "set_bottle_cap", "open": True}, pour])
+        self.assertEqual(result["sources"][0]["remaining_ml"], "15")
+        self.assertEqual(result["beakers"]["b1"]["volume_ml"], "10")
+        self.assertEqual(result["beakers"]["b1"]["acid_mmol"], "1.00")
+        self.assertEqual(result, calculate_measured_transfers(capped + [{"type": "set_bottle_cap", "open": True}, pour]))
+
     def test_volumetric_flask_requires_each_step_before_concentration(self):
         actions = [
             {"type": "add_sample", "chemical": "NaCl", "mass_g": "0.5844"},
@@ -61,8 +80,8 @@ class MeasuredExperimentTests(TestCase):
 
     def test_three_beakers_keep_separate_contents_and_replay_steps(self):
         actions = [
-            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "30"},
-            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "HCl", "molarity": "0.10", "volume_ml": "30"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
             {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "20"},
             {"type": "transfer", "source_id": "s2", "destination_id": "b2", "volume_ml": "10"},
             {"type": "transfer", "source_id": "s1", "destination_id": "b3", "volume_ml": "10"},
@@ -82,8 +101,8 @@ class MeasuredExperimentTests(TestCase):
 
     def test_each_action_records_the_state_after_that_step(self):
         actions = [
-            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "20"},
-            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "HCl", "molarity": "0.10", "volume_ml": "20"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "20"},
             {"type": "transfer", "source_id": "s1", "destination_id": "b1", "volume_ml": "10"},
             {"type": "transfer", "source_id": "s2", "destination_id": "b1", "volume_ml": "5"},
             {"type": "transfer", "source_id": "b1", "destination_id": "b2", "volume_ml": "5"},
@@ -101,7 +120,7 @@ class MeasuredExperimentTests(TestCase):
     def test_special_glassware_tracks_capacity_contents_and_transfer(self):
         for vessel, volume in (("reagent_bottle", "25"), ("volumetric_flask", "100"),
                                ("separatory_funnel", "40"), ("distillation_flask", "30")):
-            actions = [{"type": "prepare", "vessel": vessel, "chemical": "HCl", "molarity": "0.10", "volume_ml": volume},
+            actions = ([{"type": "set_bottle_cap", "open": True}] if vessel == "reagent_bottle" else []) + [{"type": "prepare", "vessel": vessel, "chemical": "HCl", "molarity": "0.10", "volume_ml": volume},
                        {"type": "transfer", "source_id": "s1", "volume_ml": "10"}]
             result = calculate_measured_transfers(actions)
             self.assertEqual(result["sources"][0]["vessel"], vessel)
@@ -161,7 +180,7 @@ class MeasuredExperimentTests(TestCase):
                 calculate_measured_transfers([prepare, dict(first, volume_ml=invalid)])
         with self.assertRaisesRegex(UnsupportedExperiment, "Only a prepared dropping funnel"):
             calculate_measured_transfers([
-                dict(prepare, vessel="reagent_bottle"), first,
+                {"type": "set_bottle_cap", "open": True}, dict(prepare, vessel="reagent_bottle"), first,
             ])
 
     def test_burette_and_cylinder_share_calibrated_beaker_state(self):
@@ -184,7 +203,7 @@ class MeasuredExperimentTests(TestCase):
             calculate_measured_transfers([dict(actions[0], volume_ml="101")])
 
     def test_apparatus_actions_change_state_or_explain_limit(self):
-        prepare = {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
+        prepare = {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"}
         transfer = {"type": "transfer", "source_id": "s1", "volume_ml": "10"}
         base = [prepare, transfer]
         unstirred = calculate_measured_transfers(base)
@@ -201,8 +220,8 @@ class MeasuredExperimentTests(TestCase):
 
     def test_transfers_deplete_sources_and_change_result(self):
         actions = [
-            {"type": "prepare", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
-            {"type": "prepare", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "25"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "HCl", "molarity": "0.10", "volume_ml": "25"},
+            {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "NaOH", "molarity": "0.10", "volume_ml": "25"},
             {"type": "transfer", "source_id": "s1", "volume_ml": "25"},
             {"type": "transfer", "source_id": "s2", "volume_ml": "10"},
         ]
@@ -257,7 +276,7 @@ class MeasuredExperimentTests(TestCase):
         transfer_response = client.post(
             reverse("measured_neutralization_result"),
             data=json.dumps({"actions": [
-                {"type": "prepare", "chemical": "HCl", "molarity": "0.1", "volume_ml": "20"},
+                {"type": "prepare", "vessel": "round_bottom_flask", "chemical": "HCl", "molarity": "0.1", "volume_ml": "20"},
                 {"type": "transfer", "source_id": "s1", "volume_ml": "5"},
             ]}),
             content_type="application/json", HTTP_X_CSRFTOKEN=csrf,
