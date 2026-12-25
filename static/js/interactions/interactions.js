@@ -93,12 +93,15 @@ function normalizeReactionResult(reaction) {
     const effect = normalizeReactionEffect(reaction.effect, reaction.precipitate_color);
     const precipitateColor = normalizePrecipitateColor(effect, reaction.precipitate_color);
     const observation = normalizeObservation(reaction.observation);
+    const solutionColor = typeof reaction.solution_color === 'string' && isSupportedLiquidColor(reaction.solution_color)
+        ? reaction.solution_color : undefined;
     return {
         equation: reaction.equation,
         explanation: reaction.explanation,
         safety: reaction.safety,
         effect,
         ...(observation ? { observation } : {}),
+        ...(solutionColor ? { solution_color: solutionColor } : {}),
         ...(precipitateColor
             ? { precipitate_color: precipitateColor }
             : {})
@@ -368,7 +371,8 @@ export function addChemicalToLab(name, color, streamX = config.canvas ? config.c
     const state = config.getLabState();
     if (state.glasswareType === 'Volumetric Flask') {
         const status = document.getElementById('glassware-status');
-        if (status) status.textContent = 'Use the measured NaCl preparation steps for this flask. Other additions and reactions are blocked.';
+        if (status)
+            status.textContent = 'Use the measured NaCl preparation steps for this flask. Other additions and reactions are blocked.';
         return;
     }
     if (state.glasswareType && !liquidGlassware.has(state.glasswareType)) {
@@ -597,6 +601,10 @@ export function fireAIAnalysis() {
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
     formData.append('heat', String(state.burnerActive));
+    for (const condition of ['dilute', 'concentrated', 'excess']) {
+        const selected = document.getElementById(`reaction-${condition}`);
+        formData.append(condition, String(selected?.checked === true));
+    }
     fetch('/ai_insights/', {
         method: 'POST',
         headers: {
@@ -657,6 +665,7 @@ export function fireAIAnalysis() {
             renderReactionResult(panel, reaction, state.selectedChemicals);
             config.updateLabState({
                 isBubbling: false,
+                ...(reaction.solution_color ? { liquidColor: reaction.solution_color } : {}),
                 precipitateColor: reaction.effect === 'precipitate'
                     ? reaction.precipitate_color || null
                     : null
@@ -681,6 +690,7 @@ export function fireAIAnalysis() {
                     }, duration);
                 }, onset);
             }
+            drawVesselAndFluid();
         }
         else {
             capture('reaction_analysis_failed', {
@@ -780,6 +790,10 @@ document.addEventListener("DOMContentLoaded", () => {
             config.updateLabState({
                 precipitateColor: savedReaction.precipitate_color || null
             });
+            drawVesselAndFluid();
+        }
+        if (savedReaction.solution_color) {
+            config.updateLabState({ liquidColor: savedReaction.solution_color });
             drawVesselAndFluid();
         }
     }

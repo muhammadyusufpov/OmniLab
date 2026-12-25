@@ -119,10 +119,11 @@ function setAnalysisPending(pending: boolean): void {
     window.dispatchEvent(new Event('omnilab:analysis-state-changed'));
 }
 
-interface IncomingReactionResult extends Omit<ReactionResult, 'effect' | 'precipitate_color' | 'observation'> {
+interface IncomingReactionResult extends Omit<ReactionResult, 'effect' | 'precipitate_color' | 'observation' | 'solution_color'> {
     effect?: unknown;
     precipitate_color?: unknown;
     observation?: unknown;
+    solution_color?: unknown;
 }
 
 interface ReactionData {
@@ -142,12 +143,15 @@ function normalizeReactionResult(reaction: IncomingReactionResult): ReactionResu
         reaction.precipitate_color
     );
     const observation = normalizeObservation(reaction.observation);
+    const solutionColor = typeof reaction.solution_color === 'string' && isSupportedLiquidColor(reaction.solution_color)
+        ? reaction.solution_color : undefined;
     return {
         equation: reaction.equation,
         explanation: reaction.explanation,
         safety: reaction.safety,
         effect,
         ...(observation ? { observation } : {}),
+        ...(solutionColor ? { solution_color: solutionColor } : {}),
         ...(precipitateColor
             ? { precipitate_color: precipitateColor }
             : {})
@@ -691,6 +695,10 @@ export function fireAIAnalysis(): void {
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
     formData.append('heat', String(state.burnerActive));
+    for (const condition of ['dilute', 'concentrated', 'excess']) {
+        const selected = document.getElementById(`reaction-${condition}`) as HTMLInputElement | null;
+        formData.append(condition, String(selected?.checked === true));
+    }
 
     fetch('/ai_insights/', {
         method: 'POST',
@@ -763,6 +771,7 @@ export function fireAIAnalysis(): void {
 
             config.updateLabState({
                 isBubbling: false,
+                ...(reaction.solution_color ? { liquidColor: reaction.solution_color } : {}),
                 precipitateColor: reaction.effect === 'precipitate'
                     ? reaction.precipitate_color || null
                     : null
@@ -786,6 +795,7 @@ export function fireAIAnalysis(): void {
                     }, duration);
                 }, onset);
             }
+            drawVesselAndFluid();
 
         } else {
             capture('reaction_analysis_failed', {
@@ -893,6 +903,10 @@ document.addEventListener("DOMContentLoaded", () => {
             config.updateLabState({
                 precipitateColor: savedReaction.precipitate_color || null
             });
+            drawVesselAndFluid();
+        }
+        if (savedReaction.solution_color) {
+            config.updateLabState({ liquidColor: savedReaction.solution_color });
             drawVesselAndFluid();
         }
     } else {

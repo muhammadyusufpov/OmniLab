@@ -4851,6 +4851,43 @@ class SupportedReactionBoundaryTests(TestCase):
         response = self.client.post("/ai_insights/", {"query": "H2 + O2", "heat": "true"})
         self.assertEqual(response.json()["status"], "success")
 
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_concentration_gates_visible_hazardous_results(self, _throttle):
+        for query, condition in (("Cu + HNO3", "concentrated"),
+                                 ("NH3 + HCl", "concentrated"),
+                                 ("Zn + H2SO4", "dilute"),
+                                 ("Fe + H2SO4", "dilute")):
+            with self.subTest(query=query):
+                plain = self.client.post("/ai_insights/", {"query": query}).json()
+                prepared = self.client.post("/ai_insights/", {
+                    "query": query, condition: "true",
+                }).json()
+                self.assertEqual(plain["status"], "no_reaction")
+                self.assertEqual(prepared["status"], "success")
+                self.assertIn("remains", prepared["data"]["observation"])
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_ammonia_excess_changes_copper_result_and_persistent_color(self, _throttle):
+        small = self.client.post("/ai_insights/", {"query": "CuSO4 + NH3"}).json()
+        excess = self.client.post("/ai_insights/", {
+            "query": "CuSO4 + NH3", "excess": "true",
+        }).json()
+        self.assertEqual(small["data"]["effect"], "precipitate")
+        self.assertEqual(excess["data"]["effect"], "none")
+        self.assertEqual(excess["data"]["solution_color"], "#172e9e")
+
+    @patch("omnilab.views.reaction_rate_limit", return_value=None)
+    def test_requested_displacement_and_catalytic_cases(self, _throttle):
+        for query, color in (("CuSO4 + Fe", "#b5cfa2"),
+                             ("CuSO4 + Zn", "#e7f6fa")):
+            with self.subTest(query=query):
+                result = self.client.post("/ai_insights/", {"query": query}).json()
+                self.assertEqual(result["status"], "success")
+                self.assertEqual(result["data"]["solution_color"], color)
+        peroxide = self.client.post("/ai_insights/", {"query": "H2O2 + KI"}).json()
+        self.assertEqual(peroxide["status"], "success")
+        self.assertEqual(peroxide["data"]["effect"], "bubble")
+
 
 class DeterministicReactionMatrixTests(TestCase):
     requested_chemical_ids = {
@@ -4991,7 +5028,7 @@ class DeterministicReactionMatrixTests(TestCase):
                 self.assertEqual(REACTION_MATRIX[pair]["equation"], equation)
 
     def test_every_matrix_entry_has_a_complete_safe_contract(self):
-        self.assertEqual(len(REACTION_MATRIX), 53)
+        self.assertEqual(len(REACTION_MATRIX), 64)
 
         for pair, reaction in REACTION_MATRIX.items():
             with self.subTest(pair=pair):
@@ -5025,6 +5062,7 @@ class DeterministicReactionMatrixTests(TestCase):
             frozenset({"BaCl2", "CuSO4"}): "#f5f3ea",
             frozenset({"BaCl2", "MgSO4"}): "#f5f3ea",
             frozenset({"CuSO4", "NaOH"}): "#5ba7d1",
+            frozenset({"CuSO4", "NH3"}): "#5ba7d1",
         }
 
         precipitate_reactions = {
