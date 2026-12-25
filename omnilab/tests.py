@@ -5750,10 +5750,11 @@ class LabJourneyRepairTests(TestCase):
         ).read_text()
 
         self.assertIn(
-            "OmniLab couldn't complete this analysis. Please try again.",
+            "We couldn't complete this analysis. Please try again.",
             interactions,
         )
-        self.assertEqual(interactions.count("renderReactionRetry(panel);"), 1)
+        self.assertIn('<a href="/guides/">Guides</a>', interactions)
+        self.assertEqual(interactions.count("renderReactionRetry(panel);"), 2)
         self.assertEqual(
             interactions.count("capture('reaction_analysis_completed', {"),
             2,
