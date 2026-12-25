@@ -11,6 +11,9 @@ test('dish uses the bounded water phase balance', () => {
   assert.match(dish.result, /1 g evaporated; 1 g liquid remains/);
   assert.equal(dish.fraction, 0.5);
   assert.deepEqual(dish.chart.at(-1), {heatJ: 2256, changedG: 1});
+  assert.equal(dish.remainingG, 1);
+  assert.equal(dish.modelSeconds, 11.28);
+  assert.equal(dish.visualMs, 1128);
   assert.match(dish.detail, /100 °C/);
   assert.match(calculate('Evaporating Dish', {mass: 1, energy: 2257}).error, /stops after 2256 J/);
 });
@@ -19,6 +22,9 @@ test('condenser rejects cold inputs and cannot collect more than generated vapor
   assert.match(calculate('Condenser', {energy: 2256}).error, /No heated water vapor/);
   const first = calculate('Condenser', {energy: 2256}, {availableG: 2, collectedG: 0});
   assert.equal(first.changedG, 1);
+  assert.equal(first.remainingG, 1);
+  assert.equal(first.collectedG, 1);
+  assert.equal(first.modelSeconds, 11.28);
   assert.match(first.result, /1 g liquid in receiver; 1 g vapor remains/);
   const second = calculate('Condenser', {energy: 2256}, {availableG: 1, collectedG: 1});
   assert.match(second.result, /2 g liquid in receiver; 0 g vapor remains/);

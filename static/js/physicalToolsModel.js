@@ -42,6 +42,9 @@
     },
   };
   const fixed = (number, places = 2) => Number(number.toFixed(places));
+  // Fixed effective heat-transfer rate, matching the bounded water-heating exercise.
+  const PHASE_POWER_W = 200;
+  const PHASE_VISUAL_SPEED = 10;
 
   function calculate(tool, input, context = {}) {
     const lesson = lessons[tool];
@@ -66,13 +69,14 @@
       const collected = Number(context.collectedG || 0) + changed;
       return {
         tool, fraction: Math.min(1, collected / (availableG + Number(context.collectedG || 0))),
-        changedG: changed, phase: 'liquid',
+        changedG: changed, remainingG: remaining, collectedG: collected, phase: 'liquid',
+        modelSeconds: energy / PHASE_POWER_W, visualMs: energy / PHASE_POWER_W / PHASE_VISUAL_SPEED * 1000,
         chart: Array.from({length: 6}, (_, index) => {
           const heatJ = energy * index / 5;
           return {heatJ, changedG: heatJ / 2256};
         }),
         result: `${fixed(changed, 3)} g condensed; ${fixed(collected, 3)} g liquid in receiver; ${fixed(remaining, 3)} g vapor remains.`,
-        detail: `Vapor came from this lab's heated pure water. At 100 °C and 1 atm, removing ${fixed(energy)} J condenses ${fixed(changed, 3)} g. Ideal collection; heat loss is not modeled.`,
+        detail: `Vapor came from this lab's heated pure water. At 100 °C and 1 atm, removing ${fixed(energy)} J condenses ${fixed(changed, 3)} g over ${fixed(energy / PHASE_POWER_W, 2)} model seconds at an assumed 200 W cooling rate. The view runs 10 times faster. Ideal collection; other heat loss is not modeled.`,
       };
     }
     if (tool === 'Evaporating Dish') {
@@ -87,13 +91,14 @@
       const remaining = mass - changed;
       return {
         tool, fraction: changed / mass,
-        phase: 'vapor',
+        changedG: changed, remainingG: remaining, phase: 'vapor',
+        modelSeconds: energy / PHASE_POWER_W, visualMs: energy / PHASE_POWER_W / PHASE_VISUAL_SPEED * 1000,
         chart: Array.from({length: 6}, (_, index) => {
           const heatJ = energy * index / 5;
           return {heatJ, changedG: heatJ / 2256};
         }),
         result: `${fixed(changed, 3)} g evaporated; ${fixed(remaining, 3)} g liquid remains.`,
-        detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase. Temperature stays at 100 °C during this step.`,
+        detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase over ${fixed(energy / PHASE_POWER_W, 2)} model seconds at an assumed 200 W heating rate. The view runs 10 times faster. Temperature stays at 100 °C during this step.`,
       };
     }
     if (tool === 'Crucible') {
