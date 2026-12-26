@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils.text import slugify
 
 from .views import CHEMICAL_CATEGORIES
 from .accounts import _next_destination
@@ -94,17 +95,32 @@ class ChemicalInventoryTests(TestCase):
 
 
 class LabAudienceTests(TestCase):
-    def test_guest_sees_guides_and_footer_and_inventory_redirects(self):
+    def test_guest_sees_guides_footer_and_all_inventory_cards(self):
         response = self.client.get(reverse("chemistry_lab"))
         self.assertContains(response, 'id="guide-library"')
         self.assertContains(response, 'class="site-footer"')
         self.assertNotContains(response, 'class="lab-guides-link-wrap"')
         self.assertContains(response, f"{reverse('sign_in')}?next={reverse('guide_library')}")
         self.assertNotContains(response, 'id="guided-lessons"')
-        self.assertContains(response, f"{reverse('sign_in')}?next={reverse('chemical_inventory')}")
+        self.assertContains(response, f'href="{reverse("chemical_inventory")}">View chemical cards</a>')
         inventory = self.client.get(reverse("chemical_inventory"))
-        self.assertEqual(inventory.status_code, 302)
-        self.assertEqual(inventory.url, f"{reverse('sign_in')}?next={reverse('chemical_inventory')}")
+        self.assertEqual(inventory.status_code, 200)
+        self.assertEqual(inventory.context["chemical_count"], 46)
+        for chemical in inventory.context["chemicals"]:
+            with self.subTest(chemical=chemical["id"]):
+                self.assertContains(inventory, f'id="chemical-{slugify(chemical["id"])}"')
+
+    def test_guest_cannot_save_or_open_account_chemicals(self):
+        self.assertRedirects(
+            self.client.post(reverse("save_chemicals"), data="{}", content_type="application/json"),
+            f'{reverse("sign_in")}?next={reverse("save_chemicals")}',
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.get(reverse("open_saved_chemicals", args=[1])),
+            f'{reverse("sign_in")}?next={reverse("open_saved_chemicals", args=[1])}',
+            fetch_redirect_response=False,
+        )
 
     def test_signed_in_user_sees_short_guides_link(self):
         user = get_user_model().objects.create_user(username="lab-audience", password="test-password-123")
