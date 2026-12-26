@@ -571,6 +571,7 @@ export function resetLaboratory() {
         panel.innerHTML = getDefaultReactionInstruction();
     }
     drawVesselAndFluid();
+    window.omnilabMarkLabSaved?.();
 }
 window.addEventListener?.('omnilab:vessels-changed', updateAnalysisAvailability);
 window.addEventListener?.('omnilab:apparatus-changed', updateAnalysisAvailability);

@@ -32,16 +32,20 @@
   };
   window.omnilabMarkLabDirty = markDirty;
   window.omnilabMarkLabSaved = () => { dirty = false; };
+  // Controls and input focus do not change an experiment. Storage writes and
+  // explicit actions mark it dirty only after the action actually succeeds.
+  let internalNavigation = false;
   document.addEventListener('click', event => {
-    if (event.target.closest('#chem-matrix-target button, #sub-panel-apparatus button, #glassware-grid button, #measurement-grid button, #measurement-workbench button, #experimental-grid button, #experimental-workbench button, #manual-tool button, #measured-glassware button, #add-second-vessel, #transfer-first-second, #transfer-second-first, #btn-fire-analysis')) markDirty();
-    if (event.target.closest('#btn-reset-lab') && values.size) markDirty();
+    const link = event.target.closest('a[href]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+        || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin !== window.location.origin) return;
+    internalNavigation = true;
+    setTimeout(() => { internalNavigation = false; }, 0);
   }, true);
-  document.addEventListener('input', event => {
-    if (event.target.closest('#measurement-workbench, #experimental-workbench, #manual-tool, #measured-glassware')) markDirty();
-  }, true);
-  document.getElementById('canvas-zone')?.addEventListener('drop', markDirty, true);
   window.addEventListener('beforeunload', event => {
-    if (!dirty) return;
+    if (!dirty || internalNavigation || !window.omnilabHasActiveExperiment?.()) return;
     event.preventDefault();
     event.returnValue = '';
   });

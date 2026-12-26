@@ -305,6 +305,7 @@ export function selectVessel(type) {
             return;
         }
         const isActive = !state.burnerActive;
+        window.omnilabMarkLabDirty?.();
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
         document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
@@ -321,6 +322,8 @@ export function selectVessel(type) {
         }
     }
     else {
+        if (state.apparatusSelected && (state.currentVessel !== type || state.glasswareType))
+            window.omnilabMarkLabDirty?.();
         const glasswareStatus = document.getElementById('glassware-status');
         if (glasswareStatus)
             glasswareStatus.textContent = '';

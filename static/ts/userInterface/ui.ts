@@ -338,6 +338,7 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             return;
         }
         const isActive = !state.burnerActive;
+        window.omnilabMarkLabDirty?.();
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
         document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
@@ -353,6 +354,7 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             burnerCard.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         }
     } else {
+        if (state.apparatusSelected && (state.currentVessel !== type || state.glasswareType)) window.omnilabMarkLabDirty?.();
         const glasswareStatus = document.getElementById('glassware-status');
         if (glasswareStatus) glasswareStatus.textContent = '';
         const mixture = document.getElementById('current-mixture');
