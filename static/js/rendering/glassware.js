@@ -8,7 +8,7 @@ const outlines = {
     'Florence Flask': 'M-15 -105 L15 -105 L15 -51 Q65 -29 65 35 Q65 96 0 96 Q-65 96 -65 35 Q-65 -29 -15 -51 Z',
     'Separatory Funnel': 'M-20 -96 L20 -96 L20 -72 Q70 -60 68 -7 Q65 42 12 72 L7 105 L-7 105 L-12 72 Q-65 42 -68 -7 Q-70 -60 -20 -72 Z',
     'Dropping Funnel': 'M-30 -96 L30 -96 L30 -62 Q45 -41 39 23 Q35 54 11 65 L7 108 L-7 108 L-11 65 Q-35 54 -39 23 Q-45 -41 -30 -62 Z',
-    'Reagent Bottle': 'M-36 -80 L36 -80 L36 -57 L54 -51 Q58 -49 58 -42 L58 81 Q58 95 44 95 L-44 95 Q-58 95 -58 81 L-58 -42 Q-58 -49 -54 -51 L-36 -57 Z',
+    'Reagent Bottle': 'M-27 -69 L27 -69 L27 -53 Q27 -48 34 -47 L53 -43 Q69 -38 69 -21 L69 78 Q69 96 51 96 L-51 96 Q-69 96 -69 78 L-69 -21 Q-69 -38 -53 -43 L-34 -47 Q-27 -48 -27 -53 Z',
     'Evaporating Dish': 'M-93 15 Q-80 82 0 84 Q80 82 93 15 Q50 30 0 30 Q-50 30 -93 15 Z',
     'Crucible': 'M-62 -3 L-48 77 Q-45 91 -31 91 L31 91 Q45 91 48 77 L62 -3 Z',
     'Mortar and Pestle': 'M-85 16 Q-72 80 -46 87 L46 87 Q72 80 85 16 Z',
@@ -57,12 +57,12 @@ export function drawGlassware(ctx, cx, cy, state) {
     ctx.shadowOffsetX = 7;
     ctx.shadowOffsetY = 10;
     const glass = ctx.createLinearGradient(-95, 0, 95, 0);
-    glass.addColorStop(0, 'rgba(105,166,190,.59)');
-    glass.addColorStop(.09, 'rgba(236,250,255,.9)');
-    glass.addColorStop(.28, 'rgba(223,245,252,.36)');
-    glass.addColorStop(.67, 'rgba(248,253,255,.2)');
-    glass.addColorStop(.91, 'rgba(190,228,241,.53)');
-    glass.addColorStop(1, 'rgba(88,150,178,.64)');
+    glass.addColorStop(0, 'rgba(101,160,187,.38)');
+    glass.addColorStop(.09, 'rgba(229,249,255,.62)');
+    glass.addColorStop(.28, 'rgba(228,246,253,.12)');
+    glass.addColorStop(.67, 'rgba(255,255,255,.04)');
+    glass.addColorStop(.91, 'rgba(184,223,238,.39)');
+    glass.addColorStop(1, 'rgba(94,151,177,.42)');
     if (['Evaporating Dish', 'Mortar and Pestle', 'Crucible'].includes(type)) {
         const porcelain = ctx.createLinearGradient(-90, -60, 95, 100);
         porcelain.addColorStop(0, '#f8faf7');
@@ -128,8 +128,8 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.clip();
-        const bodyHalfWidth = shallow ? 95 : type === 'Sample Vial' ? 38 : type === 'Dropping Funnel' ? 45 : 68;
-        const surfaceHalfWidth = shallow ? 75 : type === 'Sample Vial' ? 32 : type === 'Dropping Funnel' ? 35 : 55;
+        const bodyHalfWidth = shallow ? 95 : type === 'Sample Vial' ? 38 : type === 'Reagent Bottle' ? 69 : type === 'Dropping Funnel' ? 45 : 68;
+        const surfaceHalfWidth = shallow ? 75 : type === 'Sample Vial' ? 32 : type === 'Reagent Bottle' ? 59 : type === 'Dropping Funnel' ? 35 : 55;
         paintLiquidAppearance(ctx, {
             centerX: 0,
             top,
@@ -156,8 +156,8 @@ export function drawGlassware(ctx, cx, cy, state) {
     }
     // The elliptical lip and inner edge give the vessel a visible glass wall.
     if (['Volumetric Flask', 'Round Bottom Flask', 'Florence Flask', 'Separatory Funnel', 'Dropping Funnel', 'Reagent Bottle', 'Gas Collection Jar', 'Sample Vial'].includes(type)) {
-        const lipWidth = type === 'Gas Collection Jar' ? 57 : type === 'Reagent Bottle' ? 36 : type === 'Sample Vial' ? 29 : type === 'Dropping Funnel' ? 30 : type === 'Separatory Funnel' ? 20 : 14;
-        const lipY = type === 'Reagent Bottle' ? -80 : type === 'Sample Vial' ? -90 : type === 'Gas Collection Jar' ? -93 : type === 'Separatory Funnel' || type === 'Dropping Funnel' ? -96 : -105;
+        const lipWidth = type === 'Gas Collection Jar' ? 57 : type === 'Reagent Bottle' ? 27 : type === 'Sample Vial' ? 29 : type === 'Dropping Funnel' ? 30 : type === 'Separatory Funnel' ? 20 : 14;
+        const lipY = type === 'Reagent Bottle' ? -69 : type === 'Sample Vial' ? -90 : type === 'Gas Collection Jar' ? -93 : type === 'Separatory Funnel' || type === 'Dropping Funnel' ? -96 : -105;
         ctx.beginPath();
         ctx.ellipse(0, lipY, lipWidth, 5, 0, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(76,117,137,.86)';
@@ -216,7 +216,67 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.ellipse(0, -95, type === 'Separatory Funnel' ? 21 : 30, 5, 0, 0, Math.PI * 2);
         ctx.stroke();
     }
-    if (type === 'Reagent Bottle' || type === 'Sample Vial') {
+    if (type === 'Reagent Bottle') {
+        // Curved inner reflections keep the broad bottle distinct from the narrow vial.
+        ctx.save();
+        ctx.clip(body);
+        const bottleDepth = ctx.createLinearGradient(-69, 0, 69, 0);
+        bottleDepth.addColorStop(0, 'rgba(132,158,166,.18)');
+        bottleDepth.addColorStop(.19, 'rgba(255,255,255,.32)');
+        bottleDepth.addColorStop(.72, 'rgba(255,255,255,0)');
+        bottleDepth.addColorStop(1, 'rgba(119,148,157,.2)');
+        ctx.fillStyle = bottleDepth;
+        ctx.fillRect(-69, -50, 138, 150);
+        ctx.strokeStyle = 'rgba(255,255,255,.84)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-49, -28);
+        ctx.quadraticCurveTo(-58, -25, -58, -8);
+        ctx.lineTo(-58, 60);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(109,139,150,.36)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 87, 54, 7, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        const open = Boolean(lids[type]);
+        ctx.save();
+        ctx.translate(open ? 56 : 0, open ? -34 : 0);
+        if (open)
+            ctx.rotate(.32);
+        const stopper = ctx.createLinearGradient(-31, 0, 31, 0);
+        stopper.addColorStop(0, 'rgba(124,145,153,.82)');
+        stopper.addColorStop(.23, 'rgba(222,230,232,.98)');
+        stopper.addColorStop(.72, 'rgba(194,211,216,.92)');
+        stopper.addColorStop(1, 'rgba(109,133,142,.85)');
+        ctx.fillStyle = stopper;
+        ctx.strokeStyle = 'rgba(91,112,120,.8)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-22, -99);
+        ctx.lineTo(22, -99);
+        ctx.lineTo(20, -73);
+        ctx.quadraticCurveTo(0, -69, -20, -73);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, -100, 29, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, -74, 24, 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.8)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-13, -94);
+        ctx.lineTo(-12, -80);
+        ctx.stroke();
+        ctx.restore();
+    }
+    if (type === 'Sample Vial') {
         const width = type === 'Sample Vial' ? 64 : 84;
         const open = Boolean(lids[type]);
         ctx.save();
