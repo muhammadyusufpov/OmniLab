@@ -82,6 +82,46 @@
     });
     grid.append(button);
   });
+  const burette = document.createElement('button');
+  burette.type = 'button';
+  burette.className = 'lab-catalog-card';
+  burette.dataset.role = 'dispenser';
+  burette.setAttribute('aria-label', 'Place Burette in the lab workspace');
+  const buretteImage = document.createElement('span');
+  buretteImage.className = 'lab-catalog-photo lab-catalog-burette';
+  buretteImage.innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="Burette"><defs><linearGradient id="burette-glass"><stop stop-color="#91bac6"/><stop offset=".5" stop-color="#ecf9fa"/><stop offset="1" stop-color="#91bac6"/></linearGradient></defs><path d="M45 5h10v68l-3 6v14h-4V79l-3-6z" fill="url(#burette-glass)" stroke="#557584" stroke-width="2"/><path d="M39 74h22m-11-8v15M55 17h8m-8 8h5m-5 8h8m-8 8h5m-5 8h8m-8 8h5" stroke="#557584" stroke-width="2"/></svg>';
+  const buretteName = document.createElement('strong');
+  buretteName.textContent = 'Burette';
+  const buretteUse = document.createElement('span');
+  buretteUse.className = 'lab-catalog-use';
+  buretteUse.textContent = 'For controlled liquid delivery from the stand.';
+  burette.append(buretteImage, buretteName, buretteUse);
+  burette.addEventListener('click', () => {
+    window.selectGlassware('Burette');
+    close();
+    byId('lab-canvas').focus();
+  });
+  grid.append(burette);
+  const funnel = document.createElement('button');
+  funnel.type = 'button';
+  funnel.className = 'lab-catalog-card';
+  funnel.dataset.role = 'separator';
+  funnel.setAttribute('aria-label', 'Place Filter funnel in the lab workspace');
+  const funnelImage = document.createElement('span');
+  funnelImage.className = 'lab-catalog-photo lab-catalog-burette';
+  funnelImage.innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="Filter funnel"><path d="M14 15h72L54 59v31h-8V59z" fill="#d9eff0" stroke="#557584" stroke-width="3"/><path d="M27 25h46L53 53H47z" fill="#fff" stroke="#82999e" stroke-width="2"/></svg>';
+  const funnelName = document.createElement('strong');
+  funnelName.textContent = 'Filter funnel';
+  const funnelUse = document.createElement('span');
+  funnelUse.className = 'lab-catalog-use';
+  funnelUse.textContent = 'For passing liquid through filter paper into a vessel below.';
+  funnel.append(funnelImage, funnelName, funnelUse);
+  funnel.addEventListener('click', () => {
+    window.selectGlassware('Filter funnel');
+    close();
+    byId('lab-canvas').focus();
+  });
+  grid.append(funnel);
   const commonItems = [
     ['opt-flask', 'Erlenmeyer Flask', 'Holds and swirls a liquid sample.', 'reaction_vessel'], ['opt-tube', 'Graduated Test Tube', 'Holds a small sample with volume marks.', 'reaction_vessel'],
     ['opt-beaker', 'Laboratory Beaker', 'Holds and pours a liquid sample.', 'reaction_vessel'], ['opt-burner', 'Bunsen Burner', 'Heats compatible vessels above a flame on a proper support. Calculations run only for supported samples.', 'heater'],
