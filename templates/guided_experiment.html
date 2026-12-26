@@ -44,8 +44,8 @@
                     <p class="guide-context">For chemistry students · {{ guide.reading_time }}</p>
                     <h1 id="guide-heading">{{ guide.title }}</h1>
                     <p class="guide-answer">{{ guide.direct_answer }}</p>
-                    <a class="guide-primary" href="{% url 'chemistry_lab' %}?demo=sodium-chlorine&amp;source={{ guide.visit_source }}">
-                        Try Sodium + Chlorine
+                    <a class="guide-primary" href="{% url 'chemistry_lab' %}">
+                        Open chemistry lab
                         {% include "partials/icon_arrow_right.html" %}
                     </a>
                 </div>
@@ -55,7 +55,7 @@
                         <img src="{% static 'images/guide-result-current.png' %}" alt="A completed Sodium and Chlorine result in the chemistry lab">
                         <span class="guide-preview-label">Real chemistry lab workspace</span>
                     </div>
-                    <figcaption>The prepared lab selects Sodium and Chlorine. You choose whether to request this kind of educational result.</figcaption>
+                    <figcaption>Select Sodium and Chlorine in the lab to study this result.</figcaption>
                 </figure>
             </section>
 

@@ -344,7 +344,7 @@ class AccountFlowTests(TestCase):
 
     def test_signed_in_lab_hides_guest_intro_and_keeps_controls_clear(self):
         guest_lab = self.client.get(reverse("chemistry_lab"))
-        self.assertContains(guest_lab, "Run your first experiment")
+        self.assertNotContains(guest_lab, "Run your first experiment")
 
         user = get_user_model().objects.create_user(
             username="student@example.com", password="Good-password-2026"

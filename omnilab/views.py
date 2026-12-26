@@ -204,8 +204,8 @@ PUBLIC_CANONICAL_URLS = {
         "carbon-and-oxygen-reaction/"
     ),
 }
-SODIUM_CHLORINE_DEMO_URL = f"{PRODUCTION_BASE_URL}/lab/?demo=sodium-chlorine"
-FIRST_EXPERIMENT_URL = f"{PRODUCTION_BASE_URL}/first-experiment/"
+SODIUM_CHLORINE_DEMO_URL = f"{PRODUCTION_BASE_URL}/lab/"
+FIRST_EXPERIMENT_URL = f"{PRODUCTION_BASE_URL}/lab/"
 REACTION_FEEDBACK_VIEWED_EVENT = "reaction_feedback_viewed"
 REACTION_FEEDBACK_ACCEPTED_EVENT = "reaction_feedback_accepted"
 REACTION_FEEDBACK_VALIDATION_FAILED_EVENT = (
@@ -251,7 +251,7 @@ REACTION_DEMOS = {
      'page_title': 'OmniLab - Barium carbonate precipitation demo',
      'page_description': 'Open a prepared Barium chloride and Sodium carbonate setup for '
                          'an educational result.',
-     'url': f"{PRODUCTION_BASE_URL}/demo/barium-chloride-sodium-carbonate/"},
+    },
     "sodium-chlorine": SODIUM_CHLORINE_DEMO,
     "carbon-dioxide-calcium-hydroxide": {
         "id": "limewater-carbon-dioxide",
@@ -265,10 +265,6 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Calcium hydroxide and Carbon dioxide setup, then "
             "choose whether to request an educational reaction result."
-        ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "carbon-dioxide-calcium-hydroxide/"
         ),
     },
     "sodium-carbonate-hydrochloric-acid": {
@@ -284,10 +280,6 @@ REACTION_DEMOS = {
             "Open a prepared Sodium carbonate and Hydrochloric acid setup, "
             "then choose whether to request an educational reaction result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "sodium-carbonate-hydrochloric-acid/"
-        ),
     },
     "silver-nitrate-potassium-iodide": {
         "id": "silver-nitrate-potassium-iodide",
@@ -301,10 +293,6 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Silver nitrate and Potassium iodide setup, then "
             "choose whether to request an educational reaction result."
-        ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "silver-nitrate-potassium-iodide/"
         ),
     },
     "copper-sulfate-potassium-hydroxide": {
@@ -325,10 +313,6 @@ REACTION_DEMOS = {
             "setup, then choose whether to request an educational reaction "
             "result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "copper-sulfate-potassium-hydroxide/"
-        ),
     },
     "sodium-water": {
         "id": "sodium-water",
@@ -343,7 +327,6 @@ REACTION_DEMOS = {
             "Open a prepared Sodium and Water setup, then choose whether to "
             "request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/sodium-water/",
     },
     "zinc-hydrochloric-acid": {
         "id": "zinc-hydrochloric-acid",
@@ -357,9 +340,6 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Zinc and Hydrochloric acid setup, then choose "
             "whether to request an educational reaction result."
-        ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/zinc-hydrochloric-acid/"
         ),
     },
     "acetic-acid-sodium-bicarbonate": {
@@ -377,10 +357,6 @@ REACTION_DEMOS = {
             "Open a prepared Acetic acid and Sodium bicarbonate setup, then "
             "choose whether to request an educational reaction result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "acetic-acid-sodium-bicarbonate/"
-        ),
     },
     "hydrogen-oxygen": {
         "id": "hydrogen-oxygen",
@@ -395,7 +371,6 @@ REACTION_DEMOS = {
             "Open a prepared Hydrogen and Oxygen setup, then choose whether "
             "to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/hydrogen-oxygen/",
     },
     "iron-oxygen": {
         "id": "iron-oxygen",
@@ -410,7 +385,6 @@ REACTION_DEMOS = {
             "Open a prepared Iron and Oxygen setup, then choose whether to "
             "request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/iron-oxygen/",
     },
     "hydrochloric-acid-sodium-hydroxide": {
         "id": "hydrochloric-acid-sodium-hydroxide",
@@ -429,10 +403,6 @@ REACTION_DEMOS = {
             "Open a prepared Hydrochloric acid and Sodium hydroxide setup, "
             "then choose whether to request an educational reaction result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "hydrochloric-acid-sodium-hydroxide/"
-        ),
     },
     "silver-nitrate-sodium-chloride": {
         "id": "silver-nitrate-sodium-chloride",
@@ -446,10 +416,6 @@ REACTION_DEMOS = {
         "page_description": (
             "Open a prepared Silver nitrate and Sodium chloride setup, then "
             "choose whether to request an educational reaction result."
-        ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "silver-nitrate-sodium-chloride/"
         ),
     },
     "carbon-monoxide-oxygen": {
@@ -465,7 +431,6 @@ REACTION_DEMOS = {
             "Open a prepared Carbon monoxide and Oxygen setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/carbon-monoxide-oxygen/",
     },
     "carbon-dioxide-water": {
         "id": "carbon-dioxide-water",
@@ -480,7 +445,6 @@ REACTION_DEMOS = {
             "Open a prepared Carbon dioxide and Water setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/carbon-dioxide-water/",
     },
     "nitrogen-dioxide-water": {
         "id": "nitrogen-dioxide-water",
@@ -495,7 +459,6 @@ REACTION_DEMOS = {
             "Open a prepared Nitrogen dioxide and Water setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/nitrogen-dioxide-water/",
     },
     "hydrogen-chlorine": {
         "id": "hydrogen-chlorine",
@@ -510,7 +473,6 @@ REACTION_DEMOS = {
             "Open a prepared Hydrogen and Chlorine setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/hydrogen-chlorine/",
     },
     "carbon-oxygen": {
         "id": "carbon-oxygen",
@@ -525,7 +487,6 @@ REACTION_DEMOS = {
             "Open a prepared Carbon and Oxygen setup, then choose whether "
             "to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/carbon-oxygen/",
     },
     "iron-hydrochloric-acid": {
         "id": "iron-hydrochloric-acid",
@@ -540,7 +501,6 @@ REACTION_DEMOS = {
             "Open a prepared Iron and Hydrochloric acid setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/iron-hydrochloric-acid/",
     },
     "copper-oxygen": {
         "id": "copper-oxygen",
@@ -555,7 +515,6 @@ REACTION_DEMOS = {
             "Open a prepared Copper and Oxygen setup, then choose whether "
             "to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/copper-oxygen/",
     },
     "potassium-permanganate-hydrogen-peroxide": {
         "id": "potassium-permanganate-hydrogen-peroxide",
@@ -575,10 +534,6 @@ REACTION_DEMOS = {
             "setup, then choose whether to request an educational reaction "
             "result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "potassium-permanganate-hydrogen-peroxide/"
-        ),
     },
     "sodium-chloride-water": {
         "id": "sodium-chloride-water",
@@ -593,7 +548,6 @@ REACTION_DEMOS = {
             "Open a prepared Sodium chloride and Water setup, then choose "
             "whether to request an educational reaction result."
         ),
-        "url": f"{PRODUCTION_BASE_URL}/demo/sodium-chloride-water/",
     },
     "carbon-dioxide-sodium-hydroxide": {
         "id": "carbon-dioxide-sodium-hydroxide",
@@ -608,15 +562,11 @@ REACTION_DEMOS = {
             "Open a prepared Carbon dioxide and Sodium hydroxide setup, then "
             "choose whether to request an educational reaction result."
         ),
-        "url": (
-            f"{PRODUCTION_BASE_URL}/demo/"
-            "carbon-dioxide-sodium-hydroxide/"
-        ),
     },
     'ammonia-nitric-acid': {'id': 'ammonia-nitric-acid',
  'liquidColor': '#d7edf7',
  'mixture_label': 'NH3 + HNO3',
- 'url': f'{PRODUCTION_BASE_URL}/demo/ammonia-nitric-acid/',
+
  'page_description': 'Open a prepared ammonia and nitric acid setup to request an '
                      'educational reaction result.',
  'page_title': 'Ammonia and nitric acid demo | OmniLab',
@@ -682,7 +632,7 @@ GUIDED_EXPERIMENT_PAGES = {
         ],
         "notice_title": "What to notice in the chemistry lab",
         "notice_points": [
-            "The prepared setup selects Sodium and Chlorine.",
+            "In the chemistry lab, select Sodium and Chlorine.",
             "The result uses those selected chemicals only.",
             "The beaker is a visual aid and does not change the result.",
         ],
@@ -921,10 +871,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Carbon dioxide", "formula": "CO2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Calcium hydroxide and Carbon dioxide. "
+            "In the chemistry lab, add Calcium hydroxide and Carbon dioxide. "
             "The burner stays off, and you decide when to analyze."
         ),
-        "cta_label": "Try the limewater setup",
+        "cta_label": "Open chemistry lab",
         "equation": "Ca(OH)2(aq) + CO2(g) -> CaCO3(s) + H2O(l)",
         "explanation": (
             "Carbon dioxide reacts with calcium hydroxide to form a calcium "
@@ -1003,10 +953,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Hydrochloric acid", "formula": "HCl"},
         ],
         "setup_summary": (
-            "An open beaker is prepared with Sodium carbonate and Hydrochloric "
+            "In the chemistry lab, add Sodium carbonate and Hydrochloric "
             "acid. The burner stays off, and you decide when to analyze."
         ),
-        "cta_label": "Try the fizzing setup",
+        "cta_label": "Open chemistry lab",
         "equation": (
             "Na2CO3(aq) + 2HCl(aq) -> "
             "2NaCl(aq) + CO2(g) + H2O(l)"
@@ -1087,10 +1037,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Potassium iodide", "formula": "KI"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Silver nitrate and Potassium iodide. "
+            "In the chemistry lab, add Silver nitrate and Potassium iodide. "
             "The burner stays off, and you decide when to analyze."
         ),
-        "cta_label": "Try the yellow precipitate setup",
+        "cta_label": "Open chemistry lab",
         "equation": "AgNO3(aq) + KI(aq) -> AgI(s) + KNO3(aq)",
         "explanation": (
             "Silver nitrate and potassium iodide undergo a precipitation "
@@ -1168,10 +1118,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Potassium hydroxide", "formula": "KOH"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Copper(II) sulfate and Potassium "
+            "In the chemistry lab, add Copper(II) sulfate and Potassium "
             "hydroxide. The burner stays off, and you decide when to analyze."
         ),
-        "cta_label": "Try the blue precipitate setup",
+        "cta_label": "Open chemistry lab",
         "equation": (
             "CuSO4(aq) + 2KOH(aq) -> Cu(OH)2(s) + K2SO4(aq)"
         ),
@@ -1262,10 +1212,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Sodium and Water. The burner stays off, "
+            "In the chemistry lab, add Sodium and Water. The burner stays off, "
             "and you decide when to request the supported result."
         ),
-        "cta_label": "Try the sodium and water setup",
+        "cta_label": "Open chemistry lab",
         "equation": "2Na(s) + 2H2O(l) -> 2NaOH(aq) + H2(g)",
         "explanation": (
             "Sodium reacts with water to form sodium hydroxide and hydrogen "
@@ -1426,10 +1376,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Hydrochloric acid", "formula": "HCl"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Zinc and Hydrochloric acid. The burner "
+            "In the chemistry lab, add Zinc and Hydrochloric acid. The burner "
             "stays off, and you decide when to request the supported result."
         ),
-        "cta_label": "Try the zinc and acid setup",
+        "cta_label": "Open chemistry lab",
         "equation": "Zn(s) + 2HCl(aq) -> ZnCl2(aq) + H2(g)",
         "explanation": (
             "Zinc displaces hydrogen from hydrochloric acid to form zinc "
@@ -1546,11 +1496,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Sodium bicarbonate", "formula": "NaHCO3"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Acetic acid and Sodium bicarbonate. "
+            "In the chemistry lab, add Acetic acid and Sodium bicarbonate. "
             "The burner stays off, and you decide when to request the "
             "supported result."
         ),
-        "cta_label": "Try the fizzing setup",
+        "cta_label": "Open chemistry lab",
         "equation": (
             "CH3COOH(aq) + NaHCO3(s) -> "
             "CH3COONa(aq) + CO2(g) + H2O(l)"
@@ -1670,10 +1620,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Hydrogen and Oxygen. The burner stays "
+            "In the chemistry lab, add Hydrogen and Oxygen. The burner stays "
             "off, and you decide when to request the supported result."
         ),
-        "cta_label": "Try the hydrogen and oxygen setup",
+        "cta_label": "Open chemistry lab",
         "equation": "2H2(g) + O2(g) -> 2H2O(l)",
         "explanation": (
             "Hydrogen and oxygen form water when the mixture is initiated. "
@@ -1791,10 +1741,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Iron and Oxygen. The burner stays off, "
+            "In the chemistry lab, add Iron and Oxygen. The burner stays off, "
             "and you decide when to request the supported result."
         ),
-        "cta_label": "Try the iron and oxygen setup",
+        "cta_label": "Open chemistry lab",
         "equation": "4Fe(s) + 3O2(g) -> 2Fe2O3(s)",
         "explanation": (
             "Iron can oxidize in oxygen to form iron(III) oxide. The process "
@@ -1953,11 +1903,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Sodium hydroxide", "formula": "NaOH"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Hydrochloric acid and Sodium hydroxide. "
+            "In the chemistry lab, add Hydrochloric acid and Sodium hydroxide. "
             "The burner stays off, and you decide when to request the "
             "supported result."
         ),
-        "cta_label": "Try the neutralization setup",
+        "cta_label": "Open chemistry lab",
         "equation": "HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)",
         "explanation": (
             "Hydrochloric acid and sodium hydroxide neutralize to form "
@@ -2089,11 +2039,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Sodium chloride", "formula": "NaCl"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Silver nitrate and Sodium chloride. "
+            "In the chemistry lab, add Silver nitrate and Sodium chloride. "
             "The burner stays off, and you decide when to request the "
             "supported result."
         ),
-        "cta_label": "Try the white precipitate setup",
+        "cta_label": "Open chemistry lab",
         "equation": "AgNO3(aq) + NaCl(aq) -> AgCl(s) + NaNO3(aq)",
         "explanation": (
             "Silver nitrate and sodium chloride exchange ions to form "
@@ -2221,11 +2171,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Carbon monoxide and Oxygen. The burner "
+            "In the chemistry lab, add Carbon monoxide and Oxygen. The burner "
             "stays off, and you decide when to request the supported "
             "result."
         ),
-        "cta_label": "Try the carbon monoxide setup",
+        "cta_label": "Open chemistry lab",
         "equation": "2CO(g) + O2(g) -> 2CO2(g)",
         "explanation": (
             "Carbon monoxide oxidizes to carbon dioxide after ignition or "
@@ -2355,11 +2305,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Carbon dioxide and Water. The burner "
+            "In the chemistry lab, add Carbon dioxide and Water. The burner "
             "stays off, and you decide when to request the supported "
             "result."
         ),
-        "cta_label": "Try the carbon dioxide and water setup",
+        "cta_label": "Open chemistry lab",
         "equation": "CO2(g) + H2O(l) -> H2CO3(aq)",
         "explanation": (
             "Dissolved carbon dioxide establishes an equilibrium with "
@@ -2481,11 +2431,11 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Hydrochloric acid", "formula": "HCl"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Iron and Hydrochloric acid. The burner "
+            "In the chemistry lab, add Iron and Hydrochloric acid. The burner "
             "stays off, and you decide when to request the supported "
             "result."
         ),
-        "cta_label": "Try the iron and acid setup",
+        "cta_label": "Open chemistry lab",
         "equation": "Fe(s) + 2HCl(aq) -> FeCl2(aq) + H2(g)",
         "explanation": (
             "Iron displaces hydrogen from hydrochloric acid to form iron(II) "
@@ -2609,10 +2559,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Copper and Oxygen. The burner stays "
+            "In the chemistry lab, add Copper and Oxygen. The burner stays "
             "off, and you decide when to request the supported result."
         ),
-        "cta_label": "Try the copper and oxygen setup",
+        "cta_label": "Open chemistry lab",
         "equation": "2Cu(s) + O2(g) -> 2CuO(s)",
         "explanation": (
             "Heated copper reacts with oxygen to form black copper(II) "
@@ -2750,10 +2700,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Hydrogen peroxide", "formula": "H2O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Potassium permanganate and Hydrogen "
+            "In the chemistry lab, add Potassium permanganate and Hydrogen "
             "peroxide. The reaction result appears in the lab."
         ),
-        "cta_label": "Try the potassium permanganate and peroxide setup",
+        "cta_label": "Open chemistry lab",
         "equation": (
             "2KMnO4(aq) + 3H2O2(aq) -> 2MnO2(s) + 3O2(g) + "
             "2KOH(aq) + 2H2O(l)"
@@ -2898,10 +2848,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Sodium chloride and Water. The result "
+            "In the chemistry lab, add Sodium chloride and Water. The result "
             "appears in the lab."
         ),
-        "cta_label": "Try the sodium chloride and water setup",
+        "cta_label": "Open chemistry lab",
         "equation": (
             "NaCl(s) + H2O(l) -> Na+(aq) + Cl-(aq) + H2O(l)"
         ),
@@ -2973,7 +2923,7 @@ OBSERVATION_GUIDE_PAGES = {
                 "answer": (
                     "Yes, an imposed electric current can drive electrode "
                     "reactions. That is a different process and is not modeled "
-                    "by this prepared setup."
+                    "in this chemistry lab model."
                 ),
             },
             {
@@ -3033,10 +2983,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Sodium hydroxide", "formula": "NaOH"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Carbon dioxide and Sodium hydroxide. "
+            "In the chemistry lab, add Carbon dioxide and Sodium hydroxide. "
             "The reaction result appears in the lab."
         ),
-        "cta_label": "Try the carbon dioxide and sodium hydroxide setup",
+        "cta_label": "Open chemistry lab",
         "equation": "CO2(g) + 2NaOH(aq) -> Na2CO3(aq) + H2O(l)",
         "explanation": (
             "Carbon dioxide reacts with excess sodium hydroxide to form "
@@ -3151,15 +3101,15 @@ OBSERVATION_GUIDE_PAGES = {
                       {'answer': 'No. This page describes ammonia reacting with nitric '
                                  'acid already present. Industrial nitric acid '
                                  'manufacture involves different reactions. The '
-                                 'prepared browser example does not model that process '
+                                 'chemistry lab does not model that process '
                                  'or provide a physical preparation procedure.',
                        'question': 'Is this the same as making nitric acid from '
                                    'ammonia?'}],
- 'cta_label': 'Try the prepared reaction',
+ 'cta_label': 'Open chemistry lab',
  'demo_route_name': 'demo_ammonia_nitric_acid',
  'description': 'Study ammonia with nitric acid: the balanced equation, nitrate '
-                'spectator ion, and why no precipitate forms. Open a prepared '
-                'educational browser result.',
+                'spectator ion, and why no precipitate forms. Open the '
+                'chemistry lab to explore the reaction.',
  'direct_answer': 'Ammonia with nitric acid forms ammonium nitrate in aqueous '
                   'solution. Ammonia accepts a proton, so this is an acid-base '
                   'reaction. The balanced molecular equation uses a 1:1 ratio.',
@@ -3184,7 +3134,7 @@ OBSERVATION_GUIDE_PAGES = {
  'safety': ['Use dilute solutions under trained laboratory supervision.',
             'Avoid inhaling ammonia or nitric acid vapors.',
             'Do not isolate or heat the ammonium nitrate product.'],
- 'setup_summary': 'The browser setup selects ammonia and nitric acid. Analyze it to '
+ 'setup_summary': 'Select ammonia and nitric acid in the chemistry lab. Analyze them to '
                   'read the supported equation and safety rules.',
  'study_intro': 'Follow the proton, then check the atoms and charge. A clear solution '
                 'can still contain a reaction product.',
@@ -3240,10 +3190,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Water", "formula": "H2O"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Nitrogen dioxide and Water. The reaction "
+            "In the chemistry lab, add Nitrogen dioxide and Water. The reaction "
             "result appears in the lab."
         ),
-        "cta_label": "Try the nitrogen dioxide and water setup",
+        "cta_label": "Open chemistry lab",
         "equation": "2NO2(g) + H2O(l) -> HNO2(aq) + HNO3(aq)",
         "explanation": (
             "Nitrogen dioxide absorbed into cool, dilute water forms a mixture "
@@ -3368,10 +3318,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Chlorine", "formula": "Cl2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Hydrogen and Chlorine. Turn on the "
+            "In the chemistry lab, add Hydrogen and Chlorine. Turn on the "
             "burner to start the modeled reaction."
         ),
-        "cta_label": "Try the hydrogen and chlorine setup",
+        "cta_label": "Open chemistry lab",
         "equation": "H2(g) + Cl2(g) -> 2HCl(g)",
         "explanation": (
             "Hydrogen and chlorine form hydrogen chloride after initiation, "
@@ -3487,10 +3437,10 @@ OBSERVATION_GUIDE_PAGES = {
             {"name": "Oxygen", "formula": "O2"},
         ],
         "setup_summary": (
-            "A beaker is prepared with Carbon and Oxygen. Turn on the burner "
+            "In the chemistry lab, add Carbon and Oxygen. Turn on the burner "
             "to start the modeled reaction."
         ),
-        "cta_label": "Try the carbon and oxygen setup",
+        "cta_label": "Open chemistry lab",
         "equation": "C(s) + O2(g) -> CO2(g)",
         "explanation": (
             "Carbon undergoes complete combustion in sufficient oxygen to "
@@ -3583,7 +3533,7 @@ PUBLIC_CANONICAL_URLS.update({
     for guide in CYCLE42_GUIDES.values()
 })
 REACTION_DEMOS.update({
-    key: {**demo, "url": f"{PRODUCTION_BASE_URL}/demo/{key}/"}
+    key: {**demo, "url": f"{PRODUCTION_BASE_URL}/lab/"}
     for key, demo in CYCLE42_DEMOS.items()
 })
 
@@ -3595,11 +3545,11 @@ PUBLIC_CANONICAL_URLS.update({
     for guide in CYCLE47_GUIDES.values()
 })
 REACTION_DEMOS.update({
-    key: {**demo, "url": f"{PRODUCTION_BASE_URL}/demo/{key}/"}
+    key: {**demo, "url": f"{PRODUCTION_BASE_URL}/lab/"}
     for key, demo in CYCLE47_DEMOS.items()
 })
-for demo_key, demo in REACTION_DEMOS.items():
-    demo["url"] = f"{PRODUCTION_BASE_URL}/lab/?demo={demo_key}"
+for demo in REACTION_DEMOS.values():
+    demo["url"] = f"{PRODUCTION_BASE_URL}/lab/"
 
 CHEMICAL_REACTION_VIRTUAL_LAB_PAGE = {
     "route_name": "chemical_reaction_virtual_lab",
@@ -4964,8 +4914,8 @@ CHEMICAL_REACTION_LAB_FAQS = [
         "answer": (
             "Choose a chemical from the searchable menu, then select a "
             "marked partner. The educational result appears after the "
-            "second selection. A prepared Sodium and Chlorine "
-            "example is available if you want to start with a known pair."
+            "second selection. Sodium and Chlorine are one supported pair "
+            "you can select to start."
         ),
     },
     {
@@ -5541,12 +5491,9 @@ def water_molecule(request):
 
 @ensure_csrf_cookie
 def chemistry_lab(request):
+    if "demo" in request.GET:
+        return redirect("chemistry_lab")
     context = homepage_context()
-    demo = REACTION_DEMOS.get(request.GET.get("demo"))
-    if demo:
-        context["reaction_demo"] = demo
-        context["reaction_demo_json"] = json.dumps(demo)
-        context["inline_demo"] = True
     if request.GET.get("saved_chemicals") and request.user.is_authenticated:
         from .models import SavedExperiment
         saved = get_object_or_404(
@@ -5646,24 +5593,12 @@ def filtration_experiment_result(request):
 
 @ensure_csrf_cookie
 def first_experiment(request):
-    return render(
-        request,
-        "index.html",
-        homepage_context(first_experiment=FIRST_EXPERIMENT),
-    )
+    return redirect("chemistry_lab")
 
 
 @ensure_csrf_cookie
 def prepared_reaction_demo(request, demo_key):
-    from django.urls import reverse
-    from urllib.parse import urlencode
-
-    if demo_key not in REACTION_DEMOS:
-        raise Http404
-    params = {"demo": demo_key}
-    if request.GET.get("source"):
-        params["source"] = request.GET["source"]
-    return redirect(f"{reverse('chemistry_lab')}?{urlencode(params)}")
+    return redirect("chemistry_lab")
 
 
 def guided_experiment(request, guide_key):
