@@ -491,9 +491,17 @@ body {
     height: 100vh;
     position: relative;
 }
-.burner-controls:not([hidden]){position:absolute;z-index:3;left:20px;bottom:20px;display:grid;grid-template-columns:86px minmax(160px,1fr);align-items:center;gap:8px 10px;width:min(290px,calc(100% - 40px));padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-main);box-shadow:0 8px 28px #10271d20;color:var(--text-color);font-size:12px}
-.burner-controls-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}.burner-controls-top strong{font-size:13px}.burner-controls button,.burner-controls select{font:inherit;min-height:34px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-main);color:var(--text-color)}.burner-controls button{padding:5px 16px;cursor:pointer}.burner-controls button[aria-pressed="true"]{background:#245c3e;color:#fff}.burner-controls select{min-width:0;padding:4px}.burner-controls small{grid-column:1/-1;line-height:1.4;color:var(--muted-text)}.burner-controls :focus-visible{outline:2px solid #398ac6;outline-offset:2px}
-#canvas-zone:has(.burner-controls:not([hidden])) #glassware-status{bottom:195px}
+.burner-on-device:not([hidden]){position:absolute;z-index:3;width:120px;height:116px;pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif}
+.burner-on-device button{position:absolute;width:40px;height:40px;padding:0;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.burner-on-device button:focus-visible{outline:2px solid #245c3e;outline-offset:3px}
+.burner-dial{border:2px solid #526a74;border-radius:50%;background:radial-gradient(circle at 32% 27%,#d9e3e7,#8fa5af 50%,#334853 88%);box-shadow:0 2px 5px #12241e45,inset 0 1px 2px #ffffffa8}
+.burner-dial::after{content:"";position:absolute;left:17px;top:3px;width:3px;height:13px;border-radius:2px;background:#163846;transform-origin:1.5px 15px;transform:rotate(var(--dial-angle,0deg))}
+.burner-dial-air{left:40px;top:0}.burner-dial-gas{left:0;top:46px}
+.burner-dial-air::before,.burner-dial-gas::before{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);color:var(--text-color);font-size:9px;font-weight:700;letter-spacing:.03em;text-shadow:0 1px var(--bg-canvas)}
+.burner-dial-air::before{content:"AIR"}.burner-dial-gas::before{content:"GAS"}
+.burner-switch{left:80px;top:46px;border:2px solid #435965;border-radius:10px;background:linear-gradient(#d7e3e8,#8199a4);color:#1c3440;font:700 11px "Plus Jakarta Sans",sans-serif;box-shadow:0 2px 5px #12241e45}
+.burner-switch[aria-pressed="true"]{background:linear-gradient(#a5ebc4,#3e9a6a);color:#112c20}
+.burner-readout{position:absolute;left:0;top:102px;width:120px;text-align:center;color:var(--text-color);font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px var(--bg-canvas)}
 #glassware-status {
     position: absolute;
     left: 20px;
@@ -4522,6 +4530,7 @@ html[data-theme="dark"] .lab-guides-link { color: #fff; }
 /* Keep lab controls clear of the first experiment action on small phones. */
 @media(max-width:620px){
   #canvas-zone{height:clamp(360px,52dvh,440px)}
+  #canvas-zone:has(.burner-on-device:not([hidden])){height:clamp(500px,64dvh,560px)}
 }
 @media(max-width:360px){
   .home-page .excalidraw-floating-toolbar{width:calc(100vw - 16px);max-width:none;flex-wrap:nowrap;gap:2px;padding:4px}
