@@ -26,6 +26,14 @@ const tools = ['clamp', 'watch-glass', 'filter', 'stir'].map(id => ({
     setAttribute() {},
     addEventListener(_event, callback) { this.click = () => callback({ stopPropagation() {} }); }
 }));
+const burnerButtons = ['burner-power', 'burner-gas', 'burner-air'].map(id => ({
+    id, textContent: '', style: { setProperty() {} },
+    setAttribute() {},
+    addEventListener(event, callback) { if (event === 'click') this.click = () => callback({shiftKey: false}); }
+}));
+const burnerControls = {id: 'burner-controls', hidden: true, style: {}};
+const burnerReadout = {id: 'burner-readout', textContent: ''};
+const burnerStatus = {id: 'burner-status', textContent: ''};
 const canvas = {
     width: 800,
     height: 500,
@@ -46,7 +54,8 @@ globalThis.window = {
 globalThis.document = {
     addEventListener() {},
     dispatchEvent() {},
-    getElementById: id => id === 'lab-canvas' ? canvas : [...cards, ...tools].find(card => card.id === id) || null,
+    getElementById: id => id === 'lab-canvas' ? canvas : [...cards, ...tools, ...burnerButtons,
+        burnerControls, burnerReadout, burnerStatus].find(card => card.id === id) || null,
     querySelector: () => null,
     querySelectorAll: selector => selector === '.apparatus-option-card[id^="opt-"]' ? cards : [],
     cookie: ''
@@ -56,8 +65,10 @@ const config = await import('../static/js/configuration/config.js');
 const { drawVesselAndFluid } = await import('../static/js/rendering/render.js');
 const { selectVessel } = await import('../static/js/userInterface/ui.js');
 const { bindApparatusTools } = await import('../static/js/apparatus/apparatus.js');
+const { bindBurnerControls, syncBurnerControls } = await import('../static/js/apparatus/burnerControls.js');
 const { addChemicalToLab, resetLaboratory, setupCanvasDrag } = await import('../static/js/interactions/interactions.js');
 bindApparatusTools();
+bindBurnerControls();
 setupCanvasDrag();
 
 test('a normal first load draws no apparatus until the student selects one', () => {
@@ -118,11 +129,20 @@ test('burner attaches only to a heat-safe selected vessel and detaches on vessel
     assert.equal(config.getLabState().burnerActive, false);
     selectVessel('beaker');
     selectVessel('burner');
+    syncBurnerControls();
+    assert.equal(config.getLabState().burnerActive, false);
+    assert.equal(burnerControls.hidden, false);
+    burnerButtons[0].click();
     assert.equal(config.getLabState().burnerActive, true);
+    burnerButtons[1].click();
+    assert.equal(config.getLabState().burnerGasLevel, 'high');
+    burnerButtons[2].click();
+    assert.equal(config.getLabState().burnerAirSetting, 'open');
+    assert.equal(burnerReadout.textContent, 'GAS 3 · AIR 3');
     assert.ok(selected.has('burner'));
     calls.length = 0;
     drawVesselAndFluid();
-    assert.ok(calls.some(call => call[0] === 'fillRect' && call[3] === 20 && call[4] === 60));
+    assert.ok(calls.some(call => call[0] === 'ellipse' && call[3] === 61 && call[4] === 10));
     assert.ok(calls.some(call => call[0] === 'quadraticCurveTo'));
     selectVessel('cylinder');
     assert.equal(config.getLabState().burnerActive, false);
@@ -131,6 +151,8 @@ test('burner attaches only to a heat-safe selected vessel and detaches on vessel
     assert.equal(selected.has('burner'), false);
     selectVessel('flask');
     selectVessel('burner');
+    assert.equal(config.getLabState().burnerActive, false);
+    burnerButtons[0].click();
     assert.equal(config.getLabState().burnerActive, true);
     resetLaboratory();
     assert.equal(config.getLabState().burnerActive, false);
@@ -153,6 +175,7 @@ test('filter paper cannot be used with a lit burner', () => {
     resetLaboratory();
     selectVessel('beaker');
     selectVessel('burner');
+    burnerButtons[0].click();
     assert.equal(config.getLabState().burnerActive, true);
     config.updateLabState({ currentLiquidVol: 40, targetLiquidVol: 40, precipitateColor: '#f5f3ea' });
     tools[2].click();
