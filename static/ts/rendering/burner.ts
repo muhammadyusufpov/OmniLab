@@ -5,6 +5,11 @@ export function burnerVerticalShift(canvas: HTMLCanvasElement, state: LabState):
 }
 
 export function burnerSupportY(canvas: HTMLCanvasElement, state: LabState): number {
+    if (state.standActive && state.standBaseType === 'Bunsen Burner' && state.standClampType) {
+        const scale = Math.min(1.35, Math.max(.8, canvas.width / 660));
+        const bottom = state.standClampType === 'Evaporating Dish' ? 84 : state.standClampType === 'Crucible' ? 91 : 99;
+        return canvas.height / 2 + 50 + state.standOffsetY - state.standHeight + bottom * scale + 5;
+    }
     const cy = canvas.height / 2 + 50 + state.vesselOffsetY - burnerVerticalShift(canvas, state);
     if (!state.glasswareType) return cy - 40 + 108;
     const scale = Math.min(1.35, Math.max(.8, canvas.width / 660));

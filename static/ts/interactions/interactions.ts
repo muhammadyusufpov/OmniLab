@@ -422,11 +422,29 @@ export function setupCanvasDrag(): void {
     config.canvas.addEventListener('mousedown', function(e: MouseEvent) {
         if (!config.canvas) return;
         const rect = config.canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
+        const mouseX = (e.clientX - rect.left) * config.canvas.width / rect.width;
+        const mouseY = (e.clientY - rect.top) * config.canvas.height / rect.height;
 
         const state = config.getLabState();
-        if (!state.apparatusSelected) return;
+        if (!state.apparatusSelected && !state.standActive) return;
+        const standCx = config.canvas.width / 2 + state.standOffsetX;
+        const standCy = config.canvas.height / 2 + 50 + state.standOffsetY;
+        const activeType = state.glasswareType || ({flask: 'Erlenmeyer Flask', beaker: 'Laboratory Beaker',
+            tube: 'Graduated Test Tube', cylinder: 'Graduated Cylinder'} as const)[state.currentVessel];
+        const attached = state.standActive && (state.standBaseType === activeType || state.standClampType === activeType);
+        const attachedY = state.standClampType === activeType ? standCy - state.standHeight : standCy;
+        if (attached && Math.abs(mouseX - standCx) < 75 && Math.abs(mouseY - attachedY) < 100) {
+            config.updateLabState({isDragging: true, dragTarget: 'stand', dragStartX: e.clientX, dragStartY: e.clientY});
+            return;
+        }
+        const rod = state.standActive && Math.abs(mouseX - (standCx + 146)) < 25
+            && mouseY > standCy - 335 && mouseY < standCy + 120;
+        const base = state.standActive && mouseX > standCx - 105 && mouseX < standCx + 205
+            && Math.abs(mouseY - (standCy + 111)) < 24;
+        if (rod || base) {
+            config.updateLabState({isDragging: true, dragTarget: 'stand', dragStartX: e.clientX, dragStartY: e.clientY});
+            return;
+        }
         let cx = config.vesselCenterX();
         let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY - burnerVerticalShift(config.canvas, state);
         const currentCy = state.burnerAttached ? cy - 40 : cy;
@@ -435,6 +453,7 @@ export function setupCanvasDrag(): void {
         if (Math.abs(mouseX - cx) < clickRadius && mouseY > currentCy - 100 && mouseY < currentCy + 110) {
             config.updateLabState({
                 isDragging: true,
+                dragTarget: 'vessel',
                 dragStartX: e.clientX,
                 dragStartY: e.clientY
             });
@@ -445,8 +464,15 @@ export function setupCanvasDrag(): void {
         const state = config.getLabState();
         if (!state.isDragging) return;
 
-        const dx = e.clientX - state.dragStartX;
-        const dy = e.clientY - state.dragStartY;
+        const rect = config.canvas?.getBoundingClientRect();
+        const dx = (e.clientX - state.dragStartX) * (rect ? config.canvas!.width / rect.width : 1);
+        const dy = (e.clientY - state.dragStartY) * (rect ? config.canvas!.height / rect.height : 1);
+
+        if (state.dragTarget === 'stand') {
+            config.updateLabState({standOffsetX: state.standOffsetX + dx, standOffsetY: state.standOffsetY + dy,
+                dragStartX: e.clientX, dragStartY: e.clientY});
+            return;
+        }
 
         config.updateLabState({
             vesselOffsetX: state.vesselOffsetX + dx,
@@ -460,7 +486,7 @@ export function setupCanvasDrag(): void {
     });
 
     window.addEventListener('mouseup', function() {
-        config.updateLabState({ isDragging: false });
+        config.updateLabState({ isDragging: false, dragTarget: null });
     });
 }
 
@@ -675,6 +701,15 @@ export function resetLaboratory(): void {
         waterCondensateG: 0,
         waterBoilIntensity: 0,
         clampActive: false,
+        standActive: false,
+        standBaseType: null,
+        standClampType: null,
+        standHeight: 200,
+        standOffsetX: 0,
+        standOffsetY: 0,
+        standBaseSample: null,
+        standClampSample: null,
+        standValveOpen: false,
         watchGlassActive: false,
         targetLiquidVol: 0,
         currentLiquidVol: 0,

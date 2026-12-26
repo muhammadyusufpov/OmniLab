@@ -19,7 +19,9 @@ export function syncBurnerControls(): void {
     if (!controls || !config.canvas) return;
     controls.hidden = !state.burnerAttached;
     if (!state.burnerAttached) return;
-    controls.style.left = `${config.vesselCenterX() - 60}px`;
+    const centerX = state.standActive && state.standBaseType === 'Bunsen Burner'
+        ? config.vesselCenterX() - state.vesselOffsetX + state.standOffsetX : config.vesselCenterX();
+    controls.style.left = `${centerX - 60}px`;
     controls.style.top = `${burnerSupportY(config.canvas, state) + 90}px`;
     const power = document.getElementById('burner-power') as HTMLButtonElement;
     const gas = document.getElementById('burner-gas') as HTMLButtonElement;

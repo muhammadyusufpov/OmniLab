@@ -6,12 +6,13 @@ import { setupTwoVessels } from '../interactions/twoVessels.js';
 import * as firstExperiment from '../firstExperiment/firstExperiment.js';
 import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
-import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
+import { bindApparatusTools, updateApparatus, positionStandControls } from '../apparatus/apparatus.js';
 import { bindBurnerControls } from '../apparatus/burnerControls.js';
 import { liquidGlassware } from '../rendering/glassware.js';
 import { advanceWaterHeating, burnerHeatFactor, getCondenserSupply } from '../physics/waterHeating.js';
 import { removeStorageValue, writeStorageValue } from '../storage/storage.js';
 import { canConnect } from '../apparatus/compatibility.js';
+import { standSelectionPatch } from '../apparatus/stand.js';
 
 declare global {
     interface Window {
@@ -769,6 +770,7 @@ function engineLoop(now: number): void {
     if (state.filterProgress === 0) updateApparatus(now, elapsed);
     render.drawVesselAndFluid();
     positionLidControls();
+    positionStandControls();
     requestAnimationFrame(engineLoop);
 }
 
@@ -853,7 +855,8 @@ window.omnilabCondenser = {
 window.selectVessel = ui.selectVessel;
 window.selectGlassware = (type: string): void => {
     const previousState = config.getLabState();
-    const selectedChemicals = previousState.selectedChemicals;
+    const standPatch = standSelectionPatch(previousState, type);
+    const selectedChemicals = standPatch.selectedChemicals || previousState.selectedChemicals;
     if (type === 'Volumetric Flask' && selectedChemicals.length) {
         const status = document.getElementById('glassware-status');
         if (status) status.textContent = 'Reset the current chemicals before preparing a measured solution in the flask.';
@@ -872,9 +875,9 @@ window.selectGlassware = (type: string): void => {
     }
     removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
     const keepAttachments = previousState.apparatusSelected && previousState.glasswareType === type;
-    config.updateLabState({ glasswareType: type, apparatusSelected: true,
-        burnerActive: keepAttachments && canConnect('heat_zone', type) && previousState.burnerActive,
-        burnerAttached: keepAttachments && canConnect('heat_zone', type) && previousState.burnerAttached,
+    config.updateLabState({ glasswareType: type, apparatusSelected: true, ...standPatch,
+        burnerActive: (keepAttachments || previousState.standBaseType === 'Bunsen Burner') && canConnect('heat_zone', type) && previousState.burnerActive,
+        burnerAttached: (keepAttachments || previousState.standBaseType === 'Bunsen Burner') && canConnect('heat_zone', type) && previousState.burnerAttached,
         clampActive: keepAttachments && canConnect('clamp_slot', type) && previousState.clampActive,
         watchGlassActive: false, measuredVolumeMl: null });
     const storageKey = config.getLabStorageKey('savedGlasswareType');

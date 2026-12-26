@@ -18,13 +18,15 @@ const outlines = {
     'Petri Dish': 'M-96 44 Q-96 81 0 81 Q96 81 96 44 L96 27 Q96 11 0 11 Q-96 11 -96 27 Z',
     'Sample Vial': 'M-29 -90 L29 -90 L29 -64 L38 -58 L38 84 Q38 96 25 96 L-25 96 Q-38 96 -38 84 L-38 -58 L-29 -64 Z',
     'Desiccator': 'M-80 -1 L80 -1 L80 76 Q80 91 66 91 L-66 91 Q-80 91 -80 76 Z',
+    'Burette': 'M-12 -110 L12 -110 L12 88 L6 88 L6 110 L-6 110 L-6 88 L-12 88 Z',
+    'Filter funnel': 'M-72 -90 L72 -90 L9 30 L9 110 L-9 110 L-9 30 Z',
 };
 export const liquidGlassware = new Set([
     'Volumetric Flask', 'Round Bottom Flask', 'Florence Flask',
     'Separatory Funnel', 'Dropping Funnel', 'Reagent Bottle',
-    'Evaporating Dish', 'Distillation Flask', 'Petri Dish', 'Sample Vial'
+    'Evaporating Dish', 'Distillation Flask', 'Petri Dish', 'Sample Vial', 'Burette', 'Filter funnel'
 ]);
-export function drawGlassware(ctx, cx, cy, state) {
+export function drawGlassware(ctx, cx, cy, state, suspended = false) {
     const type = state.glasswareType || '';
     const measured = window.omnilabMeasuredSource;
     const shownSource = measured?.type === type ? measured : null;
@@ -41,13 +43,15 @@ export function drawGlassware(ctx, cx, cy, state) {
     const shallow = ['Evaporating Dish', 'Mortar and Pestle', 'Petri Dish'].includes(type);
     const shadowY = type === 'Condenser' ? 43 : shallow ? 89 : 106;
     const shadowWidth = type === 'Condenser' ? 132 : shallow ? 94 : type === 'Desiccator' ? 82 : 65;
-    ctx.save();
-    ctx.filter = 'blur(8px)';
-    ctx.fillStyle = state.theme === 'dark' ? 'rgba(1,20,29,.34)' : 'rgba(35,68,73,.19)';
-    ctx.beginPath();
-    ctx.ellipse(7, shadowY, shadowWidth, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    if (!suspended) {
+        ctx.save();
+        ctx.filter = 'blur(8px)';
+        ctx.fillStyle = state.theme === 'dark' ? 'rgba(1,20,29,.34)' : 'rgba(35,68,73,.19)';
+        ctx.beginPath();
+        ctx.ellipse(7, shadowY, shadowWidth, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
     if (type === 'Condenser')
         ctx.rotate(.19);
     const body = new Path2D(outline);
@@ -215,6 +219,43 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.beginPath();
         ctx.ellipse(0, -95, type === 'Separatory Funnel' ? 21 : 30, 5, 0, 0, Math.PI * 2);
         ctx.stroke();
+    }
+    if (type === 'Burette') {
+        // The virtual liquid volume is not a calibrated burette reading.
+        ctx.strokeStyle = 'rgba(58,90,104,.8)';
+        for (let mark = 0; mark <= 10; mark++) {
+            const y = -97 + mark * 17;
+            ctx.beginPath();
+            ctx.moveTo(10, y);
+            ctx.lineTo(mark % 2 ? 5 : 1, y);
+            ctx.stroke();
+        }
+        ctx.strokeStyle = '#536d78';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-21, 88);
+        ctx.lineTo(21, 88);
+        ctx.moveTo(0, 80);
+        ctx.lineTo(0, 97);
+        ctx.stroke();
+    }
+    if (type === 'Filter funnel') {
+        ctx.fillStyle = 'rgba(248,246,232,.88)';
+        ctx.strokeStyle = 'rgba(155,169,164,.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-51, -49);
+        ctx.lineTo(0, 30);
+        ctx.lineTo(51, -49);
+        ctx.quadraticCurveTo(0, -40, -51, -49);
+        ctx.fill();
+        ctx.stroke();
+        if (state.precipitateColor) {
+            ctx.fillStyle = state.precipitateColor;
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 13, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
     }
     if (type === 'Reagent Bottle') {
         // Curved inner reflections keep the broad bottle distinct from the narrow vial.

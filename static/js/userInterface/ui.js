@@ -2,6 +2,7 @@ import * as config from '../configuration/config.js';
 import { captureLabSetupStarted } from '../analytics/analytics.js';
 import { removeStorageValue } from '../storage/storage.js';
 import { canConnect, connectionReason, selectedApparatus } from '../apparatus/compatibility.js';
+import { standSelectionPatch } from '../apparatus/stand.js';
 const illustratedSamples = new Map([
     ['H2O', 0], ['HCl', 1], ['NH3', 2], ['H2SO4', 3],
     ['HNO3', 4], ['CH3COOH', 5], ['CuSO4', 6], ['AgNO3', 7],
@@ -308,6 +309,11 @@ export function selectVessel(type) {
                 status.textContent = 'Remove the cover and filter paper before lighting the burner.';
             return;
         }
+        if (state.standActive && state.standBaseType && state.standBaseType !== 'Bunsen Burner') {
+            if (status)
+                status.textContent = 'Detach the vessel from the stand base before placing a burner there.';
+            return;
+        }
         const attached = !state.burnerAttached;
         // Attaching a burner never ignites it. The student lights it on the device.
         const isActive = false;
@@ -318,6 +324,7 @@ export function selectVessel(type) {
         if (attached)
             removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({ burnerActive: isActive, burnerAttached: attached,
+            ...(state.standActive ? { standBaseType: attached ? 'Bunsen Burner' : null, standBaseSample: null } : {}),
             burnerOffAtMs: state.burnerActive ? performance.now() : 0, apparatusSelected: true,
             measuredVolumeMl: attached ? null : state.measuredVolumeMl });
         document.dispatchEvent(new Event('lab:burner-changed'));
@@ -345,13 +352,14 @@ export function selectVessel(type) {
             removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({
             currentVessel: type,
+            ...standSelectionPatch(state, { flask: 'Erlenmeyer Flask', beaker: 'Laboratory Beaker', tube: 'Graduated Test Tube', cylinder: 'Graduated Cylinder' }[type]),
             measuredVolumeMl: changedVessel ? null : state.measuredVolumeMl,
             glasswareType: null,
             apparatusSelected: true,
             clampActive: !changedVessel && canConnect('clamp_slot', selectedApparatus(state)) && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
-            burnerActive: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive,
-            burnerAttached: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerAttached
+            burnerActive: (!changedVessel || state.standBaseType === 'Bunsen Burner') && canConnect('heat_zone', { flask: 'Erlenmeyer Flask', beaker: 'Laboratory Beaker', tube: 'Graduated Test Tube', cylinder: 'Graduated Cylinder' }[type]) && state.burnerActive,
+            burnerAttached: (!changedVessel || state.standBaseType === 'Bunsen Burner') && canConnect('heat_zone', { flask: 'Erlenmeyer Flask', beaker: 'Laboratory Beaker', tube: 'Graduated Test Tube', cylinder: 'Graduated Cylinder' }[type]) && state.burnerAttached
         });
         removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
         window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', {

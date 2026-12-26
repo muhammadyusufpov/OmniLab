@@ -188,7 +188,7 @@ test('filter paper cannot be used with a lit burner', () => {
     resetLaboratory();
 });
 
-test('clamp refuses a measuring cylinder and can hold the visible filter funnel', () => {
+test('stand refuses a measuring cylinder and holds a tube above a beaker', () => {
     resetLaboratory();
     selectVessel('cylinder');
     tools[0].click();
@@ -201,7 +201,10 @@ test('clamp refuses a measuring cylinder and can hold the visible filter funnel'
     config.updateLabState({ filterProgress: 0.2 });
     tools[0].click();
     assert.equal(config.getLabState().clampActive, true);
+    assert.equal(config.getLabState().standBaseType, 'Laboratory Beaker');
+    assert.equal(config.getLabState().standClampType, 'Graduated Test Tube');
     tools[0].click();
-    assert.equal(config.getLabState().clampActive, false);
+    assert.equal(config.getLabState().standBaseType, null);
+    assert.equal(config.getLabState().clampActive, true);
     resetLaboratory();
 });
