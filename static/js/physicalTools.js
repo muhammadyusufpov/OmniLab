@@ -164,6 +164,11 @@
         error.hidden = false;
         return;
       }
+      if ((tool === 'Crucible' || tool === 'Evaporating Dish') && !window.omnilabIsBurnerActive?.()) {
+        error.textContent = 'Place this heat-safe vessel above the Bunsen burner on a proper support before applying heat.';
+        error.hidden = false;
+        return;
+      }
       if (!form.reportValidity()) return;
       const input = Object.fromEntries(new FormData(form));
       const next = api.calculate(tool, input, tool === 'Condenser' ? window.omnilabCondenser?.getSupply() : undefined);

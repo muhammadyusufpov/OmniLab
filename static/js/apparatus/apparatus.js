@@ -1,6 +1,7 @@
 import * as config from '../configuration/config.js';
 import { pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { removeStorageValue } from '../storage/storage.js';
+import { canConnect, connectionReason, selectedApparatus } from './compatibility.js';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function announce(message) {
     const status = document.getElementById('apparatus-status');
@@ -29,17 +30,25 @@ function toggleAccessory(type) {
         announce('Choose a vessel first, then add compatible equipment.');
         return;
     }
-    if (state.filterProgress > 0) {
+    if (state.filterProgress > 0 && type !== 'clamp') {
         announce('Reset the setup before changing equipment after filtration.');
         return;
     }
     if (type === 'clamp') {
-        if (state.currentVessel !== 'tube' && state.currentVessel !== 'cylinder') {
-            announce('The clamp stand holds a test tube or graduated cylinder here.');
+        const apparatus = state.filterProgress > 0 ? 'Filter funnel' : selectedApparatus(state);
+        if (!canConnect('clamp_slot', apparatus)) {
+            const reason = connectionReason('clamp_slot', apparatus);
+            announce(reason);
+            const status = document.getElementById('glassware-status');
+            if (status)
+                status.textContent = reason;
             return;
         }
         config.updateLabState({ clampActive: !state.clampActive });
-        announce(state.clampActive ? 'Clamp stand removed.' : 'Clamp stand holds the vessel. It does not measure or change a reaction.');
+        announce(state.clampActive ? 'Clamp stand removed.' : `Clamp stand holds ${apparatus} at its clamp slot.`);
+        const status = document.getElementById('glassware-status');
+        if (status)
+            status.textContent = state.clampActive ? 'Clamp stand removed.' : `Clamp stand holds ${apparatus}.`;
     }
     else {
         if (state.currentVessel !== 'beaker') {
@@ -156,7 +165,7 @@ export function bindApparatusTools() {
     for (const [id, action] of Object.entries(actions)) {
         document.getElementById(id)?.addEventListener('click', event => {
             event.stopPropagation();
-            if (config.getLabState().glasswareType) {
+            if (id !== 'tool-clamp' && config.getLabState().glasswareType) {
                 const status = document.getElementById('glassware-status');
                 if (status)
                     status.textContent = 'This accessory needs a supported setup for the selected glassware.';
@@ -196,7 +205,9 @@ export function drawApparatus(ctx, cx, cy, state) {
     const metal = state.theme === 'dark' ? '#a9bac8' : '#66798a';
     if (state.clampActive) {
         ctx.save();
-        const x = cx + 94;
+        const holdingFunnel = state.filterProgress > 0;
+        const x = cx + (holdingFunnel ? 220 : 94);
+        const gripY = holdingFunnel ? cy - 20 : cy - 70;
         const steel = ctx.createLinearGradient(x - 44, 0, x + 44, 0);
         steel.addColorStop(0, '#4b6270');
         steel.addColorStop(.38, '#d6e4e9');
@@ -210,8 +221,8 @@ export function drawApparatus(ctx, cx, cy, state) {
         ctx.lineTo(x, cy - 155);
         ctx.moveTo(x - 44, cy + 108);
         ctx.lineTo(x + 44, cy + 108);
-        ctx.moveTo(x, cy - 70);
-        ctx.lineTo(cx + 31, cy - 70);
+        ctx.moveTo(x, gripY);
+        ctx.lineTo(holdingFunnel ? cx + 174 : cx + 31, gripY);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.78)';
         ctx.lineWidth = 1.7;
@@ -236,11 +247,11 @@ export function drawApparatus(ctx, cx, cy, state) {
         ctx.stroke();
         ctx.fillStyle = '#576b7b';
         ctx.beginPath();
-        ctx.arc(x, cy - 70, 7, 0, Math.PI * 2);
+        ctx.arc(x, gripY, 7, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#e7f3f5';
         ctx.beginPath();
-        ctx.arc(x - 2, cy - 72, 2, 0, Math.PI * 2);
+        ctx.arc(x - 2, gripY - 2, 2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
