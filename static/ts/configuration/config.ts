@@ -28,6 +28,7 @@ export interface LabState {
     theme: 'light' | 'dark';
     targetLiquidVol: number;
     currentLiquidVol: number;
+    measuredVolumeMl: number | null;
     liquidColor: string;
     solidSampleColor: string | null;
     waveTime: number;
@@ -426,6 +427,7 @@ let state: LabState = {
     theme: 'light',
     targetLiquidVol: 0,
     currentLiquidVol: 0,
+    measuredVolumeMl: null,
     liquidColor: '#3399ff',
     solidSampleColor: null,
     waveTime: 0,
