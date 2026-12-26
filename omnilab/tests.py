@@ -777,10 +777,11 @@ class HomepageResponsiveLayoutTests(SimpleTestCase):
             ),
         )
 
-    def test_homepage_has_no_demo_entry_on_mobile(self):
+    def test_guest_first_experiment_stays_in_lab(self):
         homepage = self.client.get("/lab/")
         self.assertEqual(homepage.status_code, 200)
-        self.assertNotContains(homepage, 'class="home-first-experiment-entry"')
+        self.assertContains(homepage, 'class="home-first-experiment-entry"')
+        self.assertContains(homepage, 'data-first-experiment')
         self.assertNotContains(homepage, 'href="/first-experiment/"')
 
     def test_legacy_demo_url_redirects_to_plain_lab(self):
@@ -5431,10 +5432,8 @@ class LabJourneyRepairTests(TestCase):
             "renderReactionResult(panel, reaction, state.selectedChemicals)",
             success_block,
         )
-        self.assertIn(
-            "renderReactionResult(panel, savedReaction, preparedChemicals)",
-            restore_block,
-        )
+        self.assertNotIn("renderReactionResult(panel, savedReaction, preparedChemicals)", restore_block)
+        self.assertIn("panel.innerHTML = getDefaultReactionInstruction()", restore_block)
 
     def test_reset_removes_the_result_only_study_block(self):
         interactions = (
@@ -5493,10 +5492,11 @@ class LabJourneyRepairTests(TestCase):
         validation_index = restore_block.index(
             "const savedReaction = parseSavedReactionResult(savedData);"
         )
-        render_index = restore_block.index(
-            "renderReactionResult(panel, savedReaction, preparedChemicals);"
+        storage_index = restore_block.index(
+            "writeStorageValue(reactionStorageKey, JSON.stringify(savedReaction))"
         )
-        self.assertLess(validation_index, render_index)
+        self.assertLess(validation_index, storage_index)
+        self.assertNotIn("renderReactionResult(panel, savedReaction, preparedChemicals)", restore_block)
         self.assertIn("if (savedData !== null) {", restore_block)
         self.assertIn("removeStorageValue(reactionStorageKey);", restore_block)
         self.assertIn("? DEMO_REACTION_INSTRUCTION", restore_block)
