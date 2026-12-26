@@ -2,6 +2,9 @@ import * as config from '../configuration/config.js';
 import { pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { removeStorageValue } from '../storage/storage.js';
 import { canConnect, connectionReason, selectedApparatus } from './compatibility.js';
+import { attachToStand, standCanDrain, standSlotFor, currentStandSample, standTransferStep } from './stand.js';
+import { drawGlassware } from '../rendering/glassware.js';
+import { drawBurner, burnerSupportY } from '../rendering/burner.js';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function announce(message) {
     const status = document.getElementById('apparatus-status');
@@ -11,7 +14,7 @@ function announce(message) {
 export function syncAccessoryButtons() {
     const state = config.getLabState();
     const selected = {
-        'tool-clamp': state.clampActive,
+        'tool-clamp': state.standActive,
         'tool-watch-glass': state.watchGlassActive,
         'opt-burner': state.burnerAttached
     };
@@ -26,7 +29,7 @@ export function syncAccessoryButtons() {
 }
 function toggleAccessory(type) {
     const state = config.getLabState();
-    if (!state.apparatusSelected) {
+    if (!state.apparatusSelected && type !== 'clamp') {
         announce('Choose a vessel first, then add compatible equipment.');
         return;
     }
@@ -35,8 +38,14 @@ function toggleAccessory(type) {
         return;
     }
     if (type === 'clamp') {
-        const apparatus = state.filterProgress > 0 ? 'Filter funnel' : selectedApparatus(state);
-        if (!canConnect('clamp_slot', apparatus)) {
+        const apparatus = selectedApparatus(state);
+        if (!apparatus) {
+            config.updateLabState({ standActive: !state.standActive });
+            announce(state.standActive ? 'Stand removed.' : 'Stand placed. Choose a vessel, then select the stand again to attach it.');
+            syncAccessoryButtons();
+            return;
+        }
+        if (!canConnect('clamp_slot', apparatus) && !canConnect('base_slot', apparatus)) {
             const reason = connectionReason('clamp_slot', apparatus);
             announce(reason);
             const status = document.getElementById('glassware-status');
@@ -44,11 +53,17 @@ function toggleAccessory(type) {
                 status.textContent = reason;
             return;
         }
-        config.updateLabState({ clampActive: !state.clampActive });
-        announce(state.clampActive ? 'Clamp stand removed.' : `Clamp stand holds ${apparatus} at its clamp slot.`);
+        const attachment = attachToStand(state, apparatus);
+        const detached = attachment.patch.standBaseType === null || attachment.patch.standClampType === null;
+        config.updateLabState({ ...attachment.patch,
+            ...(detached ? { vesselOffsetX: state.standOffsetX,
+                vesselOffsetY: state.standOffsetY - (attachment.patch.standClampType === null ? state.standHeight : 0) } : {}),
+            clampActive: attachment.patch.standClampType === undefined
+                ? !!state.standClampType : !!attachment.patch.standClampType });
+        announce(attachment.message);
         const status = document.getElementById('glassware-status');
         if (status)
-            status.textContent = state.clampActive ? 'Clamp stand removed.' : `Clamp stand holds ${apparatus}.`;
+            status.textContent = attachment.message;
     }
     else {
         if (state.currentVessel !== 'beaker') {
@@ -179,9 +194,68 @@ export function bindApparatusTools() {
         syncAccessoryButtons();
         announce('Combine compatible equipment around one vessel. Heat and volumes are not measured. Results are educational results.');
     });
+    document.getElementById('stand-lower')?.addEventListener('click', () => adjustStandHeight(-10));
+    document.getElementById('stand-raise')?.addEventListener('click', () => adjustStandHeight(10));
+    document.getElementById('stand-valve')?.addEventListener('click', () => {
+        const state = config.getLabState();
+        if (!standCanDrain(state)) {
+            announce('Align a funnel or burette above a beaker or Erlenmeyer flask.');
+            return;
+        }
+        config.updateLabState({ standValveOpen: !state.standValveOpen });
+        announce(state.standClampType === 'Filter funnel'
+            ? state.standValveOpen ? 'Filtering stopped.' : 'Filtering started. Liquid passes into the vessel below; visible solids stay on the paper.'
+            : state.standValveOpen ? 'Stopcock closed.'
+                : 'Stopcock open. Liquid flows into the vessel below.');
+    });
+    document.getElementById('stand-remove')?.addEventListener('click', () => {
+        const state = config.getLabState();
+        if (state.standBaseType || state.standClampType) {
+            announce('Detach both tools before removing the stand.');
+            return;
+        }
+        config.updateLabState({ standActive: false, standBaseType: null, standClampType: null,
+            standBaseSample: null, standClampSample: null, standValveOpen: false, clampActive: false });
+        syncAccessoryButtons();
+        announce('Stand removed. Select it again to place it.');
+    });
+}
+function adjustStandHeight(change) {
+    const state = config.getLabState();
+    if (!state.standActive)
+        return;
+    const standHeight = Math.max(170, Math.min(240, state.standHeight + change));
+    config.updateLabState({ standHeight, standValveOpen: false });
+    announce(`Bosshead height ${standHeight}. Align the outlet above the lower vessel.`);
+}
+export function positionStandControls() {
+    const panel = document.getElementById('stand-controls');
+    if (!panel || !config.canvas)
+        return;
+    const state = config.getLabState();
+    panel.hidden = !state.standActive;
+    if (state.standActive) {
+        const canvas = config.canvas;
+        const scaleX = canvas.clientWidth / canvas.width;
+        const scaleY = canvas.clientHeight / canvas.height;
+        const rodX = config.vesselCenterX() - state.vesselOffsetX + state.standOffsetX + 150;
+        const bossY = canvas.height / 2 + 50 + state.standOffsetY - state.standHeight;
+        panel.style.left = `${Math.max(8, Math.min(canvas.clientWidth - 210, rodX * scaleX + 12))}px`;
+        panel.style.top = `${Math.max(8, Math.min(canvas.clientHeight - 45, bossY * scaleY - 14))}px`;
+    }
+    const valve = document.getElementById('stand-valve');
+    if (valve) {
+        valve.hidden = !state.standClampType || !['Filter funnel', 'Separatory Funnel', 'Dropping Funnel', 'Burette'].includes(state.standClampType);
+        valve.textContent = state.standClampType === 'Filter funnel'
+            ? state.standValveOpen ? 'Stop filtering' : 'Start filtering'
+            : state.standValveOpen ? 'Close stopcock' : 'Open stopcock';
+        valve.setAttribute('aria-disabled', String(!standCanDrain(state)));
+    }
 }
 export function updateApparatus(now, elapsed) {
     const state = config.getLabState();
+    if (state.standValveOpen)
+        config.updateLabState(standTransferStep(state, elapsed));
     if (state.stirringUntil > now && !reducedMotion.matches) {
         config.updateLabState({
             liquidRippleVelocity: Math.min(90, state.liquidRippleVelocity + 65 * elapsed),
@@ -201,58 +275,187 @@ export function updateApparatus(now, elapsed) {
         });
     }
 }
-export function drawApparatus(ctx, cx, cy, state) {
-    const metal = state.theme === 'dark' ? '#a9bac8' : '#66798a';
-    if (state.clampActive) {
+function drawSimpleStandVessel(ctx, cx, cy, state, type, volume, color) {
+    const flask = type === 'Erlenmeyer Flask';
+    const tube = type === 'Graduated Test Tube';
+    const half = tube ? 27 : flask ? 83 : 78;
+    const path = new Path2D(flask
+        ? `M ${cx - 20} ${cy - 80} L ${cx + 20} ${cy - 80} L ${cx + 20} ${cy - 34} L ${cx + half} ${cy + 94} Q ${cx + half} ${cy + 100} ${cx + half - 10} ${cy + 100} L ${cx - half + 10} ${cy + 100} Q ${cx - half} ${cy + 100} ${cx - half} ${cy + 94} L ${cx - 20} ${cy - 34} Z`
+        : `M ${cx - half} ${cy - 80} L ${cx + half} ${cy - 80} L ${cx + half} ${cy + 88} Q ${cx + half} ${cy + 100} ${cx + half - 10} ${cy + 100} L ${cx - half + 10} ${cy + 100} Q ${cx - half} ${cy + 100} ${cx - half} ${cy + 88} Z`);
+    ctx.save();
+    ctx.fillStyle = 'rgba(198,229,238,.24)';
+    ctx.strokeStyle = state.theme === 'dark' ? '#b5d8e7' : '#577c90';
+    ctx.lineWidth = 3;
+    ctx.fill(path);
+    if (volume > 0) {
         ctx.save();
-        const holdingFunnel = state.filterProgress > 0;
-        const x = cx + (holdingFunnel ? 220 : 94);
-        const gripY = holdingFunnel ? cy - 20 : cy - 70;
-        const steel = ctx.createLinearGradient(x - 44, 0, x + 44, 0);
-        steel.addColorStop(0, '#4b6270');
-        steel.addColorStop(.38, '#d6e4e9');
-        steel.addColorStop(.65, '#819aa8');
-        steel.addColorStop(1, '#405865');
-        ctx.strokeStyle = steel;
+        ctx.clip(path);
+        ctx.fillStyle = config.hexToRgbA(color, .56);
+        ctx.fillRect(cx - half, cy + 100 - Math.min(150, volume), half * 2, Math.min(150, volume));
+        ctx.restore();
+    }
+    ctx.stroke(path);
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - half + 8, cy + 20);
+    ctx.lineTo(cx - half + 8, cy + 75);
+    ctx.stroke();
+    ctx.restore();
+}
+export function drawStandAttachments(ctx, cx, baseCy, state) {
+    if (!state.standActive)
+        return;
+    const active = selectedApparatus(state);
+    for (const slot of ['base', 'clamp']) {
+        const type = slot === 'base' ? state.standBaseType : state.standClampType;
+        if (!type || type === active)
+            continue;
+        const cy = slot === 'base' ? baseCy : baseCy - state.standHeight;
+        if (type === 'Bunsen Burner') {
+            if (state.burnerAttached && state.standClampType === active)
+                continue;
+            drawBurner(ctx, cx, burnerSupportY(ctx.canvas, state), state, performance.now());
+            continue;
+        }
+        const sample = slot === 'base' ? state.standBaseSample : state.standClampSample;
+        if (['Laboratory Beaker', 'Erlenmeyer Flask', 'Graduated Test Tube'].includes(type)) {
+            drawSimpleStandVessel(ctx, cx, cy, state, type, sample?.volume || 0, sample?.color || '#3399ff');
+        }
+        else {
+            drawGlassware(ctx, cx, cy, { ...state, glasswareType: type,
+                selectedChemicals: sample?.chemicals || [], currentLiquidVol: sample?.volume || 0,
+                targetLiquidVol: sample?.targetVolume || 0, liquidColor: sample?.color || '#3399ff',
+                precipitateColor: sample?.precipitateColor || null }, slot === 'clamp');
+        }
+    }
+}
+export function drawStandFront(ctx, cx, baseCy, state) {
+    if (!state.standActive || !state.standClampType)
+        return;
+    const gripY = baseCy - state.standHeight - 48;
+    ctx.save();
+    if (['Filter funnel', 'Separatory Funnel', 'Dropping Funnel'].includes(state.standClampType)) {
+        ctx.strokeStyle = '#8faab2';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, gripY + 31, 35, 11, 0, 0, Math.PI);
+        ctx.stroke();
+    }
+    else {
+        ctx.strokeStyle = '#8faab2';
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(x, cy + 108);
-        ctx.lineTo(x, cy - 155);
-        ctx.moveTo(x - 44, cy + 108);
-        ctx.lineTo(x + 44, cy + 108);
-        ctx.moveTo(x, gripY);
-        ctx.lineTo(holdingFunnel ? cx + 174 : cx + 31, gripY);
+        ctx.moveTo(cx + 24, gripY + 2);
+        ctx.quadraticCurveTo(cx + 3, gripY + 16, cx - 14, gripY + 6);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.78)';
-        ctx.lineWidth = 1.7;
+    }
+    if (state.standValveOpen && standCanDrain(state)) {
+        const sample = standSlotFor(state, selectedApparatus(state)) === 'clamp'
+            ? currentStandSample(state) : state.standClampSample;
+        if (sample && sample.volume > 0) {
+            ctx.strokeStyle = config.hexToRgbA(sample.color, .8);
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, baseCy - state.standHeight + 113);
+            ctx.lineTo(cx, baseCy - 82);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+export function drawApparatus(ctx, cx, cy, state) {
+    const metal = state.theme === 'dark' ? '#a9bac8' : '#66798a';
+    if (state.standActive) {
+        ctx.save();
+        const rodX = cx + 146;
+        const baseY = cy + 111;
+        const bossY = cy - state.standHeight - 48;
+        ctx.fillStyle = 'rgba(24,47,54,.19)';
+        ctx.filter = 'blur(7px)';
         ctx.beginPath();
-        ctx.moveTo(x - 1.5, cy - 151);
-        ctx.lineTo(x - 1.5, cy + 103);
-        ctx.moveTo(x - 39, cy + 108);
-        ctx.lineTo(x + 33, cy + 108);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(29,53,64,.2)';
-        ctx.filter = 'blur(5px)';
-        ctx.beginPath();
-        ctx.ellipse(x + 5, cy + 112, 52, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 50, baseY + 12, 165, 13, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.filter = 'none';
-        ctx.fillStyle = steel;
+        const base = ctx.createLinearGradient(cx - 105, baseY, cx + 205, baseY);
+        base.addColorStop(0, '#3e5865');
+        base.addColorStop(.25, '#c2d2d7');
+        base.addColorStop(.58, '#6b8590');
+        base.addColorStop(1, '#354e5c');
+        ctx.fillStyle = base;
+        ctx.strokeStyle = '#415a65';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(x - 44, cy + 104, 88, 9, 4);
+        ctx.roundRect(cx - 105, baseY - 5, 310, 19, 6);
         ctx.fill();
-        ctx.strokeStyle = '#536b78';
-        ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = '#576b7b';
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.fillRect(cx - 91, baseY - 2, 275, 2);
+        const steel = ctx.createLinearGradient(rodX - 5, 0, rodX + 5, 0);
+        steel.addColorStop(0, '#405b68');
+        steel.addColorStop(.35, '#edf5f4');
+        steel.addColorStop(.7, '#839ca5');
+        steel.addColorStop(1, '#304b59');
+        ctx.fillStyle = steel;
+        ctx.strokeStyle = '#536d78';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(x, gripY, 7, 0, Math.PI * 2);
+        ctx.roundRect(rodX - 5, cy - 334, 10, 337, 4);
         ctx.fill();
-        ctx.fillStyle = '#e7f3f5';
+        ctx.stroke();
+        ctx.fillStyle = '#b3c5ca';
         ctx.beginPath();
-        ctx.arc(x - 2, gripY - 2, 2, 0, Math.PI * 2);
+        ctx.ellipse(rodX, cy - 334, 5, 3, 0, 0, Math.PI * 2);
         ctx.fill();
+        if (state.standClampType) {
+            const collar = ctx.createLinearGradient(rodX - 17, bossY - 12, rodX + 19, bossY + 12);
+            collar.addColorStop(0, '#405965');
+            collar.addColorStop(.5, '#d9e5e7');
+            collar.addColorStop(1, '#4b6570');
+            ctx.fillStyle = collar;
+            ctx.strokeStyle = '#405965';
+            ctx.beginPath();
+            ctx.roundRect(rodX - 16, bossY - 12, 31, 24, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = '#58717c';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(rodX - 14, bossY);
+            ctx.lineTo(cx + 24, bossY);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,.7)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(rodX - 14, bossY - 2);
+            ctx.lineTo(cx + 26, bossY - 2);
+            ctx.stroke();
+            ctx.fillStyle = '#526b76';
+            ctx.beginPath();
+            ctx.arc(rodX + 17, bossY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#e1e9e9';
+            ctx.beginPath();
+            ctx.arc(rodX + 17, bossY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            if (['Filter funnel', 'Separatory Funnel', 'Dropping Funnel'].includes(state.standClampType)) {
+                ctx.strokeStyle = '#657e88';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(cx, bossY + 31, 35, 11, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            else {
+                ctx.strokeStyle = '#657e88';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(cx + 24, bossY);
+                ctx.quadraticCurveTo(cx + 8, bossY - 10, cx - 12, bossY - 6);
+                ctx.stroke();
+            }
+        }
         ctx.restore();
     }
     if (state.watchGlassActive) {
