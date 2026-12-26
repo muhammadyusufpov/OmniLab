@@ -5,15 +5,16 @@ export const compatibleWith = {
         'Erlenmeyer Flask', 'Laboratory Beaker', 'Round Bottom Flask',
         'Florence Flask', 'Distillation Flask', 'Evaporating Dish', 'Crucible'
     ],
+    base_slot: ['Laboratory Beaker', 'Erlenmeyer Flask', 'Bunsen Burner'],
     clamp_slot: [
         'Round Bottom Flask', 'Florence Flask', 'Distillation Flask',
         'Erlenmeyer Flask', 'Graduated Test Tube', 'Separatory Funnel',
-        'Dropping Funnel', 'Condenser', 'Filter funnel'
+        'Dropping Funnel', 'Condenser', 'Filter funnel', 'Burette'
     ]
 };
 export const snapPoints = {
     'Bunsen Burner': ['heat_zone'],
-    'Clamp stand': ['clamp_slot']
+    'Clamp stand': ['base_slot', 'clamp_slot']
 };
 export function selectedApparatus(state) {
     if (!state.apparatusSelected)
@@ -29,6 +30,8 @@ export function canConnect(point, apparatus) {
 export function connectionReason(point, apparatus) {
     if (!apparatus)
         return 'Choose an apparatus first, then attach compatible equipment.';
+    if (point === 'base_slot')
+        return `${apparatus} cannot rest on this stand base. Choose a beaker, Erlenmeyer flask, or burner.`;
     if (point === 'heat_zone') {
         if (['Volumetric Flask', 'Graduated Cylinder'].includes(apparatus))
             return `${apparatus} is calibrated. Heating can change its volume accuracy or crack the glass.`;
