@@ -76,8 +76,10 @@ document.addEventListener("DOMContentLoaded", function () {
         .then((data) => {
         config.updateLabState({ chemicalDatabase: data });
         ui.buildChemicalMenu((name, color) => {
+            const before = config.getLabState().selectedChemicals.length;
             interactions.addChemicalToLab(name, color);
-            firstExperiment.advanceFirstExperimentGuide();
+            if (config.getLabState().selectedChemicals.length > before)
+                firstExperiment.advanceFirstExperimentGuide();
         });
         firstExperiment.syncFirstExperimentGuide();
     })
@@ -923,7 +925,9 @@ window.selectGlassware = (type) => {
             status.textContent = `${type} cannot hold a reaction pair. Transfer from a source into a reaction vessel.`;
         return;
     }
-    config.updateLabState({ glasswareType: type, apparatusSelected: true, burnerActive: false, clampActive: false, watchGlassActive: false });
+    removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
+    config.updateLabState({ glasswareType: type, apparatusSelected: true, burnerActive: false, clampActive: false,
+        watchGlassActive: false, measuredVolumeMl: null });
     const storageKey = config.getLabStorageKey('savedGlasswareType');
     if (config.isSourceGlassware(type))
         writeStorageValue(storageKey, type);

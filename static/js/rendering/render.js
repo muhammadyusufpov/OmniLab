@@ -1,32 +1,11 @@
 import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { paintLiquidAppearance } from './liquidAppearance.js';
+import { graduationY, scale } from './volumeScale.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 // Graduations share the vessel's local coordinates, so they follow dragging.
-// The rounded tube bottom is a hemisphere; its volume is included below the
-// straight wall. The first visible mark is above that rounded section.
-function graduationY(volume, capacity, topY, bottomY, roundedBottomRadius = 0) {
-    const straightHeight = bottomY - topY;
-    const bottomEquivalentHeight = roundedBottomRadius * 2 / 3;
-    const equivalentHeight = (straightHeight + bottomEquivalentHeight) * volume / capacity;
-    if (equivalentHeight >= bottomEquivalentHeight)
-        return bottomY - (equivalentHeight - bottomEquivalentHeight);
-    const radius = roundedBottomRadius;
-    let low = 0;
-    let high = radius;
-    // Spherical-cap volume / cylinder area, solved for the height above the tip.
-    for (let i = 0; i < 24; i++) {
-        const h = (low + high) / 2;
-        const equivalent = h * h * (radius - h / 3) / (radius * radius);
-        if (equivalent < equivalentHeight)
-            low = h;
-        else
-            high = h;
-    }
-    return bottomY + radius - (low + high) / 2;
-}
 function drawGraduations(ctx, cx, cy, theme, capacity, step, labelStep, topY, bottomY, leftX, roundedBottomRadius = 0) {
     ctx.save();
     ctx.strokeStyle = theme === 'dark' ? 'rgba(224,238,246,.85)' : 'rgba(53,85,105,.8)';
@@ -328,9 +307,13 @@ export function drawVesselAndFluid() {
         config.ctx.fillStyle = liquidGrad;
         config.ctx.beginPath();
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
+        const measuredScale = !updatedState.glasswareType && (updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'beaker')
+            ? scale[updatedState.currentVessel] : null;
         let liquidTopY = measuredCylinderMl !== null
             ? cy + graduationY(measuredCylinderMl, 100, -72, 94)
-            : baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
+            : measuredScale && updatedState.measuredVolumeMl !== null
+                ? cy + measuredScale.baseY - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1)
+                : baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let amplitude = updatedState.streamActive && !reducedMotion ? 5.5 : 0;
         const surfaceWidth = surfaceHalfWidth(updatedState.currentVessel, liquidTopY, cy);
@@ -498,7 +481,8 @@ export function drawVesselAndFluid() {
         config.ctx.moveTo(cx - 65, cy + 102);
         config.ctx.quadraticCurveTo(cx, cy + 111, cx + 65, cy + 102);
         config.ctx.stroke();
-        drawGraduations(config.ctx, cx, cy, updatedState.theme, 100, 10, 20, -55, 96, -84);
+        if (!updatedState.glasswareType && (!updatedState.selectedChemicals.length || updatedState.measuredVolumeMl !== null))
+            drawGraduations(config.ctx, cx, cy, updatedState.theme, 100, 10, 20, -55, 96, -84);
     }
     else if (updatedState.currentVessel === 'tube') {
         config.ctx.moveTo(cx - 35, cy - 100);
@@ -517,7 +501,8 @@ export function drawVesselAndFluid() {
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy - 104, 38, 5, 0, Math.PI, Math.PI * 2);
         config.ctx.stroke();
-        drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -70, 73, -32, 33);
+        if (!updatedState.glasswareType && (!updatedState.selectedChemicals.length || updatedState.measuredVolumeMl !== null))
+            drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -70, 73, -32, 35);
     }
     else if (updatedState.currentVessel === 'cylinder') {
         config.ctx.moveTo(cx - 36, cy - 100);

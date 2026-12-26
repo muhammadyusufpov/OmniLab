@@ -195,6 +195,10 @@ body {
     box-shadow: 0 20px 60px rgba(0, 0, 0, .23);
 }
 .lab-catalog-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 20px; }
+.chemical-pour-control:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; color: var(--text-color); font-size: 13px; }
+.chemical-pour-control label { font-weight: 600; }
+.chemical-pour-control input { width: 64px; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-main); color: var(--text-color); font: inherit; }
+.chemical-pour-control small { flex-basis: 100%; color: var(--muted-text); }
 .lab-catalog-heading h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; margin: 0; }
 .lab-catalog-heading p { margin: 0; color: var(--muted-text); }
 .lab-catalog-close { width: 42px; height: 42px; flex: none; border: 0; border-radius: 9px; background: transparent; color: var(--text-color); font-size: 28px; line-height: 1; cursor: pointer; }

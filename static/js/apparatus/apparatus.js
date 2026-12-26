@@ -1,5 +1,6 @@
 import * as config from '../configuration/config.js';
 import { pourIntoLiquid } from '../rendering/liquidMotion.js';
+import { removeStorageValue } from '../storage/storage.js';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function announce(message) {
     const status = document.getElementById('apparatus-status');
@@ -77,6 +78,8 @@ function usePipette() {
         return;
     }
     if (state.pipetteAmount > 0) {
+        config.updateLabState({ measuredVolumeMl: null });
+        removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({
             pipetteAmount: 0,
             targetLiquidVol: state.targetLiquidVol + state.pipetteAmount,
@@ -86,6 +89,8 @@ function usePipette() {
         announce('The pipette returned its sample to the vessel. This is a visual technique, not a measured dose.');
     }
     else if (state.currentLiquidVol >= 12 && state.targetLiquidVol >= 12) {
+        config.updateLabState({ measuredVolumeMl: null });
+        removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({
             pipetteAmount: 12,
             targetLiquidVol: state.targetLiquidVol - 12
@@ -133,9 +138,11 @@ function filter() {
         return;
     }
     config.updateLabState({
+        measuredVolumeMl: null,
         filterProgress: 0.001,
         stirringUntil: 0
     });
+    removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
     announce('Liquid passes through filter paper. The shown solid stays on the paper. Reset to try another setup.');
 }
 export function bindApparatusTools() {

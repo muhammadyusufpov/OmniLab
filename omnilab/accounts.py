@@ -347,7 +347,7 @@ def update_account_settings(request):
 
 
 LAB_SNAPSHOT_KEYS = frozenset({
-    "savedChemicals", "savedLiquidColor", "savedReaction", "savedGlasswareType", "savedWorkbenchVessel", "twoVessels",
+    "savedChemicals", "savedLiquidColor", "savedPourVolumeMl", "savedReaction", "savedGlasswareType", "savedWorkbenchVessel", "twoVessels",
     "measuredGlassware:v1", "manualGlassware:v1", "physicalTools:v1", "experimentalApparatus:v1", "measurementInstruments:v1",
 })
 LAB_WORKBENCH_VESSELS = frozenset({
@@ -387,6 +387,16 @@ def save_lab_notebook(request):
             raise ValueError("Invalid source glassware.")
         if "savedWorkbenchVessel" in state and state["savedWorkbenchVessel"] not in LAB_WORKBENCH_VESSELS:
             raise ValueError("Invalid workbench vessel.")
+        if "savedPourVolumeMl" in state:
+            try:
+                volume = int(state["savedPourVolumeMl"])
+            except ValueError:
+                raise ValueError("Invalid poured volume.")
+            vessel = state.get("savedWorkbenchVessel")
+            capacity = {"tube": 25, "beaker": 100}.get(vessel)
+            if (capacity is None or "savedGlasswareType" in state
+                    or not 0 < volume <= capacity or str(volume) != state["savedPourVolumeMl"]):
+                raise ValueError("Invalid poured volume.")
         if "savedChemicals" in state:
             chemicals = json.loads(state["savedChemicals"])
             if not isinstance(chemicals, list) or len(chemicals) > 20 or any(

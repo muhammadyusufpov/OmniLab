@@ -99,8 +99,10 @@ function syncFirst() {
         selectedChemicals: ids,
         targetLiquidVol: amount,
         currentLiquidVol: amount,
+        measuredVolumeMl: null,
         streamActive: false
     });
+    removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
     writeStorageValue(config.getLabStorageKey('savedChemicals'), JSON.stringify(ids));
     const mixture = document.getElementById('current-mixture');
     if (mixture)
@@ -177,9 +179,10 @@ export function setupTwoVessels() {
         vessels.secondVisible = true;
         destination = 'second';
         config.updateLabState({ secondVesselVisible: true });
+        syncFirst();
         save();
         updateDisplay();
-        announce('Vessel B added. Chemicals now go into vessel B.');
+        announce('Vessel B added. Chemicals now go into vessel B. Transfer amounts are visual portions, not milliliters.');
     });
     document.getElementById('select-first-vessel')?.addEventListener('click', () => {
         destination = 'first';

@@ -33,6 +33,34 @@ import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels 
 import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
+import { fillHeightForVolume, scale, validPourAmount, type GraduatedVessel } from '../rendering/volumeScale.js';
+
+const pouredVolumeKey = config.getLabStorageKey('savedPourVolumeMl');
+
+function measuredVessel(): GraduatedVessel | null {
+    const state = config.getLabState();
+    return !state.glasswareType && !state.secondVesselVisible
+        && (state.currentVessel === 'tube' || state.currentVessel === 'beaker')
+        ? state.currentVessel : null;
+}
+
+function syncPourControl(message?: string): void {
+    const control = document.getElementById('chemical-pour-control');
+    const input = document.getElementById('chemical-pour-ml') as HTMLInputElement | null;
+    const status = document.getElementById('chemical-pour-status');
+    const vessel = measuredVessel();
+    if (control) control.hidden = vessel === null;
+    if (!vessel || !input || !status) return;
+    const state = config.getLabState();
+    const current = state.measuredVolumeMl;
+    const remaining = scale[vessel].capacityMl - (current || 0);
+    input.max = String(Math.max(0, remaining));
+    status.textContent = message || (current !== null
+        ? `${current} mL in vessel; ${remaining} mL capacity remains.`
+        : state.selectedChemicals.length
+            ? 'Volume unavailable for this setup. Reset to measure a new liquid.'
+            : `Choose a liquid and enter 1–${scale[vessel].capacityMl} mL. Other changes hide the volume reading.`);
+}
 
 const DEFAULT_REACTION_INSTRUCTION = `
     <div class="text-center mt-5 lab-empty-state">
@@ -486,7 +514,56 @@ export function addChemicalToLab(
         return;
     }
 
+    const repeatedVessel = measuredVessel();
+    const repeatedChemical = state.chemicalDatabase.find(item => item.id === name);
+    if (state.selectedChemicals.includes(name) && repeatedVessel && state.measuredVolumeMl !== null
+        && (repeatedChemical?.state === 'liquid' || repeatedChemical?.state === 'aqueous')) {
+        if (state.measuredVolumeMl === scale[repeatedVessel].capacityMl) {
+            syncPourControl('Vessel is full. Reset or choose another vessel.');
+            return;
+        }
+        const input = document.getElementById('chemical-pour-ml') as HTMLInputElement | null;
+        const addedMl = validPourAmount(input?.value || '', scale[repeatedVessel].capacityMl - state.measuredVolumeMl);
+        if (addedMl === null) {
+            syncPourControl(`Enter a whole number from 1 to ${scale[repeatedVessel].capacityMl - state.measuredVolumeMl} mL before adding this liquid.`);
+            input?.focus();
+            return;
+        }
+        const measuredVolumeMl = state.measuredVolumeMl + addedMl;
+        config.updateLabState({
+            measuredVolumeMl,
+            targetLiquidVol: fillHeightForVolume(repeatedVessel, measuredVolumeMl),
+            streamColor: color,
+            streamActive: true,
+            streamX,
+            ...(!window.matchMedia('(prefers-reduced-motion: reduce)').matches ? pourIntoLiquid(state, state.currentVessel) : {})
+        });
+        writeStorageValue(pouredVolumeKey, String(measuredVolumeMl));
+        syncPourControl();
+        closeAllPopovers();
+        return;
+    }
+
     if (!state.selectedChemicals.includes(name)) {
+        const vessel = measuredVessel();
+        const chemical = state.chemicalDatabase.find(item => item.id === name);
+        const isLiquid = chemical?.state === 'liquid' || chemical?.state === 'aqueous';
+        const previousMeasuredMl = state.selectedChemicals.length === 0 ? 0 : state.measuredVolumeMl;
+        let addedMl: number | null = null;
+        if (vessel && isLiquid && previousMeasuredMl !== null) {
+            if (previousMeasuredMl === scale[vessel].capacityMl) {
+                syncPourControl('Vessel is full. Reset or choose another vessel.');
+                return;
+            }
+            const input = document.getElementById('chemical-pour-ml') as HTMLInputElement | null;
+            addedMl = validPourAmount(input?.value || '', scale[vessel].capacityMl - previousMeasuredMl);
+            if (addedMl === null) {
+                syncPourControl(`Enter a whole number from 1 to ${scale[vessel].capacityMl - previousMeasuredMl} mL before adding this liquid.`);
+                input?.focus();
+                return;
+            }
+        }
+        const measuredVolumeMl = addedMl === null ? null : previousMeasuredMl! + addedMl;
         // A chemical picked first needs a visible vessel to receive it.
         if (!state.apparatusSelected) selectVessel(state.currentVessel);
         // A result belongs to the exact setup that produced it. Clear its cues
@@ -504,7 +581,9 @@ export function addChemicalToLab(
         const updatedChemicals = [...state.selectedChemicals, name];
         const sodiumChlorineSetup = updatedChemicals.includes('Na') &&
             updatedChemicals.every(chemical => chemical === 'Na' || chemical === 'Cl2');
-        const targetVol = sodiumChlorineSetup ? 0 : Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
+        const targetVol = sodiumChlorineSetup ? 0 : measuredVolumeMl !== null && vessel
+            ? fillHeightForVolume(vessel, measuredVolumeMl)
+            : Math.min(updatedChemicals.length * 30, 210) - state.pipetteAmount;
 
         config.updateLabState({
             selectedChemicals: updatedChemicals,
@@ -518,6 +597,7 @@ export function addChemicalToLab(
             streamActive: !sodiumChlorineSetup,
             streamX,
             targetLiquidVol: targetVol,
+            measuredVolumeMl,
             filterProgress: 0,
             filteredLiquidVol: 0,
             ...(state.targetLiquidVol > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -538,7 +618,10 @@ export function addChemicalToLab(
             JSON.stringify(updatedChemicals)
         );
         writeStorageValue(config.getLabStorageKey('savedLiquidColor'), color);
+        if (measuredVolumeMl !== null) writeStorageValue(pouredVolumeKey, String(measuredVolumeMl));
+        else removeStorageValue(pouredVolumeKey);
         recordFirstAddition(name);
+        syncPourControl();
 
         const mixtureEl = document.getElementById('current-mixture');
         if (mixtureEl) {
@@ -577,6 +660,7 @@ export function resetLaboratory(): void {
     resetTwoVessels();
     removeStorageValue(config.getLabStorageKey('savedChemicals'));
     removeStorageValue(config.getLabStorageKey('savedLiquidColor'));
+    removeStorageValue(pouredVolumeKey);
     removeStorageValue(config.getLabStorageKey('savedReaction'));
     removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
 
@@ -598,6 +682,7 @@ export function resetLaboratory(): void {
         watchGlassActive: false,
         targetLiquidVol: 0,
         currentLiquidVol: 0,
+        measuredVolumeMl: null,
         liquidColor: '#3399ff',
         solidSampleColor: null,
         streamColor: '#ffffff',
@@ -651,11 +736,14 @@ export function resetLaboratory(): void {
         panel.innerHTML = getDefaultReactionInstruction();
     }
     drawVesselAndFluid();
+    syncPourControl();
     window.omnilabMarkLabSaved?.();
 }
 
 window.addEventListener?.('omnilab:vessels-changed', updateAnalysisAvailability);
 window.addEventListener?.('omnilab:apparatus-changed', updateAnalysisAvailability);
+window.addEventListener?.('omnilab:apparatus-changed', () => syncPourControl());
+window.addEventListener?.('omnilab:vessels-changed', () => syncPourControl());
 window.addEventListener?.('omnilab:vessel-transfer', () => {
     currentAnalysisRunId += 1;
     activeAnalysisController?.abort();
@@ -802,6 +890,8 @@ export function fireAIAnalysis(): void {
             const fumeEndsAt = fumeStartsAt + (reaction.observation?.duration_seconds ?? 15) * 1000;
 
             config.updateLabState({
+                // Reaction effects do not have a quantitative product-volume model.
+                measuredVolumeMl: null,
                 isBubbling: false,
                 solidSampleColor: reaction.equation.includes('NaCl(s)') &&
                     state.selectedChemicals.length === 2 &&
@@ -816,6 +906,8 @@ export function fireAIAnalysis(): void {
                 fumeStartedAtMs: reaction.effect === 'fume' ? fumeStartsAt : 0,
                 fumeEndsAtMs: reaction.effect === 'fume' ? fumeEndsAt : 0
             });
+            removeStorageValue(pouredVolumeKey);
+            syncPourControl();
 
             if (reaction.effect === 'explosion') {
                 triggerThermalBlast();
@@ -893,6 +985,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const storedChemicals = readStorageValue(chemicalsStorageKey);
     const savedChemicals = config.parseSavedChemicals(storedChemicals);
+    const storedPouredMl = readStorageValue(pouredVolumeKey);
     const storedLiquidColor = readStorageValue(liquidColorStorageKey);
     const savedLiquidColor = isSupportedLiquidColor(storedLiquidColor)
         ? storedLiquidColor
@@ -920,6 +1013,12 @@ document.addEventListener("DOMContentLoaded", () => {
             apparatusSelected: true
         });
     }
+    const measuredVesselType = measuredVessel();
+    const restoredPouredMl = storedPouredMl && measuredVesselType && savedChemicals?.length
+        && Number.isInteger(Number(storedPouredMl)) && Number(storedPouredMl) > 0
+        && Number(storedPouredMl) <= scale[measuredVesselType].capacityMl
+        ? Number(storedPouredMl) : null;
+    if (storedPouredMl && restoredPouredMl === null) removeStorageValue(pouredVolumeKey);
 
     if (savedChemicals === null && reactionDemo) {
         writeStorageValue(
@@ -939,10 +1038,13 @@ document.addEventListener("DOMContentLoaded", () => {
             mixtureEl.innerText = preparedChemicals.join(' + ');
         }
 
-        const vol = sodiumChlorineSetup ? 0 : Math.min(preparedChemicals.length * 30, 210);
+        const vol = sodiumChlorineSetup ? 0 : restoredPouredMl !== null && measuredVesselType
+            ? fillHeightForVolume(measuredVesselType, restoredPouredMl)
+            : Math.min(preparedChemicals.length * 30, 210);
         config.updateLabState({
             targetLiquidVol: vol,
             currentLiquidVol: vol,
+            measuredVolumeMl: sodiumChlorineSetup ? null : restoredPouredMl,
             solidSampleColor: sodiumChlorineSetup ? '#e09f25' : null
         });
     } else {
@@ -952,6 +1054,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
     updateAnalysisAvailability();
+    syncPourControl();
 
     const preparedLiquidColor = savedLiquidColor || reactionDemo?.liquidColor;
     if (preparedLiquidColor) {

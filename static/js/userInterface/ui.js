@@ -306,7 +306,10 @@ export function selectVessel(type) {
         }
         const isActive = !state.burnerActive;
         window.omnilabMarkLabDirty?.();
-        config.updateLabState({ burnerActive: isActive, apparatusSelected: true });
+        if (isActive)
+            removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
+        config.updateLabState({ burnerActive: isActive, apparatusSelected: true,
+            measuredVolumeMl: isActive ? null : state.measuredVolumeMl });
         document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
         if (status)
@@ -331,8 +334,12 @@ export function selectVessel(type) {
         if (mixture && state.selectedChemicals.length === 0)
             mixture.textContent = 'Empty Vessel';
         const canUseClamp = type === 'tube' || type === 'cylinder';
+        const changedVessel = state.currentVessel !== type || !!state.glasswareType;
+        if (changedVessel)
+            removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({
             currentVessel: type,
+            measuredVolumeMl: changedVessel ? null : state.measuredVolumeMl,
             glasswareType: null,
             apparatusSelected: true,
             clampActive: canUseClamp && state.clampActive,
