@@ -5164,6 +5164,9 @@ class LabJourneyRepairTests(TestCase):
         renderer = (
             settings.BASE_DIR / "static/ts/rendering/render.ts"
         ).read_text()
+        burner_renderer = (
+            settings.BASE_DIR / "static/ts/rendering/burner.ts"
+        ).read_text()
 
         for expected in (
             "fetch(jsonUrl)",
@@ -5175,7 +5178,8 @@ class LabJourneyRepairTests(TestCase):
         self.assertIn("selectedChemicals: updatedChemicals", interactions)
         self.assertIn("updatedChemicals.join(' + ')", interactions)
         self.assertIn("updatedState.currentVessel", renderer)
-        self.assertIn("updatedState.burnerActive", renderer)
+        self.assertIn("drawBurner", renderer)
+        self.assertIn("state.burnerActive", burner_renderer)
 
     def test_browser_submits_catalog_ids_as_selected_reactants(self):
         catalog = json.loads(

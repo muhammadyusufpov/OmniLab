@@ -8,6 +8,7 @@
   let crucibleLidOpen = false;
   let updateCrucibleLid = null;
   let phaseTimer = null;
+  let burnerChangeListener = null;
   window.addEventListener('omnilab:lid-set', (event) => {
     if (selected !== 'Crucible' || event.detail.type !== 'Crucible') return;
     crucibleLidOpen = Boolean(event.detail.open);
@@ -57,6 +58,7 @@
   function draw(tool, saved) {
     clearTimeout(phaseTimer);
     phaseTimer = null;
+    if (burnerChangeListener) document.removeEventListener('lab:burner-changed', burnerChangeListener);
     const lesson = api.lessons[tool];
     selected = lesson ? tool : null;
     currentResult = tool === 'Condenser' ? null : saved?.result || null;
@@ -169,9 +171,16 @@
         error.hidden = false;
         return;
       }
+      if (tool === 'Crucible' && !window.omnilabBurnerHighHeat?.()) {
+        error.textContent = 'Use high gas with the air collar fully open for this high-heat crucible exercise.';
+        error.hidden = false;
+        return;
+      }
       if (!form.reportValidity()) return;
       const input = Object.fromEntries(new FormData(form));
-      const next = api.calculate(tool, input, tool === 'Condenser' ? window.omnilabCondenser?.getSupply() : undefined);
+      const context = tool === 'Condenser' ? window.omnilabCondenser?.getSupply()
+        : tool === 'Evaporating Dish' ? {heatFactor: window.omnilabBurnerHeatFactor?.()} : undefined;
+      const next = api.calculate(tool, input, context);
       if (next.error) {
         error.textContent = next.error;
         error.hidden = false;
@@ -185,6 +194,12 @@
       const finish = () => {
         phaseTimer = null;
         button.disabled = false;
+        if ((tool === 'Crucible' || tool === 'Evaporating Dish') && !window.omnilabIsBurnerActive?.()) {
+          error.textContent = 'Heating stopped. Turn on the burner and try again.';
+          error.hidden = false;
+          result.hidden = true;
+          return;
+        }
         if (tool === 'Condenser' && !window.omnilabCondenser?.collect(next.changedG)) {
           error.textContent = 'The heated vapor changed. Check the amount and try again.';
           error.hidden = false;
@@ -220,6 +235,16 @@
         phaseTimer = setTimeout(finish, next.visualMs);
       } else finish();
     });
+    burnerChangeListener = () => {
+      if (selected !== tool || (tool !== 'Crucible' && tool !== 'Evaporating Dish') || !phaseTimer) return;
+      clearTimeout(phaseTimer);
+      phaseTimer = null;
+      button.disabled = false;
+      result.hidden = true;
+      error.textContent = 'Burner setting changed. Heating stopped; start this step again.';
+      error.hidden = false;
+    };
+    document.addEventListener('lab:burner-changed', burnerChangeListener);
   }
   window.addEventListener('omnilab:glassware-selected', (event) => {
     if (event.detail.type !== selected) clear();

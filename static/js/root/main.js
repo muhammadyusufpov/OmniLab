@@ -7,15 +7,21 @@ import * as firstExperiment from '../firstExperiment/firstExperiment.js';
 import { capture } from '../analytics/analytics.js';
 import { settleLiquid } from '../rendering/liquidMotion.js';
 import { bindApparatusTools, updateApparatus } from '../apparatus/apparatus.js';
+import { bindBurnerControls } from '../apparatus/burnerControls.js';
 import { liquidGlassware } from '../rendering/glassware.js';
-import { advanceWaterHeating, getCondenserSupply } from '../physics/waterHeating.js';
+import { advanceWaterHeating, burnerHeatFactor, getCondenserSupply } from '../physics/waterHeating.js';
 import { removeStorageValue, writeStorageValue } from '../storage/storage.js';
 import { canConnect } from '../apparatus/compatibility.js';
 window.omnilabGetWorkbenchVessel = () => {
     const state = config.getLabState();
     return state.apparatusSelected ? state.glasswareType || state.currentVessel : null;
 };
-window.omnilabIsBurnerActive = () => config.getLabState().burnerActive;
+window.omnilabIsBurnerActive = () => burnerHeatFactor(config.getLabState()) > 0;
+window.omnilabBurnerHeatFactor = () => burnerHeatFactor(config.getLabState());
+window.omnilabBurnerHighHeat = () => {
+    const state = config.getLabState();
+    return burnerHeatFactor(state) > 0 && state.burnerGasLevel === 'high' && state.burnerAirSetting === 'open';
+};
 window.omnilabHasActiveExperiment = () => {
     const state = config.getLabState();
     if (state.selectedChemicals.length > 0 || window.omnilabPhysicalView
@@ -68,6 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
         burnerOpt.addEventListener('click', () => ui.selectVessel('burner'));
     }
     bindApparatusTools();
+    bindBurnerControls();
     const jsonUrl = window.chemicalDataUrl || "/static/js/chemicaldata.json";
     fetch(jsonUrl)
         .then((response) => {
@@ -932,6 +939,7 @@ window.selectGlassware = (type) => {
     const keepAttachments = previousState.apparatusSelected && previousState.glasswareType === type;
     config.updateLabState({ glasswareType: type, apparatusSelected: true,
         burnerActive: keepAttachments && canConnect('heat_zone', type) && previousState.burnerActive,
+        burnerAttached: keepAttachments && canConnect('heat_zone', type) && previousState.burnerAttached,
         clampActive: keepAttachments && canConnect('clamp_slot', type) && previousState.clampActive,
         watchGlassActive: false, measuredVolumeMl: null });
     const storageKey = config.getLabStorageKey('savedGlasswareType');

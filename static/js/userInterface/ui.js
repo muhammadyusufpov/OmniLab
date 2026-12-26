@@ -309,14 +309,16 @@ export function selectVessel(type) {
                 status.textContent = 'Remove the cover and filter paper before lighting the burner.';
             return;
         }
-        const isActive = !state.burnerActive;
+        const attached = !state.burnerAttached;
+        const isActive = attached;
         const glasswareStatus = document.getElementById('glassware-status');
         if (glasswareStatus)
             glasswareStatus.textContent = '';
         window.omnilabMarkLabDirty?.();
         if (isActive)
             removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
-        config.updateLabState({ burnerActive: isActive, apparatusSelected: true,
+        config.updateLabState({ burnerActive: isActive, burnerAttached: attached,
+            burnerOffAtMs: isActive ? 0 : performance.now(), apparatusSelected: true,
             measuredVolumeMl: isActive ? null : state.measuredVolumeMl });
         document.dispatchEvent(new Event('lab:burner-changed'));
         const sample = getHeatingSample(state);
@@ -325,11 +327,11 @@ export function selectVessel(type) {
                 ? (isActive
                     ? `${sample.label}: ${sample.isSolution ? 'classroom model assumes ideal starting 0.2 m; actual amount is not measured' : 'pure water'}, open vessel at 1 atm. Classroom time runs 10 times faster.`
                     : 'Burner off. The sample cools gradually; evaporated water stays gone.')
-                : 'Burner is a visual setup for this sample. No boiling is calculated.';
+                : 'Heat transfer is shown for supported water samples only. Other reaction rates are not calculated.';
         const burnerCard = document.getElementById('opt-burner');
         if (burnerCard) {
-            burnerCard.classList.toggle('selected', isActive);
-            burnerCard.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            burnerCard.classList.toggle('selected', attached);
+            burnerCard.setAttribute('aria-pressed', attached ? 'true' : 'false');
         }
     }
     else {
@@ -351,7 +353,8 @@ export function selectVessel(type) {
             apparatusSelected: true,
             clampActive: !changedVessel && canConnect('clamp_slot', selectedApparatus(state)) && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
-            burnerActive: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive
+            burnerActive: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive,
+            burnerAttached: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerAttached
         });
         removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
         window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', {
@@ -360,7 +363,7 @@ export function selectVessel(type) {
         for (const [id, active] of Object.entries({
             'tool-clamp': !changedVessel && canConnect('clamp_slot', selectedApparatus(state)) && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,
-            'opt-burner': !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive
+            'opt-burner': !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerAttached
         })) {
             const button = document.getElementById(id);
             if (active)

@@ -15,6 +15,11 @@ test('dish uses the bounded water phase balance', () => {
   assert.equal(dish.modelSeconds, 11.28);
   assert.equal(dish.visualMs, 1128);
   assert.match(dish.detail, /100 °C/);
+  const gentle = calculate('Evaporating Dish', input, {heatFactor: 0.5});
+  const strong = calculate('Evaporating Dish', input, {heatFactor: 1.5});
+  assert.ok(gentle.modelSeconds > dish.modelSeconds);
+  assert.ok(strong.modelSeconds < dish.modelSeconds);
+  assert.match(calculate('Evaporating Dish', input, {heatFactor: 0}).error, /Turn on the burner/);
   assert.match(calculate('Evaporating Dish', {mass: 1, energy: 2257}).error, /stops after 2256 J/);
 });
 

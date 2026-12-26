@@ -8,7 +8,6 @@ import { readStorageValue, removeStorageValue, writeStorageValue } from '../stor
 import { moveLiquid, pourIntoLiquid } from '../rendering/liquidMotion.js';
 import { liquidGlassware } from '../rendering/glassware.js';
 import { addToSecond, isSecondDestination, recordFirstAddition, resetTwoVessels } from './twoVessels.js';
-import { syncAccessoryButtons } from '../apparatus/apparatus.js';
 import { syncMolecularAtoms } from '../userInterface/molecularAtoms.js';
 import { renderReactionSpecies } from './reactionSpecies.js';
 import { fillHeightForVolume, scale, validPourAmount } from '../rendering/volumeScale.js';
@@ -362,16 +361,7 @@ export function setupCanvasDrag() {
             return;
         let cx = config.vesselCenterX();
         let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
-        if (state.burnerActive) {
-            const buttonY = cy - 40 + 110 + 48;
-            if (Math.hypot(mouseX - cx, mouseY - buttonY) <= 12) {
-                config.updateLabState({ burnerActive: false });
-                syncAccessoryButtons();
-                drawVesselAndFluid();
-                return;
-            }
-        }
-        const currentCy = state.burnerActive ? cy - 40 : cy;
+        const currentCy = state.burnerAttached ? cy - 40 : cy;
         let clickRadius = state.currentVessel === 'flask' ? 110 : (state.currentVessel === 'beaker' ? 90 : 40);
         if (Math.abs(mouseX - cx) < clickRadius && mouseY > currentCy - 100 && mouseY < currentCy + 110) {
             config.updateLabState({
@@ -591,6 +581,10 @@ export function resetLaboratory() {
         apparatusSelected: false,
         glasswareType: null,
         burnerActive: false,
+        burnerAttached: false,
+        burnerGasLevel: 'medium',
+        burnerAirSetting: 'half',
+        burnerOffAtMs: 0,
         waterTemperatureC: 25,
         waterVaporizedFraction: 0,
         waterCondensateG: 0,
@@ -710,7 +704,7 @@ export function fireAIAnalysis() {
     panel.innerHTML = '<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 fw-bold text-body-secondary">Analyzing chemical reaction...</p></div>';
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
-    formData.append('heat', String(state.burnerActive));
+    formData.append('heat', String(state.burnerActive && state.burnerAttached));
     formData.append('lab_sample', 'true');
     const sendAnalysis = (token) => fetch('/ai_insights/', {
         method: 'POST',

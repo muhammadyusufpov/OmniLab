@@ -55,6 +55,10 @@ export interface LabState {
     fumeStartedAtMs: number;
     fumeEndsAtMs: number;
     burnerActive: boolean;
+    burnerAttached: boolean;
+    burnerGasLevel: 'low' | 'medium' | 'high';
+    burnerAirSetting: 'closed' | 'half' | 'open';
+    burnerOffAtMs: number;
     waterTemperatureC: number;
     waterVaporizedFraction: number;
     waterCondensateG: number;
@@ -454,6 +458,10 @@ let state: LabState = {
     fumeStartedAtMs: 0,
     fumeEndsAtMs: 0,
     burnerActive: false,
+    burnerAttached: false,
+    burnerGasLevel: 'medium',
+    burnerAirSetting: 'half',
+    burnerOffAtMs: 0,
     waterTemperatureC: 25,
     waterVaporizedFraction: 0,
     waterCondensateG: 0,
