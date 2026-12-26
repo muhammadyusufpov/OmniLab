@@ -310,6 +310,7 @@ let state = {
     theme: 'light',
     targetLiquidVol: 0,
     currentLiquidVol: 0,
+    measuredVolumeMl: null,
     liquidColor: '#3399ff',
     solidSampleColor: null,
     waveTime: 0,
