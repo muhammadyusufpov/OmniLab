@@ -777,10 +777,11 @@ class HomepageResponsiveLayoutTests(SimpleTestCase):
             ),
         )
 
-    def test_homepage_has_no_demo_entry_on_mobile(self):
+    def test_guest_first_experiment_stays_in_lab(self):
         homepage = self.client.get("/lab/")
         self.assertEqual(homepage.status_code, 200)
-        self.assertNotContains(homepage, 'class="home-first-experiment-entry"')
+        self.assertContains(homepage, 'class="home-first-experiment-entry"')
+        self.assertContains(homepage, 'data-first-experiment')
         self.assertNotContains(homepage, 'href="/first-experiment/"')
 
     def test_legacy_demo_url_redirects_to_plain_lab(self):
@@ -4058,7 +4059,7 @@ class ShareableReactionDemoTests(TestCase):
         self.assertNotContains(response, "three.min.js")
         self.assertNotContains(response, "cdnjs.cloudflare.com/ajax/libs/three")
 
-    def test_demo_uses_isolated_storage_and_auto_analyzes(self):
+    def test_prepared_setup_waits_for_explicit_analysis(self):
         configuration = (
             settings.BASE_DIR / "static/ts/configuration/config.ts"
         ).read_text()
@@ -4078,7 +4079,7 @@ class ShareableReactionDemoTests(TestCase):
         demo_initialization = interactions.split(
             'document.addEventListener("DOMContentLoaded", () => {', 1
         )[1]
-        self.assertIn("fireAIAnalysis", demo_initialization)
+        self.assertNotIn("fireAIAnalysis()", demo_initialization)
 
 
 class PredictionInputClarityTests(TestCase):
@@ -5124,7 +5125,8 @@ class ReactionCsrfProtectionTests(TestCase):
             settings.BASE_DIR / "static/ts/interactions/interactions.ts"
         ).read_text()
 
-        self.assertIn("'X-CSRFToken': getCsrfToken()", interactions)
+        self.assertIn("'X-CSRFToken': token", interactions)
+        self.assertIn("getCsrfToken()", interactions)
         self.assertIn("credentials: 'same-origin'", interactions)
 
 
@@ -5430,10 +5432,8 @@ class LabJourneyRepairTests(TestCase):
             "renderReactionResult(panel, reaction, state.selectedChemicals)",
             success_block,
         )
-        self.assertIn(
-            "renderReactionResult(panel, savedReaction, preparedChemicals)",
-            restore_block,
-        )
+        self.assertNotIn("renderReactionResult(panel, savedReaction, preparedChemicals)", restore_block)
+        self.assertIn("panel.innerHTML = getDefaultReactionInstruction()", restore_block)
 
     def test_reset_removes_the_result_only_study_block(self):
         interactions = (
@@ -5492,10 +5492,11 @@ class LabJourneyRepairTests(TestCase):
         validation_index = restore_block.index(
             "const savedReaction = parseSavedReactionResult(savedData);"
         )
-        render_index = restore_block.index(
-            "renderReactionResult(panel, savedReaction, preparedChemicals);"
+        storage_index = restore_block.index(
+            "writeStorageValue(reactionStorageKey, JSON.stringify(savedReaction))"
         )
-        self.assertLess(validation_index, render_index)
+        self.assertLess(validation_index, storage_index)
+        self.assertNotIn("renderReactionResult(panel, savedReaction, preparedChemicals)", restore_block)
         self.assertIn("if (savedData !== null) {", restore_block)
         self.assertIn("removeStorageValue(reactionStorageKey);", restore_block)
         self.assertIn("? DEMO_REACTION_INSTRUCTION", restore_block)

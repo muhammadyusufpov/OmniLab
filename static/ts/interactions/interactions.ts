@@ -553,9 +553,6 @@ export function addChemicalToLab(
     refreshChemicalMenuGuidance();
     updateAnalysisAvailability();
     closeAllPopovers();
-    if (config.getLabState().selectedChemicals.length === 2) {
-        fireAIAnalysis();
-    }
 }
 
 export function drop(ev: DragEvent): void {
@@ -672,6 +669,8 @@ window.addEventListener?.('omnilab:vessel-transfer', () => {
 });
 
 function getCsrfToken(): string {
+    const pageToken = document.querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value;
+    if (pageToken) return pageToken;
     const cookiePrefix = 'csrftoken=';
     const csrfCookie = document.cookie
         .split(';')
@@ -715,16 +714,28 @@ export function fireAIAnalysis(): void {
     formData.append('heat', String(state.burnerActive));
     formData.append('lab_sample', 'true');
 
-    fetch('/ai_insights/', {
+    const sendAnalysis = (token: string) => fetch('/ai_insights/', {
         method: 'POST',
         headers: {
-            'X-CSRFToken': getCsrfToken()
+            'X-CSRFToken': token
         },
         body: formData,
         credentials: 'same-origin',
         signal: requestController.signal
+    });
+    sendAnalysis(getCsrfToken())
+    .then(async (res) => {
+        if (res.status !== 403) return res;
+        const page = await fetch('/lab/', { credentials: 'same-origin', cache: 'no-store', signal: requestController.signal });
+        const html = page.ok ? await page.text() : '';
+        const freshToken = new DOMParser().parseFromString(html, 'text/html')
+            .querySelector<HTMLInputElement>('input[name="csrfmiddlewaretoken"]')?.value;
+        return sendAnalysis(freshToken || getCsrfToken());
     })
-    .then(res => res.text())
+    .then(async (res) => {
+        if (!res.headers.get('content-type')?.includes('application/json')) throw new Error('Invalid analysis response');
+        return res.text();
+    })
     .then(rawText => {
         if (analysisRunId !== currentAnalysisRunId) return;
         const cleanedText = rawText.replace(/[\n\r\t]/g, ' ');
@@ -783,6 +794,9 @@ export function fireAIAnalysis(): void {
                 JSON.stringify(reaction)
             );
             renderReactionResult(panel, reaction, state.selectedChemicals);
+            panel.classList.remove('analysis-result-reveal');
+            void panel.offsetWidth;
+            panel.classList.add('analysis-result-reveal');
 
             const fumeStartsAt = performance.now() + (reaction.observation?.onset_seconds ?? 0) * 1000;
             const fumeEndsAt = fumeStartsAt + (reaction.observation?.duration_seconds ?? 15) * 1000;
@@ -855,7 +869,8 @@ document.addEventListener("DOMContentLoaded", () => {
         setAnalysisPending(false);
         stopObservationTimer();
         cancelReactionEffects();
-        fireAIAnalysis();
+        const panel = document.getElementById('ai-response-content');
+        if (panel) panel.innerHTML = getDefaultReactionInstruction();
     });
     const reactionDemo = config.getReactionDemoConfig();
     const chemicalsStorageKey = config.getLabStorageKey('savedChemicals');
@@ -954,7 +969,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const savedReaction = parseSavedReactionResult(savedData);
     if (savedReaction && !config.isSourceGlassware(config.getLabState().glasswareType)) {
         writeStorageValue(reactionStorageKey, JSON.stringify(savedReaction));
-        renderReactionResult(panel, savedReaction, preparedChemicals);
+        panel.innerHTML = getDefaultReactionInstruction();
         if (savedReaction.equation.includes('NaCl(s)') &&
             preparedChemicals.length === 2 &&
             preparedChemicals.includes('Na') && preparedChemicals.includes('Cl2')) {
@@ -982,6 +997,5 @@ document.addEventListener("DOMContentLoaded", () => {
         panel.innerHTML = reactionDemo && preparedChemicals.length > 0
             ? DEMO_REACTION_INSTRUCTION
             : getDefaultReactionInstruction();
-        if (reactionDemo && preparedChemicals.length === 2) fireAIAnalysis();
     }
 });

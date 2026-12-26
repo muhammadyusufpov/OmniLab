@@ -60,6 +60,7 @@
         {% else %}
         <h1>Test chemical reactions in a virtual lab</h1>
         <p class="app-subheadline">For chemistry students to mix compounds, try lab equipment, and study equations before working with real materials.</p>
+        <button type="button" class="home-first-experiment-entry" data-first-experiment>Run your first experiment <span aria-hidden="true">→</span></button>
         {% endif %}
     </header>{% endif %}
 
@@ -203,7 +204,6 @@
                     </button>
                 </div>
                 
-                <div class="analysis-context">
                 <div class="analysis-setup">
                     <div class="analysis-section-heading">
                         <span>Current setup</span>
@@ -215,6 +215,7 @@
                     </div>
                 </div>
 
+                <div class="analysis-context">
                 <section class="molecular-atoms" id="molecular-atoms" aria-labelledby="molecular-atoms-title" hidden>
                     <p class="molecular-atoms-kicker">MOLECULE STRUCTURE</p>
                     <h3 id="molecular-atoms-title">Atoms and bonds in selected molecules</h3>
@@ -331,13 +332,13 @@
                                 <div class="chat-model-controls">
                                     <label class="chat-model-label" for="chat-model-select">Model family</label>
                                     <select id="chat-model-select" aria-label="Model family" hidden>
-                                        <option value="Qwen" selected>Qwen</option>
-                                        <option value="OpenAI OSS">OpenAI OSS</option>
+                                        <option value="OpenAI OSS" selected>ChatGPT</option>
+                                        <option value="Qwen">Qwen</option>
                                         <option value="DeepSeek">DeepSeek</option>
                                     </select>
                                     <label class="chat-model-label" for="chat-version-select">Model version</label>
                                     <select id="chat-version-select" aria-label="Model version" hidden></select>
-                                    <div class="chat-picker" id="chat-model-picker">
+                                    <div class="chat-picker" id="chat-model-picker" data-logo-root="{% static 'images/chat-models/' %}">
                                         <button type="button" class="chat-picker-trigger chat-picker-family" aria-label="Model family" aria-haspopup="listbox" aria-expanded="false"></button>
                                         <div class="chat-picker-menu" role="listbox" aria-label="Model family" hidden></div>
                                     </div>
