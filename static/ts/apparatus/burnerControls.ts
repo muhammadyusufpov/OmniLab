@@ -1,58 +1,81 @@
 import * as config from '../configuration/config.js';
+import { burnerSupportY } from '../rendering/burner.js';
+
+const gasSteps = ['low', 'medium', 'high'] as const;
+const airSteps = ['closed', 'half', 'open'] as const;
+
+function turn<T extends string>(steps: readonly T[], value: T, direction: number): T {
+    const index = steps.indexOf(value);
+    return steps[(index + direction + steps.length) % steps.length];
+}
+
+function setText(element: HTMLElement | null, value: string): void {
+    if (element && element.textContent !== value) element.textContent = value;
+}
 
 export function syncBurnerControls(): void {
     const state = config.getLabState();
-    const panel = document.getElementById('burner-controls');
-    if (!panel) return;
-    panel.hidden = !state.burnerAttached;
-    const power = document.getElementById('burner-power') as HTMLButtonElement | null;
-    const gas = document.getElementById('burner-gas') as HTMLSelectElement | null;
-    const air = document.getElementById('burner-air') as HTMLSelectElement | null;
-    if (power) {
-        power.textContent = state.burnerActive ? 'ON' : 'OFF';
-        power.setAttribute('aria-label', state.burnerActive ? 'Turn burner off' : 'Turn burner on');
-        power.setAttribute('aria-pressed', String(state.burnerActive));
-    }
-    if (gas) gas.value = state.burnerGasLevel || 'medium';
-    if (air) air.value = state.burnerAirSetting || 'half';
+    const controls = document.getElementById('burner-controls');
+    if (!controls || !config.canvas) return;
+    controls.hidden = !state.burnerAttached;
+    if (!state.burnerAttached) return;
+    controls.style.left = `${config.vesselCenterX() - 60}px`;
+    controls.style.top = `${burnerSupportY(config.canvas, state) + 90}px`;
+    const power = document.getElementById('burner-power') as HTMLButtonElement;
+    const gas = document.getElementById('burner-gas') as HTMLButtonElement;
+    const air = document.getElementById('burner-air') as HTMLButtonElement;
+    setText(power, state.burnerActive ? 'ON' : 'OFF');
+    power.setAttribute('aria-label', state.burnerActive ? 'Turn burner off' : 'Turn burner on');
+    power.setAttribute('aria-pressed', String(state.burnerActive));
+    gas.setAttribute('aria-label', `Gas valve: ${state.burnerGasLevel}. Click to turn`);
+    gas.setAttribute('title', `Gas valve: ${state.burnerGasLevel}. Click to turn`);
+    gas.style.setProperty('--dial-angle', `${gasSteps.indexOf(state.burnerGasLevel) * 60 - 60}deg`);
+    air.setAttribute('aria-label', `Air collar: ${state.burnerAirSetting === 'half' ? 'half open' : state.burnerAirSetting}. Click to turn`);
+    air.setAttribute('title', `Air collar: ${state.burnerAirSetting}. Click to turn`);
+    air.style.setProperty('--dial-angle', `${airSteps.indexOf(state.burnerAirSetting) * 60 - 60}deg`);
+    const readout = document.getElementById('burner-readout');
+    setText(readout, `GAS ${gasSteps.indexOf(state.burnerGasLevel) + 1} · AIR ${airSteps.indexOf(state.burnerAirSetting) + 1}`);
     const status = document.getElementById('burner-status');
-    if (status) status.textContent = !state.burnerActive
-        ? 'Burner off. The vessel cools gradually.'
-        : state.burnerAirSetting === 'closed'
-            ? 'Yellow safety flame. Heating is weak and soot may form; switch to blue for heating.'
-            : state.burnerAirSetting === 'open'
-                ? 'Blue flame with inner cone. Heating depends on gas flow.'
-                : 'Blue flame. Heating depends on gas flow.';
+    setText(status, `Burner ${state.burnerActive ? 'on' : 'off'}. Gas ${state.burnerGasLevel}. Air ${state.burnerAirSetting}.`);
+}
+
+function changeBurner(change: Partial<config.LabState>): void {
+    config.updateLabState(change);
+    window.omnilabMarkLabDirty?.();
+    syncBurnerControls();
+    document.dispatchEvent(new Event('lab:burner-changed'));
 }
 
 export function bindBurnerControls(): void {
     document.getElementById('burner-power')?.addEventListener('click', () => {
         const state = config.getLabState();
         if (!state.burnerAttached) return;
-        config.updateLabState({ burnerActive: !state.burnerActive,
-            burnerOffAtMs: state.burnerActive ? performance.now() : 0 });
-        window.omnilabMarkLabDirty?.();
-        syncBurnerControls();
-        document.dispatchEvent(new Event('lab:burner-changed'));
+        changeBurner({burnerActive: !state.burnerActive,
+            burnerOffAtMs: state.burnerActive ? performance.now() : 0});
     });
-    document.getElementById('burner-gas')?.addEventListener('change', event => {
-        const value = (event.target as HTMLSelectElement).value;
-        if (value !== 'low' && value !== 'medium' && value !== 'high') return;
-        config.updateLabState({ burnerGasLevel: value });
-        window.omnilabMarkLabDirty?.();
-        syncBurnerControls();
-        document.dispatchEvent(new Event('lab:burner-changed'));
-    });
-    document.getElementById('burner-air')?.addEventListener('change', event => {
-        const value = (event.target as HTMLSelectElement).value;
-        if (value !== 'closed' && value !== 'half' && value !== 'open') return;
-        config.updateLabState({ burnerAirSetting: value });
-        window.omnilabMarkLabDirty?.();
-        syncBurnerControls();
-        document.dispatchEvent(new Event('lab:burner-changed'));
-    });
+    for (const [id, steps, field] of [
+        ['burner-gas', gasSteps, 'burnerGasLevel'],
+        ['burner-air', airSteps, 'burnerAirSetting'],
+    ] as const) {
+        const button = document.getElementById(id);
+        button?.addEventListener('click', event => {
+            const state = config.getLabState();
+            if (!state.burnerAttached) return;
+            const direction = (event as MouseEvent).shiftKey ? -1 : 1;
+            changeBurner({[field]: turn(steps, state[field], direction)});
+        });
+        button?.addEventListener('keydown', event => {
+            const key = (event as KeyboardEvent).key;
+            if (key !== 'ArrowLeft' && key !== 'ArrowDown' && key !== 'ArrowRight' && key !== 'ArrowUp') return;
+            event.preventDefault();
+            const state = config.getLabState();
+            if (!state.burnerAttached) return;
+            changeBurner({[field]: turn(steps, state[field], key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 1)});
+        });
+    }
     window.addEventListener('omnilab:apparatus-changed', syncBurnerControls);
     window.addEventListener('omnilab:glassware-selected', syncBurnerControls);
+    window.addEventListener('resize', syncBurnerControls);
     document.addEventListener('lab:burner-changed', syncBurnerControls);
     syncBurnerControls();
 }
