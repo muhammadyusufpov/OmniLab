@@ -5,6 +5,59 @@ import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 
+// Graduations share the vessel's local coordinates, so they follow dragging.
+// The rounded tube bottom is a hemisphere; its volume is included below the
+// straight wall. The first visible mark is above that rounded section.
+function graduationY(volume: number, capacity: number, topY: number, bottomY: number, roundedBottomRadius = 0): number {
+    const straightHeight = bottomY - topY;
+    const bottomEquivalentHeight = roundedBottomRadius * 2 / 3;
+    const equivalentHeight = (straightHeight + bottomEquivalentHeight) * volume / capacity;
+    if (equivalentHeight >= bottomEquivalentHeight) return bottomY - (equivalentHeight - bottomEquivalentHeight);
+    const radius = roundedBottomRadius;
+    let low = 0;
+    let high = radius;
+    // Spherical-cap volume / cylinder area, solved for the height above the tip.
+    for (let i = 0; i < 24; i++) {
+        const h = (low + high) / 2;
+        const equivalent = h * h * (radius - h / 3) / (radius * radius);
+        if (equivalent < equivalentHeight) low = h;
+        else high = h;
+    }
+    return bottomY + radius - (low + high) / 2;
+}
+
+function drawGraduations(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    theme: string,
+    capacity: number,
+    step: number,
+    labelStep: number,
+    topY: number,
+    bottomY: number,
+    leftX: number,
+    roundedBottomRadius = 0
+): void {
+    ctx.save();
+    ctx.strokeStyle = theme === 'dark' ? 'rgba(224,238,246,.85)' : 'rgba(53,85,105,.8)';
+    ctx.fillStyle = theme === 'dark' ? 'rgba(232,242,248,.95)' : 'rgba(43,69,83,.92)';
+    ctx.lineWidth = 1;
+    ctx.font = '10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (let volume = step; volume <= capacity; volume += step) {
+        const y = cy + graduationY(volume, capacity, topY, bottomY, roundedBottomRadius);
+        const labeled = volume % labelStep === 0;
+        ctx.beginPath();
+        ctx.moveTo(cx + leftX, y);
+        ctx.lineTo(cx + leftX + (labeled ? 15 : 8), y);
+        ctx.stroke();
+        if (labeled) ctx.fillText(String(volume), cx + leftX + 18, y);
+    }
+    ctx.restore();
+}
+
 function drawPrecipitate(
     cx: number,
     liquidTopY: number,
@@ -282,7 +335,10 @@ export function drawVesselAndFluid(): void {
         config.ctx.restore();
     }
 
-    if (updatedState.currentLiquidVol > 0) {
+    const measuredSource = (window as Window & {omnilabMeasuredSource?: {type: string; volume_ml: number; capacity_ml: number} | null}).omnilabMeasuredSource;
+    const measuredCylinderMl = updatedState.currentVessel === 'cylinder' && measuredSource?.type === 'Graduated Cylinder'
+        ? Math.max(0, Math.min(100, measuredSource.volume_ml)) : null;
+    if (measuredCylinderMl !== null ? measuredCylinderMl > 0 : updatedState.currentLiquidVol > 0) {
         config.ctx.save();
         config.ctx.beginPath();
         
@@ -335,7 +391,9 @@ export function drawVesselAndFluid(): void {
         config.ctx.beginPath();
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
         
-        let liquidTopY = baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
+        let liquidTopY = measuredCylinderMl !== null
+            ? cy + graduationY(measuredCylinderMl, 100, -72, 94)
+            : baseLevel - updatedState.currentLiquidVol * (heatingSample ? 1 - updatedState.waterVaporizedFraction : 1);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let amplitude = updatedState.streamActive && !reducedMotion ? 5.5 : 0;
         const surfaceWidth = surfaceHalfWidth(updatedState.currentVessel, liquidTopY, cy);
@@ -506,6 +564,21 @@ export function drawVesselAndFluid(): void {
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy - 80, 88, 10, 0, 0, Math.PI * 2);
         config.ctx.stroke();
+        // The pouring lip and raised glass foot sit outside the liquid clip.
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx + 76, cy - 85);
+        config.ctx.quadraticCurveTo(cx + 92, cy - 91, cx + 103, cy - 82);
+        config.ctx.quadraticCurveTo(cx + 98, cy - 75, cx + 87, cy - 74);
+        config.ctx.stroke();
+        config.ctx.beginPath();
+        config.ctx.ellipse(cx, cy + 105, 76, 6, 0, 0, Math.PI);
+        config.ctx.stroke();
+        config.ctx.strokeStyle = 'rgba(255,255,255,.6)';
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx - 65, cy + 102);
+        config.ctx.quadraticCurveTo(cx, cy + 111, cx + 65, cy + 102);
+        config.ctx.stroke();
+        drawGraduations(config.ctx, cx, cy, updatedState.theme, 100, 10, 20, -55, 96, -84);
     } else if (updatedState.currentVessel === 'tube') {
         config.ctx.moveTo(cx - 35, cy - 100);
         config.ctx.lineTo(cx - 35, cy + 73);
@@ -517,6 +590,14 @@ export function drawVesselAndFluid(): void {
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy - 100, 35, 7, 0, 0, Math.PI * 2);
         config.ctx.stroke();
+        config.ctx.beginPath();
+        config.ctx.ellipse(cx, cy - 101, 40, 8, 0, 0, Math.PI * 2);
+        config.ctx.stroke();
+        config.ctx.strokeStyle = 'rgba(255,255,255,.7)';
+        config.ctx.beginPath();
+        config.ctx.ellipse(cx, cy - 104, 38, 5, 0, Math.PI, Math.PI * 2);
+        config.ctx.stroke();
+        drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -82, 73, -32, 33);
     } else if (updatedState.currentVessel === 'cylinder') {
         config.ctx.moveTo(cx - 36, cy - 100);
         config.ctx.lineTo(cx - 36, cy + 104);
@@ -528,18 +609,29 @@ export function drawVesselAndFluid(): void {
         config.ctx.ellipse(cx, cy - 100, 36, 7, 0, 0, Math.PI * 2);
         config.ctx.stroke();
         config.ctx.beginPath();
-        config.ctx.moveTo(cx - 54, cy + 108);
-        config.ctx.lineTo(cx + 54, cy + 108);
+        config.ctx.moveTo(cx + 24, cy - 105);
+        config.ctx.quadraticCurveTo(cx + 36, cy - 112, cx + 46, cy - 102);
+        config.ctx.lineTo(cx + 36, cy - 96);
         config.ctx.stroke();
-        config.ctx.strokeStyle = updatedState.theme === 'dark' ? '#c5d2df' : '#637383';
-        config.ctx.lineWidth = 1;
-        for (let tick = 0; tick < 10; tick++) {
-            const y = cy + 85 - tick * 18;
-            config.ctx.beginPath();
-            config.ctx.moveTo(cx - 35, y);
-            config.ctx.lineTo(cx - (tick % 2 === 0 ? 21 : 27), y);
-            config.ctx.stroke();
-        }
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx - 28, cy + 105);
+        config.ctx.lineTo(cx - 28, cy + 109);
+        config.ctx.lineTo(cx - 53, cy + 112);
+        config.ctx.quadraticCurveTo(cx - 57, cy + 113, cx - 57, cy + 119);
+        config.ctx.lineTo(cx + 57, cy + 119);
+        config.ctx.quadraticCurveTo(cx + 57, cy + 113, cx + 53, cy + 112);
+        config.ctx.lineTo(cx + 28, cy + 109);
+        config.ctx.lineTo(cx + 28, cy + 105);
+        config.ctx.closePath();
+        config.ctx.fill();
+        config.ctx.stroke();
+        config.ctx.strokeStyle = 'rgba(255,255,255,.58)';
+        config.ctx.beginPath();
+        config.ctx.moveTo(cx - 49, cy + 114);
+        config.ctx.lineTo(cx + 49, cy + 114);
+        config.ctx.stroke();
+        // The measured cylinder workflow uses a 100 mL source.
+        drawGraduations(config.ctx, cx, cy, updatedState.theme, 100, 5, 20, -72, 94, -34);
     } else if (updatedState.currentVessel === 'flask') {
         const flaskGlass = config.ctx.createLinearGradient(cx - 112, 0, cx + 112, 0);
         flaskGlass.addColorStop(0, 'rgba(131,181,203,0.62)');
