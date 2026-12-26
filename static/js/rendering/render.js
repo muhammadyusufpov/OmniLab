@@ -467,11 +467,11 @@ export function drawVesselAndFluid() {
         // The left pour spout pinches the oval rim into a small outward point.
         config.ctx.beginPath();
         config.ctx.moveTo(cx - 88, cy - 80);
-        config.ctx.quadraticCurveTo(cx - 91, cy - 84, cx - 101, cy - 87);
-        config.ctx.quadraticCurveTo(cx - 93, cy - 91, cx - 86, cy - 89);
+        config.ctx.quadraticCurveTo(cx - 98, cy - 83, cx - 110, cy - 87);
+        config.ctx.quadraticCurveTo(cx - 94, cy - 93, cx - 86, cy - 89);
         config.ctx.bezierCurveTo(cx - 46, cy - 97, cx + 48, cy - 95, cx + 88, cy - 81);
         config.ctx.bezierCurveTo(cx + 94, cy - 69, cx - 47, cy - 66, cx - 86, cy - 78);
-        config.ctx.quadraticCurveTo(cx - 94, cy - 79, cx - 101, cy - 87);
+        config.ctx.quadraticCurveTo(cx - 99, cy - 80, cx - 110, cy - 87);
         config.ctx.stroke();
         // The raised glass foot sits outside the liquid clip.
         config.ctx.beginPath();
