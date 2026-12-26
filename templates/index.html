@@ -179,12 +179,13 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
-                <section id="burner-controls" class="burner-controls" aria-label="Bunsen burner controls" hidden>
-                    <div class="burner-controls-top"><strong>Bunsen burner</strong><button type="button" id="burner-power" aria-pressed="false" aria-label="Turn burner on">OFF</button></div>
-                    <label for="burner-gas">Gas valve</label><select id="burner-gas"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
-                    <label for="burner-air">Air collar</label><select id="burner-air"><option value="closed">Closed · yellow safety</option><option value="half" selected>Half open · blue</option><option value="open">Open · strong blue</option></select>
-                    <small id="burner-status" role="status" aria-live="polite">Burner off. Set the gas valve and air collar.</small>
-                </section>
+                <div id="burner-controls" class="burner-on-device" role="group" aria-label="Bunsen burner controls" hidden>
+                    <button type="button" id="burner-air" class="burner-dial burner-dial-air" aria-label="Air collar: half open. Click to turn" title="Turn air collar"></button>
+                    <button type="button" id="burner-gas" class="burner-dial burner-dial-gas" aria-label="Gas valve: medium. Click to turn" title="Turn gas valve"></button>
+                    <button type="button" id="burner-power" class="burner-switch" aria-pressed="false" aria-label="Turn burner on">OFF</button>
+                    <span id="burner-readout" class="burner-readout" aria-hidden="true">GAS 2 · AIR 2</span>
+                    <span id="burner-status" class="visually-hidden" role="status" aria-live="polite"></span>
+                </div>
                 <div class="lab-lid-controls" id="lab-lid-controls" hidden>
                     <button type="button" id="lab-lid-trigger" aria-label="Lid controls" aria-expanded="false" aria-controls="lab-lid-menu">Lid</button>
                     <div id="lab-lid-menu" hidden>
