@@ -18,6 +18,14 @@ export interface Particle {
     color: string;
 }
 
+export interface StandSample {
+    chemicals: string[];
+    volume: number;
+    targetVolume: number;
+    color: string;
+    precipitateColor: LabState['precipitateColor'];
+}
+
 export interface LabState {
     chemicalDatabase: Chemical[];
     selectedChemicals: string[];
@@ -38,6 +46,7 @@ export interface LabState {
     splashParticles: Particle[];
     ambientBubbles: Particle[];
     isDragging: boolean;
+    dragTarget: 'stand' | 'vessel' | null;
     dragStartX: number;
     dragStartY: number;
     vesselOffsetX: number;
@@ -64,6 +73,15 @@ export interface LabState {
     waterCondensateG: number;
     waterBoilIntensity: number;
     clampActive: boolean;
+    standActive: boolean;
+    standBaseType: string | null;
+    standClampType: string | null;
+    standHeight: number;
+    standOffsetX: number;
+    standOffsetY: number;
+    standBaseSample: StandSample | null;
+    standClampSample: StandSample | null;
+    standValveOpen: boolean;
     watchGlassActive: boolean;
     pipetteAmount: number;
     stirringUntil: number;
@@ -441,6 +459,7 @@ let state: LabState = {
     splashParticles: [],
     ambientBubbles: [],
     isDragging: false,
+    dragTarget: null,
     dragStartX: 0,
     dragStartY: 0,
     vesselOffsetX: 0,
@@ -467,6 +486,15 @@ let state: LabState = {
     waterCondensateG: 0,
     waterBoilIntensity: 0,
     clampActive: false,
+    standActive: false,
+    standBaseType: null,
+    standClampType: null,
+    standHeight: 200,
+    standOffsetX: 0,
+    standOffsetY: 0,
+    standBaseSample: null,
+    standClampSample: null,
+    standValveOpen: false,
     watchGlassActive: false,
     pipetteAmount: 0,
     stirringUntil: 0,
