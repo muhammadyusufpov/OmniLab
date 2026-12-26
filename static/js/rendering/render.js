@@ -502,7 +502,7 @@ export function drawVesselAndFluid() {
         config.ctx.ellipse(cx, cy - 104, 38, 5, 0, Math.PI, Math.PI * 2);
         config.ctx.stroke();
         if (!updatedState.glasswareType && (!updatedState.selectedChemicals.length || updatedState.measuredVolumeMl !== null))
-            drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -70, 73, -32, 33);
+            drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -70, 73, -32, 35);
     }
     else if (updatedState.currentVessel === 'cylinder') {
         config.ctx.moveTo(cx - 36, cy - 100);
