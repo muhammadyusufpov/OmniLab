@@ -179,6 +179,13 @@
             
             <div class="col-lg-8" id="canvas-zone" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
                 <canvas id="lab-canvas"></canvas>
+                <div id="stand-controls" class="stand-controls" aria-label="Retort stand controls" hidden>
+                    <span>Bosshead height</span>
+                    <button type="button" id="stand-lower" aria-label="Lower bosshead">−</button>
+                    <button type="button" id="stand-raise" aria-label="Raise bosshead">+</button>
+                    <button type="button" id="stand-valve" hidden>Start filtering</button>
+                    <button type="button" id="stand-remove" aria-label="Remove retort stand">Remove stand</button>
+                </div>
                 <div id="burner-controls" class="burner-on-device" role="group" aria-label="Bunsen burner controls" hidden>
                     <button type="button" id="burner-air" class="burner-dial burner-dial-air" aria-label="Air collar: half open. Click to turn" title="Turn air collar"></button>
                     <button type="button" id="burner-gas" class="burner-dial burner-dial-gas" aria-label="Gas valve: medium. Click to turn" title="Turn gas valve"></button>
@@ -186,6 +193,7 @@
                     <span id="burner-readout" class="burner-readout" aria-hidden="true">GAS 2 · AIR 2</span>
                     <span id="burner-status" class="visually-hidden" role="status" aria-live="polite"></span>
                 </div>
+
                 <div class="lab-lid-controls" id="lab-lid-controls" hidden>
                     <button type="button" id="lab-lid-trigger" aria-label="Lid controls" aria-expanded="false" aria-controls="lab-lid-menu">Lid</button>
                     <div id="lab-lid-menu" hidden>
