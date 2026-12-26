@@ -2,8 +2,9 @@ import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { paintLiquidAppearance } from './liquidAppearance.js';
 import { graduationY, scale } from './volumeScale.js';
-import { drawApparatus } from '../apparatus/apparatus.js';
-import { canConnect } from '../apparatus/compatibility.js';
+import { drawApparatus, drawStandAttachments, drawStandFront } from '../apparatus/apparatus.js';
+import { canConnect, selectedApparatus } from '../apparatus/compatibility.js';
+import { standSlotFor } from '../apparatus/stand.js';
 import { drawGlassware } from './glassware.js';
 import { drawBurner, burnerSupportY, burnerVerticalShift } from './burner.js';
 import { syncBurnerControls } from '../apparatus/burnerControls.js';
@@ -140,16 +141,26 @@ export function drawVesselAndFluid(): void {
     
     const state = config.getLabState();
     syncBurnerControls();
-    if (!state.apparatusSelected) return;
-    const cx = config.vesselCenterX();
-    let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY - burnerVerticalShift(config.canvas, state);
+    if (!state.apparatusSelected && !state.standActive) return;
+    const slot = standSlotFor(state, selectedApparatus(state));
+    const standCx = config.vesselCenterX() - state.vesselOffsetX + state.standOffsetX;
+    const standBaseCy = config.canvas.height / 2 + 50 + state.standOffsetY;
+    const cx = slot ? standCx : config.vesselCenterX();
+    const baseCy = slot ? standBaseCy : config.canvas.height / 2 + 50 + state.vesselOffsetY;
+    let cy = baseCy - (slot === 'clamp' ? state.standHeight : slot ? 0 : burnerVerticalShift(config.canvas, state));
+    if (!state.apparatusSelected) {
+        drawApparatus(config.ctx, standCx, standBaseCy, state);
+        return;
+    }
     if (state.glasswareType) {
+        if (state.standActive) drawApparatus(config.ctx, standCx, standBaseCy,
+            {...state, watchGlassActive: false, pipetteAmount: 0, filterProgress: 0, stirringUntil: 0});
+        drawStandAttachments(config.ctx, standCx, standBaseCy, state);
         if (state.burnerAttached && canConnect('heat_zone', state.glasswareType)) {
             drawBurner(config.ctx, cx, burnerSupportY(config.canvas, state), state, performance.now(), state.glasswareType === 'Crucible');
         }
-        if (state.clampActive && canConnect('clamp_slot', state.glasswareType))
-            drawApparatus(config.ctx, cx, cy, state);
-        drawGlassware(config.ctx, cx, cy, state);
+        drawGlassware(config.ctx, cx, cy, state, standSlotFor(state, state.glasswareType) === 'clamp');
+        drawStandFront(config.ctx, standCx, standBaseCy, state);
         drawFumes(cx, cy - 90, state, performance.now());
         return;
     }
@@ -158,7 +169,7 @@ export function drawVesselAndFluid(): void {
     const now = performance.now();
     const elapsed = lastDrawAt ? Math.min((now - lastDrawAt) / 1000, 0.05) : 0;
     lastDrawAt = now;
-    const targetLift = updatedState.burnerAttached ? 40 : 0;
+    const targetLift = slot === 'clamp' ? 0 : updatedState.burnerAttached ? 40 : 0;
     burnerLift += (targetLift - burnerLift) * (1 - Math.exp(-elapsed / 0.35));
     let targetColor = updatedState.liquidColor;
     
@@ -206,7 +217,7 @@ export function drawVesselAndFluid(): void {
 
     cy -= burnerLift;
     if (updatedState.burnerAttached) {
-        drawBurner(config.ctx, cx, cy + 108, updatedState, now);
+        drawBurner(config.ctx, cx, slot === 'clamp' ? burnerSupportY(config.canvas, updatedState) : cy + 108, updatedState, now);
     } else {
         config.ctx.save();
         config.ctx.beginPath();
@@ -629,7 +640,11 @@ export function drawVesselAndFluid(): void {
     }
     config.ctx.stroke();
     config.ctx.restore();
-    drawApparatus(config.ctx, cx, cy, updatedState);
+    if (updatedState.standActive) drawApparatus(config.ctx, standCx, standBaseCy,
+        {...updatedState, watchGlassActive: false, pipetteAmount: 0, filterProgress: 0, stirringUntil: 0});
+    drawStandAttachments(config.ctx, standCx, standBaseCy, updatedState);
+    drawApparatus(config.ctx, cx, cy, {...updatedState, standActive: false});
+    drawStandFront(config.ctx, standCx, standBaseCy, updatedState);
     drawFumes(cx, cy + rim.y, updatedState, now);
 }
 
