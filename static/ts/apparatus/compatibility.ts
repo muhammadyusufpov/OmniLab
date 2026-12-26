@@ -1,6 +1,6 @@
 import type { LabState } from '../configuration/config.js';
 
-export type ConnectionPoint = 'heat_zone' | 'clamp_slot';
+export type ConnectionPoint = 'heat_zone' | 'base_slot' | 'clamp_slot';
 
 // Only the apparatus named for these classroom setups can attach. The heat zone
 // means a supported position above a flame, not direct contact with the flame.
@@ -9,16 +9,17 @@ export const compatibleWith: Record<ConnectionPoint, readonly string[]> = {
         'Erlenmeyer Flask', 'Laboratory Beaker', 'Round Bottom Flask',
         'Florence Flask', 'Distillation Flask', 'Evaporating Dish', 'Crucible'
     ],
+    base_slot: ['Laboratory Beaker', 'Erlenmeyer Flask', 'Bunsen Burner'],
     clamp_slot: [
         'Round Bottom Flask', 'Florence Flask', 'Distillation Flask',
         'Erlenmeyer Flask', 'Graduated Test Tube', 'Separatory Funnel',
-        'Dropping Funnel', 'Condenser', 'Filter funnel'
+        'Dropping Funnel', 'Condenser', 'Filter funnel', 'Burette'
     ]
 };
 
 export const snapPoints = {
     'Bunsen Burner': ['heat_zone'],
-    'Clamp stand': ['clamp_slot']
+    'Clamp stand': ['base_slot', 'clamp_slot']
 } as const;
 
 export function selectedApparatus(state: LabState): string | null {
@@ -34,6 +35,8 @@ export function canConnect(point: ConnectionPoint, apparatus: string | null): bo
 
 export function connectionReason(point: ConnectionPoint, apparatus: string | null): string {
     if (!apparatus) return 'Choose an apparatus first, then attach compatible equipment.';
+    if (point === 'base_slot')
+        return `${apparatus} cannot rest on this stand base. Choose a beaker, Erlenmeyer flask, or burner.`;
     if (point === 'heat_zone') {
         if (['Volumetric Flask', 'Graduated Cylinder'].includes(apparatus))
             return `${apparatus} is calibrated. Heating can change its volume accuracy or crack the glass.`;
