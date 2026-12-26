@@ -1,4 +1,5 @@
 import * as config from '../configuration/config.js';
+import { burnerVerticalShift } from '../rendering/burner.js';
 import {
     closeAllPopovers,
     refreshChemicalMenuGuidance,
@@ -427,7 +428,7 @@ export function setupCanvasDrag(): void {
         const state = config.getLabState();
         if (!state.apparatusSelected) return;
         let cx = config.vesselCenterX();
-        let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
+        let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY - burnerVerticalShift(config.canvas, state);
         const currentCy = state.burnerAttached ? cy - 40 : cy;
         let clickRadius = state.currentVessel === 'flask' ? 110 : (state.currentVessel === 'beaker' ? 90 : 40);
 

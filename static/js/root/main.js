@@ -65,6 +65,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
     ui.resizeCanvas();
+    if (config.canvas?.parentElement)
+        new ResizeObserver(ui.resizeCanvas).observe(config.canvas.parentElement);
     requestAnimationFrame(engineLoop);
     interactions.setupCanvasDrag();
     ui.setupSearchFunction();

@@ -5,7 +5,8 @@ import { graduationY, scale } from './volumeScale.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { canConnect } from '../apparatus/compatibility.js';
 import { drawGlassware } from './glassware.js';
-import { drawBurner } from './burner.js';
+import { drawBurner, burnerSupportY, burnerVerticalShift } from './burner.js';
+import { syncBurnerControls } from '../apparatus/burnerControls.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 
 // Graduations share the vessel's local coordinates, so they follow dragging.
@@ -138,14 +139,13 @@ export function drawVesselAndFluid(): void {
     config.ctx.clearRect(0, 0, config.canvas.width, config.canvas.height);
     
     const state = config.getLabState();
+    syncBurnerControls();
     if (!state.apparatusSelected) return;
     const cx = config.vesselCenterX();
-    let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
+    let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY - burnerVerticalShift(config.canvas, state);
     if (state.glasswareType) {
         if (state.burnerAttached && canConnect('heat_zone', state.glasswareType)) {
-            const glassScale = Math.min(1.35, Math.max(.8, config.ctx.canvas.width / 660));
-            const bottom = state.glasswareType === 'Evaporating Dish' ? 84 : state.glasswareType === 'Crucible' ? 91 : 99;
-            drawBurner(config.ctx, cx, cy + bottom * glassScale + 5, state, performance.now(), state.glasswareType === 'Crucible');
+            drawBurner(config.ctx, cx, burnerSupportY(config.canvas, state), state, performance.now(), state.glasswareType === 'Crucible');
         }
         if (state.clampActive && canConnect('clamp_slot', state.glasswareType))
             drawApparatus(config.ctx, cx, cy, state);

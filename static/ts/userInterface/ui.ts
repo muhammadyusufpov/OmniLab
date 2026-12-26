@@ -1,6 +1,5 @@
 import * as config from '../configuration/config.js';
 import { captureLabSetupStarted } from '../analytics/analytics.js';
-import { getHeatingSample } from '../physics/waterHeating.js';
 import { removeStorageValue } from '../storage/storage.js';
 import { canConnect, connectionReason, selectedApparatus } from '../apparatus/compatibility.js';
 
@@ -342,21 +341,19 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             return;
         }
         const attached = !state.burnerAttached;
-        const isActive = attached;
+        // Attaching a burner never ignites it. The student lights it on the device.
+        const isActive = false;
         const glasswareStatus = document.getElementById('glassware-status');
         if (glasswareStatus) glasswareStatus.textContent = '';
         window.omnilabMarkLabDirty?.();
-        if (isActive) removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
+        if (attached) removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({ burnerActive: isActive, burnerAttached: attached,
-            burnerOffAtMs: isActive ? 0 : performance.now(), apparatusSelected: true,
-            measuredVolumeMl: isActive ? null : state.measuredVolumeMl });
+            burnerOffAtMs: state.burnerActive ? performance.now() : 0, apparatusSelected: true,
+            measuredVolumeMl: attached ? null : state.measuredVolumeMl });
         document.dispatchEvent(new Event('lab:burner-changed'));
-        const sample = getHeatingSample(state);
-        if (status) status.textContent = sample
-            ? (isActive
-                ? `${sample.label}: ${sample.isSolution ? 'classroom model assumes ideal starting 0.2 m; actual amount is not measured' : 'pure water'}, open vessel at 1 atm. Classroom time runs 10 times faster.`
-                : 'Burner off. The sample cools gradually; evaporated water stays gone.')
-            : 'Heat transfer is shown for supported water samples only. Other reaction rates are not calculated.';
+        if (status) status.textContent = attached
+            ? 'Burner attached and off. Use the switch, gas valve, and air collar on the burner.'
+            : 'Burner removed. The sample cools gradually; evaporated water stays gone.';
         
         const burnerCard = document.getElementById('opt-burner');
         if (burnerCard) {
