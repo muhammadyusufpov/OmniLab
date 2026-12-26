@@ -83,6 +83,9 @@
       // Water's latent heat at 100 °C is 2256 J/g (OpenStax, College Physics 2e 14.3).
       const mass = Number(input.mass);
       const energy = Number(input.energy);
+      const heatFactor = Number(context.heatFactor ?? 1);
+      if (!Number.isFinite(heatFactor) || heatFactor <= 0) return {error: 'Turn on the burner before heating water.'};
+      const effectivePowerW = PHASE_POWER_W * heatFactor;
       const phaseEnergy = mass * 2256;
       if (energy > phaseEnergy) {
         return {error: `This model stops after ${fixed(phaseEnergy, 1)} J changes the full sample. Reduce heat.`};
@@ -92,13 +95,13 @@
       return {
         tool, fraction: changed / mass,
         changedG: changed, remainingG: remaining, phase: 'vapor',
-        modelSeconds: energy / PHASE_POWER_W, visualMs: energy / PHASE_POWER_W / PHASE_VISUAL_SPEED * 1000,
+        modelSeconds: energy / effectivePowerW, visualMs: energy / effectivePowerW / PHASE_VISUAL_SPEED * 1000,
         chart: Array.from({length: 6}, (_, index) => {
           const heatJ = energy * index / 5;
           return {heatJ, changedG: heatJ / 2256};
         }),
         result: `${fixed(changed, 3)} g evaporated; ${fixed(remaining, 3)} g liquid remains.`,
-        detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase over ${fixed(energy / PHASE_POWER_W, 2)} model seconds at an assumed 200 W heating rate. The view runs 10 times faster. Temperature stays at 100 °C during this step.`,
+        detail: `At 100 °C and 1 atm, Q = m × 2256 J/g. ${fixed(energy)} J changes phase over ${fixed(energy / effectivePowerW, 2)} model seconds. The burner setting scales the assumed 200 W effective heating rate; this scale is illustrative, not a measured flame output. The view runs 10 times faster. Temperature stays at 100 °C during this step.`,
       };
     }
     if (tool === 'Crucible') {

@@ -5,6 +5,7 @@ import { graduationY, scale } from './volumeScale.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { canConnect } from '../apparatus/compatibility.js';
 import { drawGlassware } from './glassware.js';
+import { drawBurner } from './burner.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 // Graduations share the vessel's local coordinates, so they follow dragging.
 function drawGraduations(ctx, cx, cy, theme, capacity, step, labelStep, topY, bottomY, leftX, roundedBottomRadius = 0) {
@@ -101,37 +102,10 @@ export function drawVesselAndFluid() {
     const cx = config.vesselCenterX();
     let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
     if (state.glasswareType) {
-        if (state.burnerActive && canConnect('heat_zone', state.glasswareType)) {
+        if (state.burnerAttached && canConnect('heat_zone', state.glasswareType)) {
             const glassScale = Math.min(1.35, Math.max(.8, config.ctx.canvas.width / 660));
             const bottom = state.glasswareType === 'Evaporating Dish' ? 84 : state.glasswareType === 'Crucible' ? 91 : 99;
-            const supportY = cy + bottom * glassScale + 5;
-            const ctx = config.ctx;
-            ctx.save();
-            ctx.strokeStyle = state.theme === 'dark' ? '#9aabb4' : '#667b86';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(cx - 76, supportY);
-            ctx.lineTo(cx + 76, supportY);
-            ctx.moveTo(cx - 62, supportY);
-            ctx.lineTo(cx - 81, supportY + 92);
-            ctx.moveTo(cx + 62, supportY);
-            ctx.lineTo(cx + 81, supportY + 92);
-            ctx.stroke();
-            const flame = ctx.createLinearGradient(cx, supportY + 38, cx, supportY + 5);
-            flame.addColorStop(0, '#207bc9');
-            flame.addColorStop(.48, '#e6b340');
-            flame.addColorStop(1, 'rgba(255,209,75,0)');
-            ctx.fillStyle = flame;
-            ctx.beginPath();
-            ctx.moveTo(cx - 11, supportY + 38);
-            ctx.quadraticCurveTo(cx - 18, supportY + 22, cx, supportY + 5);
-            ctx.quadraticCurveTo(cx + 18, supportY + 22, cx + 11, supportY + 38);
-            ctx.fill();
-            ctx.fillStyle = '#667b86';
-            ctx.fillRect(cx - 10, supportY + 38, 20, 42);
-            ctx.fillStyle = '#405664';
-            ctx.fillRect(cx - 36, supportY + 79, 72, 10);
-            ctx.restore();
+            drawBurner(config.ctx, cx, cy + bottom * glassScale + 5, state, performance.now(), state.glasswareType === 'Crucible');
         }
         if (state.clampActive && canConnect('clamp_slot', state.glasswareType))
             drawApparatus(config.ctx, cx, cy, state);
@@ -143,7 +117,7 @@ export function drawVesselAndFluid() {
     const now = performance.now();
     const elapsed = lastDrawAt ? Math.min((now - lastDrawAt) / 1000, 0.05) : 0;
     lastDrawAt = now;
-    const targetLift = updatedState.burnerActive ? 40 : 0;
+    const targetLift = updatedState.burnerAttached ? 40 : 0;
     burnerLift += (targetLift - burnerLift) * (1 - Math.exp(-elapsed / 0.35));
     let targetColor = updatedState.liquidColor;
     // Heating is a setup choice, not a chemical observation. Keep the selected liquid color.
@@ -182,101 +156,8 @@ export function drawVesselAndFluid() {
         config.ctx.restore();
     }
     cy -= burnerLift;
-    if (updatedState.burnerActive) {
-        // Keep the burner on the bench while the vessel eases onto its support.
-        const burnerY = cy + burnerLift + 70;
-        config.ctx.save();
-        let wobble = Math.sin(updatedState.waveTime * 1.8) * 2.5;
-        let flameHeight = 65 + Math.sin(updatedState.waveTime * 3.6) * 4 + Math.random() * 4;
-        config.ctx.globalCompositeOperation = 'screen';
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 16, burnerY);
-        config.ctx.bezierCurveTo(cx - 22, burnerY - 15, cx + wobble - 25, burnerY - flameHeight + 20, cx + wobble, burnerY - flameHeight);
-        config.ctx.bezierCurveTo(cx + wobble + 25, burnerY - flameHeight + 20, cx + 22, burnerY - 15, cx + 16, burnerY);
-        let outerGrad = config.ctx.createRadialGradient(cx + wobble / 2, burnerY - flameHeight / 2, 5, cx + wobble / 2, burnerY - flameHeight / 2, flameHeight / 2);
-        outerGrad.addColorStop(0, 'rgba(255, 90, 0, 0.8)');
-        outerGrad.addColorStop(0.4, 'rgba(255, 130, 0, 0.4)');
-        outerGrad.addColorStop(1, 'rgba(255, 60, 0, 0)');
-        config.ctx.fillStyle = outerGrad;
-        config.ctx.fill();
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 11, burnerY);
-        config.ctx.bezierCurveTo(cx - 14, burnerY - 10, cx + wobble - 15, burnerY - flameHeight + 25, cx + wobble, burnerY - flameHeight + 15);
-        config.ctx.bezierCurveTo(cx + wobble + 15, burnerY - flameHeight + 25, cx + 11, burnerY - 10, cx + 11, burnerY);
-        let midGrad = config.ctx.createLinearGradient(cx, burnerY, cx + wobble, burnerY - flameHeight);
-        midGrad.addColorStop(0, 'rgba(255, 170, 0, 0.9)');
-        midGrad.addColorStop(0.5, 'rgba(255, 220, 50, 0.7)');
-        midGrad.addColorStop(1, 'rgba(255, 255, 150, 0)');
-        midGrad.addColorStop(1, 'rgba(255, 255, 150, 0)');
-        config.ctx.fillStyle = midGrad;
-        config.ctx.fill();
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 7, burnerY);
-        config.ctx.bezierCurveTo(cx - 9, burnerY - 5, cx + wobble - 8, burnerY - 30, cx + wobble * 0.4, burnerY - 38);
-        config.ctx.bezierCurveTo(cx + wobble + 8, burnerY - 30, cx + 7, burnerY - 5, cx + 7, burnerY);
-        let innerGrad = config.ctx.createLinearGradient(cx, burnerY, cx, burnerY - 38);
-        innerGrad.addColorStop(0, 'rgba(0, 100, 255, 0.95)');
-        innerGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.7)');
-        innerGrad.addColorStop(1, 'rgba(150, 240, 255, 0)');
-        config.ctx.fillStyle = innerGrad;
-        config.ctx.fill();
-        config.ctx.restore();
-        config.ctx.save();
-        config.ctx.shadowBlur = 6;
-        config.ctx.shadowColor = 'rgba(0,0,0,0.15)';
-        config.ctx.fillStyle = 'rgba(22,42,54,.22)';
-        config.ctx.filter = 'blur(6px)';
-        config.ctx.beginPath();
-        config.ctx.ellipse(cx + 7, burnerY + 72, 53, 7, 0, 0, Math.PI * 2);
-        config.ctx.fill();
-        config.ctx.filter = 'none';
-        let tubeGrad = config.ctx.createLinearGradient(cx - 10, 0, cx + 10, 0);
-        tubeGrad.addColorStop(0, '#4a5568');
-        tubeGrad.addColorStop(0.3, '#718096');
-        tubeGrad.addColorStop(0.7, '#a0aec0');
-        tubeGrad.addColorStop(1, '#2d3748');
-        config.ctx.fillStyle = tubeGrad;
-        config.ctx.fillRect(cx - 10, burnerY, 20, 60);
-        config.ctx.strokeStyle = 'rgba(255,255,255,.62)';
-        config.ctx.lineWidth = 2;
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 6, burnerY + 5);
-        config.ctx.lineTo(cx - 6, burnerY + 56);
-        config.ctx.stroke();
-        config.ctx.fillStyle = '#8195a2';
-        config.ctx.beginPath();
-        config.ctx.ellipse(cx, burnerY, 10, 3.5, 0, 0, Math.PI * 2);
-        config.ctx.fill();
-        config.ctx.strokeStyle = '#364e5d';
-        config.ctx.stroke();
-        config.ctx.fillStyle = updatedState.burnerActive ? '#22c55e' : '#ef4444';
-        config.ctx.beginPath();
-        config.ctx.arc(cx, burnerY + 48, 6, 0, Math.PI * 2);
-        config.ctx.fill();
-        config.ctx.strokeStyle = '#ffffff';
-        config.ctx.lineWidth = 1.5;
-        config.ctx.stroke();
-        let baseGrad = config.ctx.createLinearGradient(cx - 35, 0, cx + 35, 0);
-        baseGrad.addColorStop(0, '#1a202c');
-        baseGrad.addColorStop(0.5, '#4a5568');
-        baseGrad.addColorStop(1, '#1a202c');
-        config.ctx.fillStyle = baseGrad;
-        config.ctx.beginPath();
-        config.ctx.roundRect(cx - 35, burnerY + 60, 70, 12, 5);
-        config.ctx.fill();
-        config.ctx.strokeStyle = 'rgba(204,226,236,.58)';
-        config.ctx.lineWidth = 1.5;
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 29, burnerY + 62);
-        config.ctx.lineTo(cx + 29, burnerY + 62);
-        config.ctx.stroke();
-        config.ctx.strokeStyle = '#718096';
-        config.ctx.lineWidth = 4;
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx - 60, cy + 108);
-        config.ctx.lineTo(cx + 60, cy + 108);
-        config.ctx.stroke();
-        config.ctx.restore();
+    if (updatedState.burnerAttached) {
+        drawBurner(config.ctx, cx, cy + 108, updatedState, now);
     }
     else {
         config.ctx.save();
@@ -444,7 +325,7 @@ export function drawVesselAndFluid() {
                 && updatedState.waterVaporizedFraction >= heatingSample.maxEvaporation;
             const progress = reachedLimit ? 'model limit at 20% water loss'
                 : `${Math.round(updatedState.waterVaporizedFraction * 100)}% water lost`;
-            config.ctx.fillText(`${heatingSample.label} · ${updatedState.waterTemperatureC.toFixed(1)} °C · ${progress}`, cx - 125, cy + 145);
+            config.ctx.fillText(`${heatingSample.label} · model ${updatedState.waterTemperatureC.toFixed(1)} °C · ${progress}`, cx - 125, cy + 145);
             config.ctx.restore();
         }
     }

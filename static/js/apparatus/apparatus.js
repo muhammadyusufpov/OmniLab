@@ -13,7 +13,7 @@ export function syncAccessoryButtons() {
     const selected = {
         'tool-clamp': state.clampActive,
         'tool-watch-glass': state.watchGlassActive,
-        'opt-burner': state.burnerActive
+        'opt-burner': state.burnerAttached
     };
     for (const [id, active] of Object.entries(selected)) {
         const button = document.getElementById(id);

@@ -428,16 +428,7 @@ export function setupCanvasDrag(): void {
         if (!state.apparatusSelected) return;
         let cx = config.vesselCenterX();
         let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
-        if (state.burnerActive) {
-            const buttonY = cy - 40 + 110 + 48;
-            if (Math.hypot(mouseX - cx, mouseY - buttonY) <= 12) {
-                config.updateLabState({ burnerActive: false });
-                syncAccessoryButtons();
-                drawVesselAndFluid();
-                return;
-            }
-        }
-        const currentCy = state.burnerActive ? cy - 40 : cy;
+        const currentCy = state.burnerAttached ? cy - 40 : cy;
         let clickRadius = state.currentVessel === 'flask' ? 110 : (state.currentVessel === 'beaker' ? 90 : 40);
 
         if (Math.abs(mouseX - cx) < clickRadius && mouseY > currentCy - 100 && mouseY < currentCy + 110) {
@@ -674,6 +665,10 @@ export function resetLaboratory(): void {
         apparatusSelected: false,
         glasswareType: null,
         burnerActive: false,
+        burnerAttached: false,
+        burnerGasLevel: 'medium',
+        burnerAirSetting: 'half',
+        burnerOffAtMs: 0,
         waterTemperatureC: 25,
         waterVaporizedFraction: 0,
         waterCondensateG: 0,
@@ -799,7 +794,7 @@ export function fireAIAnalysis(): void {
 
     let formData = new FormData();
     formData.append('query', state.selectedChemicals.join(' + '));
-    formData.append('heat', String(state.burnerActive));
+    formData.append('heat', String(state.burnerActive && state.burnerAttached));
     formData.append('lab_sample', 'true');
 
     const sendAnalysis = (token: string) => fetch('/ai_insights/', {

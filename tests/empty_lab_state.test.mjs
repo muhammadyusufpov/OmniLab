@@ -122,7 +122,8 @@ test('burner attaches only to a heat-safe selected vessel and detaches on vessel
     assert.ok(selected.has('burner'));
     calls.length = 0;
     drawVesselAndFluid();
-    assert.ok(calls.some(call => call[0] === 'fillRect' && call[2] === 370 && call[3] === 20 && call[4] === 60));
+    assert.ok(calls.some(call => call[0] === 'fillRect' && call[3] === 20 && call[4] === 60));
+    assert.ok(calls.some(call => call[0] === 'quadraticCurveTo'));
     selectVessel('cylinder');
     assert.equal(config.getLabState().burnerActive, false);
     selectVessel('burner');

@@ -491,6 +491,9 @@ body {
     height: 100vh;
     position: relative;
 }
+.burner-controls:not([hidden]){position:absolute;z-index:3;left:20px;bottom:20px;display:grid;grid-template-columns:86px minmax(160px,1fr);align-items:center;gap:8px 10px;width:min(290px,calc(100% - 40px));padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-main);box-shadow:0 8px 28px #10271d20;color:var(--text-color);font-size:12px}
+.burner-controls-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}.burner-controls-top strong{font-size:13px}.burner-controls button,.burner-controls select{font:inherit;min-height:34px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-main);color:var(--text-color)}.burner-controls button{padding:5px 16px;cursor:pointer}.burner-controls button[aria-pressed="true"]{background:#245c3e;color:#fff}.burner-controls select{min-width:0;padding:4px}.burner-controls small{grid-column:1/-1;line-height:1.4;color:var(--muted-text)}.burner-controls :focus-visible{outline:2px solid #398ac6;outline-offset:2px}
+#canvas-zone:has(.burner-controls:not([hidden])) #glassware-status{bottom:195px}
 #glassware-status {
     position: absolute;
     left: 20px;

@@ -9,8 +9,20 @@ const POWER_W = 200;
 const SIM_SPEED = 10;
 const SOLUTION_MOLALITY = 0.2;
 const MAX_SOLUTION_EVAPORATION = 0.2;
+const HEATABLE_GLASSWARE = new Set(['Erlenmeyer Flask', 'Laboratory Beaker', 'Round Bottom Flask',
+    'Florence Flask', 'Distillation Flask', 'Evaporating Dish', 'Crucible']);
+// Relative effective heat input for the bounded classroom sample, not measured
+// flame temperatures or calibrated burner output. Q = mcΔT governs the sample.
+export function burnerHeatFactor(state) {
+    if (!state.burnerActive || state.burnerAttached === false)
+        return 0;
+    const gas = { low: 0.55, medium: 1, high: 1.45 }[state.burnerGasLevel] ?? 1;
+    const air = { closed: 0.15, half: 1, open: 1.2 }[state.burnerAirSetting] ?? 1;
+    return gas * air;
+}
 export function getHeatingSample(state) {
-    if (state.glasswareType || (state.currentVessel !== 'flask' && state.currentVessel !== 'beaker')
+    if ((state.glasswareType ? !HEATABLE_GLASSWARE.has(state.glasswareType)
+        : state.currentVessel !== 'flask' && state.currentVessel !== 'beaker')
         || state.currentLiquidVol <= 0)
         return null;
     const chemicals = [...state.selectedChemicals].sort().join('+');
@@ -45,8 +57,9 @@ export function advanceWaterHeating(state, elapsedSeconds) {
     const boilingPoint = sample.isSolution
         ? 100 + (sample.boilingPointC - 100) / Math.max(0.8, 1 - vaporized)
         : sample.boilingPointC;
-    if (state.burnerActive && vaporized < sample.maxEvaporation) {
-        let energy = POWER_W * SIM_SPEED * elapsedSeconds;
+    const heatFactor = burnerHeatFactor(state);
+    if (heatFactor > 0 && vaporized < sample.maxEvaporation) {
+        let energy = POWER_W * heatFactor * SIM_SPEED * elapsedSeconds;
         const toBoiling = Math.max(0, boilingPoint - temperature) * MASS_G * HEAT_CAPACITY * (1 - vaporized);
         if (energy < toBoiling)
             temperature += energy / (MASS_G * HEAT_CAPACITY * (1 - vaporized));
@@ -56,12 +69,12 @@ export function advanceWaterHeating(state, elapsedSeconds) {
             vaporized = Math.min(sample.maxEvaporation, vaporized + energy / (MASS_G * LATENT_HEAT));
         }
     }
-    else if (!state.burnerActive) {
+    else if (heatFactor === 0) {
         // Cooling eases over time. Evaporated water does not reappear.
         temperature = 25 + (temperature - 25) * Math.exp(-elapsedSeconds / 24);
     }
     // Small nucleation bubbles appear before a rolling boil.
-    const targetIntensity = state.burnerActive && vaporized < sample.maxEvaporation
+    const targetIntensity = heatFactor > 0 && vaporized < sample.maxEvaporation
         ? (temperature >= boilingPoint ? 1 : Math.max(0, (temperature - 90) / (boilingPoint - 90)) * 0.25)
         : 0;
     const intensity = state.waterBoilIntensity
