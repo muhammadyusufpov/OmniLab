@@ -370,6 +370,8 @@ export function drawVesselAndFluid(): void {
         config.ctx.fill();
 
         if (updatedState.currentVessel === 'flask') {
+            config.ctx.save();
+            config.ctx.clip();
             // Keep the surface highlight inside the liquid, so it reads as one volume.
             const depth = config.ctx.createLinearGradient(cx, liquidTopY, cx, cy + 108);
             depth.addColorStop(0, 'rgba(255,255,255,0.16)');
@@ -383,6 +385,7 @@ export function drawVesselAndFluid(): void {
                 config.ctx.ellipse(cx, liquidTopY + 5, Math.max(15, surfaceWidth - 3), 5, 0, 0, Math.PI * 2);
                 config.ctx.fill();
             }
+            config.ctx.restore();
         }
 
         if (updatedState.streamActive) {
