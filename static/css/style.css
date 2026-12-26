@@ -1022,6 +1022,29 @@ body {
 
 .analysis-context > * { flex-shrink: 0; }
 
+/* Let the whole panel scroll when molecule help needs its full height. */
+.ai-sidebar:not(.is-chat-view):has(.molecular-atoms:not([hidden])) {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.ai-sidebar:not(.is-chat-view):has(.molecular-atoms:not([hidden])) > * {
+    flex-shrink: 0;
+}
+
+.ai-sidebar:not(.is-chat-view):has(.molecular-atoms:not([hidden])) .analysis-context {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.ai-sidebar:not(.is-chat-view):has(.molecular-atoms:not([hidden])) .analysis-view-result,
+.ai-sidebar:not(.is-chat-view):has(.molecular-atoms:not([hidden])) .response-container {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+}
+
 .analysis-section-heading {
     display: flex;
     align-items: center;

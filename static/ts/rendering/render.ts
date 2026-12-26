@@ -370,7 +370,7 @@ export function drawVesselAndFluid(): void {
         config.ctx.fill();
 
         if (updatedState.currentVessel === 'flask') {
-            // A pale meniscus and a deeper base give the liquid a glass-contained surface.
+            // Keep the surface highlight inside the liquid, so it reads as one volume.
             const depth = config.ctx.createLinearGradient(cx, liquidTopY, cx, cy + 108);
             depth.addColorStop(0, 'rgba(255,255,255,0.16)');
             depth.addColorStop(0.65, 'rgba(255,255,255,0)');
@@ -378,13 +378,10 @@ export function drawVesselAndFluid(): void {
             config.ctx.fillStyle = depth;
             config.ctx.fillRect(cx - 112, liquidTopY, 224, cy + 109 - liquidTopY);
             if (amplitude === 0) {
-                config.ctx.fillStyle = 'rgba(239,251,255,0.25)';
-                config.ctx.strokeStyle = config.hexToRgbA(currentRenderColor, 0.35);
-                config.ctx.lineWidth = 1;
+                config.ctx.fillStyle = config.hexToRgbA(currentRenderColor, 0.28);
                 config.ctx.beginPath();
-                config.ctx.ellipse(cx, liquidTopY + 1, Math.max(15, surfaceWidth - 3), 6, 0, 0, Math.PI * 2);
+                config.ctx.ellipse(cx, liquidTopY + 5, Math.max(15, surfaceWidth - 3), 5, 0, 0, Math.PI * 2);
                 config.ctx.fill();
-                config.ctx.stroke();
             }
         }
 
