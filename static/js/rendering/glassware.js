@@ -1,4 +1,5 @@
 import { liquidSurfaceDisplacement } from './liquidMotion.js';
+import { paintLiquidAppearance } from './liquidAppearance.js';
 // Each outline is drawn in the lab canvas. The chemical fill comes from the
 // same state as the existing vessels; this does not imply a new reaction model.
 const outlines = {
@@ -83,17 +84,8 @@ export function drawGlassware(ctx, cx, cy, state) {
             ctx.fillRect(-95, 85 - (1 - fraction) * 52, 190, 55);
         }
         else if (type === 'Crucible') {
-            // Heated copper remains a solid with a thin dark oxide surface.
-            ctx.fillStyle = '#aa6b4d';
-            ctx.beginPath();
-            ctx.ellipse(0, 77, 37, 9, 0, 0, Math.PI * 2);
-            ctx.fill();
-            if (shownPhysical.phase === 'solid') {
-                ctx.fillStyle = '#343537';
-                ctx.beginPath();
-                ctx.ellipse(0, 71, 34, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
+            ctx.fillStyle = `rgba(180, 105, 70, ${.55 + fraction * .4})`;
+            ctx.fillRect(-55, 49, 110, 44);
         }
         else if (type === 'Condenser') {
             ctx.fillStyle = 'rgba(105, 190, 226, .8)';
@@ -120,11 +112,11 @@ export function drawGlassware(ctx, cx, cy, state) {
         const fluid = ctx.createLinearGradient(-95, 0, 95, 0);
         const fillColor = shownSource ? '#e7f6fa' : state.liquidColor;
         fluid.addColorStop(0, fillColor);
-        fluid.addColorStop(.22, fillColor);
-        fluid.addColorStop(.48, 'rgba(255,255,255,.24)');
-        fluid.addColorStop(.75, fillColor);
+        fluid.addColorStop(.18, fillColor);
+        fluid.addColorStop(.55, fillColor);
+        fluid.addColorStop(.86, fillColor);
         fluid.addColorStop(1, fillColor);
-        ctx.globalAlpha = .65;
+        ctx.globalAlpha = .52;
         ctx.fillStyle = fluid;
         ctx.beginPath();
         ctx.moveTo(-110, top + wave(-110));
@@ -134,20 +126,18 @@ export function drawGlassware(ctx, cx, cy, state) {
         ctx.lineTo(-110, 114);
         ctx.closePath();
         ctx.fill();
-        ctx.globalAlpha = .8;
-        ctx.strokeStyle = 'rgba(255,255,255,.72)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-110, top + wave(-110));
-        for (let x = -106; x <= 110; x += 4)
-            ctx.lineTo(x, top + wave(x));
-        ctx.stroke();
-        // The curved meniscus shows that the fill has a surface inside the vessel.
-        ctx.strokeStyle = 'rgba(66,133,163,.52)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse(0, top + 2, shallow ? 75 : type === 'Sample Vial' ? 32 : 50, 5, 0, 0, Math.PI);
-        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.clip();
+        const bodyHalfWidth = shallow ? 95 : type === 'Sample Vial' ? 38 : type === 'Dropping Funnel' ? 45 : 68;
+        const surfaceHalfWidth = shallow ? 75 : type === 'Sample Vial' ? 32 : type === 'Dropping Funnel' ? 35 : 55;
+        paintLiquidAppearance(ctx, {
+            centerX: 0,
+            top,
+            bottom: shallow ? 84 : 99,
+            surfaceHalfWidth,
+            bodyHalfWidth,
+            color: fillColor,
+        });
         ctx.restore();
     }
     ctx.strokeStyle = state.theme === 'dark' ? '#b5d8e7' : '#577c90';
