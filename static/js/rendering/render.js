@@ -1,5 +1,6 @@
 import * as config from '../configuration/config.js';
 import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
+import { paintLiquidAppearance } from './liquidAppearance.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
 import { drawGlassware } from './glassware.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
@@ -273,19 +274,11 @@ export function drawVesselAndFluid() {
         config.ctx.closePath();
         config.ctx.clip();
         let liquidGrad = config.ctx.createLinearGradient(cx - 110, 0, cx + 110, 0);
-        if (updatedState.currentVessel === 'flask') {
-            liquidGrad.addColorStop(0, config.hexToRgbA(currentRenderColor, 0.48));
-            liquidGrad.addColorStop(0.18, config.hexToRgbA(currentRenderColor, 0.78));
-            liquidGrad.addColorStop(0.55, config.hexToRgbA(currentRenderColor, 0.55));
-            liquidGrad.addColorStop(0.85, config.hexToRgbA(currentRenderColor, 0.7));
-            liquidGrad.addColorStop(1, config.hexToRgbA(currentRenderColor, 0.42));
-        }
-        else {
-            liquidGrad.addColorStop(0, config.hexToRgbA(currentRenderColor, 0.85));
-            liquidGrad.addColorStop(0.3, config.hexToRgbA(currentRenderColor, 0.95));
-            liquidGrad.addColorStop(0.7, currentRenderColor);
-            liquidGrad.addColorStop(1, config.hexToRgbA(currentRenderColor, 0.7));
-        }
+        liquidGrad.addColorStop(0, config.hexToRgbA(currentRenderColor, 0.37));
+        liquidGrad.addColorStop(0.16, config.hexToRgbA(currentRenderColor, 0.56));
+        liquidGrad.addColorStop(0.55, config.hexToRgbA(currentRenderColor, 0.43));
+        liquidGrad.addColorStop(0.86, config.hexToRgbA(currentRenderColor, 0.53));
+        liquidGrad.addColorStop(1, config.hexToRgbA(currentRenderColor, 0.34));
         config.ctx.fillStyle = liquidGrad;
         config.ctx.beginPath();
         let baseLevel = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? cy + 104 : cy + 106;
@@ -314,24 +307,17 @@ export function drawVesselAndFluid() {
         }
         config.ctx.closePath();
         config.ctx.fill();
-        if (updatedState.currentVessel === 'flask') {
-            config.ctx.save();
-            config.ctx.clip();
-            // Keep the surface highlight inside the liquid, so it reads as one volume.
-            const depth = config.ctx.createLinearGradient(cx, liquidTopY, cx, cy + 108);
-            depth.addColorStop(0, 'rgba(255,255,255,0.16)');
-            depth.addColorStop(0.65, 'rgba(255,255,255,0)');
-            depth.addColorStop(1, config.hexToRgbA(currentRenderColor, 0.26));
-            config.ctx.fillStyle = depth;
-            config.ctx.fillRect(cx - 112, liquidTopY, 224, cy + 109 - liquidTopY);
-            if (amplitude === 0) {
-                config.ctx.fillStyle = config.hexToRgbA(currentRenderColor, 0.28);
-                config.ctx.beginPath();
-                config.ctx.ellipse(cx, liquidTopY + 5, Math.max(15, surfaceWidth - 3), 5, 0, 0, Math.PI * 2);
-                config.ctx.fill();
-            }
-            config.ctx.restore();
-        }
+        config.ctx.save();
+        config.ctx.clip();
+        paintLiquidAppearance(config.ctx, {
+            centerX: cx,
+            top: liquidTopY,
+            bottom: cy + 108,
+            surfaceHalfWidth: surfaceWidth,
+            bodyHalfWidth: (endX - startX) / 2,
+            color: currentRenderColor,
+        });
+        config.ctx.restore();
         if (updatedState.streamActive) {
             const rippleWidth = updatedState.currentVessel === 'tube' || updatedState.currentVessel === 'cylinder' ? 16 : 28;
             config.ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
