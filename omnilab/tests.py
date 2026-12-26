@@ -4011,15 +4011,44 @@ class ShareableReactionDemoTests(TestCase):
         self.assertContains(response, "Test chemical reactions in a virtual lab")
         self.assertContains(response, "Empty Vessel")
         self.assertContains(response, "window.reactionDemo = null;")
-        self.assertNotContains(response, 'class="lab-demo-link"')
+        self.assertContains(
+            response,
+            "Choose a supported pair from Chemicals. Try "
+            "<strong>Hydrogen and Oxygen</strong> or "
+            "<strong>Hydrochloric acid and Sodium hydroxide</strong>.",
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<button type="button" class="lab-demo-link" data-prepare-sodium-chlorine>'
+            ' Prepare Sodium and Chlorine '
+            '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>'
+            '</button>',
+            html=True,
+        )
+        self.assertNotContains(
+            response,
+            '<meta name="robots" content="noindex, follow">',
+            html=True,
+        )
         self.assertNotContains(response, 'name="robots"')
 
-    def test_default_instruction_does_not_restore_demo_link(self):
-        interactions = (settings.BASE_DIR / "static/ts/interactions/interactions.ts").read_text()
-        default_instruction = interactions.split("const DEFAULT_REACTION_INSTRUCTION =", 1)[1].split("const DEMO_REACTION_INSTRUCTION =", 1)[0]
-        self.assertIn("Hydrogen and Oxygen", default_instruction)
-        self.assertNotIn("?demo=", default_instruction)
-        self.assertNotIn("lab-demo-link", default_instruction)
+    def test_default_instruction_keeps_local_preparation_after_normal_lab_reset(self):
+        interactions = (
+            settings.BASE_DIR / "static/ts/interactions/interactions.ts"
+        ).read_text()
+        default_instruction = interactions.split(
+            "const DEFAULT_REACTION_INSTRUCTION =", 1
+        )[1].split("const DEMO_REACTION_INSTRUCTION =", 1)[0]
+
+        self.assertIn("Sodium and Chlorine", default_instruction)
+        self.assertIn('data-prepare-sodium-chlorine', default_instruction)
+        self.assertNotIn('?demo=', default_instruction)
+        self.assertIn(
+            '<span class="lab-control-arrow" aria-hidden="true">&rarr;</span>',
+            default_instruction,
+        )
+        self.assertNotIn("window.reactionDemo", default_instruction)
 
     def test_lab_does_not_request_unused_icon_or_three_dimensional_assets(self):
         response = self.client.get("/lab/")
