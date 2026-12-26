@@ -2,7 +2,7 @@ export type GraduatedVessel = 'beaker' | 'tube';
 
 export const scale = {
     beaker: {capacityMl: 100, topY: -55, bottomY: 96, roundedBottomRadius: 0, baseY: 106},
-    tube: {capacityMl: 25, topY: -82, bottomY: 73, roundedBottomRadius: 35, baseY: 104}
+    tube: {capacityMl: 25, topY: -70, bottomY: 73, roundedBottomRadius: 35, baseY: 104}
 } as const;
 
 // The tube's rounded bottom is a hemisphere. Marks and liquid use one function.
