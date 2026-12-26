@@ -81,6 +81,18 @@ class LabNotebookTests(TestCase):
         self.assertEqual(self.save().status_code, 400)
         self.assertFalse(LabNotebook.objects.exists())
 
+    def test_poured_volume_requires_matching_vessel_and_capacity(self):
+        self.snapshot["storage"].pop("savedGlasswareType")
+        self.snapshot["storage"]["savedWorkbenchVessel"] = "tube"
+        self.snapshot["storage"]["savedPourVolumeMl"] = "25"
+        self.assertEqual(self.save().status_code, 201)
+        for invalid in ("26", "0", "1.5", "n/a"):
+            self.snapshot["storage"]["savedPourVolumeMl"] = invalid
+            self.assertEqual(self.save().status_code, 400)
+        self.snapshot["storage"]["savedWorkbenchVessel"] = "flask"
+        self.snapshot["storage"]["savedPourVolumeMl"] = "5"
+        self.assertEqual(self.save().status_code, 400)
+
     def test_delete_requires_confirmation_and_ownership(self):
         notebook_id = self.save(title="Keep me").json()["id"]
         url = reverse("delete_lab_notebook", args=[notebook_id])
