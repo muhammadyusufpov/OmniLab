@@ -481,15 +481,15 @@ export function drawVesselAndFluid() {
         config.ctx.lineTo(cx + 88, cy - 80);
         config.ctx.stroke();
         config.ctx.fill();
+        // Shape the pouring lip as part of the rim, with a short pinched tip.
         config.ctx.beginPath();
-        config.ctx.ellipse(cx, cy - 80, 88, 10, 0, 0, Math.PI * 2);
+        config.ctx.moveTo(cx - 88, cy - 80);
+        config.ctx.bezierCurveTo(cx - 88, cy - 93, cx + 46, cy - 94, cx + 82, cy - 86);
+        config.ctx.quadraticCurveTo(cx + 88, cy - 87, cx + 91, cy - 89);
+        config.ctx.quadraticCurveTo(cx + 91, cy - 83, cx + 88, cy - 80);
+        config.ctx.bezierCurveTo(cx + 48, cy - 68, cx - 88, cy - 67, cx - 88, cy - 80);
         config.ctx.stroke();
-        // The pouring lip and raised glass foot sit outside the liquid clip.
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx + 76, cy - 85);
-        config.ctx.quadraticCurveTo(cx + 92, cy - 91, cx + 103, cy - 82);
-        config.ctx.quadraticCurveTo(cx + 98, cy - 75, cx + 87, cy - 74);
-        config.ctx.stroke();
+        // The raised glass foot sits outside the liquid clip.
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy + 105, 76, 6, 0, 0, Math.PI);
         config.ctx.stroke();
@@ -517,7 +517,7 @@ export function drawVesselAndFluid() {
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy - 104, 38, 5, 0, Math.PI, Math.PI * 2);
         config.ctx.stroke();
-        drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -82, 73, -32, 33);
+        drawGraduations(config.ctx, cx, cy, updatedState.theme, 25, 1, 5, -70, 73, -32, 33);
     }
     else if (updatedState.currentVessel === 'cylinder') {
         config.ctx.moveTo(cx - 36, cy - 100);
@@ -528,11 +528,6 @@ export function drawVesselAndFluid() {
         config.ctx.fill();
         config.ctx.beginPath();
         config.ctx.ellipse(cx, cy - 100, 36, 7, 0, 0, Math.PI * 2);
-        config.ctx.stroke();
-        config.ctx.beginPath();
-        config.ctx.moveTo(cx + 24, cy - 105);
-        config.ctx.quadraticCurveTo(cx + 36, cy - 112, cx + 46, cy - 102);
-        config.ctx.lineTo(cx + 36, cy - 96);
         config.ctx.stroke();
         config.ctx.beginPath();
         config.ctx.moveTo(cx - 28, cy + 105);
