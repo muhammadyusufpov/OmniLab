@@ -502,6 +502,13 @@ body {
 .burner-switch{left:80px;top:46px;border:2px solid #435965;border-radius:10px;background:linear-gradient(#d7e3e8,#8199a4);color:#1c3440;font:700 11px "Plus Jakarta Sans",sans-serif;box-shadow:0 2px 5px #12241e45}
 .burner-switch[aria-pressed="true"]{background:linear-gradient(#a5ebc4,#3e9a6a);color:#112c20}
 .burner-readout{position:absolute;left:0;top:102px;width:120px;text-align:center;color:var(--text-color);font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px var(--bg-canvas)}
+.stand-controls:not([hidden]){position:absolute;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:min(320px,calc(100% - 32px));padding:8px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-main);box-shadow:0 7px 22px #10271d1c;color:var(--text-color);font-size:12px}
+.stand-controls button{min-height:30px;padding:4px 8px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-main);color:var(--text-color);cursor:pointer}
+.stand-controls button:hover{background:var(--bg-canvas)}
+.stand-controls button:focus-visible{outline:2px solid #398ac6;outline-offset:2px}
+.lab-catalog-burette{background:#eef5f4;display:grid;place-items:center}
+.lab-catalog-burette svg{width:70%;height:90%}
+
 #glassware-status {
     position: absolute;
     left: 20px;
