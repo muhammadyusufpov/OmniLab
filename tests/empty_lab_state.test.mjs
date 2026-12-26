@@ -110,31 +110,25 @@ test('panel resize holds the vessel while full close centers it', () => {
     assert.equal(config.vesselCenterX(), 500);
 });
 
-test('the burner can be selected first and has its original position', () => {
+test('burner attaches only to a heat-safe selected vessel and detaches on vessel change', () => {
     resetLaboratory();
     canvas.width = 800;
     workspace.classList.contains = () => false;
     selectVessel('burner');
+    assert.equal(config.getLabState().burnerActive, false);
+    selectVessel('beaker');
+    selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, true);
-    assert.equal(config.getLabState().apparatusSelected, true);
+    assert.ok(selected.has('burner'));
     calls.length = 0;
     drawVesselAndFluid();
     assert.ok(calls.some(call => call[0] === 'fillRect' && call[2] === 370 && call[3] === 20 && call[4] === 60));
-    canvas.mouseDown({ clientX: 400, clientY: 418 });
+    selectVessel('cylinder');
+    assert.equal(config.getLabState().burnerActive, false);
+    selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, false);
     assert.equal(selected.has('burner'), false);
-    selectVessel('burner');
-    selectVessel('beaker');
-    selectVessel('tube');
-    assert.equal(config.getLabState().burnerActive, true);
-    assert.ok(selected.has('burner'));
-    selectVessel('beaker');
-    selectVessel('burner');
-    tools[1].click();
-    assert.equal(config.getLabState().watchGlassActive, true);
-    selectVessel('burner');
-    assert.equal(config.getLabState().burnerActive, false);
-    tools[1].click();
+    selectVessel('flask');
     selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, true);
     resetLaboratory();
@@ -167,5 +161,23 @@ test('filter paper cannot be used with a lit burner', () => {
     assert.ok(config.getLabState().filterProgress > 0);
     selectVessel('burner');
     assert.equal(config.getLabState().burnerActive, false);
+    resetLaboratory();
+});
+
+test('clamp refuses a measuring cylinder and can hold the visible filter funnel', () => {
+    resetLaboratory();
+    selectVessel('cylinder');
+    tools[0].click();
+    assert.equal(config.getLabState().clampActive, false);
+    selectVessel('tube');
+    tools[0].click();
+    assert.equal(config.getLabState().clampActive, true);
+    selectVessel('beaker');
+    assert.equal(config.getLabState().clampActive, false);
+    config.updateLabState({ filterProgress: 0.2 });
+    tools[0].click();
+    assert.equal(config.getLabState().clampActive, true);
+    tools[0].click();
+    assert.equal(config.getLabState().clampActive, false);
     resetLaboratory();
 });

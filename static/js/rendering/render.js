@@ -3,6 +3,7 @@ import { liquidSurfaceDisplacement, surfaceHalfWidth } from './liquidMotion.js';
 import { paintLiquidAppearance } from './liquidAppearance.js';
 import { graduationY, scale } from './volumeScale.js';
 import { drawApparatus } from '../apparatus/apparatus.js';
+import { canConnect } from '../apparatus/compatibility.js';
 import { drawGlassware } from './glassware.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 // Graduations share the vessel's local coordinates, so they follow dragging.
@@ -100,6 +101,40 @@ export function drawVesselAndFluid() {
     const cx = config.vesselCenterX();
     let cy = config.canvas.height / 2 + 50 + state.vesselOffsetY;
     if (state.glasswareType) {
+        if (state.burnerActive && canConnect('heat_zone', state.glasswareType)) {
+            const glassScale = Math.min(1.35, Math.max(.8, config.ctx.canvas.width / 660));
+            const bottom = state.glasswareType === 'Evaporating Dish' ? 84 : state.glasswareType === 'Crucible' ? 91 : 99;
+            const supportY = cy + bottom * glassScale + 5;
+            const ctx = config.ctx;
+            ctx.save();
+            ctx.strokeStyle = state.theme === 'dark' ? '#9aabb4' : '#667b86';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 76, supportY);
+            ctx.lineTo(cx + 76, supportY);
+            ctx.moveTo(cx - 62, supportY);
+            ctx.lineTo(cx - 81, supportY + 92);
+            ctx.moveTo(cx + 62, supportY);
+            ctx.lineTo(cx + 81, supportY + 92);
+            ctx.stroke();
+            const flame = ctx.createLinearGradient(cx, supportY + 38, cx, supportY + 5);
+            flame.addColorStop(0, '#207bc9');
+            flame.addColorStop(.48, '#e6b340');
+            flame.addColorStop(1, 'rgba(255,209,75,0)');
+            ctx.fillStyle = flame;
+            ctx.beginPath();
+            ctx.moveTo(cx - 11, supportY + 38);
+            ctx.quadraticCurveTo(cx - 18, supportY + 22, cx, supportY + 5);
+            ctx.quadraticCurveTo(cx + 18, supportY + 22, cx + 11, supportY + 38);
+            ctx.fill();
+            ctx.fillStyle = '#667b86';
+            ctx.fillRect(cx - 10, supportY + 38, 20, 42);
+            ctx.fillStyle = '#405664';
+            ctx.fillRect(cx - 36, supportY + 79, 72, 10);
+            ctx.restore();
+        }
+        if (state.clampActive && canConnect('clamp_slot', state.glasswareType))
+            drawApparatus(config.ctx, cx, cy, state);
         drawGlassware(config.ctx, cx, cy, state);
         drawFumes(cx, cy - 90, state, performance.now());
         return;
@@ -464,14 +499,9 @@ export function drawVesselAndFluid() {
         config.ctx.lineTo(cx + 88, cy - 80);
         config.ctx.stroke();
         config.ctx.fill();
-        // The left pour spout pinches the oval rim into a small outward point.
+        // Plain oval rim without a pouring lip.
         config.ctx.beginPath();
-        config.ctx.moveTo(cx - 88, cy - 80);
-        config.ctx.quadraticCurveTo(cx - 98, cy - 83, cx - 110, cy - 87);
-        config.ctx.quadraticCurveTo(cx - 94, cy - 93, cx - 86, cy - 89);
-        config.ctx.bezierCurveTo(cx - 46, cy - 97, cx + 48, cy - 95, cx + 88, cy - 81);
-        config.ctx.bezierCurveTo(cx + 94, cy - 69, cx - 47, cy - 66, cx - 86, cy - 78);
-        config.ctx.quadraticCurveTo(cx - 99, cy - 80, cx - 110, cy - 87);
+        config.ctx.ellipse(cx, cy - 80, 88, 8, 0, 0, Math.PI * 2);
         config.ctx.stroke();
         // The raised glass foot sits outside the liquid clip.
         config.ctx.beginPath();

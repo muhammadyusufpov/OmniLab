@@ -2,6 +2,7 @@ import * as config from '../configuration/config.js';
 import { captureLabSetupStarted } from '../analytics/analytics.js';
 import { getHeatingSample } from '../physics/waterHeating.js';
 import { removeStorageValue } from '../storage/storage.js';
+import { canConnect, connectionReason, selectedApparatus } from '../apparatus/compatibility.js';
 
 type ChemicalSelectionHandler = (name: string, color: string) => void;
 
@@ -328,9 +329,12 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
     
     if (type === 'burner') {
         const status = document.getElementById('apparatus-status');
-        if (state.glasswareType) {
+        const apparatus = selectedApparatus(state);
+        if (!canConnect('heat_zone', apparatus)) {
+            const reason = connectionReason('heat_zone', apparatus);
+            if (status) status.textContent = reason;
             const glasswareStatus = document.getElementById('glassware-status');
-            if (glasswareStatus) glasswareStatus.textContent = 'Heating is not calculated for this glassware setup.';
+            if (glasswareStatus) glasswareStatus.textContent = reason;
             return;
         }
         if (state.watchGlassActive || state.filterProgress > 0) {
@@ -338,6 +342,8 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             return;
         }
         const isActive = !state.burnerActive;
+        const glasswareStatus = document.getElementById('glassware-status');
+        if (glasswareStatus) glasswareStatus.textContent = '';
         window.omnilabMarkLabDirty?.();
         if (isActive) removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({ burnerActive: isActive, apparatusSelected: true,
@@ -361,7 +367,6 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
         if (glasswareStatus) glasswareStatus.textContent = '';
         const mixture = document.getElementById('current-mixture');
         if (mixture && state.selectedChemicals.length === 0) mixture.textContent = 'Empty Vessel';
-        const canUseClamp = type === 'tube' || type === 'cylinder';
         const changedVessel = state.currentVessel !== type || !!state.glasswareType;
         if (changedVessel) removeStorageValue(config.getLabStorageKey('savedPourVolumeMl'));
         config.updateLabState({
@@ -369,18 +374,18 @@ export function selectVessel(type: 'flask' | 'beaker' | 'tube' | 'cylinder' | 'b
             measuredVolumeMl: changedVessel ? null : state.measuredVolumeMl,
             glasswareType: null,
             apparatusSelected: true,
-            clampActive: canUseClamp && state.clampActive,
+            clampActive: !changedVessel && canConnect('clamp_slot', selectedApparatus(state)) && state.clampActive,
             watchGlassActive: type === 'beaker' && state.watchGlassActive,
-            burnerActive: state.burnerActive
+            burnerActive: !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive
         });
         removeStorageValue(config.getLabStorageKey('savedGlasswareType'));
         window.dispatchEvent(new CustomEvent('omnilab:glassware-selected', {
             detail: { type: type === 'cylinder' ? 'Graduated Cylinder' : null }
         }));
         for (const [id, active] of Object.entries({
-            'tool-clamp': canUseClamp && state.clampActive,
+            'tool-clamp': !changedVessel && canConnect('clamp_slot', selectedApparatus(state)) && state.clampActive,
             'tool-watch-glass': type === 'beaker' && state.watchGlassActive,
-            'opt-burner': state.burnerActive
+            'opt-burner': !changedVessel && canConnect('heat_zone', selectedApparatus(state)) && state.burnerActive
         })) {
             const button = document.getElementById(id);
             if (active) button?.classList.add('selected');
