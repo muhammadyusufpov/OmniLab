@@ -4058,7 +4058,7 @@ class ShareableReactionDemoTests(TestCase):
         self.assertNotContains(response, "three.min.js")
         self.assertNotContains(response, "cdnjs.cloudflare.com/ajax/libs/three")
 
-    def test_demo_uses_isolated_storage_and_auto_analyzes(self):
+    def test_prepared_setup_waits_for_explicit_analysis(self):
         configuration = (
             settings.BASE_DIR / "static/ts/configuration/config.ts"
         ).read_text()
@@ -4078,7 +4078,7 @@ class ShareableReactionDemoTests(TestCase):
         demo_initialization = interactions.split(
             'document.addEventListener("DOMContentLoaded", () => {', 1
         )[1]
-        self.assertIn("fireAIAnalysis", demo_initialization)
+        self.assertNotIn("fireAIAnalysis()", demo_initialization)
 
 
 class PredictionInputClarityTests(TestCase):
@@ -5124,7 +5124,8 @@ class ReactionCsrfProtectionTests(TestCase):
             settings.BASE_DIR / "static/ts/interactions/interactions.ts"
         ).read_text()
 
-        self.assertIn("'X-CSRFToken': getCsrfToken()", interactions)
+        self.assertIn("'X-CSRFToken': token", interactions)
+        self.assertIn("getCsrfToken()", interactions)
         self.assertIn("credentials: 'same-origin'", interactions)
 
 

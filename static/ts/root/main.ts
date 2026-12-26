@@ -136,10 +136,10 @@ document.addEventListener("DOMContentLoaded", function(): void {
     const chatTab = document.getElementById('analysis-tab-chat') as HTMLButtonElement | null;
     const resultView = document.getElementById('analysis-view-result');
     const resultContent = document.getElementById('ai-response-content');
-    resultContent?.addEventListener('click', (event) => {
+    document.addEventListener('click', (event) => {
         const target = event.target;
-        if (!(target instanceof Element) || !target.closest('[data-prepare-sodium-chlorine]')) return;
-        // Use the same selection and analysis path as the Chemicals menu.
+        if (!(target instanceof Element) || !target.closest('[data-prepare-sodium-chlorine], [data-first-experiment]')) return;
+        // Prepare the same setup in the open lab. Analysis starts only on its button.
         interactions.resetLaboratory();
         ui.selectVessel('beaker');
         interactions.addChemicalToLab('Na', '#e09f25');
@@ -300,7 +300,17 @@ document.addEventListener("DOMContentLoaded", function(): void {
         syncChatSend();
     }
 
-    const modelIcons: Record<string, string> = { DeepSeek: '✦', Qwen: '✥', 'OpenAI OSS': '◈' };
+    const modelLogos: Record<string, string> = { DeepSeek: 'deepseek.svg', Qwen: 'qwen.png', 'OpenAI OSS': 'openai.svg' };
+    function setFamilyLogo(icon: HTMLElement, family: string): void {
+        const logo = modelLogos[family];
+        if (!logo) return;
+        const root = modelPicker?.dataset.logoRoot || '/static/images/chat-models/';
+        const image = document.createElement('img');
+        image.className = `chat-model-logo${family === 'OpenAI OSS' ? ' chat-model-logo-openai' : ''}`;
+        image.src = `${root}${logo}`;
+        image.alt = '';
+        icon.append(image);
+    }
     function closeChatPickers(): void {
         for (const picker of [modelPicker, versionPicker]) {
             const trigger = picker?.querySelector<HTMLButtonElement>('.chat-picker-trigger');
@@ -318,15 +328,15 @@ document.addEventListener("DOMContentLoaded", function(): void {
         const glyph = document.createElement('span');
         glyph.className = 'chat-picker-icon';
         glyph.setAttribute('aria-hidden', 'true');
-        if (family) glyph.textContent = modelIcons[select.value] || '✦';
+        if (family) setFamilyLogo(glyph, select.value);
         else glyph.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 13c0-1.7-2-2.3-2-5a5 5 0 0 1 10 0c0 2.7-2 3.3-2 5M7 13h6m-5 2h4m-3 2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const name = document.createElement('span');
         name.className = 'chat-picker-name';
-        name.textContent = family ? select.value : select.selectedOptions[0]?.textContent || select.value;
+        name.textContent = select.selectedOptions[0]?.textContent || select.value;
         const chevron = document.createElement('span');
         chevron.className = 'chat-picker-chevron';
         chevron.setAttribute('aria-hidden', 'true');
-        chevron.innerHTML = '<span>⌃</span><span>⌄</span>';
+        chevron.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3M5 10l3 3 3-3"/></svg>';
         trigger.append(glyph, name);
         if (!family) trigger.append(chevron);
         menu.replaceChildren(...Array.from(select.options).map((option) => {
@@ -340,7 +350,8 @@ document.addEventListener("DOMContentLoaded", function(): void {
             const itemIcon = document.createElement('span');
             itemIcon.className = 'chat-picker-icon';
             itemIcon.setAttribute('aria-hidden', 'true');
-            itemIcon.textContent = modelIcons[option.value] || '✦';
+            if (family) setFamilyLogo(itemIcon, option.value);
+            else itemIcon.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 13c0-1.7-2-2.3-2-5a5 5 0 0 1 10 0c0 2.7-2 3.3-2 5M7 13h6m-5 2h4m-3 2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             const label = document.createElement('span');
             label.textContent = option.textContent;
             if (family) item.append(itemIcon);
@@ -430,7 +441,7 @@ document.addEventListener("DOMContentLoaded", function(): void {
             });
             modelsError = 'No active models available';
             if (chatModel && !availableVersions[chatModel.value]?.length) {
-                chatModel.value = ['Qwen', 'OpenAI OSS', 'DeepSeek'].find((family) => availableVersions[family].length) || 'Qwen';
+                chatModel.value = ['OpenAI OSS', 'Qwen', 'DeepSeek'].find((family) => availableVersions[family].length) || 'OpenAI OSS';
             }
             syncChatVersions();
             if (restoredModel && chatModel && chatVersion) {
